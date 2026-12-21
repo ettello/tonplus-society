@@ -189,6 +189,7 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .gloss{margin:0;display:grid;gap:4px}.gloss dt{font-weight:700;color:var(--brass2);margin-top:8px}.gloss dd{margin:0;color:var(--ink);line-height:1.45}
 .coachtip{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:25;width:min(92vw,560px);text-align:left;background:#1d3a2b;border:1px solid var(--brass);border-radius:14px;padding:10px 14px;color:var(--ink);font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5)}.coachtip b{color:var(--brass2);margin-right:6px}.coachtip small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .fbl{border-color:var(--brass)!important}.fbt{width:100%;box-sizing:border-box;background:var(--bg2,#0f1a14);color:var(--ink);border:1px solid var(--line,#2c3b33);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
+.hub.home{display:flex;flex-direction:column;gap:14px;min-height:var(--avail,auto)}.hub.home>*{flex:none}.hub.home>.acts{flex:1 1 auto}.hub.home>.today{flex:.35 1 auto}.hub.home>.today>*{height:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -209,7 +210,7 @@ header{display:flex;align-items:center;gap:10px 14px;padding:10px max(16px,4vw);
 .tabs .homec{background:none!important;padding-top:0}.tabs .homec .hc{width:64px;height:64px;margin-top:-26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#173d2b,#0b2117);border:2px solid var(--brass);box-shadow:0 6px 18px rgba(0,0,0,.5);color:var(--brass2)}
 .tabs .homec[aria-current=true] .hc{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206}
 .tabs .homec svg{width:28px;height:28px}
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:var(--tabh,calc(96px + env(safe-area-inset-bottom,0px)))}
 body[data-view=game]{padding-bottom:0}body[data-view=game] .tabs{display:none}
 body:not([data-view=game]) .startbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .h,.etitle,.card h2,.greet,.coach,.pn2{font-family:'Cormorant Garamond',Georgia,serif}
@@ -391,7 +392,7 @@ input[type=email]{font:inherit;font-size:16px;background:#06120d;color:var(--ink
 </header>
 
 <style>
-#app{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw) 48px}
+#app{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw) 16px}
 .game{display:grid;gap:14px}
 .game{max-width:760px;margin:0 auto}
 .game .top{gap:2px 12px}.game .top h1{font-size:clamp(26px,4vw,34px)}
@@ -1901,8 +1902,11 @@ const OLD=(()=>{try{
   if(r.gap||r.bflex||r.bgrid){document.documentElement.classList.add('oldsafari');return r}return null}catch(e){return null}})();
 const FLEXP=['flexDirection','flexWrap','justifyContent','alignItems','alignContent','justifyItems','gridTemplateColumns','gridTemplateRows','gridAutoFlow','gridAutoRows','gridAutoColumns','textAlign'];
 const pxOf=(()=>{const c={};return v=>{if(v==null)return 0;if(v in c)return c[v];const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden;width:0';e.style.height=v;document.body.appendChild(e);const n=e.offsetHeight;e.remove();return c[v]=n}})();
+function fitVars(){try{const hd=document.querySelector('header'),tb=document.querySelector('.tabs'),r=document.documentElement.style;const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;r.setProperty('--tabh',th+'px');r.setProperty('--avail',Math.max(300,(innerHeight-(hd?hd.offsetHeight:0)-th-28)/(document.body.classList.contains('lg')?1.15:1))+'px')}catch(e){}}
+addEventListener('resize',()=>{fitVars();oldFix()});
 function oldFix(){if(!OLD)return;
-  document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
+  document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
+  document.querySelectorAll('.bw').forEach(w=>{const b=w.parentNode,s=getComputedStyle(b);const cw=b.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(cw>0)w.style.width=cw+'px'});
   if(!OLD.gap||!window.__GAPS)return;
   __GAPS.forEach(([md,sel,rgv,cgv])=>{if(md&&!(window.matchMedia&&matchMedia(md).matches))return;let els;try{els=document.querySelectorAll(sel)}catch(e){return}if(!els.length)return;const rg=rgv==null?null:pxOf(rgv),cg=cgv==null?null:pxOf(cgv);
     els.forEach(el=>{const t=el.__w?el.firstChild:el,cs=getComputedStyle(t);
@@ -1926,7 +1930,7 @@ function render(){
   if(CEL){const c=CEL;CEL=null;const el=document.createElement('div');el.className='cel';el.setAttribute('role','status');el.innerHTML=`<b>${esc(c.big)}</b><span>${esc(c.sub)}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}
   if(SAY.length){const t=SAY.join('. ');SAY=[];try{if(mode()!=='off'&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u)}}catch(e){}}
   const av=document.querySelector('.avbtn');if(av)av.innerHTML=crestSvg(S.crest||'shield');
-  oldFix();maybeBot();
+  fitVars();oldFix();maybeBot();
 }
 
 /* ---------- actions ---------- */
