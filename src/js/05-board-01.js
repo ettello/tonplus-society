@@ -134,7 +134,7 @@ function whoText(m){const l=lvlOf(m,m.turn,m.mi[m.turn]),nm=esc(thrower(m))+(l?`
 function botPanel(m){
   const l=lvlOf(m,m.turn,m.mi[m.turn]);
   const big=m.kind==='x01'?(m.bt?m.bt.t:0):m.kind==='bobs'?bobTarget(m)===25?'DB':'D'+bobTarget(m):'';
-  return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${BT[l]} · L${LV(l)} · ${m.kind==='cricket'?MPRL(l)+' MPR':AVG[l]+' avg'}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo my last turn</button></div></div>`;
+  return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${btOf(l)} · L${LV(l)} · ${m.kind==='cricket'?MPRL(l)+' MPR':Math.round(avgOf(l))+' avg'}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo my last turn</button></div></div>`;
 }
 function editPanel(m){
   const list=legActs(m).filter(a=>a.t==='s');

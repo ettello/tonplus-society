@@ -12,16 +12,24 @@ const GAMES={
 const MATCH_GAMES=['501','301','cricket','killer'];
 const CR=[20,19,18,17,16,15,25];
 const SYM=['','/','✕','⊗'];
-const SIG=[0,37,26.7,20.8,17,14,12,10.5,8.8,7.6,6.5,55];
-const AVG=[0,20,29,38,47,56,64,73,82,91,100];
-const SIGC=[0,45.7,33.3,26.8,21.3,18.2,16.1,14.3,12.8,11.4,10.1,64]; // Cricket accuracy per level, simulated so MPR = average / 25 (your rating table)
-AVG[11]=12;
-const LV=l=>l===11?0:l;
-const startBot={new:11,beginner:1,intermediate:4,expert:7};
+/* ---------- Bot skill: one human-like throw model, calibrated by simulation ----------
+   A bot level (1.0–10.0, Trainee = 11) maps to a real 3-dart average on a bar/league scale.
+   Accuracy (spread in mm) for that average comes from simulating thousands of legs with the
+   same model the bots throw with: taller vertical spread, darts in a visit grouped together,
+   and level-appropriate targets (weaker players aim at the fat 20 and set up easy doubles). */
+const CAL01=[[12, 56.34], [16, 43.78], [20, 37], [24, 31.63], [28, 27.09], [32, 23.35], [36, 20.93], [40, 18.98], [44, 16.81], [48, 15.41], [52, 13.95], [56, 12.83], [60, 11.89], [64, 10.98], [68, 10.17], [72, 9.32], [76, 8.68], [80, 8], [84, 7.51], [88, 6.82], [92, 6.41], [96, 5.82], [100, 5.4]];
+const CALCR=[[12,55.17],[16,47.02],[20,39.73],[24,35.94],[28,32.02],[32,28.75],[36,25.04],[40,23.11],[44,20.82],[48,19.37],[52,17.84],[56,16.69],[60,15.8],[64,14.67],[68,13.74],[72,12.94],[76,12.28],[80,11.57],[84,11.05],[88,10.45],[92,10.03],[96,9.47],[100,9.09]]; // Cricket spread so MPR = average / 25 (to be re-tuned with league data)
+const LVA=[0,18,24,30,36,42,48,55,63,73,85]; // average at each whole level
+const lin=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0]){const[a,b]=t[i-1],[c,d]=t[i];return b+(d-b)*(x-a)/(c-a)}return t[t.length-1][1]};
+const avgOf=l=>{if(l===11||l==null)return 12;l=Math.max(1,Math.min(10,+l));const i=Math.floor(l),f=l-i;return Math.round((i>=10?LVA[10]:LVA[i]+(LVA[i+1]-LVA[i])*f)*10)/10};
+const lvOfAvg=a=>{if(a<15)return 11;if(a<=LVA[1])return 1;for(let i=1;i<10;i++)if(a<=LVA[i+1])return Math.round((i+(a-LVA[i])/(LVA[i+1]-LVA[i]))*10)/10;return 10};
+const sigOf=l=>lin(CAL01,avgOf(l)),sigcOf=l=>lin(CALCR,avgOf(l));
+const LV=l=>l===11?0:Math.round(l*10)/10;
+const startBot={new:11,beginner:2,intermediate:4,expert:7};
 const LVL=()=>P.me?.level||'intermediate';
 const isNew=()=>LVL()==='new',isBeg=()=>LVL()==='beginner';
-function lvStep(l,d){const o=[11,1,2,3,4,5,6,7,8,9,10];const i=Math.max(0,o.indexOf(l||5));return o[Math.max(0,Math.min(10,i+d))]}
-const MPRL=l=>(AVG[l]/25).toFixed(2);
+function lvStep(l,d){if(l===11||l==null)return d>0?1:11;const v=Math.round((+l+d*0.5)*10)/10;return v<1?11:Math.min(10,v)}
+const MPRL=l=>(avgOf(l)/25).toFixed(2);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));

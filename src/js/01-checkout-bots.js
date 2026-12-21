@@ -14,11 +14,19 @@ function boardSeg(x,y){
   const m=r>=99&&r<107?3:r>=162?2:1;
   return{n,m,v:n*m,l:(m===3?'T':m===2?'D':'S')+n};
 }
-function throwAt(n,m,lvl,sg){
+function throwAt(n,m,lvl,sg,o){
   let x=0,y=0;
-  if(n!==25){const a=SECT.indexOf(n)*18*Math.PI/180,r=m===3?103:m===2?166:130;x=r*Math.sin(a);y=r*Math.cos(a)}
-  const s=sg||SIG[lvl]||14;return boardSeg(x+gauss()*s,y+gauss()*s);
+  if(n!==25){const a=SECT.indexOf(n)*18*Math.PI/180,r=(o&&o.rr)||(m===3?103:m===2?166:130);x=r*Math.sin(a);y=r*Math.cos(a)}
+  const s=sg||sigOf(lvl);return boardSeg(x+(o?o.x||0:0)+gauss()*s,y+(o?o.y||0:0)+gauss()*s*1.22);
 }
+// where a human of this standard aims in 01: weaker players aim at the fat 20 and set up a friendly double; good players follow pro routes
+function humanAim(rem,A){const score={n:20,m:A<35?1:3,rr:A<35?118:0};const lb=l=>LBL.get(l);
+  if(rem>170)return score;const r=CO_ROUTES[rem];
+  if(A>=55&&r)return lb(r.split(' ')[0]);
+  if(A>=35){if(rem<=100&&r)return lb(r.split(' ')[0]);if(rem>100)return score}
+  if(rem<=40&&rem%2===0)return lb('D'+rem/2);if(rem===50)return lb('DB')||{n:25,m:2};
+  for(const d of [32,40,16,36,24,20,8,12,4,2]){const s=rem-d;if(s>=1&&s<=20)return{n:s,m:1}}
+  return rem>60?score:{n:rem%2?1:Math.min(20,Math.max(1,rem-32)),m:1}}
 
 
 /* ---------- Checkout Challenge minigame ---------- */

@@ -12,7 +12,7 @@ const H={
   tbot(key){
     const s=S.setup,g=slotGet(s,key);
     if(g.bots[g.i]){g.bots[g.i]=null;g.arr[g.i]=g.ti!=null?'Player '+(g.ti*2+g.i+1):'Player '+(g.i+1);g.em[g.i]=''}
-    else{g.arr[g.i]=botName(s);g.bots[g.i]=5;g.em[g.i]=''}
+    else{const lv=myBotLv(GAMES[s.series?'501':s.game]?.kind==='cricket'?'c':'x');g.bots[g.i]=lv;g.arr[g.i]=botName(s,lv);g.em[g.i]=''}
     render();
   },
   blv(v){const s=S.setup,parts=v.split(':'),d=+parts.pop(),g=slotGet(s,parts.join(':'));g.bots[g.i]=lvStep(g.bots[g.i],d);if(BT.some(t=>t&&g.arr[g.i].startsWith(t))){g.arr[g.i]='';g.arr[g.i]=botName(s,g.bots[g.i])}render()},
@@ -136,7 +136,7 @@ const H={
   g9bull(v){const d=S.dr;d.hist.push(JSON.stringify({...d,hist:[]}));d.darts+=3;d.bt++;d.bs=+v?d.bs+1:0;if(d.bs>=3){d.over=true;dlog('nine',d.darts,`${d.n} in a row`);P.g9??={};if(P.g9[d.n]==null||d.darts<P.g9[d.n])P.g9[d.n]=d.darts;saveP()}render()},
   g9undo(){const d=S.dr,h=d.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=d.hist;S.dr=o;render()},
   pzgo(){begin(drillMatch('pz'))},pznew(){const m=S.match;push();m.drill.last='';pzStart(m);render()},gatego(){begin(drillMatch('gate'))},
-  pathgo(v){if(v==='bot301'){const bl=isNew()?11:1;begin(newMatch({game:'301',mode:'single',rated:!isNew(),players:[ME,BT[bl]],pemail:[ME_EMAIL,''],pbot:[null,bl],legs:1,din:false,starter:0}));return}
+  pathgo(v){if(v==='bot301'){const bl=isNew()?11:1;begin(newMatch({game:'301',mode:'single',rated:!isNew(),players:[ME,btOf(bl)],pemail:[ME_EMAIL,''],pbot:[null,bl],legs:1,din:false,starter:0}));return}
     if(v==='dbl'){S.dbs={mode:'cycle',tgt:16,per:1}}if(v==='cc'){S.ccs={rounds:3,type:'2',mode:'solo',opp:''}}if(v==='treble'){S.drs={...(S.drs||{}),tt:20,tn:33,g9:3}}S.view='train';S.dsheet=v;H.dstart()},
   pathx(){P.pathHide=true;saveP();render()},
   gloss(){S.glossFrom=S.view;S.rules=false;S.view='gloss';render();try{scrollTo(0,0)}catch(e){}},
@@ -236,7 +236,7 @@ const H={
   sessnext(){const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;P.taskDone=Math.floor((Date.now()-4*3600e3)/864e5);saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';render();flashT('Session complete');return}sessGo()},
   sessend(){S.sess=null;S.sessMenu=false;render()},
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
-  quickbot(){const lv=prof(ME_EMAIL).r01==null?(startBot[LVL()]||4):lvlFor(ME_S().rating);begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,'Bot 1'],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
+  quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
   pstep(v){if(+v===2){const s=S.setup;const names=(s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players).map(n=>n.trim().toLowerCase());if(names.some(n=>!n)){S.err='Every player needs a name.';render();return}if(new Set(names).size<names.length){S.err='Each player needs a different name.';render();return}}S.err='';S.pstep=+v;render();try{scrollTo(0,0)}catch(e){}},
   pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v}S.err='';render()},
   pause(){S.pause=true;render()},

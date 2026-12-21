@@ -71,7 +71,7 @@ function legWon(m,p){
 }
 const RK=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
 const rkOf=r=>RK.filter(x=>r>=x[0]).pop()[1],rkNext=r=>RK.find(x=>x[0]>r);
-function botRating(m,l){return m.kind==='cricket'?Math.round(600+375*AVG[l]/25):600+15*AVG[l]}
+function botRating(m,l){return m.kind==='cricket'?Math.round(600+375*avgOf(l)/25):600+15*avgOf(l)}
 function farm(m,i,o){const me=m.emails[i][0],op=m.emails[o][0],since=Date.now()-864e5;const n=((prof(me).mlog)||[]).filter(x=>x.t>since&&x.opp&&x.opp.includes(op)).length;return n>=5?0.5:1}
 function rateMatch(m,loser){
   if(m.rated===false||m.custom||m.hc||m.sample||!(m.kind==='x01'||m.kind==='cricket')||m.players.length!==2||!m.members.every(x=>x.length===1))return;
@@ -98,6 +98,18 @@ function rateMatch(m,loser){
   const up=Object.entries(res).find(([i,r])=>(r.placed)||(r.before!=null&&rkOf(r.after)!==rkOf(r.before)&&r.after>r.before));
   if(up&&!QUIET)S.rankup={name:m.players[up[0]],rank:rkOf(up[1].after),rating:up[1].after,placed:!!up[1].placed,fmt:m.kind==='cricket'?'Cricket':'01'};
 }
+/* ---------- Your bot: follows your level, nudged after every 1v1 bot match ---------- */
+function myBotLv(k){const cur=P.myBot&&P.myBot[k];if(cur!=null)return cur;const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket'&&x.cd:x.k==='x01'&&x.darts));
+  if(ml.length>=3){const a=k==='c'?ml.reduce((q,x)=>q+x.marks,0)/ml.reduce((q,x)=>q+x.cd,0)*3*25:ml.reduce((q,x)=>q+x.pts,0)/ml.reduce((q,x)=>q+x.darts,0)*3;return lvOfAvg(a)}
+  return startBot[LVL()]||4}
+function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||team(m,0)||team(m,1)||!(m.kind==='x01'||m.kind==='cricket'))return;
+  const bi=m.bots[0][0]?0:m.bots[1][0]?1:-1;if(bi<0||m.bots[1-bi][0])return;const hi=1-bi;if(((m.emails&&m.emails[hi][0])||'')!==ME_EMAIL)return;
+  const k=m.kind==='cricket'?'c':'x',base=myBotLv(k),played=m.bots[bi][0],won=p===hi,st=m.ms[hi][0];
+  let d=won?(played!==11&&played>base+0.2?0.3:0.2):(played!==11&&played>base+0.2?-0.1:-0.2);
+  const myA=k==='c'?(st.cd?st.marks/st.cd*3*25:null):(st.darts?st.pts/st.darts*3:null),bA=avgOf(base===11?1:base);
+  if(myA!=null){if(myA>bA+6)d+=0.1;else if(myA<bA-6)d-=0.1}
+  let to=base===11?(won?1:11):Math.round((base+d)*10)/10;if(to!==11){if(to<1)to=11;to=Math.min(10,to)}
+  (P.myBot??={})[k]=to;m.botAdj={from:base,to,k}}
 function finish(m,p,note){
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];
@@ -123,7 +135,7 @@ function finish(m,p,note){
   P.log.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),g:label,w:p==null?(note||'No winner'):m.players[p],
     s:m.members.flatMap((mem,i)=>mem.map((n,j)=>n+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'')+' '+summ(m,i,m.ms[i][j]))).join(' · ')});
   P.log=P.log.slice(0,30);saveP();
-  rateMatch(m);
+  rateMatch(m);myBotAdjust(m,p);
   {const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
   m.id=m.id||uuid4();
@@ -257,7 +269,7 @@ function crPlan(m,p,lv){if(lv===11)lv=1;
   const mine=ti=>m.mk[p][ti],closed=ti=>mine(ti)>=3,dead=ti=>ids.every(i=>m.mk[i][ti]>=3);
   const oppOpen=ti=>opp.some(i=>m.mk[i][ti]<3), oppOwns=ti=>opp.some(i=>m.mk[i][ti]>=3);
   const val=ti=>CR[ti];
-  const aim=ti=>({ti,m:CR[ti]===25?2:lv<=3?1:3});
+  const aim=ti=>({ti,m:CR[ti]===25?2:avgOf(lv)<35?1:3});
   const oppMax=opp.length?Math.max(...opp.map(i=>m.cp[i])):0,lead=m.cp[p]-oppMax;
   const myScore=T.filter(ti=>closed(ti)&&oppOpen(ti));            // I can point here
   const threat=T.filter(ti=>!closed(ti)&&oppOwns(ti)&&!dead(ti));  // they can point on me here
@@ -295,16 +307,16 @@ function botStep(){
   if(m.kind==='x01'){
     if(!m.bt){push();m.bt={t:0,o:m.opened[p]}}
     const b=m.bt,rem=m.rem[p]-b.t;
-    let aim={n:20,m:3};
-    if(!b.o)aim={n:20,m:2};
-    else if(rem<=170){const r=checkout(rem);if(r)aim=r[0]}
-    const h=throwAt(aim.n,aim.m,lv);m.td.push({l:h.l,m:h.m});
+    if(!m.td.length){const s0=sigOf(lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
+    const aim=b.o?humanAim(rem,avgOf(lv)):{n:20,m:2};
+    const h=throwAt(aim.n,aim.m,lv,0,{x:m.bw.x,y:m.bw.y,rr:aim.rr});m.td.push({l:h.l,m:h.m});
     if(!b.o){if(h.m===2){b.o=true;b.t+=h.v}}else b.t+=h.v;
     const nr=m.rem[p]-b.t,k=m.td.length;
     if(b.o&&nr===0&&h.m===2){const t=b.t;m.td=[];m.bt=null;x01Out(m,t,k)}
     else if((b.o&&nr<=1)||k>=3){const t=b.t;m.td=[];m.bt=null;x01Score(m,t)}
   }else if(m.kind==='cricket'){
-    const pl=crPlan(m,p,lv),h=throwAt(CR[pl.ti],pl.m,lv,SIGC[lv]),hi=CR.indexOf(h.n),mult=hi>=0?h.m:0;
+    if(!m.td.length){const s0=sigcOf(lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
+    const pl=crPlan(m,p,lv),h=throwAt(CR[pl.ti],pl.m,lv,sigcOf(lv),m.bw),hi=CR.indexOf(h.n),mult=hi>=0?h.m:0;
     const r=applyDart(m,hi>=0?mm=>crHit(mm,hi,mult):null,hi>=0?crLabel(hi,mult):'Miss',mult);
     if(r!=='end'&&!m.over&&m.td.length>=3)nextTurn(m);
   }else if(m.kind==='killer'){
@@ -339,6 +351,7 @@ function stopBot(){if(botT){clearTimeout(botT);botT=null}}
 /* ---------- views ---------- */
 const on=(m,i)=>i===m.turn&&!m.over&&!m.pending;
 const BT=['','Intern','Associate','Analyst','Coordinator','Manager','Senior Manager','Director','VP','CFO','CEO'];BT[11]='Trainee';
+const btOf=l=>l===11?'Trainee':BT[Math.max(1,Math.min(10,Math.round(+l||5)))];
 const lvTag=l=>l?`<span class="lv">L${LV(l)}</span>`:'';
 function sname(m,i){return esc(m.players[i])+(!team(m,i)?lvTag(lvlOf(m,i,0)):'')}
 function dots(m,i){

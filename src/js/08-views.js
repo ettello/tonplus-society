@@ -85,7 +85,7 @@ function slotStatus(email){const e=(email||'').trim().toLowerCase();return !e?'g
 function slotRow(key,label,name,lvl,removable,num,email){
   const id=key.replace(/:/g,'_');
   let field;
-  if(lvl)field=`<div class="botsel"><button class="x" data-a="blv" data-v="${key}:-1" aria-label="Lower bot level" ${lvl===11?'disabled':''}>−</button><span>${BT[lvl]} · L${LV(lvl)}<small>${AVG[lvl]} avg · ${MPRL(lvl)} MPR</small></span><button class="x" data-a="blv" data-v="${key}:1" aria-label="Raise bot level" ${lvl>=10?'disabled':''}>+</button></div>`;
+  if(lvl)field=`<div class="botsel"><button class="x" data-a="blv" data-v="${key}:-1" aria-label="Lower bot level" ${lvl===11?'disabled':''}>−</button><span>${btOf(lvl)} · L${LV(lvl)}<small>${Math.round(avgOf(lvl))} avg · ${MPRL(lvl)} MPR</small></span><button class="x" data-a="blv" data-v="${key}:1" aria-label="Raise bot level" ${lvl>=10?'disabled':''}>+</button></div>`;
   else{
     const e=(email||'').trim().toLowerCase(),ac=P.accounts[e],pr=P.profiles[e];
     const rk=pr&&pr.r01!=null?`01 ${rkOf(pr.r01)} · ${pr.r01}`:pr&&pr.r01pl?`Placement ${pr.r01pl.g} of 5`:'Not rated yet';
@@ -96,7 +96,7 @@ function slotRow(key,label,name,lvl,removable,num,email){
 }
 function hcSuggest(s){
   const k=GAMES[s.series?'501':s.game].kind,key=k==='cricket'?'rcr':'r01';
-  const r=s.players.map((n,i)=>{const l=(s.pbot||[])[i];return l?(k==='cricket'?Math.round(600+375*AVG[l]/25):600+15*AVG[l]):(P.profiles[((s.pemail||[])[i]||'').toLowerCase()]?.[key]??1000)});
+  const r=s.players.map((n,i)=>{const l=(s.pbot||[])[i];return l?(k==='cricket'?Math.round(600+375*avgOf(l)/25):600+15*avgOf(l)):(P.profiles[((s.pemail||[])[i]||'').toLowerCase()]?.[key]??1000)});
   const d=Math.abs(r[0]-r[1]),spot=k==='cricket'?Math.round(d/10/5)*5:Math.min(300,Math.round(d/3/5)*5),out=[0,0];
   if(d)out[r[0]<r[1]?0:1]=spot;return out;
 }
@@ -160,7 +160,7 @@ const SAMPLE={rating:1384,crating:1466,avg:52.4,avgD:2.1,mpr:2.31,mprD:0.12,davg
 const RANKS=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
 const rankOf=r=>RANKS.filter(x=>r>=x[0]).pop()[1];
 const nextRank=r=>RANKS.find(x=>x[0]>r);
-const lvlFor=r=>{const a=(r-600)/15;let b=1;AVG.forEach((v,i)=>{if(i&&Math.abs(v-a)<Math.abs(AVG[b]-a))b=i});return b};
+const lvlFor=r=>lvOfAvg((r-600)/15);
 const FOCUS={doubles:'Doubles',scoring:'Scoring',cricket:'Cricket',finishing:'Checkouts'};
 const COACH={doubles:"Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.",scoring:"Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.",cricket:"Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.",finishing:"You're leaving finishes on the table. Tonight we pick them up."};
 const DR={loose:["Loosen up","Throw at anything, 3–5 min",3],dbl:["Doubles practice","Pick a double or cycle the common ones",10],sit:["Situational Cricket","Win from mid-game vs a bot",8],gate:["Three-mark game","3 marks a turn, 20 to Bull",5],treble:["Treble scoring","33 darts at T20",6],cc:["Checkout Challenge","Solo, first to 5",6],ladder:["121 ladder","10 numbers",8],pz:["Cricket puzzles","Take the lead",5],nine:["Game of Nine","3 in a row, 20 to 15",7],atd:["Around the doubles","D1 to Bull",7],bobs:["Bob's 27","D1 to Bull",10]};
@@ -181,8 +181,9 @@ function vHome(){
   <section class="acts three">
     <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel())}</span><em>Set up</em></button>
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
-    ${(()=>{const q=prof(ME_EMAIL).r01==null?(startBot[LVL()]||4):lv;return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${BT[q]} · L${LV(q)}</b><span>About ${AVG[q]} avg · ${isNew()?'301':'501'}</span><em>Play</em></button>`})()}
+    ${(()=>{const q=myBotLv('x');return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${btOf(q)} · L${LV(q)}</b><span>Matched to you · about ${Math.round(avgOf(q))} avg</span><em>Play</em></button>`})()}
   </section>
+  ${P.me&&!P.me.guest&&!isNew()?(()=>{const u=lvStep(myBotLv('x'),1);return `<button class="rowlink chal" data-a="quickbot" data-v="up"><span>Up for a challenge? ${btOf(u)} · L${LV(u)}, about ${Math.round(avgOf(u))} avg</span><em>Play</em></button>`})():''}
   ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
   ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="hero">
@@ -354,7 +355,7 @@ function vProfile(){
     <button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>
     <p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}
     <p class="lbl">Bot speed</p>${seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf')}
-    <p class="lbl">Caller voice</p>${(()=>{let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}const cur=callerVoice();return vs.length?`<div class="vrow"><select class="fbt" aria-label="Caller voice" onchange="setVoice(this.value)">${vs.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(v.name.replace(/^(Microsoft|Google) /,''))} (${esc(v.lang)})</option>`).join('')}</select><button class="btn alt" data-a="vtest">Test</button></div><p class="note">Picks the most natural voice on this device. Phones and computers each have their own voices.</p>`:'<p class="note">This device has no built-in voices.</p>'})()}
+    <p class="lbl">Caller voice</p>${(()=>{let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang))}catch(e){}const cur=callerVoice();return vs.length?`<div class="vrow"><select class="fbt" aria-label="Caller voice" onchange="setVoice(this.value)">${vs.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(v.name.replace(/^(Microsoft|Google) /,'').replace(/ \(.*\)$/,''))} · ${/GB/i.test(v.lang)?'UK':'US'}</option>`).join('')}</select><button class="btn alt" data-a="vtest">Test</button></div><p class="note">Picks the most natural voice on this device. Phones and computers each have their own voices.</p>`:'<p class="note">This device has no built-in voices.</p>'})()}
     <p class="lbl">Caller</p>${seg('sound',mode(),[['off','Silent'],['big','Big moments'],['bar','Bar mode'],['all','Every score']],'segf')}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol==null?1:P.vol)*100)}" onchange="setVol(this.value)"></label><p class="note">Bar mode is slower and only calls 180s, ton+ checkouts and what's required.</p><p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
     <p class="note">Bot speed and the caller work now.</p></section>
   <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>

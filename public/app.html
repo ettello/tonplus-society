@@ -902,9 +902,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
 {
   let lvStep2 = function(l, d) {
-    const o = [11, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    const i = Math.max(0, o.indexOf(l || 5));
-    return o[Math.max(0, Math.min(10, i + d))];
+    if (l === 11 || l == null) return d > 0 ? 1 : 11;
+    const v = Math.round((+l + d * 0.5) * 10) / 10;
+    return v < 1 ? 11 : Math.min(10, v);
   }, srank2 = function(d) {
     if (d.m === 3) return d.n >= 10 ? 20 - d.n : 32 + (9 - d.n);
     if (d.m === 1) return d.n === 25 ? 31 : 11 + (20 - d.n);
@@ -966,15 +966,32 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     const a = (Math.atan2(x, y) * 180 / Math.PI + 369) % 360, n = SECT[Math.floor(a / 18) % 20];
     const m = r >= 99 && r < 107 ? 3 : r >= 162 ? 2 : 1;
     return { n, m, v: n * m, l: (m === 3 ? "T" : m === 2 ? "D" : "S") + n };
-  }, throwAt2 = function(n, m, lvl, sg) {
+  }, throwAt2 = function(n, m, lvl, sg, o) {
     let x = 0, y = 0;
     if (n !== 25) {
-      const a = SECT.indexOf(n) * 18 * Math.PI / 180, r = m === 3 ? 103 : m === 2 ? 166 : 130;
+      const a = SECT.indexOf(n) * 18 * Math.PI / 180, r = o && o.rr || (m === 3 ? 103 : m === 2 ? 166 : 130);
       x = r * Math.sin(a);
       y = r * Math.cos(a);
     }
-    const s = sg || SIG[lvl] || 14;
-    return boardSeg2(x + gauss2() * s, y + gauss2() * s);
+    const s = sg || sigOf(lvl);
+    return boardSeg2(x + (o ? o.x || 0 : 0) + gauss2() * s, y + (o ? o.y || 0 : 0) + gauss2() * s * 1.22);
+  }, humanAim2 = function(rem, A) {
+    const score = { n: 20, m: A < 35 ? 1 : 3, rr: A < 35 ? 118 : 0 };
+    const lb = (l) => LBL.get(l);
+    if (rem > 170) return score;
+    const r = CO_ROUTES[rem];
+    if (A >= 55 && r) return lb(r.split(" ")[0]);
+    if (A >= 35) {
+      if (rem <= 100 && r) return lb(r.split(" ")[0]);
+      if (rem > 100) return score;
+    }
+    if (rem <= 40 && rem % 2 === 0) return lb("D" + rem / 2);
+    if (rem === 50) return lb("DB") || { n: 25, m: 2 };
+    for (const d of [32, 40, 16, 36, 24, 20, 8, 12, 4, 2]) {
+      const s = rem - d;
+      if (s >= 1 && s <= 20) return { n: s, m: 1 };
+    }
+    return rem > 60 ? score : { n: rem % 2 ? 1 : Math.min(20, Math.max(1, rem - 32)), m: 1 };
   }, ccPick2 = function(type, last) {
     const pool = type === "mix" ? Math.random() < 0.5 ? CC_POOL[2] : CC_POOL[3] : CC_POOL[type];
     let n;
@@ -1378,7 +1395,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     return r == null ? startBot[LVL()] || 4 : lvlFor(r);
   }, drillMatch2 = function(k) {
     const sl = k === "sit" ? sitLevel2() : 0;
-    const m = newMatch2({ game: "cricket", mode: "single", players: k === "pz" ? [ME, "Opponent"] : k === "sit" ? [ME, BT[sl]] : [ME], pemail: k === "pz" || k === "sit" ? [ME_EMAIL, ""] : [ME_EMAIL], pbot: k === "pz" ? [null, null] : k === "sit" ? [null, sl] : [null], legs: 1, rated: false, starter: 0 });
+    const m = newMatch2({ game: "cricket", mode: "single", players: k === "pz" ? [ME, "Opponent"] : k === "sit" ? [ME, btOf(sl)] : [ME], pemail: k === "pz" || k === "sit" ? [ME_EMAIL, ""] : [ME_EMAIL], pbot: k === "pz" ? [null, null] : k === "sit" ? [null, sl] : [null], legs: 1, rated: false, starter: 0 });
     if (k === "sit") {
       m.rated = false;
       m.pending = null;
@@ -1464,7 +1481,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (m.opened[p] && r <= 170 && checkout2(r)) call2(`You require ${numWords2(r)}`, true);
   }, callerVoice2 = function() {
     try {
-      const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+      const vs = speechSynthesis.getVoices().filter((v) => /^en[-_](US|GB)/i.test(v.lang) && !/novelty|whisper|bells|bubbles|zarvox|trinoids|cellos|bad news|good news|jester|organ|superstar|wobble|albert|fred|junior|ralph|kathy|bahh|boing|grandma|grandpa|rocko|shelley|sandy|flo|eddy|reed/i.test(v.name));
       if (!vs.length) return null;
       if (P.voice) {
         const v = vs.find((x) => x.name === P.voice);
@@ -1652,7 +1669,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     startLeg2(m);
     if (!QUIET && !m.bots.every((b) => b.every(Boolean)) && !P.autoAlt) m.legcard = { p, leg: m.legNo - 1 };
   }, botRating2 = function(m, l) {
-    return m.kind === "cricket" ? Math.round(600 + 375 * AVG[l] / 25) : 600 + 15 * AVG[l];
+    return m.kind === "cricket" ? Math.round(600 + 375 * avgOf(l) / 25) : 600 + 15 * avgOf(l);
   }, farm2 = function(m, i, o) {
     const me = m.emails[i][0], op = m.emails[o][0], since = Date.now() - 864e5;
     const n = (prof2(me).mlog || []).filter((x) => x.t > since && x.opp && x.opp.includes(op)).length;
@@ -1703,6 +1720,36 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     saveP2();
     const up = Object.entries(res).find(([i, r]) => r.placed || r.before != null && rkOf(r.after) !== rkOf(r.before) && r.after > r.before);
     if (up && !QUIET) S.rankup = { name: m.players[up[0]], rank: rkOf(up[1].after), rating: up[1].after, placed: !!up[1].placed, fmt: m.kind === "cricket" ? "Cricket" : "01" };
+  }, myBotLv2 = function(k) {
+    const cur = P.myBot && P.myBot[k];
+    if (cur != null) return cur;
+    const ml = (prof2(ME_EMAIL).mlog || []).filter((x) => x.t > Date.now() - 30 * 864e5 && (k === "c" ? x.k === "cricket" && x.cd : x.k === "x01" && x.darts));
+    if (ml.length >= 3) {
+      const a = k === "c" ? ml.reduce((q, x) => q + x.marks, 0) / ml.reduce((q, x) => q + x.cd, 0) * 3 * 25 : ml.reduce((q, x) => q + x.pts, 0) / ml.reduce((q, x) => q + x.darts, 0) * 3;
+      return lvOfAvg(a);
+    }
+    return startBot[LVL()] || 4;
+  }, myBotAdjust2 = function(m, p) {
+    var _a2;
+    if (QUIET || m.sample || m.drill || m.players.length !== 2 || team(m, 0) || team(m, 1) || !(m.kind === "x01" || m.kind === "cricket")) return;
+    const bi = m.bots[0][0] ? 0 : m.bots[1][0] ? 1 : -1;
+    if (bi < 0 || m.bots[1 - bi][0]) return;
+    const hi = 1 - bi;
+    if ((m.emails && m.emails[hi][0] || "") !== ME_EMAIL) return;
+    const k = m.kind === "cricket" ? "c" : "x", base = myBotLv2(k), played = m.bots[bi][0], won = p === hi, st = m.ms[hi][0];
+    let d = won ? played !== 11 && played > base + 0.2 ? 0.3 : 0.2 : played !== 11 && played > base + 0.2 ? -0.1 : -0.2;
+    const myA = k === "c" ? st.cd ? st.marks / st.cd * 3 * 25 : null : st.darts ? st.pts / st.darts * 3 : null, bA = avgOf(base === 11 ? 1 : base);
+    if (myA != null) {
+      if (myA > bA + 6) d += 0.1;
+      else if (myA < bA - 6) d -= 0.1;
+    }
+    let to = base === 11 ? won ? 1 : 11 : Math.round((base + d) * 10) / 10;
+    if (to !== 11) {
+      if (to < 1) to = 11;
+      to = Math.min(10, to);
+    }
+    ((_a2 = P.myBot) != null ? _a2 : P.myBot = {})[k] = to;
+    m.botAdj = { from: base, to, k };
   }, finish2 = function(m, p, note) {
     var _a2, _b2, _c2, _d2, _e2;
     if (m.kind !== "x01" && m.td.length) ((_a2 = m.tlog) != null ? _a2 : m.tlog = []).push({ p: m.turn, leg: m.legNo, l: m.td.map((x) => x.l).join(" ") });
@@ -1805,6 +1852,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     P.log = P.log.slice(0, 30);
     saveP2();
     rateMatch2(m);
+    myBotAdjust2(m, p);
     {
       const pm = prof2(ME_EMAIL);
       ((_b2 = P.rh) != null ? _b2 : P.rh = []).push({ t: Date.now(), r01: (_c2 = pm.r01) != null ? _c2 : null, rcr: (_d2 = pm.rcr) != null ? _d2 : null });
@@ -2099,7 +2147,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     const mine = (ti) => m.mk[p][ti], closed = (ti) => mine(ti) >= 3, dead = (ti) => ids.every((i) => m.mk[i][ti] >= 3);
     const oppOpen = (ti) => opp.some((i) => m.mk[i][ti] < 3), oppOwns = (ti) => opp.some((i) => m.mk[i][ti] >= 3);
     const val = (ti) => CR[ti];
-    const aim = (ti) => ({ ti, m: CR[ti] === 25 ? 2 : lv <= 3 ? 1 : 3 });
+    const aim = (ti) => ({ ti, m: CR[ti] === 25 ? 2 : avgOf(lv) < 35 ? 1 : 3 });
     const oppMax = opp.length ? Math.max(...opp.map((i) => m.cp[i])) : 0, lead = m.cp[p] - oppMax;
     const myScore = T.filter((ti) => closed(ti) && oppOpen(ti));
     const threat = T.filter((ti) => !closed(ti) && oppOwns(ti) && !dead(ti));
@@ -2138,13 +2186,12 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
         m.bt = { t: 0, o: m.opened[p] };
       }
       const b = m.bt, rem = m.rem[p] - b.t;
-      let aim = { n: 20, m: 3 };
-      if (!b.o) aim = { n: 20, m: 2 };
-      else if (rem <= 170) {
-        const r = checkout2(rem);
-        if (r) aim = r[0];
+      if (!m.td.length) {
+        const s0 = sigOf(lv);
+        m.bw = { x: gauss2() * s0 * 0.3, y: gauss2() * s0 * 0.3 };
       }
-      const h = throwAt2(aim.n, aim.m, lv);
+      const aim = b.o ? humanAim2(rem, avgOf(lv)) : { n: 20, m: 2 };
+      const h = throwAt2(aim.n, aim.m, lv, 0, { x: m.bw.x, y: m.bw.y, rr: aim.rr });
       m.td.push({ l: h.l, m: h.m });
       if (!b.o) {
         if (h.m === 2) {
@@ -2165,7 +2212,11 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
         x01Score2(m, t);
       }
     } else if (m.kind === "cricket") {
-      const pl = crPlan2(m, p, lv), h = throwAt2(CR[pl.ti], pl.m, lv, SIGC[lv]), hi = CR.indexOf(h.n), mult = hi >= 0 ? h.m : 0;
+      if (!m.td.length) {
+        const s0 = sigcOf(lv);
+        m.bw = { x: gauss2() * s0 * 0.3, y: gauss2() * s0 * 0.3 };
+      }
+      const pl = crPlan2(m, p, lv), h = throwAt2(CR[pl.ti], pl.m, lv, sigcOf(lv), m.bw), hi = CR.indexOf(h.n), mult = hi >= 0 ? h.m : 0;
       const r = applyDart2(m, hi >= 0 ? (mm) => crHit2(mm, hi, mult) : null, hi >= 0 ? crLabel(hi, mult) : "Miss", mult);
       if (r !== "end" && !m.over && m.td.length >= 3) nextTurn2(m);
     } else if (m.kind === "killer") {
@@ -2583,7 +2634,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
   }, botPanel2 = function(m) {
     const l = lvlOf(m, m.turn, m.mi[m.turn]);
     const big = m.kind === "x01" ? m.bt ? m.bt.t : 0 : m.kind === "bobs" ? bobTarget(m) === 25 ? "DB" : "D" + bobTarget(m) : "";
-    return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText2(m)} is throwing<br>${BT[l]} \xB7 L${LV(l)} \xB7 ${m.kind === "cricket" ? MPRL(l) + " MPR" : AVG[l] + " avg"}</span><b>${big}</b></div>${slots2(m)}${speedSeg2()}<div class="row"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo my last turn</button></div></div>`;
+    return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText2(m)} is throwing<br>${btOf(l)} \xB7 L${LV(l)} \xB7 ${m.kind === "cricket" ? MPRL(l) + " MPR" : Math.round(avgOf(l)) + " avg"}</span><b>${big}</b></div>${slots2(m)}${speedSeg2()}<div class="row"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo my last turn</button></div></div>`;
   }, editPanel2 = function(m) {
     const list = legActs2(m).filter((a) => a.t === "s");
     if (S.edit.i != null) {
@@ -2677,7 +2728,8 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (m.fmt === "sets") sub.push(`Sets ${m.setsWon.join("\u2013")} \xB7 legs ${m.won.join("\u2013")}`);
     else if (m.need > 1) sub.push(`Legs ${m.won.join("\u2013")}`);
     if (w != null && m.note && !solo) sub.push(esc(m.note));
-    if (humanLost) sub.push(`${BT[lvlOf(m, w, 0)]} \xB7 L${LV(lvlOf(m, w, 0))}. Rematch or try a lower level.`);
+    if (m.botAdj && m.botAdj.from !== m.botAdj.to) sub.push(`Your ${m.botAdj.k === "c" ? "Cricket" : "01"} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} \u2192 ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
+    if (humanLost) sub.push(`${btOf(lvlOf(m, w, 0))} \xB7 L${LV(lvlOf(m, w, 0))}. Rematch or try a lower level.`);
     if (solo && m.kind === "cricket") sub.push(`All 7 closed in ${m.st[0].cd} darts`);
     const key = (i) => {
       const s = m.st[i];
@@ -2936,7 +2988,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }, slotRow2 = function(key, label, name, lvl, removable, num, email) {
     const id = key.replace(/:/g, "_");
     let field;
-    if (lvl) field = `<div class="botsel"><button class="x" data-a="blv" data-v="${key}:-1" aria-label="Lower bot level" ${lvl === 11 ? "disabled" : ""}>\u2212</button><span>${BT[lvl]} \xB7 L${LV(lvl)}<small>${AVG[lvl]} avg \xB7 ${MPRL(lvl)} MPR</small></span><button class="x" data-a="blv" data-v="${key}:1" aria-label="Raise bot level" ${lvl >= 10 ? "disabled" : ""}>+</button></div>`;
+    if (lvl) field = `<div class="botsel"><button class="x" data-a="blv" data-v="${key}:-1" aria-label="Lower bot level" ${lvl === 11 ? "disabled" : ""}>\u2212</button><span>${btOf(lvl)} \xB7 L${LV(lvl)}<small>${Math.round(avgOf(lvl))} avg \xB7 ${MPRL(lvl)} MPR</small></span><button class="x" data-a="blv" data-v="${key}:1" aria-label="Raise bot level" ${lvl >= 10 ? "disabled" : ""}>+</button></div>`;
     else {
       const e = (email || "").trim().toLowerCase(), ac = P.accounts[e], pr = P.profiles[e];
       const rk = pr && pr.r01 != null ? `01 ${rkOf(pr.r01)} \xB7 ${pr.r01}` : pr && pr.r01pl ? `Placement ${pr.r01pl.g} of 5` : "Not rated yet";
@@ -2948,7 +3000,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const r = s.players.map((n, i) => {
       var _a2, _b2;
       const l = (s.pbot || [])[i];
-      return l ? k === "cricket" ? Math.round(600 + 375 * AVG[l] / 25) : 600 + 15 * AVG[l] : (_b2 = (_a2 = P.profiles[((s.pemail || [])[i] || "").toLowerCase()]) == null ? void 0 : _a2[key]) != null ? _b2 : 1e3;
+      return l ? k === "cricket" ? Math.round(600 + 375 * avgOf(l) / 25) : 600 + 15 * avgOf(l) : (_b2 = (_a2 = P.profiles[((s.pemail || [])[i] || "").toLowerCase()]) == null ? void 0 : _a2[key]) != null ? _b2 : 1e3;
     });
     const d = Math.abs(r[0] - r[1]), spot = k === "cricket" ? Math.round(d / 10 / 5) * 5 : Math.min(300, Math.round(d / 3 / 5) * 5), out2 = [0, 0];
     if (d) out2[r[0] < r[1] ? 0 : 1] = spot;
@@ -3044,10 +3096,14 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel2())}</span><em>Set up</em></button>
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min \xB7 3 drills</span><em>Start</em></button>
     ${(() => {
-      const q = prof2(ME_EMAIL).r01 == null ? startBot[LVL()] || 4 : lv;
-      return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew() && !prof2(ME_EMAIL).games ? "Try your first game" : "Play a bot"}</span><b>${BT[q]} \xB7 L${LV(q)}</b><span>About ${AVG[q]} avg \xB7 ${isNew() ? "301" : "501"}</span><em>Play</em></button>`;
+      const q = myBotLv2("x");
+      return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew() && !prof2(ME_EMAIL).games ? "Try your first game" : "Play a bot"}</span><b>${btOf(q)} \xB7 L${LV(q)}</b><span>Matched to you \xB7 about ${Math.round(avgOf(q))} avg</span><em>Play</em></button>`;
     })()}
   </section>
+  ${P.me && !P.me.guest && !isNew() ? (() => {
+      const u = lvStep2(myBotLv2("x"), 1);
+      return `<button class="rowlink chal" data-a="quickbot" data-v="up"><span>Up for a challenge? ${btOf(u)} \xB7 L${LV(u)}, about ${Math.round(avgOf(u))} avg</span><em>Play</em></button>`;
+    })() : ""}
   ${((_a2 = S.chal) != null ? _a2 : []).filter((c) => c.dir === "in").map((c) => `<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join("")}
   ${P.me && P.me.guest ? `<section class="card guestc"><h2>You're playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>` : ""}${lvlUpCard2()}${welcomeCard2()}${((_b2 = P.me) == null ? void 0 : _b2.level) === "new" ? pathCard2() : ""}${P.newTips && !welcomeOn() ? `<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>` : ""}
   <section class="hero">
@@ -3303,11 +3359,11 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <p class="lbl">Caller voice</p>${(() => {
       let vs = [];
       try {
-        vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+        vs = speechSynthesis.getVoices().filter((v) => /^en[-_](US|GB)/i.test(v.lang));
       } catch (e) {
       }
       const cur = callerVoice2();
-      return vs.length ? `<div class="vrow"><select class="fbt" aria-label="Caller voice" onchange="setVoice(this.value)">${vs.map((v) => `<option value="${esc(v.name)}" ${cur && cur.name === v.name ? "selected" : ""}>${esc(v.name.replace(/^(Microsoft|Google) /, ""))} (${esc(v.lang)})</option>`).join("")}</select><button class="btn alt" data-a="vtest">Test</button></div><p class="note">Picks the most natural voice on this device. Phones and computers each have their own voices.</p>` : '<p class="note">This device has no built-in voices.</p>';
+      return vs.length ? `<div class="vrow"><select class="fbt" aria-label="Caller voice" onchange="setVoice(this.value)">${vs.map((v) => `<option value="${esc(v.name)}" ${cur && cur.name === v.name ? "selected" : ""}>${esc(v.name.replace(/^(Microsoft|Google) /, "").replace(/ \(.*\)$/, ""))} \xB7 ${/GB/i.test(v.lang) ? "UK" : "US"}</option>`).join("")}</select><button class="btn alt" data-a="vtest">Test</button></div><p class="note">Picks the most natural voice on this device. Phones and computers each have their own voices.</p>` : '<p class="note">This device has no built-in voices.</p>';
     })()}
     <p class="lbl">Caller</p>${seg2("sound", mode(), [["off", "Silent"], ["big", "Big moments"], ["bar", "Bar mode"], ["all", "Every score"]], "segf")}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol == null ? 1 : P.vol) * 100)}" onchange="setVol(this.value)"></label><p class="note">Bar mode is slower and only calls 180s, ton+ checkouts and what's required.</p><p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
     <p class="note">Bot speed and the caller work now.</p></section>
@@ -3670,7 +3726,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     S.view = "game";
     render2();
   }, botName2 = function(s, l) {
-    const b = BT[l || 5], used = new Set(allNames2(s));
+    const b = btOf(l || 5), used = new Set(allNames2(s));
     if (!used.has(b)) return b;
     let k = 2;
     while (used.has(b + " " + k)) k++;
@@ -4142,7 +4198,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       flushUsage();
     }, 800);
   };
-  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, numWords = numWords2, call = call2, cel = cel2, requireCall = requireCall2, callerVoice = callerVoice2, sayNow = sayNow2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, pushCard = pushCard2, pushSettings = pushSettings2, setRemind = setRemind2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, tourGo = tourGo2, tourEnd = tourEnd2, tourDraw = tourDraw2, myBadges = myBadges2, cardData = cardData2, playerCard = playerCard2, rr = rr2, drawStory = drawStory2, pcExtras = pcExtras2, pcOverlays = pcOverlays2, badgeSheet = badgeSheet2, setVoice = setVoice2, boot = boot2;
+  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, humanAim = humanAim2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, numWords = numWords2, call = call2, cel = cel2, requireCall = requireCall2, callerVoice = callerVoice2, sayNow = sayNow2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, myBotLv = myBotLv2, myBotAdjust = myBotAdjust2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, pushCard = pushCard2, pushSettings = pushSettings2, setRemind = setRemind2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, tourGo = tourGo2, tourEnd = tourEnd2, tourDraw = tourDraw2, myBadges = myBadges2, cardData = cardData2, playerCard = playerCard2, rr = rr2, drawStory = drawStory2, pcExtras = pcExtras2, pcOverlays = pcOverlays2, badgeSheet = badgeSheet2, setVoice = setVoice2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -4155,18 +4211,38 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const MATCH_GAMES = ["501", "301", "cricket", "killer"];
   const CR = [20, 19, 18, 17, 16, 15, 25];
   const SYM = ["", "/", "\u2715", "\u2297"];
-  const SIG = [0, 37, 26.7, 20.8, 17, 14, 12, 10.5, 8.8, 7.6, 6.5, 55];
-  const AVG = [0, 20, 29, 38, 47, 56, 64, 73, 82, 91, 100];
-  const SIGC = [0, 45.7, 33.3, 26.8, 21.3, 18.2, 16.1, 14.3, 12.8, 11.4, 10.1, 64];
-  AVG[11] = 12;
-  const LV = (l) => l === 11 ? 0 : l;
-  const startBot = { new: 11, beginner: 1, intermediate: 4, expert: 7 };
+  const CAL01 = [[12, 56.34], [16, 43.78], [20, 37], [24, 31.63], [28, 27.09], [32, 23.35], [36, 20.93], [40, 18.98], [44, 16.81], [48, 15.41], [52, 13.95], [56, 12.83], [60, 11.89], [64, 10.98], [68, 10.17], [72, 9.32], [76, 8.68], [80, 8], [84, 7.51], [88, 6.82], [92, 6.41], [96, 5.82], [100, 5.4]];
+  const CALCR = [[12, 55.17], [16, 47.02], [20, 39.73], [24, 35.94], [28, 32.02], [32, 28.75], [36, 25.04], [40, 23.11], [44, 20.82], [48, 19.37], [52, 17.84], [56, 16.69], [60, 15.8], [64, 14.67], [68, 13.74], [72, 12.94], [76, 12.28], [80, 11.57], [84, 11.05], [88, 10.45], [92, 10.03], [96, 9.47], [100, 9.09]];
+  const LVA = [0, 18, 24, 30, 36, 42, 48, 55, 63, 73, 85];
+  const lin = (t, x) => {
+    if (x <= t[0][0]) return t[0][1];
+    for (let i = 1; i < t.length; i++) if (x <= t[i][0]) {
+      const [a, b] = t[i - 1], [c, d] = t[i];
+      return b + (d - b) * (x - a) / (c - a);
+    }
+    return t[t.length - 1][1];
+  };
+  const avgOf = (l) => {
+    if (l === 11 || l == null) return 12;
+    l = Math.max(1, Math.min(10, +l));
+    const i = Math.floor(l), f = l - i;
+    return Math.round((i >= 10 ? LVA[10] : LVA[i] + (LVA[i + 1] - LVA[i]) * f) * 10) / 10;
+  };
+  const lvOfAvg = (a) => {
+    if (a < 15) return 11;
+    if (a <= LVA[1]) return 1;
+    for (let i = 1; i < 10; i++) if (a <= LVA[i + 1]) return Math.round((i + (a - LVA[i]) / (LVA[i + 1] - LVA[i])) * 10) / 10;
+    return 10;
+  };
+  const sigOf = (l) => lin(CAL01, avgOf(l)), sigcOf = (l) => lin(CALCR, avgOf(l));
+  const LV = (l) => l === 11 ? 0 : Math.round(l * 10) / 10;
+  const startBot = { new: 11, beginner: 2, intermediate: 4, expert: 7 };
   const LVL = () => {
     var _a2;
     return ((_a2 = P.me) == null ? void 0 : _a2.level) || "intermediate";
   };
   const isNew = () => LVL() === "new", isBeg = () => LVL() === "beginner";
-  const MPRL = (l) => (AVG[l] / 25).toFixed(2);
+  const MPRL = (l) => (avgOf(l) / 25).toFixed(2);
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -4320,6 +4396,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const on = (m, i) => i === m.turn && !m.over && !m.pending;
   const BT = ["", "Intern", "Associate", "Analyst", "Coordinator", "Manager", "Senior Manager", "Director", "VP", "CFO", "CEO"];
   BT[11] = "Trainee";
+  const btOf = (l) => l === 11 ? "Trainee" : BT[Math.max(1, Math.min(10, Math.round(+l || 5)))];
   const lvTag = (l) => l ? `<span class="lv">L${LV(l)}</span>` : "";
   const QK_L = [26, 40, 41, 43], QK_R = [45, 60, 81, 85];
   const canPin = () => ["intermediate", "expert"].includes(LVL());
@@ -4406,14 +4483,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const RANKS = [[0, "Guest"], [1e3, "Member"], [1200, "Regular"], [1500, "Captain"], [1800, "Chairman"]];
   const rankOf = (r) => RANKS.filter((x) => r >= x[0]).pop()[1];
   const nextRank = (r) => RANKS.find((x) => x[0] > r);
-  const lvlFor = (r) => {
-    const a = (r - 600) / 15;
-    let b = 1;
-    AVG.forEach((v, i) => {
-      if (i && Math.abs(v - a) < Math.abs(AVG[b] - a)) b = i;
-    });
-    return b;
-  };
+  const lvlFor = (r) => lvOfAvg((r - 600) / 15);
   const FOCUS = { doubles: "Doubles", scoring: "Scoring", cricket: "Cricket", finishing: "Checkouts" };
   const COACH = { doubles: "Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.", scoring: "Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.", cricket: "Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.", finishing: "You're leaving finishes on the table. Tonight we pick them up." };
   const DR = { loose: ["Loosen up", "Throw at anything, 3\u20135 min", 3], dbl: ["Doubles practice", "Pick a double or cycle the common ones", 10], sit: ["Situational Cricket", "Win from mid-game vs a bot", 8], gate: ["Three-mark game", "3 marks a turn, 20 to Bull", 5], treble: ["Treble scoring", "33 darts at T20", 6], cc: ["Checkout Challenge", "Solo, first to 5", 6], ladder: ["121 ladder", "10 numbers", 8], pz: ["Cricket puzzles", "Take the lead", 5], nine: ["Game of Nine", "3 in a row, 20 to 15", 7], atd: ["Around the doubles", "D1 to Bull", 7], bobs: ["Bob's 27", "D1 to Bull", 10] };
@@ -4610,14 +4680,16 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       render2();
     },
     tbot(key) {
+      var _a2;
       const s = S.setup, g = slotGet2(s, key);
       if (g.bots[g.i]) {
         g.bots[g.i] = null;
         g.arr[g.i] = g.ti != null ? "Player " + (g.ti * 2 + g.i + 1) : "Player " + (g.i + 1);
         g.em[g.i] = "";
       } else {
-        g.arr[g.i] = botName2(s);
-        g.bots[g.i] = 5;
+        const lv = myBotLv2(((_a2 = GAMES[s.series ? "501" : s.game]) == null ? void 0 : _a2.kind) === "cricket" ? "c" : "x");
+        g.bots[g.i] = lv;
+        g.arr[g.i] = botName2(s, lv);
         g.em[g.i] = "";
       }
       render2();
@@ -5313,7 +5385,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     pathgo(v) {
       if (v === "bot301") {
         const bl = isNew() ? 11 : 1;
-        begin2(newMatch2({ game: "301", mode: "single", rated: !isNew(), players: [ME, BT[bl]], pemail: [ME_EMAIL, ""], pbot: [null, bl], legs: 1, din: false, starter: 0 }));
+        begin2(newMatch2({ game: "301", mode: "single", rated: !isNew(), players: [ME, btOf(bl)], pemail: [ME_EMAIL, ""], pbot: [null, bl], legs: 1, din: false, starter: 0 }));
         return;
       }
       if (v === "dbl") {
@@ -6016,9 +6088,11 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     drill(v) {
       begin2(newMatch2({ game: v, mode: "single", players: [ME], pemail: [ME_EMAIL], pbot: [null], legs: 1, din: false }));
     },
-    quickbot() {
-      const lv = prof2(ME_EMAIL).r01 == null ? startBot[LVL()] || 4 : lvlFor(ME_S2().rating);
-      begin2(newMatch2({ game: isNew() ? "301" : "501", rated: !isNew(), mode: "single", players: [ME, "Bot 1"], pemail: [ME_EMAIL, ""], pbot: [null, lv], legs: 1, din: false }));
+    quickbot(v) {
+      let lv = myBotLv2("x");
+      if (v === "up") lv = lvStep2(lv, 1);
+      count2("feature:bot-" + (v === "up" ? "challenge" : "mine"));
+      begin2(newMatch2({ game: isNew() ? "301" : "501", rated: !isNew(), mode: "single", players: [ME, btOf(lv)], pemail: [ME_EMAIL, ""], pbot: [null, lv], legs: 1, din: false }));
     },
     pstep(v) {
       if (+v === 2) {
