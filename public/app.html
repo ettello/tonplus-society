@@ -4463,7 +4463,24 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     app.style.width = W / s + "px";
     unGrid();
     gridToFlex(app);
-    const L = app.offsetHeight;
+    let L = app.offsetHeight;
+    const pad2 = app.querySelector(".dck,.crrows,.ccbtn"), gap = avail - L * s;
+    if (pad2 && gap > 12) {
+      const kids = Array.prototype.filter.call(pad2.children, (k) => k.tagName !== "I" && getComputedStyle(k).display !== "none");
+      const tops = [];
+      kids.forEach((k) => {
+        if (tops.indexOf(k.offsetTop) < 0) tops.push(k.offsetTop);
+      });
+      const per = Math.floor((gap / s - 4) / Math.max(1, tops.length));
+      if (per > 0) {
+        const hs = kids.map((k) => k.offsetHeight);
+        kids.forEach((k, i) => {
+          keep(k);
+          k.style.minHeight = hs[i] + per + "px";
+        });
+        L = app.offsetHeight;
+      }
+    }
     app.style.transformOrigin = "0 0";
     app.style.transform = "scale(" + s + ")";
     app.style.marginBottom = L * s - L + "px";
