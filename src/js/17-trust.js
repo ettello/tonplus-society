@@ -31,3 +31,8 @@ Object.assign(H,{
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}}
 });
 document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value});
+
+// feedback screenshots: shrink to 1000px JPEG so they upload quickly, up to 3
+function shrinkImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.matches('[data-fbimg]')||!S.fb)return;const f=S.fb;f.imgs=f.imgs||[];f.imgBusy=1;fbKeep&&fbKeep();render();
+  for(const file of Array.prototype.slice.call(t.files||[],0,3-f.imgs.length)){const u=await shrinkImg(file);if(u)f.imgs.push(u)}f.imgBusy=0;render()});
