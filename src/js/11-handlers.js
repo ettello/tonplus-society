@@ -1,3 +1,5 @@
+// a typed number: null if empty, false if out of range
+const numIn=(v,lo,hi)=>{v=String(v||'').trim().replace(',','.');if(!v)return null;const n=Math.round(parseFloat(v)*100)/100;return isFinite(n)&&n>=lo&&n<=hi?n:false};
 const H={
   view(v){S.psheet=null;S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   sheet(){S.sheet=true;render()},
@@ -209,8 +211,12 @@ const H={
       ME=r.name;ME_EMAIL=e;P.evCur=0;applyBlob(e,r.data);if(!P.me.level)P.me.level='intermediate';if(r.crest)S.crest=r.crest;P.synced=1;saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(err){}setTimeout(syncNow,300)},
     err=>{o.busy=false;o.pin='';o.err=isOff(err)?'No connection. Signing in needs the internet.':err.message;render()})},
   obl(v){P.me.level=v;P.pdMode=v==='new';S.ob.gavg={new:40,beginner:50,intermediate:60,expert:80}[v];S.coHint=v!=='expert';P.coHint=S.coHint;if(v==='new')P.newTips=true;saveP();S.ob.step=5;render();try{scrollTo(0,0)}catch(e){}},
-  obavg(v){S.ob.gavg=+v;render()},obself(v){S.ob.self=v==='?'?'?':+v;render()},obrank(v){S.ob.grank=v;render()},
-  obdone(){P.me.goal={avg:S.ob.gavg};if(S.ob.self&&S.ob.self!=='?')P.me.selfAvg=S.ob.self;saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
+  obavg(v){S.ob.gavg=+v;S.ob.gavgc='';render()},obself(v){S.ob.self=v==='?'?'?':+v;S.ob.selfc='';render()},
+  obmavg(v){S.ob.gmpr=+v;S.ob.gmprc='';render()},obmself(v){S.ob.mself=v==='?'?'?':+v;S.ob.mselfc='';render()},
+  ob01(){const o=S.ob;o.err='';const a=numIn(o.selfc,10,120),t=numIn(o.gavgc,10,120);if(a===false){o.err='Type an average between 10 and 120.';render();return}if(t===false){o.err='Type a target between 10 and 120.';render();return}
+    if(a!=null)o.self=a;if(t!=null)o.gavg=t;o.step=6;render();try{scrollTo(0,0)}catch(e){}},obrank(v){S.ob.grank=v;render()},
+  obdone(){const o=S.ob;o.err='';const m=numIn(o.mselfc,0.2,6),g=numIn(o.gmprc,0.2,6);if(m===false||g===false){o.err='Type an MPR between 0.2 and 6.';render();return}if(m!=null)o.mself=m;if(g!=null)o.gmpr=g;
+    P.me.goal={avg:o.gavg,mpr:o.gmpr??2.5};if(o.self&&o.self!=='?')P.me.selfAvg=o.self;if(o.mself&&o.mself!=='?')P.me.selfMpr=o.mself;saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
   restart(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   chalnew(){S.chalSent=true;render()},
   chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},

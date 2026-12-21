@@ -347,7 +347,7 @@ function vProfile(){
 /* ---------- Settings: grouped, each group opens its own page ---------- */
 const SGROUPS=[['scoring','Scoring','Entry style, quick scores, checkout routes'],['matches','Matches & bots','Who starts, bot speed, Cricket'],['caller','Caller & sound','When it calls, voice, volume'],['notif','Notifications','Match alerts, reminders, recap'],['display','Display & help','Text size, tour, darts terms'],['account','Account & privacy','Backup, shared device, sign out, delete'],['testing','Testing','Start over on this device']];
 function sPage(k){
-  if(k==='scoring')return `<p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Intermediate'],['expert','Expert']],'segf')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}
+  if(k==='scoring')return `${P.me&&!P.me.guest?myNums():''}<p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Intermediate'],['expert','Expert']],'segf four')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}
     <p class="lbl">01 quick scores</p>${seg('qk',S.qk||'mine',[['std','Standard'],['mine','My most common']],'segf')}<p class="note">Standard: 26 40 41 43 · 45 60 81 85. My most common swaps in the scores you hit most once you've played about 5 games of 01.</p>
     <p class="lbl">Checkout routes</p>${seg('routes',simpleRoutes()?'simple':'pro',[['simple','Simple'],['pro','Pro']],'segf')}<p class="note">Simple shows easy single-then-double routes. Pro shows the best routes for strong players.</p>`;
   if(k==='matches')return `<p class="lbl">Who starts each new leg</p>${seg('autoalt',P.autoAlt?'on':'off',[['off','Ask every leg'],['on','Always alternate']],'segf')}<p class="lbl">Against bots</p>${seg('botaltset',P.botAlt?'on':'off',[['off','Coin toss'],['on','Take turns, I start']],'segf')}
@@ -402,8 +402,9 @@ function sessSheet(){const s=S.sess,k=s.keys[s.i],nx=s.keys[s.i+1];
 
 /* ---------- First run: 3 intro screens, sign up, goal ---------- */
 const COUNTRIES=[['US','United States'],['CA','Canada'],['GB','United Kingdom'],['IE','Ireland'],['AU','Australia'],['NZ','New Zealand'],['NL','Netherlands'],['DE','Germany'],['BE','Belgium'],['ZA','South Africa'],['PH','Philippines'],['MX','Mexico'],['XX','Other']];
+const obNum=(k,l,ph)=>`<label class="obnum"><span>${l}</span><input data-ob="${k}" inputmode="decimal" value="${esc(S.ob[k]||'')}" placeholder="${ph}" aria-label="${l}"></label>`;
 function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,grank:'Regular'};const st=o.step;
-  const dots=`<div class="obdots">${[0,1,2,3,4,5].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
+  const dots=`<div class="obdots">${[0,1,2,3,4,5,6].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
   const intro=[['Welcome to Ton+ Society','A private club for steel-tip darts players. Score your matches, train with drills, and climb the ranks.'],
    ['Ranks','Everyone starts at 1000. Your first 5 rated games place you. Guest, Member, Regular, Captain, Chairman: separate ranks for 01 and Cricket.'],
    ['Train and battle','Daily drills keep your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats.']];
@@ -433,9 +434,18 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
     <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Create my membership'}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p><p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
   if(st===4)return `<div class="ob">${dots}<h1 class="h">How well do you know darts?</h1><p class="sub">We'll set the app up to suit you. You can change any of it later in settings.</p>
     ${[['new','New to darts','Never really played. Tap each dart, tips as you go, an easy first bot.'],['beginner','Beginner','Played a bit and know the rules. Simple checkout routes, friendly bots.'],['intermediate','I play regularly','Standard setup: checkout routes on, bots around your level.'],['expert','Experienced','Clean screens, no checkout routes, tougher bots from the start.']].map(([k,t,d])=>`<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
-  return `<div class="ob">${dots}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
-    <p class="lbl">About what do you average now?</p>${seg('obself',o.self??'?',[['?','Not sure'],[25,'~25'],[35,'~35'],[45,'~45'],[55,'~55'],[70,'70+']],'segf')}<p class="note">Your first bot starts here, then adjusts as you play.</p>
-    <p class="lbl">Target 01 average</p>${seg('obavg',o.gavg,[[40,'40'],[50,'50'],[60,'60'],[70,'70'],[80,'80+']],'segf')}
+  if(st===5)return `<div class="ob">${dots}<h1 class="h">Your 01 game</h1><p class="sub">Pick the closest, or type your own. Change it any time in Settings.</p>
+    <p class="lbl">About what do you average now?</p>${seg('obself',o.selfc?'':(o.self??'?'),[['?','Not sure'],[25,'~25'],[35,'~35'],[45,'~45'],[55,'~55'],[70,'70+']],'segf')}
+    ${obNum('selfc','Or type your average','e.g. 47.5')}<p class="note">Your first 01 bot starts here, then adjusts as you play.</p>
+    <p class="lbl">Target 01 average</p>${seg('obavg',o.gavgc?'':o.gavg,[[40,'40'],[50,'50'],[60,'60'],[70,'70'],[80,'80+']],'segf')}
+    ${obNum('gavgc','Or type your target','e.g. 65')}
+    ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}<button class="btn" data-a="ob01">Next: Cricket</button></div>`;
+  return `<div class="ob">${dots}<h1 class="h">Your Cricket game</h1><p class="sub">MPR is marks per round: how many marks you average each turn of 3 darts.</p>
+    <p class="lbl">About what's your MPR now?</p>${seg('obmself',o.mselfc?'':(o.mself??'?'),[['?','Not sure'],[1,'~1.0'],[1.5,'~1.5'],[2,'~2.0'],[2.5,'~2.5'],[3,'3.0+']],'segf')}
+    ${obNum('mselfc','Or type your MPR','e.g. 1.8')}<p class="note">Your first Cricket bot starts here.</p>
+    <p class="lbl">Target MPR</p>${seg('obmavg',o.gmprc?'':(o.gmpr??2.5),[[1.5,'1.5'],[2,'2.0'],[2.5,'2.5'],[3,'3.0'],[3.5,'3.5+']],'segf')}
+    ${obNum('gmprc','Or type your target','e.g. 2.2')}
+    ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
     <button class="tourpick${o.tour===false?'':' on'}" data-a="obtour" role="switch" aria-checked="${o.tour!==false}"><span class="tpbox"></span><span><b>Show me around</b><small>A one-minute guided tour of the app</small></span></button>
     <button class="btn" data-a="obdone">Enter the clubhouse</button></div>`}
 // Old Safari (iOS 12/13): buttons can't be flex/grid containers and `gap` is

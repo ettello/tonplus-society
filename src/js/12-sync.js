@@ -14,7 +14,7 @@ async function rpc(fn,args){const c=await sbCfg();if(!c)throw Error('offline');
 const isOff=e=>e&&e.message==='offline';
 const cloudOK=()=>!!(P.me&&P.synced&&!/@(example\.com|tonplus\.local)$/.test(ME_EMAIL));
 function myBlob(){const pr=prof(ME_EMAIL),s=pstat(ME_EMAIL),dev={};SYNCK.forEach(k=>{if(P[k]!==undefined)dev[k]=P[k]});
-  return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt},dev,
+  return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt,selfAvg:P.me.selfAvg,selfMpr:P.me.selfMpr},dev,
     pub:{avg:s.avg==null?null:+s.avg.toFixed(2),mpr:s.mpr==null?null:+s.mpr.toFixed(2),games:pr.games||0,wins:pr.wins||0,bestAvg:pr.bestAvg||0,hiOut:pr.hiOut||0,t180:pr.t180||0}}}
 function applyBlob(e,d){if(!d||!d.prof)return;P.profiles[e]=d.prof;P.evCur=d.evCur||0;if(d.dev)SYNCK.forEach(k=>{if(k in d.dev)P[k]=d.dev[k]});if(d.me&&P.me)Object.assign(P.me,d.me)}
 // Anonymous usage counts + crash reports (no names, emails or stats)

@@ -98,10 +98,10 @@ function rateMatch(m,loser){
   if(up&&!QUIET)S.rankup={name:m.players[up[0]],rank:rkOf(up[1].after),rating:up[1].after,placed:!!up[1].placed,fmt:m.kind==='cricket'?'Cricket':'01'};
 }
 /* ---------- Your bot: follows your level, nudged after every 1v1 bot match ---------- */
-function myBotKnown(k){if(P.myBot&&P.myBot[k]!=null)return true;if(P.me&&P.me.selfAvg)return true;return (prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket':x.k==='x01')).length>=3}
+function myBotKnown(k){if(P.myBot&&P.myBot[k]!=null)return true;if(P.me&&(k==='c'?P.me.selfMpr||P.me.selfAvg:P.me.selfAvg))return true;return (prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket':x.k==='x01')).length>=3}
 function myBotLv(k){const cur=P.myBot&&P.myBot[k];if(cur!=null)return cur;const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket'&&x.cd:x.k==='x01'&&x.darts));
   if(ml.length>=3){const a=k==='c'?ml.reduce((q,x)=>q+x.marks,0)/ml.reduce((q,x)=>q+x.cd,0)*3*25:ml.reduce((q,x)=>q+x.pts,0)/ml.reduce((q,x)=>q+x.darts,0)*3;return lvOfAvg(a)}
-  if(P.me&&P.me.selfAvg)return lvOfAvg(P.me.selfAvg);return startBot[LVL()]||4}
+  if(k==='c'&&P.me&&P.me.selfMpr)return lvOfAvg(P.me.selfMpr*25);if(P.me&&P.me.selfAvg)return lvOfAvg(P.me.selfAvg);return startBot[LVL()]||4}
 function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||team(m,0)||team(m,1)||!(m.kind==='x01'||m.kind==='cricket'))return;
   const bi=m.bots[0][0]?0:m.bots[1][0]?1:-1;if(bi<0||m.bots[1-bi][0])return;const hi=1-bi;if(((m.emails&&m.emails[hi][0])||'')!==ME_EMAIL)return;
   const k=m.kind==='cricket'?'c':'x',base=myBotLv(k),played=m.bots[bi][0],won=p===hi,st=m.ms[hi][0];

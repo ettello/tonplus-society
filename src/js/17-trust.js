@@ -36,3 +36,14 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t
 function shrinkImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
 document.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.matches('[data-fbimg]')||!S.fb)return;const f=S.fb;f.imgs=f.imgs||[];f.imgBusy=1;fbKeep&&fbKeep();render();
   for(const file of Array.prototype.slice.call(t.files||[],0,3-f.imgs.length)){const u=await shrinkImg(file);if(u)f.imgs.push(u)}f.imgBusy=0;render()});
+
+// your averages and targets (set at sign-up), editable in Settings → Scoring
+function myNums(){const me=P.me,g=me.goal||{},f=(k,l,v,ph)=>`<label class="obnum"><span>${l}</span><input data-mev="${k}" inputmode="decimal" value="${v??''}" placeholder="${ph}" aria-label="${l}"></label>`;
+  return `<p class="lbl">Your numbers</p>${f('selfAvg','Your 01 average',me.selfAvg,'e.g. 47.5')}${f('avg','Target 01 average',g.avg,'e.g. 60')}${f('selfMpr','Your Cricket MPR',me.selfMpr,'e.g. 1.8')}${f('mpr','Target MPR',g.mpr,'e.g. 2.5')}
+  <p class="note">Changing your own average or MPR restarts that bot at the new level.</p>${S.mnErr?`<p class="err" role="alert">${esc(S.mnErr)}</p>`:''}${S.mnOk?`<p class="cnote" role="status">Saved.</p>`:''}<button class="btn alt" data-a="mnsave">Save numbers</button>`}
+Object.assign(H,{mnsave(){const v=S.mnv||{},me=P.me,g=me.goal=me.goal||{};S.mnErr='';S.mnOk=0;
+  const chk=[['selfAvg',10,120,'01 average'],['avg',10,120,'01 target'],['selfMpr',0.2,6,'MPR'],['mpr',0.2,6,'MPR target']];
+  for(const [k,lo,hi,l] of chk){if(!(k in v))continue;const n=numIn(v[k],lo,hi);if(n===false){S.mnErr=`Your ${l} should be between ${lo} and ${hi}.`;render();return}
+    if(k==='selfAvg'||k==='selfMpr'){if(n!==me[k]){me[k]=n??undefined;(P.myBot??={})[k==='selfAvg'?'x':'c']=null}}else g[k]=n??undefined}
+  S.mnv={};S.mnOk=1;saveP();syncSoon&&syncSoon(2000);render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-mev]')){(S.mnv??={})[t.dataset.mev]=t.value;S.mnOk=0}});

@@ -9,9 +9,9 @@ c('obnext');c('obnext');ok(t().includes('Train and battle'),'Intro 3');c('obnext
 set('email','rosa@example.com');set('name','Anthony');set('pin','4321');c('obsign');ok(t().includes('already a member'),'Existing email rejected');
 set('email','anthony@test.com');set('name','rosa');c('obsign');ok(t().includes('is taken'),'Taken name gets a suggestion: '+(t().match(/"rosa" is taken[^.]*\./)||[''])[0]);
 set('name','Anthony');set('pin','12');c('obsign');ok(t().includes('4 digits'),'Short PIN rejected');
-set('pin','4321');set('country','IE');set('mkt',true);c('obsign');setTimeout(()=>{ok(t().includes('How well do you know darts'),'Experience step');c('obl','new');ok(t().includes('Set a target'),'Target step');
-c('obavg',70);c('obdone');ok(T.S.view==='home'&&t().includes('Anthony'),'Home greets the new member');
-ok(T.P.me.email==='anthony@test.com'&&T.P.me.mkt===true&&T.P.me.country==='IE'&&T.P.me.goal.avg===70,'Saved email, country, opt-in, goal');
+set('pin','4321');set('country','IE');set('mkt',true);c('obsign');setTimeout(()=>{ok(t().includes('How well do you know darts'),'Experience step');c('obl','new');ok(t().includes('Your 01 game'),'01 step');
+c('obavg',70);c('ob01');ok(t().includes('Your Cricket game'),'Cricket step');c('obmavg',3);c('obdone');ok(T.S.view==='home'&&t().includes('Anthony'),'Home greets the new member');
+ok(T.P.me.email==='anthony@test.com'&&T.P.me.mkt===true&&T.P.me.country==='IE'&&T.P.me.goal.avg===70&&T.P.me.goal.mpr===3,'Saved email, country, opt-in, 01 and Cricket goals');
 ok(T.P.accounts['anthony@test.com'].no===3,'Gets member No. 3');
 ok(t().includes('play 5 games'),'New member starts in placement');
 c('tab','play');ok(t().includes('Anthony'),'Setup uses the new member');
