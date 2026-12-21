@@ -89,7 +89,7 @@ function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const
 function localSignOut(why){const e=ME_EMAIL;
   if(P.shared||why==='elsewhere'||why==='deleted'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}
   P.me=null;P.synced=0;P.evCur=0;ME='';ME_EMAIL='';saveP0();
-  S.ob={step:why==='deleted'?0:'si',email:why==='elsewhere'?e:'',pin:'',note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
+  S.ob={step:why==='deleted'?0:'si',email:why==='elsewhere'?e:'',pin:'',country:'US',mkt:false,gavg:60,note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
   S.view='welcome';S.match=null;render()}
 async function signOutNow(why){if(cloudOK()){try{SB.dirty=true;await syncNow();await rpc('sign_out',{p_device:devId()})}catch(e){}}localSignOut(why)}
 // Shared devices (the bar iPad): sign out after an hour without a tap

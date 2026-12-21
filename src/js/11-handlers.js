@@ -161,7 +161,7 @@ const H={
   pdtog(){P.pdMode=!(P.pdMode??isNew());S.pdD=[];S.entry='';saveP();render()},
   tipsx(){P.newTips=false;saveP();render()},
   obnext(){S.ob.step++;render();try{scrollTo(0,0)}catch(e){}},
-  obsign(){const o=S.ob,e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
+  obsign(){const o=S.ob;o.country=o.country||'US';const _=0,e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
     if(!validEmail(e))o.err='Enter a valid email.';else if(P.accounts[e])o.err='That email is already a member.';
     else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>a.name.toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>a.name.toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
     else if(!/^\d{4}$/.test(o.pin||''))o.err='Your PIN needs exactly 4 digits.';
