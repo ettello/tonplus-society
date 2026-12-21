@@ -164,7 +164,7 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .ob{max-width:520px;margin:0 auto;display:grid;gap:14px;min-height:calc(100dvh - 120px);align-content:center}
 .obdots{display:flex;gap:6px;justify-content:center}.obdots i{width:8px;height:8px;border-radius:50%;background:#2a3d33}.obdots i.on{background:var(--brass2);width:22px;border-radius:4px}.obdots i.done{background:var(--brass)}
 .obc{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}.obc h1{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,8vw,44px);margin:0}.obc p{font-size:18px;line-height:1.5;color:var(--mute);margin:0}
-.obcrest svg{width:96px;height:96px}
+.obcrest svg{width:96px;height:104px}
 .obf{display:grid;gap:6px}.obf span{font-size:14px;color:var(--mute)}.obf input,.obf select{min-height:52px;font-size:18px;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);padding:0 14px}
 .obck{display:flex;gap:10px;align-items:center;font-size:16px}.obck input{width:22px;height:22px}
 .sheet{max-height:85dvh}
