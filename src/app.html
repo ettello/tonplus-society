@@ -241,6 +241,28 @@ body.fit .dck{grid-template-rows:repeat(4,clamp(44px,7.2vh,92px))}
 .dck .k.opk{font-size:clamp(26px,4.5vh,44px);background:#0b1d15}
 .dcdisp.ty{justify-content:center}.dcdisp.ty span{position:absolute;right:12px}.dcdisp{position:relative}
 .dcrow>span.r,.dcrow>button.r{text-align:left}
+.copad .grid.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.copad .k{min-height:clamp(52px,8vh,80px);font-size:clamp(22px,3.4vh,32px)}.copad .k.sel{outline:3px solid var(--brass2);outline-offset:2px}
+
+.dchead.many{display:grid;gap:6px}
+.dcp.sm .dcs{flex-direction:column;gap:0}.dcp.sm .dcx{flex-direction:row;gap:8px;order:2;align-items:center}
+.dcp.sm .dcs b{font-size:clamp(40px,7vh,84px)}.dcp.sm .dcn{font-size:clamp(14px,1.9vh,19px)}
+.dcleg{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+.dcrow.many .n{border-left:0}
+.dcrow .c{text-align:center!important;padding:0 4px!important}
+.dcrow button.sel{color:var(--brass2);text-decoration:underline}
+.eask{display:flex;flex-direction:column;justify-content:center;padding:16px}.eask .eq{margin:0 0 14px;text-align:center;font-size:clamp(20px,3vh,28px)!important;font-weight:600}.eask .eq b{color:var(--brass2)}
+.eask .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.eask .k{min-height:clamp(52px,8vh,76px);font-size:clamp(18px,2.6vh,24px)}
+body.fit .eask{flex:none;min-height:calc(4 * clamp(44px,7.2vh,92px) + 3 * 6px + clamp(46px,6.5vh,72px) + 6px)}
+/* Cricket + drills: match the 01 look */
+.crh .side,.crh4 .side{padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;text-align:center}
+.crh .side .nm2,.crh4 .side .nm2{display:block;background:#0b1d15;color:#cfdccf;padding:6px 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crh .side.on,.crh4 .side.on{background:var(--pan)!important;border-color:var(--brass)!important;box-shadow:0 0 0 1px var(--brass)!important}
+.crh .side.on .nm2,.crh4 .side.on .nm2{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206}
+.crh .side .pts,.crh4 .side .pts{display:block;padding:2px 8px 0}
+.crh .side .prev,.crh4 .side .prev{padding:0 8px 6px}
+.crh .side.on .prev,.crh .side.on .mem{color:#cfdccf}
+.crb .k.go,.crw .row .k.miss{font-weight:700}
+.botpad .disp,.pad .disp{background:#020806;border:1px solid var(--line);border-radius:12px}
 </style>
 <script>window.onerror=function(m,s,l,c){try{var a=JSON.parse(localStorage.getItem('tps.err')||'[]');a.unshift(new Date().toISOString().slice(11,19)+' '+m+' @'+l+':'+c);localStorage.setItem('tps.err',JSON.stringify(a.slice(0,6)))}catch(e){}};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1178,6 +1200,7 @@ const validTotal=v=>v>=0&&v<=180&&!IMPOSSIBLE.has(v);
 function calc(s){if(!s)return 0;if(/[×+−]$/.test(s))s=s.slice(0,-1);if(!/^\d+([×+−]\d+)*$/.test(s))return NaN;
   return s.split(/(?=[+−])/).reduce((t,part)=>{const neg=part[0]==='−',body=part.replace(/^[+−]/,'');return t+(neg?-1:1)*body.split('×').reduce((a,b)=>a*+b,1)},0)}
 function dblTrack(){return P.dblTrack!==false}
+function coDone(){const m=S.match,a=S.ask;push();S.ask=null;x01Out(m,a.v,a.k,dblTrack()?a.d:undefined);render()}
 function x01Enter(v){
   const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn(m))return;
   if(S.edit&&S.edit.i!=null){editTurn(v);return}
@@ -1186,7 +1209,7 @@ function x01Enter(v){
   if(v===r){
     const co=minOut(r);
     if(!co){flash(`${r} can't be finished on a double in three darts`);return}
-    S.ask={v,min:co.length};render();return;
+    S.ask={v,min:co.length,co:1,k:co.length===3?3:null,d:null};render();return;
   }
   const rr=r-v;
   const mo=r<=170?minOut(r):null,busted=rr<0||rr===1;
@@ -1376,19 +1399,24 @@ function quickSet(m){const em=m.emails&&!lvlOf(m,m.turn,m.mi[m.turn])?(m.emails[
   if((S.qk||'mine')!=='mine'||!qs)return[QK_L,QK_R];const tot=Object.values(qs).reduce((a,b)=>a+b,0);if(tot<60)return[QK_L,QK_R];
   let top=Object.keys(qs).map(Number).sort((a,b)=>qs[b]-qs[a]).slice(0,8);[...QK_L,...QK_R].forEach(v=>{if(top.length<8&&!top.includes(v))top.push(v)});top.sort((a,b)=>a-b);return[top.slice(0,4),top.slice(4)]}
 function dcBoard(m){
-  const acts=legActs(m).filter(a=>a.t==='s'),col=[[],[]];acts.forEach((a,k)=>{a.n=k+1;col[a.p].push(a)});
-  const rows=Math.max(col[0].length,col[1].length+(m.turn===1?1:0),col[0].length+(m.turn===0?1:0),1);
-  const cell=(a,i)=>a?`<button class="${i?'r':''}${a.res==='Bust'||a.res==='No double'?' bust':''}" data-a="editpick" data-v="${a.i}" data-n="${a.n}" aria-label="Edit turn ${a.n}">${a.res==='Bust'?'Bust':a.res==='No double'?'–':a.v}</button>`:`<span class="${i?'r':''}"></span>`;
-  const typing=!botTurn(m)&&!S.edit&&!S.ask&&S.entry!=='',ev=typing?calc(S.entry):NaN,okv=typing&&!isNaN(ev)&&ev<=180,lft=okv?m.rem[m.turn]-ev:null;
-  const pend=i=>`<span class="${i?'r ':''}pend">${okv?ev:''}</span>`;
-  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;const L=cur&&m.turn===0&&typing?pend(0):cell(col[0][k],0),R=cur&&m.turn===1&&typing?pend(1):cell(col[1][k],1);return `<div class="dcrow">${L}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${R}</div>`}).join('');
-  const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const lt=m.lastT[i];
-    return `<div class="dcp${on(m,i)?' on':''}${i?' r':''}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx"><em title="Average">${avg(m.st[i])}</em><i title="Last turn">${lt==null?'–':esc(lt)}</i></span><b class="${i===m.turn&&lft!=null?(lft<0||lft===1?'bustv':'live'):''}">${i===m.turn&&lft!=null?(lft<0||lft===1?'Bust':lft):r}</b></div><div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?co.map(d=>d.l).join(' '):'&nbsp;'}</div></div>`};
-  const sc=m.fmt==='sets'?`${m.setsWon[0]}-${m.setsWon[1]}`:`${m.won[0]}-${m.won[1]}`;
-  const mid=`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets · L${m.legSet[0]}-${m.legSet[1]}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
-  const area=botTurn(m)||S.edit||S.ask?pad(m):dcPad(m);
-  return `<div class="dchead">${side(0)}${mid}${side(1)}</div><div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}${hasBot(m)&&botTurn(m)?'':''}`;
+  const n=m.players.length,two=n===2,acts=legActs(m).filter(a=>a.t==='s'),col=m.players.map(()=>[]);acts.forEach((a,k)=>{a.n=k+1;col[a.p].push(a)});
+  const rows=Math.max(1,...col.map((c,i)=>c.length+(m.turn===i&&!m.over?1:0)));
+  const typing=!botTurn(m)&&!S.edit&&!S.ask&&!S.eask&&S.entry!=='',ev=typing?calc(S.entry):NaN,okv=typing&&!isNaN(ev)&&ev<=180,lft=okv?m.rem[m.turn]-ev:null;
+  const al=i=>two?(i?'r':''):'c';
+  const cell=(a,i)=>a?`<button class="${al(i)}${a.res==='Bust'||a.res==='No double'?' bust':''}${S.eask&&S.eask.i===a.i?' sel':''}" data-a="editask" data-v="${a.i}" data-n="${a.n}" aria-label="Edit turn ${a.n}">${a.res==='Bust'?'Bust':a.res==='No double'?'–':a.v}</button>`:`<span class="${al(i)}"></span>`;
+  const pend=i=>`<span class="${al(i)} pend">${okv?ev:''}</span>`;
+  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;const c=i=>cur&&m.turn===i&&typing?pend(i):cell(col[i][k],i);
+    if(two)return `<div class="dcrow">${c(0)}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${c(1)}</div>`;
+    return `<div class="dcrow many" style="grid-template-columns:44px repeat(${n},minmax(0,1fr))"><span class="n${cur?' cur':''}">${k+1}</span>${m.players.map((_,i)=>c(i)).join('')}</div>`}).join('');
+  const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const lt=m.lastT[i],me=i===m.turn&&lft!=null;
+    return `<div class="dcp${on(m,i)?' on':''}${two&&i?' r':''}${two?'':' sm'}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx"><em title="Average">${avg(m.st[i])}</em><i title="Last turn">${lt==null?'–':esc(lt)}</i></span><b class="${me?(lft<0||lft===1?'bustv':'live'):''}">${me?(lft<0||lft===1?'Bust':lft):r}</b></div><div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?co.map(d=>d.l).join(' '):'&nbsp;'}</div></div>`};
+  const sc=m.fmt==='sets'?m.setsWon.join('-'):m.won.join('-');
+  const mid=`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets · L${m.legSet.join('-')}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
+  const head=two?`<div class="dchead">${side(0)}${mid}${side(1)}</div>`:`<div class="dchead many" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${m.players.map((_,i)=>side(i)).join('')}</div><p class="dcleg">${m.fmt==='sets'?`Sets ${sc} · Legs ${m.legSet.join('-')}`:m.need>1?`Legs ${sc}`:`Leg ${m.legNo}`}</p>`;
+  const area=S.eask?editAsk(m):botTurn(m)||S.edit||S.ask?pad(m):dcPad(m);
+  return `${head}<div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}`;
 }
+function editAsk(m){const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
 function dcPad(m){
   const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',lft=rem-(isNaN(ev)?0:ev),op=m.opened[m.turn];
   const note=!typing?`${whoText(m)} to throw`:isNaN(ev)?'':ev>180?'Max 180':'';
@@ -1427,7 +1455,7 @@ function pad(m){
   if(m.kind==='x01'){
     if(S.edit)return editPanel(m);
     if(S.ask&&S.ask.dd)return `<div class="pad"><div class="disp"><span>${S.ask.out?who+' checks out':S.ask.bust?who+' busts':who+' scored '+S.ask.v}</span><b>${S.ask.out?S.ask.v:'?'}</b></div><p style="margin:0">How many darts at a double?</p><div class="grid">${[0,1,2,3].filter(k=>S.ask.out?k>=1&&k<=S.ask.k:k<=S.ask.max).map(k=>`<button class="k go" data-a="dd" data-v="${k}">${k}</button>`).join('')}</div><button class="k q" data-a="coX">Cancel</button></div>`;
-    if(S.ask)return `<div class="pad"><div class="disp"><span>${who} checks out</span><b>${S.ask.v}</b></div><p style="margin:0">How many darts did the checkout take?</p><div class="grid">${[1,2,3].map(k=>`<button class="k go" data-a="co" data-v="${k}" ${k<S.ask.min?'disabled':''}>${k}</button>`).join('')}</div><button class="k q" data-a="coX">Cancel</button></div>`;
+    if(S.ask){const a=S.ask,sel=(x,y)=>x===y?' sel':'';return `<div class="pad copad"><div class="disp"><span>${who} checks out</span><b>${a.v}</b></div><p class="lbl" style="margin:0">Darts used</p><div class="grid three">${[1,2,3].map(k=>`<button class="k go${sel(a.k,k)}" data-a="co" data-v="${k}" ${k<a.min?'disabled':''} aria-pressed="${a.k===k}">${k}</button>`).join('')}</div>${dblTrack()?`<p class="lbl" style="margin:0">Darts at a double</p><div class="grid three">${[1,2,3].map(k=>`<button class="k${sel(a.d,k)}" data-a="dd" data-v="${k}" ${a.k&&k>a.k?'disabled':''} aria-pressed="${a.d===k}">${k}</button>`).join('')}</div>`:''}<button class="k q" data-a="coX">Cancel</button></div>`}
     const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',lft=rem-(isNaN(ev)?0:ev);
     const big=!m.opened[m.turn]?(S.entry||'0'):!typing?rem:isNaN(ev)?rem:ev>180?'Max 180':(lft<0||lft===1)?'Bust':lft;
     const line2=!typing?(m.opened[m.turn]?'Type the score':'Enter points from the double on'):`${esc(S.entry)}${/[×+−]/.test(S.entry)&&!isNaN(ev)?' = '+ev:''} scored`;
@@ -1593,7 +1621,7 @@ function vGame(){
   if(m.over&&!S.choose&&!S.review)return `<div class="endwrap">${serStrip(m)}${endScreen(m)}</div>`;
   const right=S.choose?choosePanel(m):m.pending==='coin'?coinPanel(m):m.over?`<div class="pad"><p class="lbl" style="margin:0">Final board</p><button class="btn" data-a="review" data-v="0">Back to results</button></div>`:pad(m);
   const crLive=m.kind==='cricket'&&!m.over&&!m.pending&&!S.choose;
-  const dcLive=m.kind==='x01'&&!m.over&&!m.pending&&!S.choose&&m.players.length===2;
+  const dcLive=m.kind==='x01'&&!m.over&&!m.pending&&!S.choose&&m.players.length>=2;
   const pre=m.pending==='coin'||!!S.choose;
   return `<div class="game${pre?' pre':''}"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
@@ -2122,10 +2150,13 @@ const H={
   bustk(){const m=S.match;if(!m||m.over||botTurn(m))return;S.entry='';const r=m.rem[m.turn],v=r+1,mo=minOut(r);
     if(dblTrack()&&mo){S.ask={v,dd:1,max:3,bust:true};render();return}push();x01Score(m,v);render()},
   quick(v){S.entry='';x01Enter(+v)},
-  co(v){const a=S.ask;if(!a)return;S.ask={...a,dd:1,out:1,k:+v};if(+v===1)H.dd(1);else render()},
-  dd(v){const m=S.match,a=S.ask;if(!a)return;push();S.ask=null;if(a.out)x01Out(m,a.v,a.k,+v);else x01Score(m,a.v,+v);render()},
+  co(v){const a=S.ask;if(!a)return;a.k=+v;if(a.d>a.k)a.d=null;if(a.k===1)a.d=1;if(a.k===1||!dblTrack()||a.d){coDone()}else render()},
+  dd(v){const m=S.match,a=S.ask;if(!a)return;if(a.co){a.d=+v;if(a.k)coDone();else render();return}push();S.ask=null;if(a.out)x01Out(m,a.v,a.k,+v);else x01Score(m,a.v,+v);render()},
   coX(){S.ask=null;render()},
   edit(){S.edit={};S.entry='';render()},
+  editask(v,b){S.eask={i:+v,n:+b.dataset.n};S.entry='';render()},
+  easkx(){S.eask=null;render()},
+  easkok(){const e=S.eask;S.eask=null;S.edit={i:e.i,n:e.n};S.entry='';render()},
   editpick(v,b){S.edit={i:+v,n:+b.dataset.n};S.entry='';render()},
   editback(){S.edit={};S.entry='';render()},
   editx(){S.edit=null;render()},
