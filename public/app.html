@@ -166,6 +166,8 @@ body.fit .game.pre .coinpad .k{min-height:clamp(52px,8vh,76px);font-size:clamp(1
 body.fit .game.pre .pad>.grid{flex:none;height:auto;grid-auto-rows:auto}
 body.fit .game.pre .coinpad .k.q{font-size:clamp(15px,2.2vh,19px);min-height:clamp(44px,6vh,58px)}
 body.fit .game.pre .coinpad .k small{display:block;font:500 13px Barlow,sans-serif;opacity:.8;margin-top:4px}
+.k.q.bust{background:#3a1d1a;color:#ffb3aa}
+.legc h2{margin:6px 0 0;font-family:'Cormorant Garamond',serif;font-size:30px}.legc .btn{width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -942,7 +944,7 @@ const thrower=m=>m.members[m.turn][m.mi[m.turn]];
 const team=(m,i)=>m.members[i].length>1;
 const rot=(m,p)=>{m.mi[p]=(m.mi[p]+1)%m.members[p].length};
 const lvlOf=(m,i,j)=>m.bots?m.bots[i][j]:null;
-const botTurn=m=>!!(m&&!m.over&&!m.pending&&lvlOf(m,m.turn,m.mi[m.turn]));
+const botTurn=m=>!!(m&&!m.over&&!m.pending&&!m.legcard&&lvlOf(m,m.turn,m.mi[m.turn]));
 const out=(m,t)=>(m.kind==='killer'&&m.lives[t]<=0)||(m.kind==='bobs'&&m.bs[t]<=0);
 function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;
   if(L.length===3&&L.every(l=>l==='SB'||l==='DB'))cel('Hat Trick','Three bulls');
@@ -962,6 +964,13 @@ function nextTurn(m){
   }while(out(m,t)&&++guard<n*22);
   m.turn=t;
 }
+function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n===2?`${m.won[0]}–${m.won[1]}`:m.players.map((x,i)=>esc(x)+' '+m.won[i]).join(' · ');
+  const order=[def,...m.players.map((_,i)=>i).filter(i=>i!==def)];
+  return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
+  <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt==='sets'?`Set ${m.setNo} · `:''}Legs ${score}</p>
+  <p class="lbl">Who throws first in leg ${m.legNo}?</p>
+  <button class="btn" data-a="legok" data-v="${def}">${esc(m.players[def])} throws first</button>
+  ${order.slice(1).map(i=>`<button class="btn alt" data-a="legok" data-v="${i}" style="margin-top:8px">${esc(m.players[i])} instead</button>`).join('')}</div>`}
 function legWon(m,p){
   m.won[p]++;
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
@@ -974,6 +983,7 @@ function legWon(m,p){
     m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }
   rot(m,p);m.legNo++;m.starter=(m.starter+1)%m.players.length;startLeg(m);
+  if(!QUIET&&!m.bots.every(b=>b.every(Boolean)))m.legcard={p,leg:m.legNo-1};
 }
 const RK=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
 const rkOf=r=>RK.filter(x=>r>=x[0]).pop()[1],rkNext=r=>RK.find(x=>x[0]>r);
@@ -1057,7 +1067,7 @@ function rebuild(m){
 }
 function rebuild_(m){
   const n=newMatch({...m.cfg,starter:m.cfg.starter??m.starter},m.sample);n.pending=null;
-  for(const a of m.acts){if(n.over)break;if(a.t==='s')x01Score(n,a.v,a.dd);else x01Out(n,a.v,a.k,a.dd)}
+  for(const a of m.acts){if(n.over)break;if(a.t==='st'){n.starter=a.p;n.turn=a.p;n.legcard=null}else if(a.t==='s')x01Score(n,a.v,a.dd);else x01Out(n,a.v,a.k,a.dd)}
   n.msg='';return n;
 }
 function legActs(m){let s=0;m.acts.forEach((a,i)=>{if(a.t==='o')s=i+1});return m.acts.map((a,i)=>({...a,i})).slice(s)}
@@ -1066,8 +1076,9 @@ function flash(t){S.match.msg=t;render()}
 const validTotal=v=>v>=0&&v<=180&&!IMPOSSIBLE.has(v);
 function calc(s){if(!s)return 0;if(/[×+−]$/.test(s))s=s.slice(0,-1);if(!/^\d+([×+−]\d+)*$/.test(s))return NaN;
   return s.split(/(?=[+−])/).reduce((t,part)=>{const neg=part[0]==='−',body=part.replace(/^[+−]/,'');return t+(neg?-1:1)*body.split('×').reduce((a,b)=>a*+b,1)},0)}
+function dblTrack(){return P.dblTrack!==false}
 function x01Enter(v){
-  const m=S.match;if(!m||m.over||m.pending||botTurn(m))return;
+  const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn(m))return;
   if(S.edit&&S.edit.i!=null){editTurn(v);return}
   const r=m.rem[m.turn];
   if(!validTotal(v)){flash(v+" isn't possible with three darts");return}
@@ -1077,7 +1088,8 @@ function x01Enter(v){
     S.ask={v,min:co.length};render();return;
   }
   const rr=r-v;
-  if(m.opened[m.turn]&&r<=50&&rr!==1){S.ask={v,dd:1,max:3};render();return}
+  const mo=r<=170?minOut(r):null,busted=rr<0||rr===1;
+  if(m.opened[m.turn]&&dblTrack()&&mo&&(mo.length<=2||busted)){S.ask={v,dd:1,max:3,bust:busted};render();return}
   push();x01Score(m,v);render();
 }
 function editTurn(v){
@@ -1133,7 +1145,7 @@ function endBobs(m){
 }
 function applyDart(m,fn,l,mult){push();for(const st of both(m,m.turn))st.cd++;m.td.push({l,m:mult});return fn?fn(m):undefined}
 function dart(fn,l,mult,manual){
-  const m=S.match;if(!m||m.over||m.pending||botTurn(m)||m.td.length>=3||m.drill?.fail||m.drill?.done)return;
+  const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn(m)||m.td.length>=3||m.drill?.fail||m.drill?.done)return;
   const r=applyDart(m,fn,l,mult);
   if(r!=='end'&&!m.over&&(r==='next'||(!manual&&m.td.length>=3)))nextTurn(m);
   render();
@@ -1281,7 +1293,7 @@ function pad(m){
   const who=whoText(m);
   if(m.kind==='x01'){
     if(S.edit)return editPanel(m);
-    if(S.ask&&S.ask.dd)return `<div class="pad"><div class="disp"><span>${S.ask.out?who+' checks out':who+' scored '+S.ask.v}</span><b>${S.ask.out?S.ask.v:'?'}</b></div><p style="margin:0">How many darts at a double?</p><div class="grid">${[0,1,2,3].filter(k=>S.ask.out?k>=1&&k<=S.ask.k:k<=S.ask.max).map(k=>`<button class="k go" data-a="dd" data-v="${k}">${k}</button>`).join('')}</div><button class="k q" data-a="coX">Cancel</button></div>`;
+    if(S.ask&&S.ask.dd)return `<div class="pad"><div class="disp"><span>${S.ask.out?who+' checks out':S.ask.bust?who+' busts':who+' scored '+S.ask.v}</span><b>${S.ask.out?S.ask.v:'?'}</b></div><p style="margin:0">How many darts at a double?</p><div class="grid">${[0,1,2,3].filter(k=>S.ask.out?k>=1&&k<=S.ask.k:k<=S.ask.max).map(k=>`<button class="k go" data-a="dd" data-v="${k}">${k}</button>`).join('')}</div><button class="k q" data-a="coX">Cancel</button></div>`;
     if(S.ask)return `<div class="pad"><div class="disp"><span>${who} checks out</span><b>${S.ask.v}</b></div><p style="margin:0">How many darts did the checkout take?</p><div class="grid">${[1,2,3].map(k=>`<button class="k go" data-a="co" data-v="${k}" ${k<S.ask.min?'disabled':''}>${k}</button>`).join('')}</div><button class="k q" data-a="coX">Cancel</button></div>`;
     const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',lft=rem-(isNaN(ev)?0:ev);
     const big=!m.opened[m.turn]?(S.entry||'0'):!typing?rem:isNaN(ev)?rem:ev>180?'Max 180':(lft<0||lft===1)?'Bust':lft;
@@ -1289,7 +1301,7 @@ function pad(m){
     const qc=(arr)=>arr.map(([l,a,v])=>`<button class="k q${a==='op'?' op':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('');
     return `<div class="pad"><div class="disp"><span class="sub">${who} · ${rem} left<br>${line2}</span><b aria-live="polite">${big}</b></div>
     <div class="kp3"><div class="qcol">${typing?qc([['×3','op','×3'],['×2','op','×2'],['×','op','×'],['+','op','+'],['−','op','−']]):[26,41,45,60,81].map(v=>`<button class="k q" data-a="quick" data-v="${v}">${v}</button>`).join('')}</div>
-    <div class="grid">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`).join('')}<button class="k" data-a="key" data-v="del" aria-label="Delete digit">Del</button><button class="k" data-a="key" data-v="0">0</button><button class="k go" data-a="key" data-v="ent">Enter</button></div><div class="qcol">${typing?qc([['+25','op','+25'],['+50','op','+50'],['+60','op','+60'],['=','op','='],['C','op','C']]):[85,100,140,180].map(v=>`<button class="k q" data-a="quick" data-v="${v}">${v}</button>`).join('')+'<button class="k q" data-a="quick" data-v="0">No<br>score</button>'}</div></div>
+    <div class="grid">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`).join('')}<button class="k" data-a="key" data-v="del" aria-label="Delete digit">Del</button><button class="k" data-a="key" data-v="0">0</button><button class="k go" data-a="key" data-v="ent">Enter</button></div><div class="qcol">${typing?qc([['+25','op','+25'],['+50','op','+50'],['+60','op','+60'],['=','op','='],['C','op','C']]):[85,100,140,180].map(v=>`<button class="k q" data-a="quick" data-v="${v}">${v}</button>`).join('')+(m.opened[m.turn]&&rem<=170?'<button class="k q bust" data-a="bustk">Bust</button>':'<button class="k q" data-a="quick" data-v="0">No<br>score</button>')}</div></div>
     ${foot(m,false)}</div>`;
   }
   if(m.kind==='cricket')return `<div class="pad"><div class="sub">${who} · dart ${m.td.length+1} of 3</div>${slots(m)}
@@ -1418,7 +1430,7 @@ function vGame(){
   return `<div class="game${pre?' pre':''}"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
   ${(()=>{const t=m.msg||(m.drill?.k==='gate'&&!m.drill.done?`Round ${m.drill.ti+1}: hit 3 marks on ${nm(m.drill.ti)} this turn.`:m.drill?.k==='pz'&&!m.drill.fail&&m.drill.cur?`You trail ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Take the lead this turn.`:'');return `<div class="msg${t?'':' empty'}" role="status">${t?esc(t):'&nbsp;'}</div>`})()}
-  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(n)}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}`;
+  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(n)}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}${m.legcard&&!m.over?legCard(m):''}`;
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
@@ -1714,7 +1726,7 @@ function vProfile(){
 let WL=null;
 function isLive(){return (S.view==='game'&&!!S.match&&!S.match.over)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr)}
 async function wake(on){try{if(on&&!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){WL=null}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S)wake(isLive())});
+document.addEventListener('visibilitychange',()=>{const s=S&&S.sess;if(s&&!s.up){if(document.visibilityState==='hidden')s.pausedAt=Date.now();else if(s.pausedAt){s.end+=Date.now()-s.pausedAt;s.pausedAt=null}}if(document.visibilityState==='visible'&&S)wake(isLive())});
 
 /* ---------- Training session runner: timer per drill, extend or move on ---------- */
 function flashT(t){CEL={big:'✓',sub:t};render()}
@@ -1722,7 +1734,7 @@ function sessGo(){const s=S.sess,k=s.keys[s.i];s.end=Date.now()+s.mins[s.i]*6000
 function fmtT(ms){const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function tickTimer(){const el=document.getElementById('stimer');if(!el)return;const s=S&&S.sess;
   if(!s){el.hidden=true;return}el.hidden=false;const left=s.end-Date.now();el.textContent=(s.up?"Time's up":fmtT(left))+' · '+(s.i+1)+'/'+s.keys.length;el.classList.toggle('up',!!s.up)}
-setInterval(()=>{const s=S&&S.sess;if(!s)return;if(!s.up&&Date.now()>=s.end){s.up=true;render();return}tickTimer()},1000);
+setInterval(()=>{const s=S&&S.sess;if(!s||s.pausedAt)return;if(!s.up&&Date.now()>=s.end){s.up=true;render();return}tickTimer()},1000);
 function sessSheet(){const s=S.sess,k=s.keys[s.i],nx=s.keys[s.i+1];
   return `<div class="scrim" data-a="sessclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <div class="shead"><h2>${s.up?"Time's up":DR[k][0]}</h2>${s.up?'':'<button class="k q done" data-a="sessclose">Close</button>'}</div>
@@ -1817,6 +1829,7 @@ const H={
   recoin(){S.coin={st:'call'};render()},
   first(v){const m=S.match,i=+v;m.starter=i;m.turn=i;m.pending=null;m.cfg.starter=i;if(m.series&&m.series.n===0)m.series.first=i;S.coin=null;render()},
   key(v){
+    if(S.match&&S.match.legcard)return;
     if(v==='del')S.entry=S.entry.slice(0,-1);
     else if(v==='ent'){if(S.entry==='')return;const n=calc(S.entry);if(isNaN(n)){flash('Finish the sum first');return}S.entry='';x01Enter(n);return}
     else{const last=S.entry.split(/[×+−]/).pop();if(last.length<3)S.entry=(S.entry==='0'?'':S.entry)+v}
@@ -1825,6 +1838,9 @@ const H={
   op(v){let e=S.entry;if(v==='C')e='';else if(v==='='){const n=calc(e);if(!isNaN(n))e=String(n)}
     else if(e!==''){if(/[×+−]$/.test(e))e=e.slice(0,-1);if(v==='×2'||v==='×3'){e+=v}else if(v.length>1){e+=v}else e+=v}
     S.entry=e;render()},
+  legok(v){const m=S.match;if(!m||!m.legcard)return;const p=+v;if(p!==m.starter){m.starter=p;m.turn=p;if(m.kind==='x01')m.acts.push({t:'st',p})}m.legcard=null;S.entry='';render()},
+  bustk(){const m=S.match;if(!m||m.over||botTurn(m))return;S.entry='';const r=m.rem[m.turn],v=r+1,mo=minOut(r);
+    if(dblTrack()&&mo){S.ask={v,dd:1,max:3,bust:true};render();return}push();x01Score(m,v);render()},
   quick(v){S.entry='';x01Enter(+v)},
   co(v){const a=S.ask;if(!a)return;S.ask={...a,dd:1,out:1,k:+v};if(+v===1)H.dd(1);else render()},
   dd(v){const m=S.match,a=S.ask;if(!a)return;push();S.ask=null;if(a.out)x01Out(m,a.v,a.k,+v);else x01Score(m,a.v,+v);render()},
@@ -1879,8 +1895,8 @@ const H={
   g9undo(){const d=S.dr,h=d.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=d.hist;S.dr=o;render()},
   pzgo(){begin(drillMatch('pz'))},pznew(){const m=S.match;push();m.drill.last='';pzStart(m);render()},gatego(){begin(drillMatch('gate'))},
   chalnew(){S.chalSent=true;render()},
-  chalplay(v){const s=S.ccs;s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
-  ccgo(){S.bsheet=false;const s=S.ccs,bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view;S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
+  chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
+  ccgo(){S.bsheet=false;const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view;S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
   ccin(v){const c=S.cc;c.hist.push(JSON.stringify({i:c.i,turn:c.turn,res:c.res,nums:c.nums}));c.res[c.turn].push(+v);
     if(c.battle&&c.turn===0){c.turn=1;S.ccHint=false;render();return}
@@ -1968,7 +1984,7 @@ document.addEventListener('input',e=>{
   else if(t.matches('[data-cc]')&&S.ccs){S.ccs[t.dataset.cc]=t.value}
   else if(t.matches('[data-pub]')){(S.pub??={})[t.dataset.pub]=t.checked}
 });
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(S&&S.match&&S.match.legcard&&S.view==='game'){if(e.key==='Enter'){e.preventDefault();H.legok(S.match.starter)}return}
   if(S&&S.sheet&&S.view==='setup'&&e.key==='Escape'){H.sheetx();return}
   if(S&&S.pause){if(e.key==='Escape')H.pausex();return}
   if(S&&S.psheet){if(e.key==='Escape')H.psclose();else if(e.key==='Enter'){e.preventDefault();({email:H.psfind,found:H.pssend,new:H.pssend,guest:H.psguestok})[S.psheet.step]?.()}else if(/^(pin|pin1|pin2)$/.test(S.psheet.step)){if(/^\d$/.test(e.key))H.pinkey(e.key);else if(e.key==='Backspace')H.pinkey('del')}return}
