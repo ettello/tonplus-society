@@ -363,11 +363,12 @@ function sPage(k){
     return `<p class="sub">${esc(ME_EMAIL)} · Member #${String((P.accounts[ME_EMAIL]||{}).no||'').padStart(4,'0')}</p><p class="note">${st}</p>${SB.note?`<p class="note">${esc(SB.note)}</p>`:''}
     <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared?'checked':''}></label>
     <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf?'Tap again to sign out':'Sign out'}</button></div>`})()}
+    <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, name and member number.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
   if(k==='testing')return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button>`;
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
-  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}`;
+  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}`;
   return `<div class="hub"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button></div>`}
 

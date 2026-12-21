@@ -21,3 +21,8 @@ const pz={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[0,10]};const after={mk:[[3,0,
 const after2={mk:[[3,0,3,0,3,0,0],[0,0,3,0,3,0,0]],cp:[20,10]};const g2=T.pzGrade(pz,after2);ok(g2.stars>g1.stars,'Lead + covering 18,16 grades higher ('+g2.stars+'★) than lead alone ('+g1.stars+'★); best: '+g1.best);
 // session timer pauses outside the drill
 c('tab','train');c('trainstart');ok(T.sessActive(),'Session drill active');c('tab','battles');ok(!T.sessActive(),'Timer inactive while in Battles');
+// reset my stats keeps the account but starts the stats over
+{const e=T.P.me.email;T.P.profiles[e].games=7;T.P.profiles[e].t180=2;T.P.streak={n:5};T.P.myBot={x:6};
+ c('gear');c('sp','account');c('rstopen');ok(t().includes('Reset my stats'),'Reset sheet opens');
+ const pin=doc.querySelector('[data-rst=pin]');pin.value='1234';pin.dispatchEvent(new w.Event('input',{bubbles:true}));c('rstgo');c('rstgo');
+ setTimeout(()=>{const p=T.P.profiles[e];ok(p&&p.games===0&&p.t180===0&&!T.P.streak&&!T.P.myBot&&!!T.P.me,'Stats reset, still signed in')},50)}

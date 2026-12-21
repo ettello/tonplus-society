@@ -21,16 +21,33 @@ function deleteSheet(){const d=S.del;return `<div class="scrim" data-a="delx"></
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}
   <button class="btn danger" data-a="delgo" ${d.busy?'disabled':''}>${d.busy?'Deleting…':d.sure?'Tap again to delete forever':'Delete my account'}</button></div>`}
 
+// Reset my stats: wipes this member's stats, ratings, drill results, streak and personal bot, keeps the account.
+// The stats copy on the server is written only by the member's own signed-in device, so the next sync clears it there too.
+function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
+  <p class="sub">Clears your averages, ranks and ratings, match history, drill results, badges, streak and your matched bot, so you start like a new member. Your account, name, member number, PIN and settings stay. This can't be undone.</p>
+  <label class="obf"><span>Your 4-digit PIN</span><input data-rst="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
+  ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}
+  <button class="btn danger" data-a="rstgo" ${d.busy?'disabled':''}>${d.busy?'Resetting…':d.sure?'Tap again to reset':'Reset my stats'}</button></div>`}
+function wipeMyStats(){const e=ME_EMAIL,nm=ME;delete P.profiles[e];prof(e);
+  ['dlog','cc','pzr','g9','tb','gate','atd','rh','streak','freezes','taskDone','ladStart'].forEach(k=>{delete P[k]});
+  P.myBot=null;P.badges=null;P.champs=null;
+  if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
+  SB.dirty=true;saveP()}
 Object.assign(H,{
   svease(v){S.sv.ease=+v;render()},svno(){P.survey='skipped';saveP();render()},
   svsend(){const v=S.sv;P.survey='sent';saveP();count('feature:survey');S.sv=null;CEL={big:'Thanks!',sub:'Survey sent'};render();rpc('send_feedback',{p_body:`Survey · scoring ease ${v.ease}/5\nConfusing: ${v.conf||'–'}\nWould add: ${v.add||'–'}`,p_meta:{kind:'survey',ease:v.ease,email:ME_EMAIL||null,level:LVL(),v:VERSION_TAG}}).catch(()=>{})},
   delopen(){if(!cloudOK()){S.del={err:'Only club accounts can be deleted here. On this device, use Testing → Reset and start over.'}}else S.del={};render()},
   delx(){S.del=null;render()},
+  rstopen(){S.rst={};render()},rstx(){S.rst=null;render()},
+  async rstgo(){const d=S.rst;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
+    try{if(cloudOK())await rpc('sign_in',{p_device:devId(),p_email:ME_EMAIL,p_pin:d.pin});
+      wipeMyStats();S.rst=null;count('feature:stats-reset');CEL={big:'Fresh start',sub:'Your stats are reset'};S.view='home';render();if(cloudOK())try{await syncNow()}catch(x){}}
+    catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":(/pin/i.test(x.message||'')?'That PIN is not right.':x.message);render()}},
   async delgo(){const d=S.del;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{await rpc('delete_me',{p_device:devId(),p_pin:d.pin});const e=ME_EMAIL;delete P.profiles[e];delete P.accounts[e];P.myBot=null;P.badges=null;P.champs=null;P.survey=null;S.del=null;count('feature:account-deleted');localSignOut('deleted')}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}}
 });
-document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value;if(t.matches('[data-rst]')&&S.rst)S.rst[t.dataset.rst]=t.value});
 
 // feedback screenshots: shrink to 1000px JPEG so they upload quickly, up to 3
 function shrinkImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}

@@ -3036,7 +3036,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 4 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 4 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account and member number", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4040,13 +4040,14 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared ? "checked" : ""}></label>
     <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf ? "Tap again to sign out" : "Sign out"}</button></div>`;
     })()}
+    <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, name and member number.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
     if (k === "testing") return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button>`;
     return "";
   }
   function vSettings() {
     const k = S.sp, g = SGROUPS.find((x) => x[0] === k);
-    if (g) return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">\u2039 Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del ? deleteSheet() : ""}`;
+    if (g) return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">\u2039 Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del ? deleteSheet() : ""}${S.rst ? resetSheet() : ""}`;
     return `<div class="hub"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k2, t, d]) => `<button class="srow" data-a="sp" data-v="${k2}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">\u203A</i></button>`).join("")}</section>
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button></div>`;
   }
@@ -8129,6 +8130,31 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}
   <button class="btn danger" data-a="delgo" ${d.busy ? "disabled" : ""}>${d.busy ? "Deleting\u2026" : d.sure ? "Tap again to delete forever" : "Delete my account"}</button></div>`;
   }
+  function resetSheet() {
+    const d = S.rst;
+    return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
+  <p class="sub">Clears your averages, ranks and ratings, match history, drill results, badges, streak and your matched bot, so you start like a new member. Your account, name, member number, PIN and settings stay. This can't be undone.</p>
+  <label class="obf"><span>Your 4-digit PIN</span><input data-rst="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin || "")}" placeholder="\u2022\u2022\u2022\u2022"></label>
+  ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}
+  <button class="btn danger" data-a="rstgo" ${d.busy ? "disabled" : ""}>${d.busy ? "Resetting\u2026" : d.sure ? "Tap again to reset" : "Reset my stats"}</button></div>`;
+  }
+  function wipeMyStats() {
+    const e = ME_EMAIL, nm2 = ME;
+    delete P.profiles[e];
+    prof(e);
+    ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "rh", "streak", "freezes", "taskDone", "ladStart"].forEach((k) => {
+      delete P[k];
+    });
+    P.myBot = null;
+    P.badges = null;
+    P.champs = null;
+    if (Array.isArray(P.log)) P.log = P.log.filter((x) => {
+      const j = JSON.stringify(x);
+      return j.indexOf(e) < 0 && !(nm2 && j.indexOf('"' + nm2 + '"') >= 0);
+    });
+    SB.dirty = true;
+    saveP();
+  }
   Object.assign(H, {
     svease(v) {
       S.sv.ease = +v;
@@ -8161,6 +8187,50 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     delx() {
       S.del = null;
       render();
+    },
+    rstopen() {
+      S.rst = {};
+      render();
+    },
+    rstx() {
+      S.rst = null;
+      render();
+    },
+    rstgo() {
+      return __async(this, null, function* () {
+        const d = S.rst;
+        d.err = "";
+        if (!/^\d{4}$/.test(d.pin || "")) {
+          d.err = "Enter your 4-digit PIN.";
+          render();
+          return;
+        }
+        if (!d.sure) {
+          d.sure = 1;
+          render();
+          return;
+        }
+        d.busy = 1;
+        render();
+        try {
+          if (cloudOK()) yield rpc("sign_in", { p_device: devId(), p_email: ME_EMAIL, p_pin: d.pin });
+          wipeMyStats();
+          S.rst = null;
+          count("feature:stats-reset");
+          CEL = { big: "Fresh start", sub: "Your stats are reset" };
+          S.view = "home";
+          render();
+          if (cloudOK()) try {
+            yield syncNow();
+          } catch (x) {
+          }
+        } catch (x) {
+          d.busy = 0;
+          d.sure = 0;
+          d.err = isOff(x) ? "You're offline. Try again when connected." : /pin/i.test(x.message || "") ? "That PIN is not right." : x.message;
+          render();
+        }
+      });
     },
     delgo() {
       return __async(this, null, function* () {
@@ -8204,6 +8274,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     if (!t.matches) return;
     if (t.matches("[data-sv]") && S.sv) S.sv[t.dataset.sv] = t.value;
     if (t.matches("[data-del]") && S.del) S.del[t.dataset.del] = t.value;
+    if (t.matches("[data-rst]") && S.rst) S.rst[t.dataset.rst] = t.value;
   });
   function shrinkImg(file) {
     return new Promise((res) => {
