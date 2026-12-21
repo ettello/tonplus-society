@@ -77,7 +77,7 @@ function psSheet(){
     <div class="row">${ps.step==='pin'?'<button class="k q" data-a="psforgot">Forgot PIN</button>':''}<button class="k q" data-a="psback">Back</button></div>`}
     ${ps.step==='pin'?`<p class="snote">Sample members: Rosa 2580 · Dev 1111. Your own PIN is the one you created.</p>`:''}`;
   }
-  else if(ps.step==='forgot')body=`<h2 id="ps-t">Reset PIN</h2><p class="sub">We'll email a reset link to ${esc(ps.email)}. They set a new PIN from their own phone.</p><p class="snote">Prototype: no email is sent.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
+  else if(ps.step==='forgot')body=`<h2 id="ps-t">Reset PIN</h2><p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?". A code is emailed to ${esc(ps.email)}.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
   else body=`<h2 id="ps-t">Guest player</h2><p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name||'')}" maxlength="16" placeholder="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button><button class="btn alt" data-a="psback">Add an email instead</button></div>`;
   return `<div class="scrim" data-a="psclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ps-t" tabindex="-1"><div class="grab"></div>${body}</div>`;
 }
@@ -408,7 +408,15 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
     <button class="btn" data-a="obsignin" ${o.busy?'disabled':''}>${o.busy?'Signing in…':'Sign in'}</button>
     <button class="btn alt" data-a="objoin">New here? Join the Society</button>
+    <button class="lnk fpl" data-a="fpgo">Forgot your PIN?</button>
     <p class="note">Signing in here signs you out of any other device.</p></div>`;
+  if(st==='fp')return `<div class="ob"><h1 class="h">Forgot your PIN?</h1><p class="sub">${o.sent?`If ${esc(o.email)} is a member, a 6-digit code is on its way. Check spam too.`:"We'll email you a 6-digit code to set a new one."}</p>
+    <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email||'')}" placeholder="you@email.com"></label>
+    ${o.sent?`<label class="obf"><span>Code from the email</span><input data-ob="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(o.code||'')}" placeholder="123456"></label>
+    <label class="obf"><span>New 4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin||'')}" placeholder="••••"></label>`:''}
+    ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
+    ${o.sent?`<button class="btn" data-a="fpset" ${o.busy?'disabled':''}>${o.busy?'Saving…':'Set new PIN and sign in'}</button><button class="btn alt" data-a="fpsend">Send a new code</button>`:`<button class="btn" data-a="fpsend" ${o.busy?'disabled':''}>${o.busy?'Sending…':'Email me a code'}</button>`}
+    <button class="btn alt" data-a="obsi">Back to sign in</button></div>`;
   if(st===3)return `<div class="ob">${dots}<h1 class="h">Join the Society</h1>
     <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
     <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>

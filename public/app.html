@@ -916,6 +916,7 @@ body:not(.fit) #app{padding-bottom:120px;padding-bottom:calc(120px + env(safe-ar
 .dprog{display:grid;gap:6px;margin:0 0 10px}.dbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a14a,#ecd394);border-radius:4px}
 .dprog span{font-size:13px;color:var(--mute);text-align:right}
 .drecent{display:flex;gap:6px;justify-content:center;margin:8px 0}.drecent span{min-width:48px;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:600 15px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.drecent span.hit{color:var(--brass2);border-color:rgba(201,161,74,.5)}
+.fpl{background:none;border:0;color:var(--brass2);text-decoration:underline;font-size:15px;min-height:44px;margin-top:4px}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3065,7 +3066,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ${locked ? `<p class="sub">Too many wrong tries. They can reset their PIN by email, or play as a guest for now.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Use a different email</button></div>` : `<div class="ppad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].map((k) => k ? `<button class="k" data-a="pinkey" data-v="${k}" ${k === "del" ? 'aria-label="Delete digit"' : ""}>${k === "del" ? "Del" : k}</button>` : "<span></span>").join("")}</div>
     <div class="row">${ps.step === "pin" ? '<button class="k q" data-a="psforgot">Forgot PIN</button>' : ""}<button class="k q" data-a="psback">Back</button></div>`}
     ${ps.step === "pin" ? `<p class="snote">Sample members: Rosa 2580 \xB7 Dev 1111. Your own PIN is the one you created.</p>` : ""}`;
-    } else if (ps.step === "forgot") body = `<h2 id="ps-t">Reset PIN</h2><p class="sub">We'll email a reset link to ${esc(ps.email)}. They set a new PIN from their own phone.</p><p class="snote">Prototype: no email is sent.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
+    } else if (ps.step === "forgot") body = `<h2 id="ps-t">Reset PIN</h2><p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?". A code is emailed to ${esc(ps.email)}.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
     else body = `<h2 id="ps-t">Guest player</h2><p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button><button class="btn alt" data-a="psback">Add an email instead</button></div>`;
     return `<div class="scrim" data-a="psclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ps-t" tabindex="-1"><div class="grab"></div>${body}</div>`;
   }, slotStatus2 = function(email) {
@@ -3528,7 +3529,15 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ${o.err ? `<p class="err" role="alert">${esc(o.err)}</p>` : ""}
     <button class="btn" data-a="obsignin" ${o.busy ? "disabled" : ""}>${o.busy ? "Signing in\u2026" : "Sign in"}</button>
     <button class="btn alt" data-a="objoin">New here? Join the Society</button>
+    <button class="lnk fpl" data-a="fpgo">Forgot your PIN?</button>
     <p class="note">Signing in here signs you out of any other device.</p></div>`;
+    if (st === "fp") return `<div class="ob"><h1 class="h">Forgot your PIN?</h1><p class="sub">${o.sent ? `If ${esc(o.email)} is a member, a 6-digit code is on its way. Check spam too.` : "We'll email you a 6-digit code to set a new one."}</p>
+    <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email || "")}" placeholder="you@email.com"></label>
+    ${o.sent ? `<label class="obf"><span>Code from the email</span><input data-ob="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(o.code || "")}" placeholder="123456"></label>
+    <label class="obf"><span>New 4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin || "")}" placeholder="\u2022\u2022\u2022\u2022"></label>` : ""}
+    ${o.err ? `<p class="err" role="alert">${esc(o.err)}</p>` : ""}
+    ${o.sent ? `<button class="btn" data-a="fpset" ${o.busy ? "disabled" : ""}>${o.busy ? "Saving\u2026" : "Set new PIN and sign in"}</button><button class="btn alt" data-a="fpsend">Send a new code</button>` : `<button class="btn" data-a="fpsend" ${o.busy ? "disabled" : ""}>${o.busy ? "Sending\u2026" : "Email me a code"}</button>`}
+    <button class="btn alt" data-a="obsi">Back to sign in</button></div>`;
     if (st === 3) return `<div class="ob">${dots3}<h1 class="h">Join the Society</h1>
     <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
     <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>
@@ -5862,6 +5871,62 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         scrollTo(0, 0);
       } catch (e) {
       }
+    },
+    fpgo() {
+      S.ob = __spreadProps(__spreadValues({}, S.ob), { step: "fp", err: "", sent: false, code: "", pin: "" });
+      render2();
+    },
+    fpsend() {
+      const o = S.ob, e = (o.email || "").trim().toLowerCase();
+      o.err = "";
+      if (!validEmail(e)) {
+        o.err = "Enter your email.";
+        render2();
+        return;
+      }
+      o.busy = true;
+      render2();
+      fetch("/api/pin-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ step: "send", email: e }) }).then((r) => r.json()).then((j) => {
+        o.busy = false;
+        if (j.off) o.err = "PIN emails aren't switched on yet. Ask the club admin to reset your PIN.";
+        else if (!j.ok) o.err = j.error || "Could not send. Try again.";
+        else {
+          o.sent = true;
+          count2("feature:pin-email");
+        }
+        render2();
+      }, () => {
+        o.busy = false;
+        o.err = "You're offline. Try again when you're connected.";
+        render2();
+      });
+    },
+    fpset() {
+      const o = S.ob, e = (o.email || "").trim().toLowerCase();
+      o.err = "";
+      if (!/^\d{6}$/.test(o.code || "")) o.err = "Enter the 6-digit code from the email.";
+      else if (!/^\d{4}$/.test(o.pin || "")) o.err = "Choose a 4-digit PIN.";
+      if (o.err) {
+        render2();
+        return;
+      }
+      o.busy = true;
+      render2();
+      fetch("/api/pin-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ step: "reset", email: e, code: o.code, pin: o.pin }) }).then((r) => r.json()).then((j) => {
+        o.busy = false;
+        if (!j.ok) {
+          o.err = j.error || "Could not reset. Try again.";
+          render2();
+          return;
+        }
+        o.step = "si";
+        o.note = "New PIN saved. Signing you in\u2026";
+        H.obsignin();
+      }, () => {
+        o.busy = false;
+        o.err = "You're offline. Try again when you're connected.";
+        render2();
+      });
     },
     obsi() {
       S.ob = __spreadProps(__spreadValues({}, S.ob), { step: "si", err: "", pin: "" });

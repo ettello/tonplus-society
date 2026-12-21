@@ -192,6 +192,11 @@ const H={
   obskip(){S.ob.step=3;render()},
   obguest(){count('feature:guest-game');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
   objoinguest(){S.ob={step:3,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,fromGuest:1};S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
+  fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:''};render()},
+  fpsend(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e)){o.err='Enter your email.';render();return}o.busy=true;render();
+    fetch('/api/pin-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step:'send',email:e})}).then(r=>r.json()).then(j=>{o.busy=false;if(j.off)o.err="PIN emails aren't switched on yet. Ask the club admin to reset your PIN.";else if(!j.ok)o.err=j.error||'Could not send. Try again.';else{o.sent=true;count('feature:pin-email')}render()},()=>{o.busy=false;o.err="You're offline. Try again when you're connected.";render()})},
+  fpset(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!/^\d{6}$/.test(o.code||''))o.err='Enter the 6-digit code from the email.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}o.busy=true;render();
+    fetch('/api/pin-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step:'reset',email:e,code:o.code,pin:o.pin})}).then(r=>r.json()).then(j=>{o.busy=false;if(!j.ok){o.err=j.error||'Could not reset. Try again.';render();return}o.step='si';o.note='New PIN saved. Signing you in…';H.obsignin()},()=>{o.busy=false;o.err="You're offline. Try again when you're connected.";render()})},
   obsi(){S.ob={...S.ob,step:'si',err:'',pin:''};render()},
   objoin(){S.ob={...S.ob,step:3,err:'',pin:''};render()},
   obsignin(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';o.note='';
