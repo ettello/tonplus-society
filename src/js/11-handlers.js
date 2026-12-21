@@ -121,7 +121,7 @@ const H={
   bhow(){S.bhow=true;render()},bhowx(){S.bhow=false;render()},
   bsheet(){S.bsheet=true;render()},bsheetx(){S.bsheet=false;render()},
   dopen(v){S.dsheet=v;render()},dclose(){S.dsheet=null;render()},
-  dstart(){const k=S.dsheet;S.dsheet=null;if(k==='cc'){(S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''}).mode='solo';H.ccgo()}else if(k==='pz')H.pzgo();else if(k==='sit')begin(drillMatch('sit'));else if(k==='gate')H.gatego();else if(k==='bobs')H.drill('bobs');else H.drgo(k)},
+  dstart(){const k=S.dsheet;S.dsheet=null;if(k==='loose'){const m=S.sess?S.sess.mins[S.sess.i]:(S.lsm||4);S.dr={k:'loose',m,end:Date.now()+m*60000};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}if(k==='cc'){(S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''}).mode='solo';H.ccgo()}else if(k==='pz')H.pzgo();else if(k==='sit')begin(drillMatch('sit'));else if(k==='gate')H.gatego();else if(k==='bobs')H.drill('bobs');else H.drgo(k)},
   ladd(v){S.ladD=+v;render()},
   ladin(v){const d=S.dr,n=d.cur,k=+v;let next=k?Math.min(170,n+10):Math.max(2,n-1);while(!minOut(next)&&next>2)next+=k?-1:-1;d.log.push({n,k,next,prev:{cur:d.cur,outs:d.outs,best:d.best}});if(k){d.outs++;d.best=Math.max(d.best,n)}d.cur=next;d.i++;S.ccHint=false;
     if(d.i>=10)dlog('ladder',d.best,`Start ${d.start} · ${d.dn} darts · ${d.outs}/10 out`);render()},
@@ -226,6 +226,9 @@ const H={
   coachv(v){S.coachv=v;render()},
   sound(v){S.sound=v;render()},
   entry2(v){S.entry2=v;render()},
+  lsm(v){S.lsm=+v;render()},
+  lsdone(){const d=S.dr;if(!d)return;d.over=true;count('drill:loose');if(S.sess)H.sessnext();else render()},
+  lsadd(){const d=S.dr;if(!d)return;d.end+=60000;d.m++;if(S.sess)S.sess.end+=60000;render()},
   trainstart(){const p=plan();S.sess={keys:p.map(x=>x[3]),mins:p.map(x=>parseInt(x[1])||5),i:0};sessGo()},
   sessback(){const s=S.sess;S.sessMenu=false;const k=s.keys[s.i];if(k==='cc'&&S.cc&&!S.cc.over){S.view='cc'}else if(['treble','atd','ladder','nine','dbl'].includes(k)&&S.dr&&S.dr.k===k){S.view='dr'}else if(S.match&&!S.match.over&&((S.match.drill&&S.match.drill.k===k)||(k==='bobs'&&S.match.kind==='bobs'))){S.view='game'}else{const left=s.end-(s.pausedAt||Date.now());sessGo();s.end=Date.now()+left}render()},
   sessmenu(){if(S.sess){S.sessMenu=true;render()}},sessclose(){S.sessMenu=false;render()},

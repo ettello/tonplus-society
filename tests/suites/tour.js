@@ -9,3 +9,7 @@ const seen=new Set();let n=0;while(T.S.tour!=null&&n<20){seen.add(T.S.view);cons
 ok(n===11,'tour has 11 steps (walked '+n+')');ok(['home','battles','train','stats'].every(v=>seen.has(v)),'tour visits Home, Battles, Train and Stats');
 ok(!doc.querySelector('#tour')&&T.S.view==='home','tour ends back on Home with the overlay gone');
 c('gear');c('tourgo');c('tournext');c('tournext');c('tourback');ok(T.S.tour===1,'Back steps back');c('tourskip');ok(!doc.querySelector('#tour'),'Skip closes the tour');
+// Training: every session opens with Loosen up (3/4/5 min by length), then moves on
+for(const [m,w] of [[10,3],[20,4],[30,5]]){T.S.tmin=m;T.S.view='train';T.H.trainstart();ok(T.S.dr&&T.S.dr.k==='loose'&&T.S.dr.m===w,`${m}-min session starts with a ${w}-min Loosen up`);c('lsdone');ok(T.S.sess&&T.S.sess.i===1&&T.S.sess.keys[1]!=='loose','"I\'m warm" moves to the next drill');T.H.sessend&&T.H.sessend()}
+T.S.view='train';w.__T.H.tab('train');const cr=[...doc.querySelectorAll('details.dgroup')].find(x=>/Cricket/.test(x.textContent));ok(cr&&/Three-mark game/.test(cr.textContent),'Three-mark game sits in Cricket drills');
+w.__T.H.tab('stats');const hs=[...doc.querySelectorAll('#app h2')].map(x=>x.textContent);ok(hs[0]==='Your numbers','Stats opens with Your numbers');

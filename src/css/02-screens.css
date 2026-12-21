@@ -179,3 +179,5 @@ input[type=email]{font:inherit;font-size:16px;background:#06120d;color:var(--ink
 .pcard{display:flex;gap:16px;align-items:center;border-radius:22px;padding:18px;background:radial-gradient(120% 90% at 0% 0%,#1d5a3d 0%,#0f2a1e 60%);border:1px solid #3d5a3a}
 .pcard p{margin:2px 0}.av{width:72px;height:72px;flex:none;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 26px 'Cormorant Garamond',serif;color:var(--brass2);background:#0a1a13}
 .pn2{font-size:30px;font-weight:700}
+
+.ltime{display:grid;justify-items:center;gap:6px;padding:28px 16px}.ltime b{font:700 72px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.ltime span{color:var(--mute)}

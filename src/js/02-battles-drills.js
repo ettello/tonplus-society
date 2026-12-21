@@ -55,6 +55,11 @@ const PZ=[
 const mk=n=>n>=3?'Ⓧ':n===2?'X':n===1?'/':'';
 function pzBoard(z){return `<table class="pzb2"><thead><tr><th>You <b>${z.you.p}</b></th><th></th><th>Them <b>${z.opp.p}</b></th></tr></thead><tbody>${[20,19,18,17,16,15,25].map(n=>`<tr><td>${mk(z.you.m[n]||0)}</td><td class="n">${n===25?'Bull':n}</td><td>${mk(z.opp.m[n]||0)}</td></tr>`).join('')}</tbody></table>`}
 function vDrill(){const d=S.dr;
+ if(d.k==='loose'){const left=d.end-Date.now(),done=d.over||left<=0,ss=S.sess,nx=ss&&ss.keys[ss.i+1];
+  return `<div class="hub loose"><h1 class="h">${done?'Warmed up':'Loosen up'}</h1><p class="sub">${done?'Arm feels good? On to the real work.':'Throw at anything on the board. No scoring, no pressure: just find your rhythm.'}</p>
+   <section class="card ltime"><b id="lstime">${done?'0:00':fmtT(left)}</b><span>${d.m} minute warm-up</span></section>
+   ${done?(ss?'':`<button class="btn" data-a="tab" data-v="train">Back to Train</button>`):`<button class="btn" data-a="lsdone">I'm warm${nx?': next drill':''}</button><button class="btn alt" data-a="lsadd" style="margin-top:8px">+1 minute</button>`}
+   ${done&&ss?`<button class="btn" data-a="sessnext">${nx?'Next: '+DR[nx][0]:'Finish session'}</button>`:''}</div>`}
  if(d.k==='treble'){const N=d.n,done=d.v*3>=N,hits=d.h.reduce((a,b)=>a+b,0),thrown=Math.min(d.v*3,N),pct=thrown?Math.round(100*hits/thrown):0,left=N-thrown,last=Math.min(3,left);
   if(done){const best=P.tb?.[d.t+'-'+N];return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">T${d.t} · ${hits} of ${N} darts${best!=null?` · best ${best}%`:''}</p>
    <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>
@@ -116,7 +121,7 @@ function drillsCard(){const t=S.drs??={tt:20,tn:33,g9:3};
  <section class="card"><div class="ch"><h2>Cricket puzzles</h2><span class="pill2">Rating ${P.pzr||1000}</span></div>
   <p class="sub">A random Cricket situation on a real board. Throw your turn and take the points lead. Lose the race and you'll see what went wrong and the best play. Keeps going until you stop.</p>
   <button class="btn" data-a="pzgo">Play puzzles</button></section>
- <section class="card"><div class="ch"><h2>Three-mark warm-up</h2><span class="sub">Warm-up</span></div>
+ <section class="card"><div class="ch"><h2>Three-mark game</h2><span class="sub">Cricket</span></div>
   <p class="sub">Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and it's back to the 20s.</p>
   <button class="btn" data-a="gatego">Start</button></section>
  <section class="card"><div class="ch"><h2>Game of Nine</h2><span class="sub">Grouping</span></div>
@@ -125,7 +130,7 @@ function drillsCard(){const t=S.drs??={tt:20,tn:33,g9:3};
   <button class="btn" data-a="drgo" data-v="nine">Start</button></section>`}
 
 
-/* ---------- Cricket drills played on a real board: Puzzles (random scenarios) and Three-mark warm-up ---------- */
+/* ---------- Cricket drills played on a real board: Puzzles (random scenarios) and Three-mark game ---------- */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 function pzGen(target){
   const C=[['own',850],['dead',1050],['lead',1150],['cash',1250],['bull',1000],['open',1400]];
@@ -182,7 +187,7 @@ function drillTurn(m){const d=m.drill;
 function drillPanel(m){const d=m.drill;
   if(d.k==='pz'&&d.fail){const f=d.fail;return `<section class="card pzno"><h2>Lost the lead race · ${f.score[0]}–${f.score[1]}</h2>${f.out.map(t=>`<p>${esc(t)}</p>`).join('')}<p class="sub"><b>Best play:</b> ${esc(f.best)}</p><p class="sub">Rating ${f.rd[0]} → ${f.rd[1]} (${f.rd[1]-f.rd[0]})</p><button class="btn" data-a="pznew">Next scenario</button></section>`}
   if(d.k==='pz')return `<p class="sub" style="text-align:center">Puzzle rating ${P.pzr||1000} · ${d.w||0} of ${d.n||0} won${d.cur?` · difficulty ${d.cur.r}`:''}</p>`;
-  if(d.k==='gate'&&d.done)return `<section class="card pzok"><h2>Warm-up complete</h2><p>20 through Bull in ${d.turns} turns · ${d.resets||0} restart${d.resets===1?'':'s'}${P.gate!=null?` · best ${P.gate} turns`:''}</p><button class="btn" data-a="gatego">Go again</button></section>`;
+  if(d.k==='gate'&&d.done)return `<section class="card pzok"><h2>Three-mark game complete</h2><p>20 through Bull in ${d.turns} turns · ${d.resets||0} restart${d.resets===1?'':'s'}${P.gate!=null?` · best ${P.gate} turns`:''}</p><button class="btn" data-a="gatego">Go again</button></section>`;
   if(d.k==='gate')return `<div class="g9row">${CR.map((v,i)=>`<span class="${i<d.ti?'ok':i===d.ti?'on':''}">${v===25?'Bull':v}</span>`).join('')}</div>`;
   return ''}
 function sitLevel(){const r=prof(ME_EMAIL).rcr;return r==null?(startBot[LVL()]||4):lvlFor(r)}
