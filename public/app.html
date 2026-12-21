@@ -3032,7 +3032,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 4 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4437,6 +4437,16 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const hd = document.querySelector("header"), tb = document.querySelector(".tabs");
     const th = tb && getComputedStyle(tb).display !== "none" ? tb.offsetHeight : 0;
     const avail = innerHeight - (hd ? hd.offsetHeight : 0) - th - 4, W = document.documentElement.clientWidth;
+    Array.prototype.forEach.call(app.querySelectorAll(".dchist"), (h) => {
+      const r = h.querySelector(".dcrow");
+      if (!r) return;
+      const cs = getComputedStyle(r);
+      const rh = r.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom) + (parseFloat(getComputedStyle(h).rowGap) || 0);
+      h.style.height = Math.round(rh * 4 + parseFloat(getComputedStyle(h).paddingTop) + parseFloat(getComputedStyle(h).paddingBottom)) + "px";
+      h.style.overflowY = "auto";
+      h.style.webkitOverflowScrolling = "touch";
+      h.style.flex = "none";
+    });
     app.style.maxWidth = "none";
     app.style.marginLeft = "0";
     app.style.marginRight = "0";
@@ -4478,6 +4488,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     app.style.transformOrigin = "0 0";
     app.style.transform = "scale(" + s + ")";
     app.style.marginBottom = L * s - L + "px";
+    Array.prototype.forEach.call(app.querySelectorAll(".dchist"), (h) => {
+      h.scrollTop = h.scrollHeight;
+    });
   }
   function oldFix1() {
     document.querySelectorAll("button").forEach((b) => {

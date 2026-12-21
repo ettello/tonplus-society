@@ -48,6 +48,9 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
+  // Turn history: fixed 4-row box (scroll up for earlier turns) so the screen never shrinks as a leg goes on
+  Array.prototype.forEach.call(app.querySelectorAll('.dchist'),h=>{const r=h.querySelector('.dcrow');if(!r)return;const cs=getComputedStyle(r);const rh=r.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)+(parseFloat(getComputedStyle(h).rowGap)||0);
+    h.style.height=Math.round(rh*4+parseFloat(getComputedStyle(h).paddingTop)+parseFloat(getComputedStyle(h).paddingBottom))+'px';h.style.overflowY='auto';h.style.webkitOverflowScrolling='touch';h.style.flex='none'});
   app.style.maxWidth='none';app.style.marginLeft='0';app.style.marginRight='0';let s=1;
   for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.1,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
   app.style.width=(W/s)+'px';unGrid();gridToFlex(app);let L=app.offsetHeight;
@@ -55,7 +58,8 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const pad=app.querySelector('.dck,.crrows,.ccbtn'),gap=avail-L*s;
   if(pad&&gap>12){const kids=Array.prototype.filter.call(pad.children,k=>k.tagName!=='I'&&getComputedStyle(k).display!=='none');const tops=[];kids.forEach(k=>{if(tops.indexOf(k.offsetTop)<0)tops.push(k.offsetTop)});
     const per=Math.floor((gap/s-4)/Math.max(1,tops.length));if(per>0){const hs=kids.map(k=>k.offsetHeight);kids.forEach((k,i)=>{keep(k);k.style.minHeight=(hs[i]+per)+'px'});L=app.offsetHeight}}
-  app.style.transformOrigin='0 0';app.style.transform='scale('+s+')';app.style.marginBottom=(L*s-L)+'px'}
+  app.style.transformOrigin='0 0';app.style.transform='scale('+s+')';app.style.marginBottom=(L*s-L)+'px';
+  Array.prototype.forEach.call(app.querySelectorAll('.dchist'),h=>{h.scrollTop=h.scrollHeight})}
 function oldFix1(){
   document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
   if(!OLD.gap||!window.__GAPS)return;
