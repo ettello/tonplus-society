@@ -1651,10 +1651,14 @@ function vProfile(){
   </div>`;
 }
 
+let WL=null;
+function isLive(){return (S.view==='game'&&!!S.match&&!S.match.over)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr)}
+async function wake(on){try{if(on&&!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){WL=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S)wake(isLive())});
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
   const V={dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)();
-  const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
+  const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===tab)));
   const sh=(S.view==='setup'&&(S.sheet||S.psheet))||(S.view==='game'&&(S.pause||S.rules))||(S.view==='train'&&S.dsheet)||(S.view==='battles'&&S.bsheet);document.body.style.overflow=sh?'hidden':'';if(sh){const f=document.querySelector('#sheet input');(f||$('#sheet'))?.focus({preventScroll:true});if(f&&f.value)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
   const ov=!!(S.view==='game'&&S.match&&S.match.over&&!S.review);if(ov&&!render.ov){try{scrollTo(0,0)}catch(e){}}render.ov=ov;
