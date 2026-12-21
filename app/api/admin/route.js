@@ -22,7 +22,11 @@ export async function POST(req) {
   try {
     switch (b.action) {
       case 'overview': return Response.json(await rpc('admin_overview'));
-      case 'members': return Response.json(await sb(`profiles?select=email,name,member_no,tester,country,created_at,updated_at,r01,rcr,pub:data->pub&order=created_at.desc&limit=1000`));
+      case 'members': {
+        // works even if v9.sql (tester column) hasn't been run yet
+        const q = c => `profiles?select=email,name,member_no,${c}country,created_at,updated_at,r01,rcr,pub:data->pub&order=created_at.desc&limit=1000`;
+        try { return Response.json(await sb(q('tester,'))) } catch (e) { return Response.json(await sb(q(''))) }
+      }
       case 'feedback': return Response.json(await sb(`feedback?select=*&order=id.desc&limit=300`));
       case 'errors': return Response.json(await sb(`errors?select=*&order=id.desc&limit=300`));
       case 'matches': {

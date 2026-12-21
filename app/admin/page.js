@@ -16,7 +16,7 @@ export default function Admin() {
     finally { setBusy(false) }
   }
   async function load(t = tab) { setData(null); const d = await call(t === 'matches' ? 'matches' : t, t === 'matches' && q ? { email: q } : {}); if (d) setData(d) }
-  useEffect(() => { if (ok && tab !== 'setup') load() }, [ok, tab]);
+  useEffect(() => { setData(null); if (ok && tab !== 'setup') load() }, [ok, tab]);
   async function login(e) { e.preventDefault(); const r = await call('overview'); if (r) { sessionStorage.setItem('tpsAdmin', pw); setOk(true); setData(r) } }
 
   if (!ok) return (<main style={{ maxWidth: 420, margin: '10vh auto', padding: 24, color: C.ink }}>
@@ -34,11 +34,11 @@ export default function Admin() {
     {busy && !data && <p style={{ color: C.mute }}>Loading…</p>}
     {tab === 'setup' && <PushSetup />}
     {data && tab === 'overview' && <Overview d={data} />}
-    {data && tab === 'feedback' && (data.length ? data.map(f => <div key={f.id} style={box}><small style={{ color: C.mute }}>{when(f.created_at)}{f.meta?.v ? ` · ${f.meta.v}` : ''}</small><pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '8px 0 0' }}>{f.body}</pre>{(f.meta?.imgs || []).length ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>{f.meta.imgs.filter(u => /^data:image\/jpeg;base64,/.test(u)).map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer"><img src={u} alt={`Screenshot ${i + 1}`} style={{ height: 160, borderRadius: 8, border: `1px solid ${C.line}` }} /></a>)}</div> : null}</div>) : <p>No feedback yet.</p>)}
-    {data && tab === 'errors' && (data.length ? data.map(e => <div key={e.id} style={box}><small style={{ color: C.mute }}>{when(e.at)} · {e.view} · {e.ver}</small><div style={{ fontFamily: 'monospace', margin: '6px 0' }}>{e.msg}</div><small style={{ color: C.mute }}>{e.ua}</small></div>) : <p>No errors reported. 🎯</p>)}
-    {data && tab === 'members' && <Members list={data} call={call} reload={() => load()} />}
+    {Array.isArray(data) && tab === 'feedback' && (data.length ? data.map(f => <div key={f.id} style={box}><small style={{ color: C.mute }}>{when(f.created_at)}{f.meta?.v ? ` · ${f.meta.v}` : ''}</small><pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '8px 0 0' }}>{f.body}</pre>{(f.meta?.imgs || []).length ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>{f.meta.imgs.filter(u => /^data:image\/jpeg;base64,/.test(u)).map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer"><img src={u} alt={`Screenshot ${i + 1}`} style={{ height: 160, borderRadius: 8, border: `1px solid ${C.line}` }} /></a>)}</div> : null}</div>) : <p>No feedback yet.</p>)}
+    {Array.isArray(data) && tab === 'errors' && (data.length ? data.map(e => <div key={e.id} style={box}><small style={{ color: C.mute }}>{when(e.at)} · {e.view} · {e.ver}</small><div style={{ fontFamily: 'monospace', margin: '6px 0' }}>{e.msg}</div><small style={{ color: C.mute }}>{e.ua}</small></div>) : <p>No errors reported. 🎯</p>)}
+    {Array.isArray(data) && tab === 'members' && <Members list={data} call={call} reload={() => load()} />}
     {tab === 'matches' && <div style={box}><input value={q} onChange={e => setQ(e.target.value)} placeholder="Filter by member email (optional)" style={{ padding: 10, borderRadius: 8, border: `1px solid ${C.line}`, background: C.bg, color: C.ink, width: '60%' }} /> <button style={btn(true)} onClick={() => load('matches')}>Search</button></div>}
-    {data && tab === 'matches' && (data.length ? data.map(m => <div key={m.id} style={{ ...box, display: 'flex', justifyContent: 'space-between', gap: 12 }}><span><b>{m.game}</b> · {(m.players || []).map(p => p.name + (p.bot ? ' (bot)' : '')).join(' vs ')}<br /><small style={{ color: C.mute }}>{when(m.finished_at || m.created_at)} · winner: {m.players?.[m.winner]?.name ?? '–'}</small></span>
+    {Array.isArray(data) && tab === 'matches' && (data.length ? data.map(m => <div key={m.id} style={{ ...box, display: 'flex', justifyContent: 'space-between', gap: 12 }}><span><b>{m.game}</b> · {(m.players || []).map(p => p.name + (p.bot ? ' (bot)' : '')).join(' vs ')}<br /><small style={{ color: C.mute }}>{when(m.finished_at || m.created_at)} · winner: {m.players?.[m.winner]?.name ?? '–'}</small></span>
       <button style={{ ...btn(false), color: C.bad }} onClick={async () => { if (confirm('Delete this match record? Ratings are not changed.')) { await call('deleteMatch', { id: m.id }); load('matches') } }}>Delete</button></div>) : <p>No matches found.</p>)}
   </main>);
 }

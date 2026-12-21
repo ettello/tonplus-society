@@ -20,3 +20,5 @@ begin
   return true;
 end $$;
 grant execute on function public.my_flags(uuid), public.delete_me(uuid,text) to anon, authenticated;
+
+notify pgrst, 'reload schema';
