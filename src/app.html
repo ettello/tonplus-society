@@ -1122,6 +1122,7 @@ function finish(m,p,note){
     if(m.kind==='x01'){pr.xPts+=st.pts;pr.xDarts+=st.darts;if(st.darts)pr.bestAvg=Math.max(pr.bestAvg,+(st.pts/st.darts*3).toFixed(1));pr.hiOut=Math.max(pr.hiOut,st.out);pr.t180+=st.t180}
     if(m.kind==='x01'){pr.dAt=(pr.dAt||0)+(st.dAt||0);pr.dHit=(pr.dHit||0)+(st.dHit||0);pr.t140=(pr.t140||0)+st.t140;pr.t100=(pr.t100||0)+st.t100}
     if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd}
+    if(m.kind==='x01'&&!QUIET){pr.qs=pr.qs||{};m.acts.forEach(a=>{if(a.t==='s'&&a.p===i&&a.who===n&&typeof a.res==='number'&&a.v>0&&a.v<180&&a.v!==100&&a.v!==140)pr.qs[a.v]=(pr.qs[a.v]||0)+1})}
     if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));(pr.mlog??=[]).push({t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
     if(m.kind==='bobs'&&!team(m,i)&&(pr.bob27==null||m.bs[i]>pr.bob27)){pr.bob27=m.bs[i];m.newPB.push(n)}
   }));
@@ -1146,7 +1147,6 @@ function hp(m,p,x){((m.hist??=m.players.map(()=>[]))[p]).push(x)}
 function addX(m,p,v,d){for(const st of both(m,p)){st.pts+=v;st.darts+=d;st.hi=Math.max(st.hi,v);if(v===180)st.t180++;else if(v>=140)st.t140++;else if(v>=100)st.t100++}}
 function x01Score(m,v,dd){
   const p=m.turn,r=m.rem[p],left=r-v,a={t:'s',v,p,who:thrower(m)};
-  if(!QUIET&&!m.sample&&v>0&&v<180&&v!==100&&v!==140&&m.emails&&!lvlOf(m,p,m.mi[p])){const em=(m.emails[p]||[])[m.mi[p]];if(em){const pr=prof(em);pr.qs=pr.qs||{};pr.qs[v]=(pr.qs[v]||0)+1}}
   m.acts.push(a);if(dd){a.dd=dd;for(const st of both(m,p))st.dAt=(st.dAt||0)+dd}
   if(!m.opened[p]){
     if(v===0){for(const st of both(m,p))st.darts+=3;m.lastT[p]='No double';hp(m,p,'No dbl');a.res='No double';a.after=r;nextTurn(m);return}

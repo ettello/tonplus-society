@@ -1490,6 +1490,12 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
         pr.cMarks += st.marks;
         pr.cDarts += st.cd;
       }
+      if (m.kind === "x01" && !QUIET) {
+        pr.qs = pr.qs || {};
+        m.acts.forEach((a) => {
+          if (a.t === "s" && a.p === i && a.who === n && typeof a.res === "number" && a.v > 0 && a.v < 180 && a.v !== 100 && a.v !== 140) pr.qs[a.v] = (pr.qs[a.v] || 0) + 1;
+        });
+      }
       if (m.kind === "x01" || m.kind === "cricket") {
         const opp = m.members.flatMap((mm, ii) => ii === i ? [] : mm.map((nn, jj) => lvlOf(m, ii, jj) ? "bot" : m.emails && m.emails[ii][jj] || nn));
         ((_c3 = pr.mlog) != null ? _c3 : pr.mlog = []).push({ t: Date.now(), k: m.kind, w: p === i, pts: st.pts, darts: st.darts, marks: st.marks, cd: st.cd, hi: st.hi, out: st.out, t180: st.t180, dAt: st.dAt || 0, dHit: st.dHit || 0, opp });
@@ -1548,14 +1554,6 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     }
   }, x01Score2 = function(m, v, dd) {
     const p = m.turn, r = m.rem[p], left = r - v, a = { t: "s", v, p, who: thrower(m) };
-    if (!QUIET && !m.sample && v > 0 && v < 180 && v !== 100 && v !== 140 && m.emails && !lvlOf(m, p, m.mi[p])) {
-      const em = (m.emails[p] || [])[m.mi[p]];
-      if (em) {
-        const pr = prof2(em);
-        pr.qs = pr.qs || {};
-        pr.qs[v] = (pr.qs[v] || 0) + 1;
-      }
-    }
     m.acts.push(a);
     if (dd) {
       a.dd = dd;
