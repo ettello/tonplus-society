@@ -42,14 +42,14 @@ function gridToFlex(root){const gs=[];Array.prototype.forEach.call(root.querySel
 function oldFill(){const app=document.getElementById('app');if(!app)return;
   unGrid();
   pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
-  app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';
+  app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';app.style.marginLeft='';app.style.marginRight='';
   if(!document.body.classList.contains('ofit'))return;
   Array.prototype.forEach.call(app.querySelectorAll('*'),e=>{const p=e.parentElement;if(p&&p!==document.body){const ps=getComputedStyle(p);if(/flex/.test(ps.display)&&ps.flexDirection.indexOf('column')===0){e.style.flexShrink='0';pinned.push(e)}}});
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
-  app.style.maxWidth='none';let s=1;
-  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.3,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
+  app.style.maxWidth='none';app.style.marginLeft='0';app.style.marginRight='0';let s=1;
+  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.5,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
   app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.offsetHeight;
   app.style.transformOrigin='0 0';app.style.transform='scale('+s+')';app.style.marginBottom=(L*s-L)+'px'}
 function oldFix1(){
