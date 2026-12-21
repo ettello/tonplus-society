@@ -168,3 +168,6 @@ body.ofit .crr>*{min-height:40px}
 /* Old iPad: iOS 10 grid sizes rows once and never updates them -> stack the game screen instead */
 body.ofit .game{display:block}
 body.ofit .game>*{margin-bottom:12px}
+/* Old iPad game screens: no empty message/hint strips (wasted space) */
+body.ofit .msg.empty,body.ofit .hint.empty{display:none}
+body.ofit .game>*{margin-bottom:8px}

@@ -18,12 +18,29 @@ let oldT=0;function oldFix(again){setTimeout(layReport,50);if(!OLD)return;if(!ag
 // bottom). There the game screens use the plain layout (every box its natural size) and the
 // whole screen is scaled as one piece to fit exactly between the header and the bottom edge.
 let pinned=[];
-// iOS 10 grid bug: row heights are measured as if columns were ~0px wide (text wraps a letter
-// per line), so boxes come out hundreds of px too tall. Lock each grid's real column widths in px.
-function freezeGrids(root){Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(e.__gf){e.style.gridTemplateColumns='';e.__gf=0}});
-  Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(getComputedStyle(e).display.indexOf('grid')<0)return;const t=getComputedStyle(e).gridTemplateColumns||'';
-    if(/px/.test(t)&&t.trim().split(/\s+/).length>1){e.style.gridTemplateColumns=t;e.__gf=1}})}
+// iOS 10's early CSS grid gets column widths right but row heights badly wrong (boxes hundreds of
+// px too tall, overlapping). On game screens we keep the widths it found and rebuild every grid as
+// wrapped flex rows at those exact widths; old Safari sizes flex rows correctly.
+let conv=[],brks=[];
+function unGrid(){brks.forEach(b=>b.parentNode&&b.parentNode.removeChild(b));brks=[];for(let n=conv.length-1;n>=0;n--){const e=conv[n][0],st=conv[n][1];e.__sv=0;if(st==null)e.removeAttribute('style');else e.setAttribute('style',st)}conv=[]}
+function keep(e){if(e.__sv)return;e.__sv=1;conv.push([e,e.getAttribute('style')])}
+function gridToFlex(root){const gs=[];Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(e.closest('.coin'))return;if(getComputedStyle(e).display.indexOf('grid')>=0)gs.push(e)});
+  const plan=gs.map(g=>{const cs=getComputedStyle(g),r=g.getBoundingClientRect(),pl=parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),cw=Math.max(1,r.width-pl-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth));
+    const kids=Array.prototype.filter.call(g.children,k=>{const q=getComputedStyle(k);return q.display!=='none'&&q.position!=='absolute'&&q.position!=='fixed'}).map(k=>{const b=k.getBoundingClientRect();return {k,w:b.width,h:b.height,l:b.left-r.left-pl,t:b.top}});
+    // rows: a box that starts left of where the previous one ended begins a new row
+    const rows=[];let prev=null;kids.forEach(c=>{if(!prev||c.l<prev.l+prev.w-1)rows.push([c]);else rows[rows.length-1].push(c);prev=c});
+    // layered grids (several boxes in one cell, e.g. the coin) are left alone
+    let lap=false;for(let n=1;n<kids.length;n++){const a=kids[n-1],b=kids[n],ox=Math.min(a.l+a.w,b.l+b.w)-Math.max(a.l,b.l),oy=Math.min(a.t+a.h,b.t+b.h)-Math.max(a.t,b.t);if(ox>0.5*Math.min(a.w,b.w)&&oy>0.5*Math.min(a.h,b.h)&&a.w>0&&b.w>0)lap=true}
+    return {g,cw,rows,lap,inl:cs.display.indexOf('inline')===0,ai:cs.alignItems,rg:parseFloat(cs.gridRowGap||cs.rowGap)||0}});
+  plan.forEach(p=>{if(p.lap||!p.rows.length)return;keep(p.g);const gs=p.g.style;gs.display=p.inl?'inline-flex':'flex';gs.flexWrap='wrap';gs.flexDirection='row';gs.gap='0';gs.rowGap='0';gs.columnGap='0';gs.alignContent='flex-start';
+    gs.alignItems=/center|start|end|baseline/.test(p.ai)?(p.ai==='start'?'flex-start':p.ai==='end'?'flex-end':p.ai):'stretch';
+    const pc=v=>Math.max(0,Math.floor(v/p.cw*10000)/100-0.04)+'%';
+    p.rows.forEach((row,ri)=>{if(ri){const br=document.createElement('i');br.style.cssText='display:block;flex:none;width:100%;height:0;margin:0;padding:0';p.g.insertBefore(br,row[0].k);brks.push(br)}
+      let right=0;row.forEach(c=>{keep(c.k);const ks=c.k.style;ks.flex='none';ks.boxSizing='border-box';ks.marginRight='0';ks.marginTop=ri?p.rg+'px':'0';
+        if(row.length===1){if(c.w>=p.cw-2){ks.width='100%';ks.marginLeft='0'}else{const lg=c.l,rg=p.cw-c.l-c.w;if(Math.abs(lg-rg)<3){ks.marginLeft='auto';ks.marginRight='auto'}else ks.marginLeft=pc(lg)}}
+        else{ks.width=pc(c.w);ks.marginLeft=pc(Math.max(0,c.l-right))}right=c.l+c.w})})})}
 function oldFill(){const app=document.getElementById('app');if(!app)return;
+  unGrid();
   pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
   app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';
   if(!document.body.classList.contains('ofit'))return;
@@ -32,8 +49,8 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
   app.style.maxWidth='none';let s=1;
-  for(let k=0;k<4;k++){app.style.width=(W/s)+'px';freezeGrids(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.3,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
-  app.style.width=(W/s)+'px';freezeGrids(app);const L=app.offsetHeight;
+  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.3,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
+  app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.offsetHeight;
   app.style.transformOrigin='0 0';app.style.transform='scale('+s+')';app.style.marginBottom=(L*s-L)+'px'}
 function oldFix1(){
   document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
