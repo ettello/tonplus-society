@@ -12,7 +12,7 @@ c('tab','home');c('view','recap');ok(t().includes('Weekly recap')&&t().includes(
 c('tab','stats');c('advstats');ok(t().includes('You vs')&&t().includes('Head to head 1–0'),'Stats: you vs Dev with H2H 1–0');c('lbk','mpr');ok(t().includes('Leaderboard'),'Leaderboard switches stat');
 c('tab','battles');ok(!t().includes('Checkout Battle: you and'),'How-to hidden');c('bhow');ok(doc.body.textContent.includes('How battles work'),'(i) opens how-to');c('bhowx');ok(t().includes('Medium')&&t().includes('Mix'),'Ratings per mode');
 // doubles drill
-c('tab','train');c('dopen','dbl');c('dbm','one');c('dbt',16);c('dbp',5);c('dstart');ok(t().includes('D16'),'Doubles drill on D16');c('dbin',1);c('dbin',0);c('dbin',1);ok(t().includes('2 of 3'),'Counts 2 of 3');c('drend');ok(t().includes('67%'),'Result 67%');c('drx');
+c('tab','train');c('dopen','dbl');c('dbm','one');c('dbt',16);c('dbn',5);c('dstart');ok(t().includes('D16')&&t().includes('Visit 1 of 5'),'Doubles drill on D16, 5 visits');c('dbin',2);ok(t().includes('2/3')&&t().includes('Visit 2 of 5'),'A visit counts 3 darts and moves on');c('dbin',1);c('dbundo');c('dbin',2);ok(t().includes('4/6'),'Undo puts the visit back');c('drend');ok(t().includes('67%'),'Result 67%');c('drx');
 // situational cricket
 c('dopen','sit');c('dstart');ok(t().includes('Situational Cricket')&&t().includes('Win it from here'),'Situational Cricket starts mid-game');
 let n=0;while(!T.S.match.over&&n<3000){if(T.S.match.turn===0&&!T.S.match.over){try{const b=[...doc.querySelectorAll('[data-a=crd]')].filter(b=>!b.disabled);if(b.length){b[b.length-1].click();c('crent')}else c('crmiss')}catch(e){try{c('crmiss')}catch(_){}}}pump();n++}ok(T.S.match.over,'Situational game plays to the end vs bot ('+(T.S.match.winner===0?'won':'lost')+')');

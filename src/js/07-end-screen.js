@@ -64,7 +64,7 @@ function coach(m,ti,mult,before){if(P.me?.level!=='new'||m.drill||m.kind!=='cric
   else if(!c.close&&before<3&&m.mk[0][ti]>=3){t=`You closed ${n}! Extra hits on it now score ${CR[ti]} points each, until your opponent closes it too.`;c.close=1}
   else if(!c.pts&&before>=3&&o<3){t=`Points! Hitting a number you've closed scores while it's still open for them.`;c.pts=1}
   if(t){m.coachMsg=t;saveP()}}
-const PATH=[['gate','Three-mark game','Get the feel for hitting one number.'],['dbl','Doubles practice','1 minute on each common double.'],['atd','Around the doubles','D1 to the bull, every double once.'],['treble','Treble scoring','33 darts at T20.'],['cc','Checkout Challenge','2-dart finishes, first to 3.'],['bot301','301 vs a bot','Your first full game against an easy bot.'],['sit','Situational Cricket','Win a Cricket game from the middle.']];
+const PATH=[['gate','Three-mark game','Get the feel for hitting one number.'],['dbl','Doubles practice','3 darts at each common double, count your hits.'],['atd','Around the doubles','D1 to the bull, every double once.'],['treble','Treble scoring','33 darts at T20.'],['cc','Checkout Challenge','2-dart finishes, first to 3.'],['bot301','301 vs a bot','Your first full game against an easy bot.'],['sit','Situational Cricket','Win a Cricket game from the middle.']];
 function pathDone(k){const st=P.path||0;if(st<PATH.length&&PATH[st][0]===k){P.path=st+1;saveP();CEL={big:'✓',sub:st+1<PATH.length?`Step ${st+1} done · next: ${PATH[st+1][1]}`:'First week complete!'}}}
 function pathCard(){const st=P.path||0;if(st>=PATH.length||P.pathHide)return '';
   return `<section class="card path"><div class="ch"><h2>Your first week</h2><span class="pill2">${st} of ${PATH.length}</span></div>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Ton+ Society</title>
 <meta name="claude:search" content="Ton+ Society, a darts scoring app prototype for 501, 301, Cricket and Killer, plus a Bob's 27 doubles training drill. Play singles or 2v2, against bots with ten skill levels, or with a bot partner; run a best-of-3 Chicago series with an animated coin toss; edit past 01 turns. Big keypad and dart-by-dart Cricket entry with checkout suggestions, averages, MPR and saved player history on a dark dartboard-colored scoreboard, like bar and league scoring apps.">
 
@@ -977,6 +977,9 @@ body.ofit .game>*{margin-bottom:12px}
 /* Old iPad game screens: no empty message/hint strips (wasted space) */
 body.ofit .msg.empty,body.ofit .hint.empty{display:none}
 body.ofit .game>*{margin-bottom:8px}
+
+/* No double-tap zoom anywhere (taps stay instant) */
+html,body,button,a,input,select,label,[data-a]{touch-action:manipulation}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -1427,15 +1430,17 @@ var __async = (__this, __arguments, generator) => {
     if (d.k === "dbl") {
       const t = d.list[d.li], lab = t === 25 ? "Bull" : "D" + t, hs = d.hits[t] || 0, ds = d.darts[t] || 0;
       if (d.over) {
-        const tot = d.list.reduce((a, x) => [a[0] + (d.hits[x] || 0), a[1] + (d.darts[x] || 0)], [0, 0]);
-        return `<div class="hub"><h1 class="h">Doubles: ${tot[1] ? Math.round(100 * tot[0] / tot[1]) : 0}%</h1><p class="sub">${tot[0]} of ${tot[1]} darts</p>
+        const tot2 = d.list.reduce((a, x) => [a[0] + (d.hits[x] || 0), a[1] + (d.darts[x] || 0)], [0, 0]);
+        return `<div class="hub"><h1 class="h">Doubles: ${tot2[1] ? Math.round(100 * tot2[0] / tot2[1]) : 0}%</h1><p class="sub">${tot2[0]} of ${tot2[1]} darts</p>
    <section class="card"><div class="ccl">${d.list.filter((x) => d.darts[x]).map((x) => `<div><b>${x === 25 ? "Bull" : "D" + x}</b><span>${d.hits[x] || 0}/${d.darts[x]}</span><span class="ok">${Math.round(100 * (d.hits[x] || 0) / d.darts[x])}%</span></div>`).join("")}</div></section>
    ${drillCmp("dbl")}<button class="btn" data-a="drgo" data-v="dbl">Go again</button><button class="btn alt" data-a="drnext" data-v="dbl" style="margin-top:8px">Next drill</button><button class="btn alt" data-a="drshare" data-v="dbl" style="margin-top:8px">Share</button><button class="btn alt" data-a="drx" style="margin-top:8px">Back to Train</button></div>`;
       }
-      return `<div class="hub cc"><div class="ch"><h1 class="h">Doubles practice</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
-  <div class="g9row">${d.list.map((x, i) => `<span class="${i < d.li ? "ok" : i === d.li ? "on" : ""}">${x === 25 ? "Bull" : "D" + x}</span>`).join("")}</div>
-  <section class="card ccnum"><span id="dbltime">${fmtT(d.end - Date.now())} left${d.list[d.li + 1] ? " \xB7 next " + (d.list[d.li + 1] === 25 ? "Bull" : "D" + d.list[d.li + 1]) : ""}</span><b>${lab}</b><em>${hs} of ${ds} \xB7 ${ds ? Math.round(100 * hs / ds) : 0}%</em></section>
-  <div class="ccbtn"><button class="k go" data-a="dbin" data-v="1">Hit</button><button class="k" data-a="dbin" data-v="0">Miss</button></div>
+      const tot = d.list.reduce((a, x) => [a[0] + (d.hits[x] || 0), a[1] + (d.darts[x] || 0)], [0, 0]), nx = d.list.length > 1 ? d.list[(d.li + 1) % d.list.length] : null;
+      return `<div class="hub cc"><div class="ch"><h1 class="h">Doubles practice</h1><span class="sub">Visit ${Math.min(d.tot, (d.vis || 0) + 1)} of ${d.tot}</span><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
+  ${d.list.length > 1 ? `<div class="g9row">${d.list.map((x, i) => `<span class="${i === d.li ? "on" : ""}">${x === 25 ? "Bull" : "D" + x}</span>`).join("")}</div>` : ""}
+  <section class="card ccnum"><span>Throw 3 darts at</span><b>${lab}</b><em>This double ${hs}/${ds}${nx != null ? " \xB7 next " + (nx === 25 ? "Bull" : "D" + nx) : ""} \xB7 overall ${tot[1] ? Math.round(100 * tot[0] / tot[1]) : 0}%</em></section>
+  <p class="sub" style="text-align:center;margin:0">How many hit ${lab}?</p>
+  <div class="ccbtn dbl4">${[0, 1, 2, 3].map((k) => `<button class="k ${k ? "go" : ""}" data-a="dbin" data-v="${k}">${k ? k + " hit" + (k > 1 ? "s" : "") : "None"}</button>`).join("")}</div>
   ${d.hist.length ? '<button class="k q" data-a="dbundo">Undo</button>' : ""}</div>`;
     }
     if (d.k === "ladder") {
@@ -3398,7 +3403,7 @@ var __async = (__this, __arguments, generator) => {
       saveP();
     }
   }
-  const PATH = [["gate", "Three-mark game", "Get the feel for hitting one number."], ["dbl", "Doubles practice", "1 minute on each common double."], ["atd", "Around the doubles", "D1 to the bull, every double once."], ["treble", "Treble scoring", "33 darts at T20."], ["cc", "Checkout Challenge", "2-dart finishes, first to 3."], ["bot301", "301 vs a bot", "Your first full game against an easy bot."], ["sit", "Situational Cricket", "Win a Cricket game from the middle."]];
+  const PATH = [["gate", "Three-mark game", "Get the feel for hitting one number."], ["dbl", "Doubles practice", "3 darts at each common double, count your hits."], ["atd", "Around the doubles", "D1 to the bull, every double once."], ["treble", "Treble scoring", "33 darts at T20."], ["cc", "Checkout Challenge", "2-dart finishes, first to 3."], ["bot301", "301 vs a bot", "Your first full game against an easy bot."], ["sit", "Situational Cricket", "Win a Cricket game from the middle."]];
   function pathDone(k) {
     const st = P.path || 0;
     if (st < PATH.length && PATH[st][0] === k) {
@@ -3789,8 +3794,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (k === "treble") o = seg("drtt", t.tt, [[20, "T20"], [19, "T19"]], "segf") + seg("drtn", t.tn, [[33, "33 darts"], [66, "66 darts"], [99, "99 darts"]], "segf");
     if (k === "cc") o = `<p class="lbl">First to</p>${seg("ccr", s.rounds, [[3, "3"], [5, "5"], [10, "10"], [0, "Unlimited"]], "segf four")}<p class="lbl">Finishes</p>${seg("cct", s.type, [["easy", "Easy \u226440"], ["2", "Medium"], ["3", "Hard"], ["mix", "Mix"]], "segf four")}`;
     if (k === "dbl") {
-      const ds = (_c2 = S.dbs) != null ? _c2 : S.dbs = { mode: "cycle", tgt: 16, per: 5 };
-      o = seg("dbm", ds.mode, [["cycle", "Cycle common doubles"], ["one", "One double"]], "segf") + (ds.mode === "one" ? `<div class="dblpick">${[...Array(20)].map((_, i) => i + 1).concat(25).map((n) => `<button class="chip ${ds.tgt === n ? "on" : ""}" data-a="dbt" data-v="${n}">${n === 25 ? "Bull" : "D" + n}</button>`).join("")}</div>` : `<p class="sub">D20, D16, D8, D10, D12, D18, D4, Bull</p>`) + `<p class="lbl">Minutes ${ds.mode === "one" ? "total" : "per double"}</p>` + seg("dbp", ds.per, [[1, "1"], [3, "3"], [5, "5"], [10, "10"]], "segf four");
+      const ds = (_c2 = S.dbs) != null ? _c2 : S.dbs = { mode: "cycle", tgt: 16 };
+      const one = ds.mode === "one", n = ds.n || (one ? 10 : 2);
+      o = seg("dbm", ds.mode, [["cycle", "Cycle common doubles"], ["one", "One double"]], "segf") + (one ? `<div class="dblpick">${[...Array(20)].map((_, i) => i + 1).concat(25).map((n2) => `<button class="chip ${ds.tgt === n2 ? "on" : ""}" data-a="dbt" data-v="${n2}">${n2 === 25 ? "Bull" : "D" + n2}</button>`).join("")}</div>` : `<p class="sub">D20, D16, D8, D10, D12, D18, D4, Bull</p>`) + `<p class="sub">Throw 3 darts at the double, then tap how many hit (0 to 3). It moves on by itself.</p><p class="lbl">${one ? "Visits (3 darts each)" : "Times around"}</p>` + seg("dbn", n, one ? [[5, "5"], [10, "10"], [15, "15"], [20, "20"]] : [[1, "1"], [2, "2"], [3, "3"], [4, "4"]], "segf four");
     }
     if (k === "loose") o = `<p class="lbl">Length</p>` + seg("lsm", S.lsm || 4, [[3, "3 min"], [4, "4 min"], [5, "5 min"]], "segf");
     if (k === "nine") o = seg("drg9", t.g9, [[3, "3 in a row"], [6, "6 in a row"], [9, "9 in a row"]], "segf");
@@ -4121,21 +4127,6 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         count("drill:loose");
         render();
       } else if (e) e.textContent = fmtT(d.end - Date.now());
-    }
-  }, 1e3);
-  setInterval(() => {
-    const d = S && S.view === "dr" && S.dr;
-    if (d && d.k === "dbl" && !d.over) {
-      if (Date.now() >= d.end) {
-        if (d.li < d.list.length - 1) {
-          d.li++;
-          d.end = Date.now() + d.per * 6e4;
-          render();
-        } else dblFinish(d);
-      } else {
-        const el = document.getElementById("dbltime");
-        if (el) el.textContent = fmtT(d.end - Date.now()) + " left" + (d.list[d.li + 1] ? " \xB7 next " + (d.list[d.li + 1] === 25 ? "Bull" : "D" + d.list[d.li + 1]) : "");
-      }
     }
   }, 1e3);
   setInterval(() => {
@@ -5217,9 +5208,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const t = (_a2 = S.drs) != null ? _a2 : S.drs = { tt: 20, tn: 33, g9: 3 };
       S.ccHint = false;
       if (v === "dbl") {
-        const ds = (_b2 = S.dbs) != null ? _b2 : S.dbs = { mode: "cycle", tgt: 16, per: 5 };
+        const ds = (_b2 = S.dbs) != null ? _b2 : S.dbs = { mode: "cycle", tgt: 16 };
         const list = ds.mode === "one" ? [ds.tgt] : [20, 16, 8, 10, 12, 18, 4, 25];
-        S.dr = { k: "dbl", mode: ds.mode, list, li: 0, per: ds.per, end: Date.now() + ds.per * 6e4, hits: {}, darts: {}, hist: [] };
+        const n = ds.n || (ds.mode === "one" ? 10 : 2);
+        S.dr = { k: "dbl", mode: ds.mode, list, li: 0, vis: 0, tot: ds.mode === "one" ? n : n * list.length, hits: {}, darts: {}, hist: [] };
         S.view = "dr";
         render();
         try {
@@ -5423,21 +5415,29 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     dbm(v) {
       S.dbs.mode = v;
+      S.dbs.n = 0;
       render();
     },
     dbt(v) {
       S.dbs.tgt = +v;
       render();
     },
-    dbp(v) {
-      S.dbs.per = +v;
+    dbn(v) {
+      S.dbs.n = +v;
       render();
     },
     dbin(v) {
       const d = S.dr, t = d.list[d.li];
-      d.hist.push(JSON.stringify({ hits: d.hits, darts: d.darts }));
-      d.darts[t] = (d.darts[t] || 0) + 1;
-      if (+v) d.hits[t] = (d.hits[t] || 0) + 1;
+      if (d.over) return;
+      d.hist.push(JSON.stringify({ hits: d.hits, darts: d.darts, li: d.li, vis: d.vis }));
+      d.darts[t] = (d.darts[t] || 0) + 3;
+      d.hits[t] = (d.hits[t] || 0) + Math.max(0, Math.min(3, +v || 0));
+      d.vis = (d.vis || 0) + 1;
+      if (d.vis >= d.tot) {
+        dblFinish(d);
+        return;
+      }
+      d.li = (d.li + 1) % d.list.length;
       render();
     },
     dbundo() {
@@ -5524,7 +5524,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         return;
       }
       if (v === "dbl") {
-        S.dbs = { mode: "cycle", tgt: 16, per: 1 };
+        S.dbs = { mode: "cycle", tgt: 16, n: 1 };
       }
       if (v === "cc") {
         S.ccs = { rounds: 3, type: "2", mode: "solo", opp: "" };
@@ -8308,6 +8308,24 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   window.setVol = setVol;
   window.setVoice = setVoice;
   window.setRemind = setRemind;
+})();
+</script>
+<script>(function() {
+  var last = 0;
+  document.addEventListener("touchend", function(e) {
+    var now = Date.now();
+    if (now - last < 350 && e.changedTouches && e.changedTouches.length === 1) {
+      var t = e.target;
+      if (!(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+        e.preventDefault();
+        if (t && t.click) t.click();
+      }
+    }
+    last = now;
+  }, { passive: false });
+  document.addEventListener("gesturestart", function(e) {
+    e.preventDefault();
+  });
 })();
 </script>
 <script>setTimeout(function() {

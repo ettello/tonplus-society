@@ -81,10 +81,12 @@ function vDrill(){const d=S.dr;
   if(d.over){const tot=d.list.reduce((a,x)=>[a[0]+(d.hits[x]||0),a[1]+(d.darts[x]||0)],[0,0]);return `<div class="hub"><h1 class="h">Doubles: ${tot[1]?Math.round(100*tot[0]/tot[1]):0}%</h1><p class="sub">${tot[0]} of ${tot[1]} darts</p>
    <section class="card"><div class="ccl">${d.list.filter(x=>d.darts[x]).map(x=>`<div><b>${x===25?'Bull':'D'+x}</b><span>${d.hits[x]||0}/${d.darts[x]}</span><span class="ok">${Math.round(100*(d.hits[x]||0)/d.darts[x])}%</span></div>`).join('')}</div></section>
    ${drillCmp('dbl')}<button class="btn" data-a="drgo" data-v="dbl">Go again</button><button class="btn alt" data-a="drnext" data-v="dbl" style="margin-top:8px">Next drill</button><button class="btn alt" data-a="drshare" data-v="dbl" style="margin-top:8px">Share</button><button class="btn alt" data-a="drx" style="margin-top:8px">Back to Train</button></div>`}
-  return `<div class="hub cc"><div class="ch"><h1 class="h">Doubles practice</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
-  <div class="g9row">${d.list.map((x,i)=>`<span class="${i<d.li?'ok':i===d.li?'on':''}">${x===25?'Bull':'D'+x}</span>`).join('')}</div>
-  <section class="card ccnum"><span id="dbltime">${fmtT(d.end-Date.now())} left${d.list[d.li+1]?' · next '+(d.list[d.li+1]===25?'Bull':'D'+d.list[d.li+1]):''}</span><b>${lab}</b><em>${hs} of ${ds} · ${ds?Math.round(100*hs/ds):0}%</em></section>
-  <div class="ccbtn"><button class="k go" data-a="dbin" data-v="1">Hit</button><button class="k" data-a="dbin" data-v="0">Miss</button></div>
+  const tot=d.list.reduce((a,x)=>[a[0]+(d.hits[x]||0),a[1]+(d.darts[x]||0)],[0,0]),nx=d.list.length>1?d.list[(d.li+1)%d.list.length]:null;
+  return `<div class="hub cc"><div class="ch"><h1 class="h">Doubles practice</h1><span class="sub">Visit ${Math.min(d.tot,(d.vis||0)+1)} of ${d.tot}</span><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
+  ${d.list.length>1?`<div class="g9row">${d.list.map((x,i)=>`<span class="${i===d.li?'on':''}">${x===25?'Bull':'D'+x}</span>`).join('')}</div>`:''}
+  <section class="card ccnum"><span>Throw 3 darts at</span><b>${lab}</b><em>This double ${hs}/${ds}${nx!=null?' · next '+(nx===25?'Bull':'D'+nx):''} · overall ${tot[1]?Math.round(100*tot[0]/tot[1]):0}%</em></section>
+  <p class="sub" style="text-align:center;margin:0">How many hit ${lab}?</p>
+  <div class="ccbtn dbl4">${[0,1,2,3].map(k=>`<button class="k ${k?'go':''}" data-a="dbin" data-v="${k}">${k?k+' hit'+(k>1?'s':''):'None'}</button>`).join('')}</div>
   ${d.hist.length?'<button class="k q" data-a="dbundo">Undo</button>':''}</div>`}
  if(d.k==='ladder'){const N=d.dn,n=d.cur;
   if(d.i>=10)return `<div class="hub"><h1 class="h">Ladder · best ${d.best||'none'}</h1><p class="sub">Started at ${d.start} · ${N} darts per number · ${d.outs} of 10 finished</p>

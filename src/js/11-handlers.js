@@ -108,7 +108,7 @@ const H={
   },
   ccr(v){S.ccs.rounds=+v;render()},cct(v){S.ccs.type=v;render()},ccm(v){S.ccs.mode=v;render()},
   drtt(v){S.drs.tt=+v;render()},drtn(v){S.drs.tn=+v;render()},drg9(v){S.drs.g9=+v;render()},
-  drgo(v){const t=S.drs??={tt:20,tn:33,g9:3};S.ccHint=false;if(v==='dbl'){const ds=S.dbs??={mode:'cycle',tgt:16,per:5};const list=ds.mode==='one'?[ds.tgt]:[20, 16, 8, 10, 12, 18, 4, 25];S.dr={k:'dbl',mode:ds.mode,list,li:0,per:ds.per,end:Date.now()+ds.per*60000,hits:{},darts:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}if(v==='ladder'){const s=P.ladStart||121;S.dr={k:v,start:s,cur:s,dn:S.ladD||9,i:0,outs:0,best:0,log:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}S.dr=v==='atd'?{k:v,ti:0,darts:0,v:[],hist:[]}:v==='treble'?{k:v,t:t.tt,n:t.tn,v:0,h:[]}:v==='puzzle'?{k:v,i:Math.floor(Math.random()*PZ.length),st:0}:{k:v,n:t.g9,ti:0,c:0,darts:0,bs:0,bt:0,used:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}},
+  drgo(v){const t=S.drs??={tt:20,tn:33,g9:3};S.ccHint=false;if(v==='dbl'){const ds=S.dbs??={mode:'cycle',tgt:16};const list=ds.mode==='one'?[ds.tgt]:[20, 16, 8, 10, 12, 18, 4, 25];const n=ds.n||(ds.mode==='one'?10:2);S.dr={k:'dbl',mode:ds.mode,list,li:0,vis:0,tot:ds.mode==='one'?n:n*list.length,hits:{},darts:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}if(v==='ladder'){const s=P.ladStart||121;S.dr={k:v,start:s,cur:s,dn:S.ladD||9,i:0,outs:0,best:0,log:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}S.dr=v==='atd'?{k:v,ti:0,darts:0,v:[],hist:[]}:v==='treble'?{k:v,t:t.tt,n:t.tn,v:0,h:[]}:v==='puzzle'?{k:v,i:Math.floor(Math.random()*PZ.length),st:0}:{k:v,n:t.g9,ti:0,c:0,darts:0,bs:0,bt:0,used:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}},
   drx(){S.dr=null;S.view='train';render()},
   drend(){const d=S.dr;if(d.k==='dbl'){dblFinish(d);return}if(d.k==='treble'&&d.v){d.n=d.v*3;H.tbfin()}else H.drx()},
   tbin(v){const d=S.dr;d.h.push(+v);d.v++;if(d.v*3>=d.n)H.tbfin();else render()},
@@ -129,8 +129,8 @@ const H={
   ladin(v){const d=S.dr,n=d.cur,k=+v;let next=k?Math.min(170,n+10):Math.max(2,n-1);while(!minOut(next)&&next>2)next+=k?-1:-1;d.log.push({n,k,next,prev:{cur:d.cur,outs:d.outs,best:d.best}});if(k){d.outs++;d.best=Math.max(d.best,n)}d.cur=next;d.i++;S.ccHint=false;
     if(d.i>=10)dlog('ladder',d.best,`Start ${d.start} · ${d.dn} darts · ${d.outs}/10 out`);render()},
   ladundo(){const d=S.dr,x=d.log.pop();if(!x)return;Object.assign(d,x.prev);d.i--;render()},
-  dbm(v){S.dbs.mode=v;render()},dbt(v){S.dbs.tgt=+v;render()},dbp(v){S.dbs.per=+v;render()},
-  dbin(v){const d=S.dr,t=d.list[d.li];d.hist.push(JSON.stringify({hits:d.hits,darts:d.darts}));d.darts[t]=(d.darts[t]||0)+1;if(+v)d.hits[t]=(d.hits[t]||0)+1;render()},
+  dbm(v){S.dbs.mode=v;S.dbs.n=0;render()},dbt(v){S.dbs.tgt=+v;render()},dbn(v){S.dbs.n=+v;render()},
+  dbin(v){const d=S.dr,t=d.list[d.li];if(d.over)return;d.hist.push(JSON.stringify({hits:d.hits,darts:d.darts,li:d.li,vis:d.vis}));d.darts[t]=(d.darts[t]||0)+3;d.hits[t]=(d.hits[t]||0)+Math.max(0,Math.min(3,+v||0));d.vis=(d.vis||0)+1;if(d.vis>=d.tot){dblFinish(d);return}d.li=(d.li+1)%d.list.length;render()},
   dbundo(){const d=S.dr,x=d.hist.pop();if(x)Object.assign(d,JSON.parse(x));render()},
   atdin(v){const d=S.dr,T=[...Array(20)].map((_,i)=>i+1).concat(25);d.hist.push(JSON.stringify({ti:d.ti,darts:d.darts,v:d.v}));if(d.v.length>=3)d.v=[];d.v.push({l:T[d.ti]===25?'Bull':'D'+T[d.ti],h:+v});d.darts++;if(+v)d.ti++;
     if(d.ti>=T.length){dlog('atd',d.darts,'D1 to Bull');if(P.atd==null||d.darts<P.atd){P.atd=d.darts;saveP()}}render()},
@@ -140,7 +140,7 @@ const H={
   g9undo(){const d=S.dr,h=d.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=d.hist;S.dr=o;render()},
   pzgo(){begin(drillMatch('pz'))},pznew(){const m=S.match;push();m.drill.last='';pzStart(m);render()},gatego(){begin(drillMatch('gate'))},
   pathgo(v){if(v==='bot301'){const bl=isNew()?11:1;begin(newMatch({game:'301',mode:'single',rated:!isNew(),players:[ME,btOf(bl)],pemail:[ME_EMAIL,''],pbot:[null,bl],legs:1,din:false,starter:0}));return}
-    if(v==='dbl'){S.dbs={mode:'cycle',tgt:16,per:1}}if(v==='cc'){S.ccs={rounds:3,type:'2',mode:'solo',opp:''}}if(v==='treble'){S.drs={...(S.drs||{}),tt:20,tn:33,g9:3}}S.view='train';S.dsheet=v;H.dstart()},
+    if(v==='dbl'){S.dbs={mode:'cycle',tgt:16,n:1}}if(v==='cc'){S.ccs={rounds:3,type:'2',mode:'solo',opp:''}}if(v==='treble'){S.drs={...(S.drs||{}),tt:20,tn:33,g9:3}}S.view='train';S.dsheet=v;H.dstart()},
   pathx(){P.pathHide=true;saveP();render()},
   gloss(){S.glossFrom=S.view;S.rules=false;S.view='gloss';render();try{scrollTo(0,0)}catch(e){}},
   back(){S.view=S.glossFrom||'home';render()},

@@ -171,3 +171,6 @@ body.ofit .game>*{margin-bottom:12px}
 /* Old iPad game screens: no empty message/hint strips (wasted space) */
 body.ofit .msg.empty,body.ofit .hint.empty{display:none}
 body.ofit .game>*{margin-bottom:8px}
+
+/* No double-tap zoom anywhere (taps stay instant) */
+html,body,button,a,input,select,label,[data-a]{touch-action:manipulation}
