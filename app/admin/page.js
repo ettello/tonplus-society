@@ -66,6 +66,7 @@ function Members({ list, call, reload }) {
     {L.map(m => <div key={m.email} style={{ ...box, display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
       <span><b>{m.name}</b> · #{String(m.member_no).padStart(4, '0')} · {m.email}<br /><small style={{ color: C.mute }}>joined {when(m.created_at)} · {m.pub?.games ?? 0} games · 01 {m.r01 ?? '–'} · Cricket {m.rcr ?? '–'} · avg {m.pub?.avg ?? '–'}</small></span>
       <span style={{ display: 'flex', gap: 6 }}>
+        <button style={btn(!!m.tester)} onClick={async () => { await call('setTester', { email: m.email, on: !m.tester }); reload() }}>{m.tester ? 'Tester ✓' : 'Make tester'}</button>
         <button style={btn(false)} onClick={async () => { const p = prompt(`New 4-digit PIN for ${m.name}:`); if (p) { const r = await call('resetPin', { email: m.email, pin: p }); if (r) alert(r.ok ? 'PIN reset. Tell them the new PIN.' : 'Member not found.') } }}>Reset PIN</button>
         <button style={{ ...btn(false), color: C.bad }} onClick={async () => { if (prompt(`Type ${m.email} to permanently remove this account:`) === m.email) { await call('removeAccount', { email: m.email }); reload() } }}>Remove</button></span>
     </div>)}

@@ -35,13 +35,13 @@ function duelRow(d){const mine=d.my_score!=null,st=d.status;let txt,act='';
 
 function duelsCard(){if(!cloudOK())return `<section class="card"><h2>Duels</h2><p class="sub">Sign in to a club account to duel friends.</p></section>`;
   duelsLoad();const L=S.duels||[],open=L.filter(d=>d.status==='open'||d.status==='tiebreak'),done=L.filter(d=>d.status==='done'||d.status==='expired').slice(0,5);
-  return `<section class="card"><div class="ch"><h2>Duels</h2><span class="sub">3 days to play</span></div>
+  return `<section class="card"><div class="ch"><h2>Duels ${betaTag('duels')}</h2><span class="sub">3 days to play</span></div>
   ${S.compNote?`<p class="cnote" role="status">${esc(S.compNote)}</p>`:''}${S.dErr?`<p class="err">${esc(S.dErr)}</p>`:''}
   <div class="duels">${!S.duels?'<p class="sub">Loading…</p>':!L.length?'<p class="sub">No duels yet. Challenge a friend: you both play the same drill, best score wins.</p>':open.map(duelRow).join('')+(done.length?`<p class="lbl">Recent</p>${done.map(duelRow).join('')}`:'')}</div></section>`}
 
 function boardCard(){if(!cloudOK())return '';const dr=S.bdrill||'bobs';boardLoad(dr);const B=S['b_'+dr],my=P.me&&P.me.level,rows=(B&&B.rows||[]).filter(r=>!S.bmine||r.level===my);
   const me=rows.find(r=>r.me),top=rows.slice(0,10),tries=me?3-me.tries:3;
-  return `<section class="card wboard"><div class="ch"><h2>This week's board</h2><span class="sub">Resets Monday</span></div>
+  return `<section class="card wboard"><div class="ch"><h2>This week's board ${betaTag('board')}</h2><span class="sub">Resets Monday</span></div>
   ${seg('bdrill',dr,[['bobs',"Bob's 27"],['cc','Checkout']],'segf')}
   <p class="note">${dr==='bobs'?"Highest Bob's 27 score.":'Same 10 finishes for everyone this week. Fewest darts.'} Best of 3 tries.</p>
   <ol class="lb2">${!B?'<p class="sub">Loading…</p>':!top.length?'<p class="sub">No scores yet this week. Be the first.</p>':top.map(r=>`<li class="${r.me?'me':''}${r.pos<=3?' top':''}"><span class="pos">${r.pos}</span><b>${esc(r.name)}</b>${r.level?`<i class="lvb">${LVLAB[r.level]||''}</i>`:''}<span class="sc">${r.best}${dr==='cc'?' darts':''}</span></li>`).join('')}${me&&!top.includes(me)?`<li class="me"><span class="pos">${me.pos}</span><b>${esc(me.name)}</b><span class="sc">${me.best}</span></li>`:''}</ol>

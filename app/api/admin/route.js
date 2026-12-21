@@ -22,7 +22,7 @@ export async function POST(req) {
   try {
     switch (b.action) {
       case 'overview': return Response.json(await rpc('admin_overview'));
-      case 'members': return Response.json(await sb(`profiles?select=email,name,member_no,country,created_at,updated_at,r01,rcr,pub:data->pub&order=created_at.desc&limit=1000`));
+      case 'members': return Response.json(await sb(`profiles?select=email,name,member_no,tester,country,created_at,updated_at,r01,rcr,pub:data->pub&order=created_at.desc&limit=1000`));
       case 'feedback': return Response.json(await sb(`feedback?select=*&order=id.desc&limit=300`));
       case 'errors': return Response.json(await sb(`errors?select=*&order=id.desc&limit=300`));
       case 'matches': {
@@ -30,6 +30,7 @@ export async function POST(req) {
         return Response.json(await sb(`matches?select=id,players,finished_at,created_at,game:data->>game,winner:data->>winner${q}&order=created_at.desc&limit=100`));
       }
       case 'deleteMatch': if (!b.id) return fail(400, 'Missing match id'); await sb(`matches?id=eq.${enc(b.id)}`, { method: 'DELETE' }); return Response.json({ ok: true });
+      case 'setTester': if (!b.email) return fail(400, 'Missing email'); await sb(`profiles?email=eq.${enc(String(b.email).toLowerCase())}`, { method: 'PATCH', body: JSON.stringify({ tester: !!b.on }) }); return Response.json({ ok: true });
       case 'resetPin': if (!/^\d{4}$/.test(b.pin || '')) return fail(400, 'PIN must be 4 digits'); return Response.json({ ok: await rpc('admin_reset_pin', { p_email: b.email, p_pin: b.pin }) });
       case 'removeAccount': if (!b.email) return fail(400, 'Missing email'); await sb(`profiles?email=eq.${enc(String(b.email).toLowerCase())}`, { method: 'DELETE' }); return Response.json({ ok: true });
       default: return fail(400, 'Unknown action');

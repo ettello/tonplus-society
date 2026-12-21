@@ -178,6 +178,7 @@ function vHome(){
   const monday=new Date().getDay()===1;
   return `<div class="hub home">
   ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
+  ${surveyCard()}
   <section class="acts three">
     <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel())}</span><em>Set up</em></button>
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
@@ -361,7 +362,7 @@ function vProfile(){
   <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
   <section class="card"><h2>Testing</h2><p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button></section>
-  <section class="card"><h2>Account & privacy</h2><ul class="ach"><li><b>PIN</b><span>Change your 4-digit PIN</span><i>Soon</i></li><li><b>Leaderboards</b><span>Friends only (public is opt-in)</span><i>Soon</i></li><li><b>Delete my account</b><span>Your matches show as "Former member" for others</span><i>Soon</i></li></ul></section>
+  <section class="card"><h2>Account & privacy</h2><ul class="ach"><li><b>PIN</b><span>Change your 4-digit PIN</span><i>Soon</i></li><li><b>Leaderboards</b><span>Friends only (public is opt-in)</span><i>Soon</i></li></ul><button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p></section>${S.del?deleteSheet():''}
   </div>`;
 }
 
@@ -424,7 +425,7 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
     <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c,n])=>`<option value="${c}" ${o.country===c?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me Ton+ news</span></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
-    <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Create my membership'}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p></div>`;
+    <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Create my membership'}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p><p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
   if(st===4)return `<div class="ob">${dots}<h1 class="h">How well do you know darts?</h1><p class="sub">We'll set the app up to suit you. You can change any of it later in settings.</p>
     ${[['new','New to darts','Never really played. Tap each dart, tips as you go, an easy first bot.'],['beginner','Beginner','Played a bit and know the rules. Simple checkout routes, friendly bots.'],['intermediate','I play regularly','Standard setup: checkout routes on, bots around your level.'],['expert','Experienced','Clean screens, no checkout routes, tougher bots from the start.']].map(([k,t,d])=>`<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
   return `<div class="ob">${dots}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>

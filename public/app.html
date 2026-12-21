@@ -927,6 +927,11 @@ body:not(.fit) #app{padding-bottom:120px;padding-bottom:calc(120px + env(safe-ar
 .lb2 .pos{width:24px;font:700 18px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.lb2 li.top .pos{color:var(--brass2)}.lb2 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb2 .lvb{font-style:normal;font-size:11px;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--mute)}
 .lb2 .sc{font:700 18px/1 'Barlow Condensed',system-ui,sans-serif}.lb2 li.me{border-color:var(--brass);background:rgba(201,161,74,.08)}
+
+.beta{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:6px;border:1px solid rgba(201,161,74,.55);color:var(--brass2);font:600 11px/1.3 'Barlow',system-ui,sans-serif!important;letter-spacing:1.5px;text-transform:uppercase}
+.segf.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.svk{display:flex;justify-content:space-between;margin-top:4px}
+.survey textarea,.obf textarea{width:100%;box-sizing:border-box;min-height:56px;border-radius:12px;border:1px solid var(--line);background:#0b1711;color:var(--ink);padding:10px;font:inherit}
+.legal a{color:var(--brass2)}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3193,6 +3198,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const monday = (/* @__PURE__ */ new Date()).getDay() === 1;
     return `<div class="hub home">
   ${live ? `<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} \xB7 tap to resume</b></button>` : ""}
+  ${surveyCard2()}
   <section class="acts three">
     <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel2())}</span><em>Set up</em></button>
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min \xB7 3 drills</span><em>Start</em></button>
@@ -3471,7 +3477,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
   <section class="card"><h2>Testing</h2><p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button></section>
-  <section class="card"><h2>Account & privacy</h2><ul class="ach"><li><b>PIN</b><span>Change your 4-digit PIN</span><i>Soon</i></li><li><b>Leaderboards</b><span>Friends only (public is opt-in)</span><i>Soon</i></li><li><b>Delete my account</b><span>Your matches show as "Former member" for others</span><i>Soon</i></li></ul></section>
+  <section class="card"><h2>Account & privacy</h2><ul class="ach"><li><b>PIN</b><span>Change your 4-digit PIN</span><i>Soon</i></li><li><b>Leaderboards</b><span>Friends only (public is opt-in)</span><i>Soon</i></li></ul><button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p></section>${S.del ? deleteSheet2() : ""}
   </div>`;
   }, isLive2 = function() {
     return S.view === "game" && !!S.match && !S.match.over || S.view === "cc" && !!S.cc && !S.cc.over || S.view === "dr" && !!S.dr;
@@ -3559,7 +3565,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c, n]) => `<option value="${c}" ${o.country === c ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt ? "checked" : ""}> <span>Send me Ton+ news</span></label>
     ${o.err ? `<p class="err" role="alert">${esc(o.err)}</p>` : ""}
-    <button class="btn" data-a="obsign" ${o.busy ? "disabled" : ""}>${o.busy ? "Creating\u2026" : "Create my membership"}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p></div>`;
+    <button class="btn" data-a="obsign" ${o.busy ? "disabled" : ""}>${o.busy ? "Creating\u2026" : "Create my membership"}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p><p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
     if (st === 4) return `<div class="ob">${dots3}<h1 class="h">How well do you know darts?</h1><p class="sub">We'll set the app up to suit you. You can change any of it later in settings.</p>
     ${[["new", "New to darts", "Never really played. Tap each dart, tips as you go, an easy first bot."], ["beginner", "Beginner", "Played a bit and know the rules. Simple checkout routes, friendly bots."], ["intermediate", "I play regularly", "Standard setup: checkout routes on, bots around your level."], ["expert", "Experienced", "Clean screens, no checkout routes, tougher bots from the start."]].map(([k, t, d]) => `<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">\u203A</i></button>`).join("")}</div>`;
     return `<div class="ob">${dots3}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
@@ -3742,7 +3748,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     wake(isLive2());
     document.body.classList.toggle("fit", S.view === "game" && !!S.match && !S.match.over && !S.review || S.view === "cc" && !!S.cc && !S.cc.over || S.view === "dr" && !!S.dr && !(S.dr.over || S.dr.done));
     document.querySelectorAll(".tabs [data-t]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.t === tab)));
-    const sh = S.sess && (S.sess.up && sessActive2() || S.sessMenu) || S.view === "setup" && (S.sheet || S.psheet) || S.view === "game" && (S.pause || S.rules) || S.view === "train" && S.dsheet || S.view === "battles" && (S.bsheet || S.bhow || S.dsh) || (S.view === "stats" || S.view === "profile") && (S.bdsheet || S.pcUrl);
+    const sh = S.sess && (S.sess.up && sessActive2() || S.sessMenu) || S.view === "setup" && (S.sheet || S.psheet) || S.view === "game" && (S.pause || S.rules) || S.view === "train" && S.dsheet || S.view === "battles" && (S.bsheet || S.bhow || S.dsh) || (S.view === "stats" || S.view === "profile") && (S.bdsheet || S.pcUrl || S.del);
     document.body.style.overflow = sh ? "hidden" : "";
     if (sh) {
       const f = document.querySelector("#sheet input");
@@ -4048,7 +4054,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     syncSoon2(1500);
   }, localSignOut2 = function(why) {
     const e = ME_EMAIL;
-    if (P.shared || why === "elsewhere") {
+    if (P.shared || why === "elsewhere" || why === "deleted") {
       delete P.profiles[e];
       if (P.accounts[e]) delete P.accounts[e];
       SYNCK.forEach((k) => {
@@ -4061,7 +4067,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ME = "";
     ME_EMAIL = "";
     saveP02();
-    S.ob = { step: "si", email: why === "elsewhere" ? e : "", pin: "", note: why === "elsewhere" ? "You signed in on another device, so this one was signed out. Sign in again to use it here." : why === "auto" ? "Signed out after an hour without activity." : "" };
+    S.ob = { step: why === "deleted" ? 0 : "si", email: why === "elsewhere" ? e : "", pin: "", note: why === "elsewhere" ? "You signed in on another device, so this one was signed out. Sign in again to use it here." : why === "auto" ? "Signed out after an hour without activity." : why === "deleted" ? "Your account has been deleted. Thanks for playing." : "" };
     S.view = "welcome";
     S.match = null;
     render2();
@@ -4364,7 +4370,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (!cloudOK()) return `<section class="card"><h2>Duels</h2><p class="sub">Sign in to a club account to duel friends.</p></section>`;
     duelsLoad();
     const L = S.duels || [], open = L.filter((d) => d.status === "open" || d.status === "tiebreak"), done = L.filter((d) => d.status === "done" || d.status === "expired").slice(0, 5);
-    return `<section class="card"><div class="ch"><h2>Duels</h2><span class="sub">3 days to play</span></div>
+    return `<section class="card"><div class="ch"><h2>Duels ${betaTag("duels")}</h2><span class="sub">3 days to play</span></div>
   ${S.compNote ? `<p class="cnote" role="status">${esc(S.compNote)}</p>` : ""}${S.dErr ? `<p class="err">${esc(S.dErr)}</p>` : ""}
   <div class="duels">${!S.duels ? '<p class="sub">Loading\u2026</p>' : !L.length ? '<p class="sub">No duels yet. Challenge a friend: you both play the same drill, best score wins.</p>' : open.map(duelRow2).join("") + (done.length ? `<p class="lbl">Recent</p>${done.map(duelRow2).join("")}` : "")}</div></section>`;
   }, boardCard2 = function() {
@@ -4373,7 +4379,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     boardLoad(dr);
     const B = S["b_" + dr], my = P.me && P.me.level, rows = (B && B.rows || []).filter((r) => !S.bmine || r.level === my);
     const me = rows.find((r) => r.me), top = rows.slice(0, 10), tries = me ? 3 - me.tries : 3;
-    return `<section class="card wboard"><div class="ch"><h2>This week's board</h2><span class="sub">Resets Monday</span></div>
+    return `<section class="card wboard"><div class="ch"><h2>This week's board ${betaTag("board")}</h2><span class="sub">Resets Monday</span></div>
   ${seg2("bdrill", dr, [["bobs", "Bob's 27"], ["cc", "Checkout"]], "segf")}
   <p class="note">${dr === "bobs" ? "Highest Bob's 27 score." : "Same 10 finishes for everyone this week. Fewest darts."} Best of 3 tries.</p>
   <ol class="lb2">${!B ? '<p class="sub">Loading\u2026</p>' : !top.length ? '<p class="sub">No scores yet this week. Be the first.</p>' : top.map((r) => `<li class="${r.me ? "me" : ""}${r.pos <= 3 ? " top" : ""}"><span class="pos">${r.pos}</span><b>${esc(r.name)}</b>${r.level ? `<i class="lvb">${LVLAB[r.level] || ""}</i>` : ""}<span class="sc">${r.best}${dr === "cc" ? " darts" : ""}</span></li>`).join("")}${me && !top.includes(me) ? `<li class="me"><span class="pos">${me.pos}</span><b>${esc(me.name)}</b><span class="sc">${me.best}</span></li>` : ""}</ol>
@@ -4390,6 +4396,24 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   <input data-du="email" type="email" inputmode="email" value="${esc(ds.email || "")}" placeholder="Their email" aria-label="Friend's email" style="width:100%;min-height:48px;margin:8px 0">
   ${ds.err ? `<p class="err" role="alert">${esc(ds.err)}</p>` : ""}
   <button class="btn" data-a="duelsend" ${ds.busy ? "disabled" : ""}>${ds.busy ? "Sending\u2026" : "Send and play my turn"}</button></div>`;
+  }, surveyCard2 = function() {
+    var _a2;
+    const pr = P.me && !P.me.guest ? prof2(ME_EMAIL) : null;
+    if (!pr || (pr.games || 0) < 3 || P.survey) return "";
+    const v = (_a2 = S.sv) != null ? _a2 : S.sv = { ease: 0, conf: "", add: "" };
+    return `<section class="card survey"><div class="ch"><h2>Quick question</h2><button class="wchide" data-a="svno">Not now</button></div>
+  <p class="sub">You've played 3 matches. Three quick answers help shape Ton+.</p>
+  <p class="lbl">How easy is scoring?</p><div class="segf five">${[1, 2, 3, 4, 5].map((n) => `<button data-a="svease" data-v="${n}" aria-pressed="${v.ease === n}">${n}</button>`).join("")}</div><p class="note svk"><span>1 = hard</span><span>5 = easy</span></p>
+  <label class="obf"><span>Anything confusing?</span><textarea data-sv="conf" rows="2" placeholder="Optional">${esc(v.conf)}</textarea></label>
+  <label class="obf"><span>What would you add?</span><textarea data-sv="add" rows="2" placeholder="Optional">${esc(v.add)}</textarea></label>
+  <button class="btn" data-a="svsend" ${v.ease ? "" : "disabled"}>Send</button></section>`;
+  }, deleteSheet2 = function() {
+    const d = S.del;
+    return `<div class="scrim" data-a="delx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="del-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="del-t">Delete my account</h2><button class="k q done" data-a="delx">Cancel</button></div>
+  <p class="sub">This permanently removes your account, stats, ratings, duels and board scores. Matches you played with others stay on their records as "Former member". This can't be undone.</p>
+  <label class="obf"><span>Your 4-digit PIN</span><input data-del="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin || "")}" placeholder="\u2022\u2022\u2022\u2022"></label>
+  ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}
+  <button class="btn danger" data-a="delgo" ${d.busy ? "disabled" : ""}>${d.busy ? "Deleting\u2026" : d.sure ? "Tap again to delete forever" : "Delete my account"}</button></div>`;
   }, boot2 = function(d) {
     seenInit2();
     const sp = P.speed;
@@ -4414,7 +4438,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       flushUsage();
     }, 800);
   };
-  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, humanAim = humanAim2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, dExtra = dExtra2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, numWords = numWords2, call = call2, cel = cel2, requireCall = requireCall2, callerVoice = callerVoice2, sayNow = sayNow2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, myBotKnown = myBotKnown2, myBotLv = myBotLv2, myBotAdjust = myBotAdjust2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, fn = fn2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, pushCard = pushCard2, pushSettings = pushSettings2, setRemind = setRemind2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, tourGo = tourGo2, tourEnd = tourEnd2, tourDraw = tourDraw2, myBadges = myBadges2, cardData = cardData2, playerCard = playerCard2, rr = rr2, drawStory = drawStory2, pcExtras = pcExtras2, pcOverlays = pcOverlays2, badgeSheet = badgeSheet2, setVoice = setVoice2, rng = rng2, seedNums = seedNums2, weekKey = weekKey2, compPlay = compPlay2, duelRow = duelRow2, duelsCard = duelsCard2, boardCard = boardCard2, duelSheet = duelSheet2, boot = boot2;
+  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, humanAim = humanAim2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, dExtra = dExtra2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, numWords = numWords2, call = call2, cel = cel2, requireCall = requireCall2, callerVoice = callerVoice2, sayNow = sayNow2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, myBotKnown = myBotKnown2, myBotLv = myBotLv2, myBotAdjust = myBotAdjust2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, fn = fn2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, pushCard = pushCard2, pushSettings = pushSettings2, setRemind = setRemind2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, tourGo = tourGo2, tourEnd = tourEnd2, tourDraw = tourDraw2, myBadges = myBadges2, cardData = cardData2, playerCard = playerCard2, rr = rr2, drawStory = drawStory2, pcExtras = pcExtras2, pcOverlays = pcOverlays2, badgeSheet = badgeSheet2, setVoice = setVoice2, rng = rng2, seedNums = seedNums2, weekKey = weekKey2, compPlay = compPlay2, duelRow = duelRow2, duelsCard = duelsCard2, boardCard = boardCard2, duelSheet = duelSheet2, surveyCard = surveyCard2, deleteSheet = deleteSheet2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -7447,6 +7471,97 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t.matches && t.matches("[data-du]") && S.dsh) S.dsh[t.dataset.du] = t.value;
+  });
+  const BETA = { duels: 1, board: 1 };
+  const FEAT = {};
+  const feat = (k) => !FEAT[k] || !FEAT[k].testers || !!P.tester;
+  const betaTag = (k) => BETA[k] ? '<span class="beta">Beta</span>' : "";
+  async function flagsLoad() {
+    if (!cloudOK()) return;
+    try {
+      const f = await rpc("my_flags", { p_device: devId2() });
+      if (!!P.tester !== !!f.tester) {
+        P.tester = !!f.tester;
+        saveP2();
+        render2();
+      }
+    } catch (e) {
+    }
+  }
+  setTimeout(flagsLoad, 4e3);
+  Object.assign(H, {
+    svease(v) {
+      S.sv.ease = +v;
+      render2();
+    },
+    svno() {
+      P.survey = "skipped";
+      saveP2();
+      render2();
+    },
+    svsend() {
+      const v = S.sv;
+      P.survey = "sent";
+      saveP2();
+      count2("feature:survey");
+      S.sv = null;
+      CEL = { big: "Thanks!", sub: "Survey sent" };
+      render2();
+      rpc("send_feedback", { p_body: `Survey \xB7 scoring ease ${v.ease}/5
+Confusing: ${v.conf || "\u2013"}
+Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email: ME_EMAIL || null, level: LVL(), v: VERSION_TAG } }).catch(() => {
+      });
+    },
+    delopen() {
+      if (!cloudOK()) {
+        S.del = { err: "Only club accounts can be deleted here. On this device, use Testing \u2192 Reset and start over." };
+      } else S.del = {};
+      render2();
+    },
+    delx() {
+      S.del = null;
+      render2();
+    },
+    async delgo() {
+      const d = S.del;
+      d.err = "";
+      if (!/^\d{4}$/.test(d.pin || "")) {
+        d.err = "Enter your 4-digit PIN.";
+        render2();
+        return;
+      }
+      if (!d.sure) {
+        d.sure = 1;
+        render2();
+        return;
+      }
+      d.busy = 1;
+      render2();
+      try {
+        await rpc("delete_me", { p_device: devId2(), p_pin: d.pin });
+        const e = ME_EMAIL;
+        delete P.profiles[e];
+        delete P.accounts[e];
+        P.myBot = null;
+        P.badges = null;
+        P.champs = null;
+        P.survey = null;
+        S.del = null;
+        count2("feature:account-deleted");
+        localSignOut2("deleted");
+      } catch (x) {
+        d.busy = 0;
+        d.sure = 0;
+        d.err = isOff(x) ? "You're offline. Try again when connected." : x.message;
+        render2();
+      }
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t.matches) return;
+    if (t.matches("[data-sv]") && S.sv) S.sv[t.dataset.sv] = t.value;
+    if (t.matches("[data-del]") && S.del) S.del[t.dataset.del] = t.value;
   });
   (_e = (_d = window.claude) == null ? void 0 : _d.hot) == null ? void 0 : _e.snapshot(() => ({ S, U: U.slice(-30) }));
   ((_g = (_f = window.claude) == null ? void 0 : _f.hot) == null ? void 0 : _g.ready) ? window.claude.hot.ready(boot2) : boot2((_j = (_i = (_h = window.claude) == null ? void 0 : _h.hot) == null ? void 0 : _i.data) != null ? _j : {});
