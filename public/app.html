@@ -7344,7 +7344,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     SB.err = "";
     try {
       if (!P.synced) {
-        if (!await migrate()) return;
+        const migOk = await migrate();
+        if (!migOk) return;
       }
       const dv = devId2(), me = await rpc("me", { p_device: dv });
       if (!me) {
@@ -7837,6 +7838,27 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   (_e = (_d = window.claude) == null ? void 0 : _d.hot) == null ? void 0 : _e.snapshot(() => ({ S, U: U.slice(-30) }));
   ((_g = (_f = window.claude) == null ? void 0 : _f.hot) == null ? void 0 : _g.ready) ? window.claude.hot.ready(boot2) : boot2((_j = (_i = (_h = window.claude) == null ? void 0 : _h.hot) == null ? void 0 : _i.data) != null ? _j : {});
 }
+</script>
+<script>setTimeout(function() {
+  try {
+    var a = document.getElementById("app");
+    if (!a || !/^\s*Loading/.test(a.textContent)) return;
+    var q = JSON.parse(localStorage.getItem("tps.errq") || "[]");
+    if (!q.length || !window.fetch) return;
+    localStorage.setItem("tps.errq", "[]");
+    var u = navigator.userAgent, m = u.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows)/), o = u.match(/OS (\d+_\d+)/), ua = (m ? m[1] : "other") + (o ? " OS " + o[1] : "");
+    fetch("/api/config", { cache: "no-store" }).then(function(r) {
+      return r.json();
+    }).then(function(c) {
+      if (!c || !c.url || !c.key) return;
+      q.slice(0, 5).forEach(function(msg) {
+        fetch(c.url + "/rest/v1/rpc/report_error", { method: "POST", headers: { "Content-Type": "application/json", apikey: c.key, Authorization: "Bearer " + c.key }, body: JSON.stringify({ p_msg: "[startup] " + msg, p_view: "boot", p_ua: ua, p_ver: "boot" }) });
+      });
+    })["catch"](function() {
+    });
+  } catch (e) {
+  }
+}, 6e3);
 </script>
 <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {
 }));

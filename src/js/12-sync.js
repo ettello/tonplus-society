@@ -57,7 +57,7 @@ function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},T=d.set||{}
   if(Object.keys(Q).length){pr.qs=pr.qs||{};for(const k in Q)pr.qs[k]=(pr.qs[k]||0)+Q[k]}}
 async function syncNow(){if(SB.busy||!P.me||/@(example\.com|tonplus\.local)$/.test(ME_EMAIL))return;SB.busy=true;SB.err='';
   try{
-    if(!P.synced){if(!await migrate())return}
+    if(!P.synced){const migOk=await migrate();if(!migOk)return}
     const dv=devId(),me=await rpc('me',{p_device:dv});
     if(!me){localSignOut('elsewhere');return}
     const ev=await rpc('pull_events',{p_device:dv,p_after:P.evCur||0});
