@@ -54,7 +54,7 @@ h.replace(/<style>([\s\S]*?)<\/style>/g,(m,css)=>{
 function splitSpace(v){const out=[];let d=0,cur='';for(const ch of v){if(ch==='(')d++;else if(ch===')')d--;if(ch===' '&&d===0){if(cur)out.push(cur);cur=''}else cur+=ch}if(cur)out.push(cur);return out}
 let first=true;
 h=h.replace(/<script>([\s\S]*?)<\/script>/g,(m,code)=>{
-  const out=esbuild.transformSync(code,{target:'es2017',loader:'js',minifyWhitespace:false,legalComments:'none'}).code;
+  const out=esbuild.transformSync(code,{target:'es2017',supported:{'async-await':false},loader:'js',minifyWhitespace:false,legalComments:'none'}).code;
   if(/[!~+\-]\s*await\s/.test(out))throw new Error('iOS 10 cannot parse "!await x": store it first: const ok=await x;if(!ok)');
   const pre=first?poly+'window.__GAPS='+JSON.stringify(GAPS)+';':'';first=false;
   return '<script>'+pre+out.replace(/<\/script/gi,'<\\/script')+'</script>';

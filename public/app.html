@@ -997,7 +997,27 @@ var __spreadValues = (a, b) => {
   return a;
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
-var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
+var _a, _b, _c, _g, _h, _i, _j, _k, _l, _m;
 {
   let lvStep2 = function(l, d) {
     if (l === 11 || l == null) return d > 0 ? 1 : 11;
@@ -4548,6 +4568,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     }, 800);
   };
   var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, humanAim = humanAim2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, dExtra = dExtra2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, numWords = numWords2, call = call2, cel = cel2, requireCall = requireCall2, callerVoice = callerVoice2, sayNow = sayNow2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, myBotKnown = myBotKnown2, myBotLv = myBotLv2, myBotAdjust = myBotAdjust2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, fn = fn2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, sPage = sPage2, vSettings = vSettings2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, pushCard = pushCard2, pushSettings = pushSettings2, setRemind = setRemind2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, tourGo = tourGo2, tourEnd = tourEnd2, tourDraw = tourDraw2, myBadges = myBadges2, cardData = cardData2, playerCard = playerCard2, rr = rr2, drawStory = drawStory2, pcExtras = pcExtras2, pcOverlays = pcOverlays2, badgeSheet = badgeSheet2, setVoice = setVoice2, rankSheet = rankSheet2, rng = rng2, seedNums = seedNums2, weekKey = weekKey2, compPlay = compPlay2, duelRow = duelRow2, duelsCard = duelsCard2, boardCard = boardCard2, duelSheet = duelSheet2, surveyCard = surveyCard2, deleteSheet = deleteSheet2, shrinkImg = shrinkImg2, myNums = myNums2, maybeReload = maybeReload2, boot = boot2;
+  let _d, _e, _f;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -4760,30 +4781,32 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const canPin = () => ["intermediate", "expert"].includes(LVL());
   const routeLabel = (r, co) => P.myRoutes && P.myRoutes[r] || co.map((d) => d.l).join(" ");
   const DORDER = ["gate", "treble", "nine", "dbl", "atd", "bobs", "cc", "ladder", "pz", "sit"];
-  async function shareCard(m) {
-    const cv = drawCard2(m), name = "tonplus-result.png";
-    count2("feature:share-card");
-    const blob = await new Promise((r) => {
-      try {
-        cv.toBlob(r, "image/png");
-      } catch (e) {
-        r(null);
-      }
-    });
-    try {
-      if (blob && navigator.canShare) {
-        const f = new File([blob], name, { type: "image/png" });
-        if (navigator.canShare({ files: [f] })) {
-          await navigator.share({ files: [f], title: "Ton+ Society", text: `Join me on Ton+ Society: ${location.origin}` });
-          return;
+  function shareCard(m) {
+    return __async(this, null, function* () {
+      const cv = drawCard2(m), name = "tonplus-result.png";
+      count2("feature:share-card");
+      const blob = yield new Promise((r) => {
+        try {
+          cv.toBlob(r, "image/png");
+        } catch (e) {
+          r(null);
         }
+      });
+      try {
+        if (blob && navigator.canShare) {
+          const f = new File([blob], name, { type: "image/png" });
+          if (navigator.canShare({ files: [f] })) {
+            yield navigator.share({ files: [f], title: "Ton+ Society", text: `Join me on Ton+ Society: ${location.origin}` });
+            return;
+          }
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
       }
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
-    }
-    const url = blob ? URL.createObjectURL(blob) : cv.toDataURL("image/png");
-    S.cardUrl = url;
-    render2();
+      const url = blob ? URL.createObjectURL(blob) : cv.toDataURL("image/png");
+      S.cardUrl = url;
+      render2();
+    });
   }
   const CHANGELOG = [
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
@@ -4863,20 +4886,22 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const crestSvg = (k) => `<svg viewBox="0 0 64 64" aria-hidden="true">${CRESTS[k] || CRESTS.shield}</svg>`;
   const SGROUPS = [["scoring", "Scoring", "Entry style, quick scores, checkout routes"], ["matches", "Matches & bots", "Who starts, bot speed, Cricket"], ["caller", "Caller & sound", "When it calls, voice, volume"], ["notif", "Notifications", "Match alerts, reminders, recap"], ["display", "Display & help", "Text size, tour, darts terms"], ["account", "Account & privacy", "Backup, shared device, sign out, delete"], ["testing", "Testing", "Start over on this device"]];
   let WL = null;
-  async function wake(on2) {
-    try {
-      if (on2 && !WL && navigator.wakeLock && document.visibilityState === "visible") {
-        WL = await navigator.wakeLock.request("screen");
-        WL.addEventListener("release", () => {
+  function wake(on2) {
+    return __async(this, null, function* () {
+      try {
+        if (on2 && !WL && navigator.wakeLock && document.visibilityState === "visible") {
+          WL = yield navigator.wakeLock.request("screen");
+          WL.addEventListener("release", () => {
+            WL = null;
+          });
+        } else if (!on2 && WL) {
+          yield WL.release();
           WL = null;
-        });
-      } else if (!on2 && WL) {
-        await WL.release();
+        }
+      } catch (e) {
         WL = null;
       }
-    } catch (e) {
-      WL = null;
-    }
+    });
   }
   document.addEventListener("visibilitychange", () => {
     const s = S && S.sess;
@@ -5857,36 +5882,38 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       S.fb.imgs.splice(+i, 1);
       render2();
     },
-    async fbsend() {
-      fbKeep2();
-      const txt = fbText2(), imgs = S.fb.imgs || [];
-      try {
-        await rpc("send_feedback", { p_body: txt, p_meta: { v: VERSION_TAG, email: ME_EMAIL || null, level: LVL(), imgs } });
-        S.fbDone = `Thanks! Sent${imgs.length ? ` with ${imgs.length} screenshot${imgs.length > 1 ? "s" : ""}` : ""}. You can send another any time.`;
-        S.fb = { a: [], t: "", r: 0, imgs: [] };
-        render2();
-        return;
-      } catch (e) {
-      }
-      try {
-        if (navigator.share) {
-          await navigator.share({ title: "Ton+ Society feedback", text: txt });
-          S.fbDone = "Thanks! Sent. You can send another any time.";
-          S.fb = { a: [], t: "", r: 0 };
-        } else {
-          await navigator.clipboard.writeText(txt);
-          S.fbDone = "Copied. Paste it into a text or email to send it.";
-        }
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
+    fbsend() {
+      return __async(this, null, function* () {
+        fbKeep2();
+        const txt = fbText2(), imgs = S.fb.imgs || [];
         try {
-          await navigator.clipboard.writeText(txt);
-          S.fbDone = "Copied. Paste it into a text or email to send it.";
-        } catch (_) {
-          S.fbDone = "Could not open sharing. Screenshot this page and send it instead.";
+          yield rpc("send_feedback", { p_body: txt, p_meta: { v: VERSION_TAG, email: ME_EMAIL || null, level: LVL(), imgs } });
+          S.fbDone = `Thanks! Sent${imgs.length ? ` with ${imgs.length} screenshot${imgs.length > 1 ? "s" : ""}` : ""}. You can send another any time.`;
+          S.fb = { a: [], t: "", r: 0, imgs: [] };
+          render2();
+          return;
+        } catch (e) {
         }
-      }
-      render2();
+        try {
+          if (navigator.share) {
+            yield navigator.share({ title: "Ton+ Society feedback", text: txt });
+            S.fbDone = "Thanks! Sent. You can send another any time.";
+            S.fb = { a: [], t: "", r: 0 };
+          } else {
+            yield navigator.clipboard.writeText(txt);
+            S.fbDone = "Copied. Paste it into a text or email to send it.";
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+          try {
+            yield navigator.clipboard.writeText(txt);
+            S.fbDone = "Copied. Paste it into a text or email to send it.";
+          } catch (_) {
+            S.fbDone = "Could not open sharing. Screenshot this page and send it instead.";
+          }
+        }
+        render2();
+      });
     },
     coachx() {
       const m = S.match;
@@ -7154,69 +7181,75 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     }
   });
   const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint"];
-  async function sbCfg() {
-    if (!SB.cfg) {
-      try {
-        SB.cfg = JSON.parse(localStorage.getItem("tps.cfg") || "null");
-      } catch (e) {
-      }
-    }
-    if (!SB.cfgTried) {
-      SB.cfgTried = 1;
-      try {
-        const r = await fetch("/api/config", { cache: "no-store" });
-        if (r.ok) {
-          const c = await r.json();
-          if (c && c.url && c.key) {
-            SB.cfg = c;
-            localStorage.setItem("tps.cfg", JSON.stringify(c));
-          }
+  function sbCfg() {
+    return __async(this, null, function* () {
+      if (!SB.cfg) {
+        try {
+          SB.cfg = JSON.parse(localStorage.getItem("tps.cfg") || "null");
+        } catch (e) {
         }
+      }
+      if (!SB.cfgTried) {
+        SB.cfgTried = 1;
+        try {
+          const r = yield fetch("/api/config", { cache: "no-store" });
+          if (r.ok) {
+            const c = yield r.json();
+            if (c && c.url && c.key) {
+              SB.cfg = c;
+              localStorage.setItem("tps.cfg", JSON.stringify(c));
+            }
+          }
+        } catch (e) {
+        }
+      }
+      return SB.cfg;
+    });
+  }
+  function rpc(fn3, args) {
+    return __async(this, null, function* () {
+      const c = yield sbCfg();
+      if (!c) throw Error("offline");
+      let r;
+      try {
+        r = yield fetch(c.url + "/rest/v1/rpc/" + fn3, { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+      } catch (e) {
+        throw Error("offline");
+      }
+      const t = yield r.text();
+      let j = null;
+      try {
+        j = t ? JSON.parse(t) : null;
       } catch (e) {
       }
-    }
-    return SB.cfg;
-  }
-  async function rpc(fn3, args) {
-    const c = await sbCfg();
-    if (!c) throw Error("offline");
-    let r;
-    try {
-      r = await fetch(c.url + "/rest/v1/rpc/" + fn3, { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify(args) });
-    } catch (e) {
-      throw Error("offline");
-    }
-    const t = await r.text();
-    let j = null;
-    try {
-      j = t ? JSON.parse(t) : null;
-    } catch (e) {
-    }
-    if (!r.ok) throw Error(j && (j.message || j.hint) || "Server error " + r.status);
-    if (j && j.error) throw Error(j.error);
-    return j;
+      if (!r.ok) throw Error(j && (j.message || j.hint) || "Server error " + r.status);
+      if (j && j.error) throw Error(j.error);
+      return j;
+    });
   }
   const isOff = (e) => e && e.message === "offline";
   const cloudOK = () => !!(P.me && P.synced && !/@(example\.com|tonplus\.local)$/.test(ME_EMAIL));
-  async function flushUsage() {
-    const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), q = P.uq || {};
-    if (P.uDay === day && !Object.keys(q).length) return;
-    try {
-      await rpc("track", { p_device: devId2(), p_counts: q });
-      P.uq = {};
-      P.uDay = day;
-      saveP02();
-    } catch (e) {
-    }
-    try {
-      const eq = JSON.parse(localStorage.getItem("tps.errq") || "[]");
-      if (eq.length) {
-        localStorage.setItem("tps.errq", "[]");
-        const ua = (navigator.userAgent.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows NT [\d.]+)/) || [""])[0] + " " + (navigator.userAgent.match(/(OS \d+_\d+|Chrome\/\d+|Version\/[\d.]+)/) || [""])[0];
-        for (const m of eq.slice(0, 5)) await rpc("report_error", { p_msg: m, p_view: String(S && S.view || ""), p_ua: ua, p_ver: APPV });
+  function flushUsage() {
+    return __async(this, null, function* () {
+      const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), q = P.uq || {};
+      if (P.uDay === day && !Object.keys(q).length) return;
+      try {
+        yield rpc("track", { p_device: devId2(), p_counts: q });
+        P.uq = {};
+        P.uDay = day;
+        saveP02();
+      } catch (e) {
       }
-    } catch (e) {
-    }
+      try {
+        const eq = JSON.parse(localStorage.getItem("tps.errq") || "[]");
+        if (eq.length) {
+          localStorage.setItem("tps.errq", "[]");
+          const ua = (navigator.userAgent.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows NT [\d.]+)/) || [""])[0] + " " + (navigator.userAgent.match(/(OS \d+_\d+|Chrome\/\d+|Version\/[\d.]+)/) || [""])[0];
+          for (const m of eq.slice(0, 5)) yield rpc("report_error", { p_msg: m, p_view: String(S && S.view || ""), p_ua: ua, p_ver: APPV });
+        }
+      } catch (e) {
+      }
+    });
   }
   const pushOK = () => {
     try {
@@ -7229,166 +7262,180 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/"));
     return Uint8Array.from([...b].map((c) => c.charCodeAt(0)));
   };
-  async function pushSave() {
-    const reg = await navigator.serviceWorker.ready;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(SB.cfg.vapid) });
-    let tz = "America/New_York";
-    try {
-      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz;
-    } catch (e) {
-    }
-    return rpc("save_push", { p_device: devId2(), p_sub: sub.toJSON(), p_tz: tz, p_remind: P.remindHour == null ? null : P.remindHour, p_recap: P.recapPush !== false });
-  }
-  async function pushOn() {
-    P.pushAsked = 1;
-    saveP2();
-    if (!pushOK()) return;
-    try {
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") {
-        P.push = 0;
-        saveP2();
-        render2();
-        return;
-      }
-      await pushSave();
-      P.push = 1;
-      count2("feature:push-on");
-      saveP2();
-    } catch (e) {
-      SB.err = "Notifications: " + e.message;
-    }
-    render2();
-  }
-  async function pushOff() {
-    P.push = 0;
-    saveP2();
-    try {
-      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
-      if (sub) await sub.unsubscribe();
-      await rpc("delete_push", { p_device: devId2() });
-    } catch (e) {
-    }
-    render2();
-  }
-  async function flushOutbox() {
-    const q = P.outbox || [];
-    while (q.length) {
-      const it = q[0];
+  function pushSave() {
+    return __async(this, null, function* () {
+      const reg = yield navigator.serviceWorker.ready;
+      let sub = yield reg.pushManager.getSubscription();
+      if (!sub) sub = yield reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(SB.cfg.vapid) });
+      let tz = "America/New_York";
       try {
-        if (it.fn === "@notify") {
-          fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.args) }).catch(() => {
-          });
-        } else await rpc(it.fn, it.args);
+        tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz;
       } catch (e) {
-        if (isOff(e)) return false;
-        console.warn("outbox drop", it.fn, e.message);
       }
-      q.shift();
-      saveP2();
-    }
-    return true;
+      return rpc("save_push", { p_device: devId2(), p_sub: sub.toJSON(), p_tz: tz, p_remind: P.remindHour == null ? null : P.remindHour, p_recap: P.recapPush !== false });
+    });
   }
-  async function migrate() {
-    const e = ME_EMAIL, a = P.accounts[e] || {};
-    let name = P.me.name;
-    for (let k = 0; k < 6; k++) {
+  function pushOn() {
+    return __async(this, null, function* () {
+      P.pushAsked = 1;
+      saveP2();
+      if (!pushOK()) return;
       try {
-        const r = await rpc("sign_up", { p_device: devId2(), p_email: e, p_name: name, p_pin: a.pin || "0000", p_country: P.me.country || "US", p_level: P.me.level || null, p_marketing: !!P.me.mkt, p_data: myBlob2() });
-        if (name !== P.me.name) {
-          P.me.name = name;
-          a.name = name;
-          ME = name;
-          SB.note = `Your name was taken on the club list, so you're "${name}" now. Change it any time in Profile.`;
+        const perm = yield Notification.requestPermission();
+        if (perm !== "granted") {
+          P.push = 0;
+          saveP2();
+          render2();
+          return;
         }
-        P.accounts[e] = __spreadProps(__spreadValues({}, a), { no: r.member_no || a.no, ph: a.ph || pinHash(e, a.pin || "0000") });
-        delete P.accounts[e].pin;
-        P.synced = 1;
+        yield pushSave();
+        P.push = 1;
+        count2("feature:push-on");
         saveP2();
-        return true;
-      } catch (err) {
-        if (isOff(err)) return false;
-        if (/name is taken/i.test(err.message)) {
-          name = P.me.name.replace(/ \d+$/, "") + " " + (k + 2);
-          continue;
+      } catch (e) {
+        SB.err = "Notifications: " + e.message;
+      }
+      render2();
+    });
+  }
+  function pushOff() {
+    return __async(this, null, function* () {
+      P.push = 0;
+      saveP2();
+      try {
+        const reg = yield navigator.serviceWorker.ready, sub = yield reg.pushManager.getSubscription();
+        if (sub) yield sub.unsubscribe();
+        yield rpc("delete_push", { p_device: devId2() });
+      } catch (e) {
+      }
+      render2();
+    });
+  }
+  function flushOutbox() {
+    return __async(this, null, function* () {
+      const q = P.outbox || [];
+      while (q.length) {
+        const it = q[0];
+        try {
+          if (it.fn === "@notify") {
+            fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.args) }).catch(() => {
+            });
+          } else yield rpc(it.fn, it.args);
+        } catch (e) {
+          if (isOff(e)) return false;
+          console.warn("outbox drop", it.fn, e.message);
         }
-        if (/already a member/i.test(err.message)) {
-          try {
-            const r = await rpc("sign_in", { p_device: devId2(), p_email: e, p_pin: a.pin || "" });
-            const sg = r.data && r.data.prof ? r.data.prof.games || 0 : 0;
-            if (P.accounts[e]) {
-              P.accounts[e].ph = P.accounts[e].ph || pinHash(e, a.pin || "");
-              delete P.accounts[e].pin;
-            }
-            if ((prof2(e).games || 0) > sg) P.synced = 1, SB.dirty = true;
-            else applyBlob2(e, r.data);
-            P.synced = 1;
-            saveP2();
-            return true;
-          } catch (e2) {
-            SB.err = "This email already has a club account with a different PIN. Sign out and sign in with that PIN.";
-            return false;
+        q.shift();
+        saveP2();
+      }
+      return true;
+    });
+  }
+  function migrate() {
+    return __async(this, null, function* () {
+      const e = ME_EMAIL, a = P.accounts[e] || {};
+      let name = P.me.name;
+      for (let k = 0; k < 6; k++) {
+        try {
+          const r = yield rpc("sign_up", { p_device: devId2(), p_email: e, p_name: name, p_pin: a.pin || "0000", p_country: P.me.country || "US", p_level: P.me.level || null, p_marketing: !!P.me.mkt, p_data: myBlob2() });
+          if (name !== P.me.name) {
+            P.me.name = name;
+            a.name = name;
+            ME = name;
+            SB.note = `Your name was taken on the club list, so you're "${name}" now. Change it any time in Profile.`;
           }
+          P.accounts[e] = __spreadProps(__spreadValues({}, a), { no: r.member_no || a.no, ph: a.ph || pinHash(e, a.pin || "0000") });
+          delete P.accounts[e].pin;
+          P.synced = 1;
+          saveP2();
+          return true;
+        } catch (err) {
+          if (isOff(err)) return false;
+          if (/name is taken/i.test(err.message)) {
+            name = P.me.name.replace(/ \d+$/, "") + " " + (k + 2);
+            continue;
+          }
+          if (/already a member/i.test(err.message)) {
+            try {
+              const r = yield rpc("sign_in", { p_device: devId2(), p_email: e, p_pin: a.pin || "" });
+              const sg = r.data && r.data.prof ? r.data.prof.games || 0 : 0;
+              if (P.accounts[e]) {
+                P.accounts[e].ph = P.accounts[e].ph || pinHash(e, a.pin || "");
+                delete P.accounts[e].pin;
+              }
+              if ((prof2(e).games || 0) > sg) P.synced = 1, SB.dirty = true;
+              else applyBlob2(e, r.data);
+              P.synced = 1;
+              saveP2();
+              return true;
+            } catch (e2) {
+              SB.err = "This email already has a club account with a different PIN. Sign out and sign in with that PIN.";
+              return false;
+            }
+          }
+          SB.err = err.message;
+          return false;
         }
-        SB.err = err.message;
-        return false;
       }
-    }
-    return false;
+      return false;
+    });
   }
-  async function syncNow() {
-    var _a2, _b2;
-    if (SB.busy || !P.me || /@(example\.com|tonplus\.local)$/.test(ME_EMAIL)) return;
-    SB.busy = true;
-    SB.err = "";
-    try {
-      if (!P.synced) {
-        const migOk = await migrate();
-        if (!migOk) return;
-      }
-      const dv = devId2(), me = await rpc("me", { p_device: dv });
-      if (!me) {
-        localSignOut2("elsewhere");
-        return;
-      }
-      const ev = await rpc("pull_events", { p_device: dv, p_after: P.evCur || 0 });
-      if (ev && ev.length) {
-        const pr = prof2(ME_EMAIL);
-        ev.forEach((x) => {
-          applyEvent2(pr, x.payload);
-          P.evCur = Math.max(P.evCur || 0, x.id);
-        });
-        SB.dirty = true;
-        saveP02();
-      }
-      if (SB.dirty) {
-        const pr = prof2(ME_EMAIL);
-        await rpc("save_me", { p_device: dv, p_data: myBlob2(), p_r01: (_a2 = pr.r01) != null ? _a2 : null, p_rcr: (_b2 = pr.rcr) != null ? _b2 : null, p_crest: S.crest || null, p_public: null });
-        SB.dirty = false;
-      }
-      await flushOutbox();
-      SB.last = Date.now();
-      P.lastSync = SB.last;
-      saveP02();
-      if (ev && ev.length && S.view !== "game") render2();
-    } catch (e) {
-      SB.err = isOff(e) ? "" : e.message;
-    } finally {
-      SB.busy = false;
-      if (S && S.view === "profile") render2();
-    }
-  }
-  async function signOutNow(why) {
-    if (cloudOK()) {
+  function syncNow() {
+    return __async(this, null, function* () {
+      var _a2, _b2;
+      if (SB.busy || !P.me || /@(example\.com|tonplus\.local)$/.test(ME_EMAIL)) return;
+      SB.busy = true;
+      SB.err = "";
       try {
-        SB.dirty = true;
-        await syncNow();
-        await rpc("sign_out", { p_device: devId2() });
+        if (!P.synced) {
+          const migOk = yield migrate();
+          if (!migOk) return;
+        }
+        const dv = devId2(), me = yield rpc("me", { p_device: dv });
+        if (!me) {
+          localSignOut2("elsewhere");
+          return;
+        }
+        const ev = yield rpc("pull_events", { p_device: dv, p_after: P.evCur || 0 });
+        if (ev && ev.length) {
+          const pr = prof2(ME_EMAIL);
+          ev.forEach((x) => {
+            applyEvent2(pr, x.payload);
+            P.evCur = Math.max(P.evCur || 0, x.id);
+          });
+          SB.dirty = true;
+          saveP02();
+        }
+        if (SB.dirty) {
+          const pr = prof2(ME_EMAIL);
+          yield rpc("save_me", { p_device: dv, p_data: myBlob2(), p_r01: (_a2 = pr.r01) != null ? _a2 : null, p_rcr: (_b2 = pr.rcr) != null ? _b2 : null, p_crest: S.crest || null, p_public: null });
+          SB.dirty = false;
+        }
+        yield flushOutbox();
+        SB.last = Date.now();
+        P.lastSync = SB.last;
+        saveP02();
+        if (ev && ev.length && S.view !== "game") render2();
       } catch (e) {
+        SB.err = isOff(e) ? "" : e.message;
+      } finally {
+        SB.busy = false;
+        if (S && S.view === "profile") render2();
       }
-    }
-    localSignOut2(why);
+    });
+  }
+  function signOutNow(why) {
+    return __async(this, null, function* () {
+      if (cloudOK()) {
+        try {
+          SB.dirty = true;
+          yield syncNow();
+          yield rpc("sign_out", { p_device: devId2() });
+        } catch (e) {
+        }
+      }
+      localSignOut2(why);
+    });
   }
   let LASTACT = Date.now();
   ["pointerdown", "touchstart", "keydown"].forEach((t) => addEventListener(t, () => {
@@ -7461,22 +7508,24 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     m9: { lab: "9M", name: "9-mark rounds", n: (p) => p.c9 || 0, cap: (p) => `9 marks \xD7${p.c9 || 0}` },
     champ: { lab: "W1", name: "Weekly board wins", n: () => P.champs || 0, cap: () => `Weekly champ \xD7${P.champs || 0}` }
   };
-  async function shareMyCard() {
-    count2("feature:share-player-card");
-    const cv = drawStory2(ME_EMAIL);
-    const name = "tonplus-player-card.png";
-    try {
-      const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
-      const f = new File([blob], name, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) {
-        await navigator.share({ files: [f], title: "My Ton+ Society card" });
-        return;
+  function shareMyCard() {
+    return __async(this, null, function* () {
+      count2("feature:share-player-card");
+      const cv = drawStory2(ME_EMAIL);
+      const name = "tonplus-player-card.png";
+      try {
+        const blob = yield new Promise((r) => cv.toBlob(r, "image/png"));
+        const f = new File([blob], name, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          yield navigator.share({ files: [f], title: "My Ton+ Society card" });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
       }
-    } catch (e) {
-      if (e && e.name === "AbortError") return;
-    }
-    S.pcUrl = cv.toDataURL("image/png");
-    render2();
+      S.pcUrl = cv.toDataURL("image/png");
+      render2();
+    });
   }
   Object.assign(H, {
     sharepc() {
@@ -7544,57 +7593,63 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const h = Math.floor(ms / 36e5);
     return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h left` : `${h}h left`;
   };
-  async function duelsLoad(force) {
-    if (!cloudOK()) return;
-    if (S.dLoading || !force && S.duels && Date.now() - (S.dAt || 0) < 3e4) return;
-    S.dLoading = 1;
-    try {
-      S.duels = await rpc("duel_list", { p_device: devId2() });
-      S.dAt = Date.now();
-    } catch (e) {
-      S.dErr = isOff(e) ? "Offline. Duels need a connection." : e.message;
-    }
-    S.dLoading = 0;
-    if (S.view === "battles") render2();
-  }
-  async function boardLoad(drill, force) {
-    if (!cloudOK()) return;
-    const k = "b_" + drill;
-    if (!force && S[k] && Date.now() - S[k].at < 3e4) return;
-    try {
-      const r = await rpc("board_get", { p_device: devId2(), p_drill: drill, p_prev: false });
-      S[k] = __spreadProps(__spreadValues({}, r), { at: Date.now() });
-      if (P.champs == null) {
-        rpc("board_wins", { p_device: devId2() }).then((n) => {
-          P.champs = n;
-          saveP2();
-        }, () => {
-        });
+  function duelsLoad(force) {
+    return __async(this, null, function* () {
+      if (!cloudOK()) return;
+      if (S.dLoading || !force && S.duels && Date.now() - (S.dAt || 0) < 3e4) return;
+      S.dLoading = 1;
+      try {
+        S.duels = yield rpc("duel_list", { p_device: devId2() });
+        S.dAt = Date.now();
+      } catch (e) {
+        S.dErr = isOff(e) ? "Offline. Duels need a connection." : e.message;
       }
-    } catch (e) {
-    }
-    if (S.view === "battles") render2();
+      S.dLoading = 0;
+      if (S.view === "battles") render2();
+    });
   }
-  async function compDone(ctx, score) {
-    if (ctx.sent) return;
-    ctx.sent = 1;
-    try {
-      if (ctx.type === "board") {
-        const r = await rpc("board_submit", { p_device: devId2(), p_drill: ctx.drill, p_score: score });
-        S.compNote = r.improved ? `New weekly best: ${score}${ctx.drill === "cc" ? " darts" : ""}. ${r.tries_left} ${r.tries_left === 1 ? "try" : "tries"} left.` : `Scored ${score}. Your best stays ${r.best}. ${r.tries_left} ${r.tries_left === 1 ? "try" : "tries"} left.`;
-        S["b_" + ctx.drill] = null;
-        social("board", { drill: ctx.drill });
-      } else {
-        const r = await rpc("duel_submit", { p_device: devId2(), p_id: ctx.id, p_score: score });
-        S.compNote = r.status === "done" ? r.won ? `You won your duel with ${ctx.them}!` : `${ctx.them} won your duel.` : r.status === "tiebreak" ? `Tied with ${ctx.them}. One checkout decides it: open the duel.` : `Score sent. Waiting for ${ctx.them}.`;
-        if (r.status !== "open") social("duel_done", { id: ctx.id });
-        S.duels = null;
+  function boardLoad(drill, force) {
+    return __async(this, null, function* () {
+      if (!cloudOK()) return;
+      const k = "b_" + drill;
+      if (!force && S[k] && Date.now() - S[k].at < 3e4) return;
+      try {
+        const r = yield rpc("board_get", { p_device: devId2(), p_drill: drill, p_prev: false });
+        S[k] = __spreadProps(__spreadValues({}, r), { at: Date.now() });
+        if (P.champs == null) {
+          rpc("board_wins", { p_device: devId2() }).then((n) => {
+            P.champs = n;
+            saveP2();
+          }, () => {
+          });
+        }
+      } catch (e) {
       }
-    } catch (e) {
-      S.compNote = isOff(e) ? "Offline: your score could not be sent. Play again when connected." : e.message;
-      ctx.sent = 0;
-    }
-    render2();
+      if (S.view === "battles") render2();
+    });
+  }
+  function compDone(ctx, score) {
+    return __async(this, null, function* () {
+      if (ctx.sent) return;
+      ctx.sent = 1;
+      try {
+        if (ctx.type === "board") {
+          const r = yield rpc("board_submit", { p_device: devId2(), p_drill: ctx.drill, p_score: score });
+          S.compNote = r.improved ? `New weekly best: ${score}${ctx.drill === "cc" ? " darts" : ""}. ${r.tries_left} ${r.tries_left === 1 ? "try" : "tries"} left.` : `Scored ${score}. Your best stays ${r.best}. ${r.tries_left} ${r.tries_left === 1 ? "try" : "tries"} left.`;
+          S["b_" + ctx.drill] = null;
+          social("board", { drill: ctx.drill });
+        } else {
+          const r = yield rpc("duel_submit", { p_device: devId2(), p_id: ctx.id, p_score: score });
+          S.compNote = r.status === "done" ? r.won ? `You won your duel with ${ctx.them}!` : `${ctx.them} won your duel.` : r.status === "tiebreak" ? `Tied with ${ctx.them}. One checkout decides it: open the duel.` : `Score sent. Waiting for ${ctx.them}.`;
+          if (r.status !== "open") social("duel_done", { id: ctx.id });
+          S.duels = null;
+        }
+      } catch (e) {
+        S.compNote = isOff(e) ? "Offline: your score could not be sent. Play again when connected." : e.message;
+        ctx.sent = 0;
+      }
+      render2();
+    });
   }
   Object.assign(H, {
     chalnew() {
@@ -7618,28 +7673,30 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       S.dsh.email = v;
       render2();
     },
-    async duelsend() {
-      const ds = S.dsh, e = (ds.email || "").trim().toLowerCase();
-      ds.err = "";
-      if (!validEmail(e)) {
-        ds.err = "Enter their email.";
+    duelsend() {
+      return __async(this, null, function* () {
+        const ds = S.dsh, e = (ds.email || "").trim().toLowerCase();
+        ds.err = "";
+        if (!validEmail(e)) {
+          ds.err = "Enter their email.";
+          render2();
+          return;
+        }
+        ds.busy = 1;
         render2();
-        return;
-      }
-      ds.busy = 1;
-      render2();
-      try {
-        const r = await rpc("duel_create", { p_device: devId2(), p_email: e, p_drill: ds.drill });
-        S.dsh = null;
-        S.duels = null;
-        social("duel_new", { id: r.id });
-        count2("feature:duel-sent");
-        compPlay2({ type: "duel", id: r.id, drill: ds.drill, seed: r.seed, them: r.to });
-      } catch (x) {
-        ds.busy = 0;
-        ds.err = isOff(x) ? "You're offline." : x.message;
-        render2();
-      }
+        try {
+          const r = yield rpc("duel_create", { p_device: devId2(), p_email: e, p_drill: ds.drill });
+          S.dsh = null;
+          S.duels = null;
+          social("duel_new", { id: r.id });
+          count2("feature:duel-sent");
+          compPlay2({ type: "duel", id: r.id, drill: ds.drill, seed: r.seed, them: r.to });
+        } catch (x) {
+          ds.busy = 0;
+          ds.err = isOff(x) ? "You're offline." : x.message;
+          render2();
+        }
+      });
     },
     duelplay(id) {
       const d = (S.duels || []).find((x) => x.id === id);
@@ -7655,14 +7712,16 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       S.bmine = !S.bmine;
       render2();
     },
-    async bhide() {
-      const B = S["b_" + (S.bdrill || "bobs")];
-      try {
-        await rpc("board_hide", { p_device: devId2(), p_hidden: !(B && B.hidden) });
-        S.b_bobs = S.b_cc = null;
-      } catch (e) {
-      }
-      render2();
+    bhide() {
+      return __async(this, null, function* () {
+        const B = S["b_" + (S.bdrill || "bobs")];
+        try {
+          yield rpc("board_hide", { p_device: devId2(), p_hidden: !(B && B.hidden) });
+          S.b_bobs = S.b_cc = null;
+        } catch (e) {
+        }
+        render2();
+      });
     },
     boardplay() {
       const dr = S.bdrill || "bobs";
@@ -7678,17 +7737,19 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const FEAT = {};
   const feat = (k) => !FEAT[k] || !FEAT[k].testers || !!P.tester;
   const betaTag = (k) => BETA[k] ? '<span class="beta">Beta</span>' : "";
-  async function flagsLoad() {
-    if (!cloudOK()) return;
-    try {
-      const f = await rpc("my_flags", { p_device: devId2() });
-      if (!!P.tester !== !!f.tester) {
-        P.tester = !!f.tester;
-        saveP2();
-        render2();
+  function flagsLoad() {
+    return __async(this, null, function* () {
+      if (!cloudOK()) return;
+      try {
+        const f = yield rpc("my_flags", { p_device: devId2() });
+        if (!!P.tester !== !!f.tester) {
+          P.tester = !!f.tester;
+          saveP2();
+          render2();
+        }
+      } catch (e) {
       }
-    } catch (e) {
-    }
+    });
   }
   setTimeout(flagsLoad, 4e3);
   Object.assign(H, {
@@ -7724,39 +7785,41 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       S.del = null;
       render2();
     },
-    async delgo() {
-      const d = S.del;
-      d.err = "";
-      if (!/^\d{4}$/.test(d.pin || "")) {
-        d.err = "Enter your 4-digit PIN.";
+    delgo() {
+      return __async(this, null, function* () {
+        const d = S.del;
+        d.err = "";
+        if (!/^\d{4}$/.test(d.pin || "")) {
+          d.err = "Enter your 4-digit PIN.";
+          render2();
+          return;
+        }
+        if (!d.sure) {
+          d.sure = 1;
+          render2();
+          return;
+        }
+        d.busy = 1;
         render2();
-        return;
-      }
-      if (!d.sure) {
-        d.sure = 1;
-        render2();
-        return;
-      }
-      d.busy = 1;
-      render2();
-      try {
-        await rpc("delete_me", { p_device: devId2(), p_pin: d.pin });
-        const e = ME_EMAIL;
-        delete P.profiles[e];
-        delete P.accounts[e];
-        P.myBot = null;
-        P.badges = null;
-        P.champs = null;
-        P.survey = null;
-        S.del = null;
-        count2("feature:account-deleted");
-        localSignOut2("deleted");
-      } catch (x) {
-        d.busy = 0;
-        d.sure = 0;
-        d.err = isOff(x) ? "You're offline. Try again when connected." : x.message;
-        render2();
-      }
+        try {
+          yield rpc("delete_me", { p_device: devId2(), p_pin: d.pin });
+          const e = ME_EMAIL;
+          delete P.profiles[e];
+          delete P.accounts[e];
+          P.myBot = null;
+          P.badges = null;
+          P.champs = null;
+          P.survey = null;
+          S.del = null;
+          count2("feature:account-deleted");
+          localSignOut2("deleted");
+        } catch (x) {
+          d.busy = 0;
+          d.sure = 0;
+          d.err = isOff(x) ? "You're offline. Try again when connected." : x.message;
+          render2();
+        }
+      });
     }
   });
   document.addEventListener("input", (e) => {
@@ -7765,7 +7828,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     if (t.matches("[data-sv]") && S.sv) S.sv[t.dataset.sv] = t.value;
     if (t.matches("[data-del]") && S.del) S.del[t.dataset.del] = t.value;
   });
-  document.addEventListener("change", async (e) => {
+  document.addEventListener("change", (e) => __async(null, null, function* () {
     const t = e.target;
     if (!t.matches || !t.matches("[data-fbimg]") || !S.fb) return;
     const f = S.fb;
@@ -7774,12 +7837,12 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     fbKeep2 && fbKeep2();
     render2();
     for (const file of Array.prototype.slice.call(t.files || [], 0, 3 - f.imgs.length)) {
-      const u = await shrinkImg2(file);
+      const u = yield shrinkImg2(file);
       if (u) f.imgs.push(u);
     }
     f.imgBusy = 0;
     render2();
-  });
+  }));
   Object.assign(H, { mnsave() {
     var _a2;
     const v = S.mnv || {}, me = P.me, g = me.goal = me.goal || {};
@@ -7835,8 +7898,8 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     setInterval(check, 6e5);
     setInterval(maybeReload2, 5e3);
   }
-  (_e = (_d = window.claude) == null ? void 0 : _d.hot) == null ? void 0 : _e.snapshot(() => ({ S, U: U.slice(-30) }));
-  ((_g = (_f = window.claude) == null ? void 0 : _f.hot) == null ? void 0 : _g.ready) ? window.claude.hot.ready(boot2) : boot2((_j = (_i = (_h = window.claude) == null ? void 0 : _h.hot) == null ? void 0 : _i.data) != null ? _j : {});
+  (_h = (_g = window.claude) == null ? void 0 : _g.hot) == null ? void 0 : _h.snapshot(() => ({ S, U: U.slice(-30) }));
+  ((_j = (_i = window.claude) == null ? void 0 : _i.hot) == null ? void 0 : _j.ready) ? window.claude.hot.ready(boot2) : boot2((_m = (_l = (_k = window.claude) == null ? void 0 : _k.hot) == null ? void 0 : _l.data) != null ? _m : {});
 }
 </script>
 <script>setTimeout(function() {
