@@ -150,6 +150,22 @@ body.fit .crr .num,body.fit .crw.solo .crr .num{font-size:clamp(12px,7.2cqh,44px
 body.fit .crr .dt,body.fit .crw.solo .crr .dt{font-size:clamp(11px,5.2cqh,28px)}
 body.fit .crr .mk,body.fit .crw.solo .crr .mk{font-size:clamp(12px,8cqh,50px)}
 body.fit section.pzno{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;max-width:720px;margin:0 auto;max-height:65vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6);background:#121916}
+.vsline{display:none}
+.game.pre .vsline{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;font:600 clamp(20px,3.2vh,30px) 'Cormorant Garamond',serif}.game.pre .vsline i{font:500 14px Barlow,sans-serif;color:var(--mute)}
+.game.pre .gbd{display:none}
+body.fit .game.pre .msg{display:none}
+body.fit .game.pre .grt{flex:1;display:flex}
+body.fit .game.pre .grt>.pad{flex:1;justify-content:center;gap:clamp(8px,2vh,20px);padding:clamp(12px,2.5vh,28px)}
+body.fit .game.pre .coinpad h2{font-size:clamp(26px,4vh,40px);margin:0;text-align:center}
+body.fit .game.pre .coinpad>p{text-align:center;font-size:clamp(15px,2.2vh,19px)}
+body.fit .game.pre .toss{padding:clamp(8px,4vh,60px) 0 4px}
+body.fit .game.pre .coin{width:clamp(96px,22vh,190px);height:clamp(96px,22vh,190px)}
+body.fit .game.pre .coinpad .k{min-height:clamp(52px,8vh,76px);font-size:clamp(18px,2.8vh,26px)}
+@media (orientation:landscape) and (min-width:900px){body.fit .game.pre{display:flex}body.fit .game.pre .grt>.pad{max-width:640px;margin:0 auto;width:100%}}
+.res.cmp table{width:100%;border-collapse:collapse;font-size:15px}.res.cmp th,.res.cmp td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}.res.cmp td:first-child{text-align:left;color:var(--mute);font-size:13px}.res.cmp th{font-weight:700}.res.cmp th.w{color:var(--brass2)}
+body.fit .game.pre .pad>.grid{flex:none;height:auto;grid-auto-rows:auto}
+body.fit .game.pre .coinpad .k.q{font-size:clamp(15px,2.2vh,19px);min-height:clamp(44px,6vh,58px)}
+body.fit .game.pre .coinpad .k small{display:block;font:500 13px Barlow,sans-serif;opacity:.8;margin-top:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1357,7 +1373,8 @@ function endScreen(m){
   ${m.rchg?Object.entries(m.rchg).map(([i,r])=>{if(r.placing)return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span><span class="pill2">Placement</span></div><p class="rv"><b>${r.placing} of 5</b></p><div class="meter"><i style="width:${r.placing*20}%"></i></div><p class="sub">Your rating and rank appear after 5 rated games, based on your average across all five.</p></div>`;const nx=rkNext(r.after),lo=RK.filter(x=>r.after>=x[0]).pop()[0],pct=nx?Math.round((r.after-lo)/(nx[0]-lo)*100):100,d=r.after-(r.before??r.after);return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span><span class="rank">${rkOf(r.after)}</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed?'<em>Placed</em>':`<em class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</em>`}</p><div class="meter"><i style="width:${pct}%"></i></div><p class="sub">${nx?`${nx[0]-r.after} to ${nx[1]}`:'Top rank'}${r.placed?' · placed from your average over 5 rated games':''}</p></div>`}).join(''):''}
   <div class="etiles">${tiles}</div>
   <div class="ebtns">${btns}</div>
-  <div class="scroll res"><table class="${cols.length>4?'stack':''}"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+  ${(()=>{const R=m.players.map((n,i)=>row(team(m,i)?n:nm(i,0),i,m.st[i],false));
+    return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r,i)=>`<th class="${m.winner===i?'w':''}">${esc(r[0])}</th>`).join('')}</tr></thead><tbody>${cols.slice(1).map((c,ci)=>`<tr><td>${c}</td>${R.map(r=>`<td>${esc(r[ci+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`})()}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
   <p class="note">${m.sample?'Sample matches are not saved.':'Saved to Players on this device. Bots are not saved.'}</p></div>`;
 }
@@ -1397,10 +1414,11 @@ function vGame(){
   if(m.over&&!S.choose&&!S.review)return `<div class="endwrap">${serStrip(m)}${endScreen(m)}</div>`;
   const right=S.choose?choosePanel(m):m.pending==='coin'?coinPanel(m):m.over?`<div class="pad"><p class="lbl" style="margin:0">Final board</p><button class="btn" data-a="review" data-v="0">Back to results</button></div>`:pad(m);
   const crLive=m.kind==='cricket'&&!m.over&&!m.pending&&!S.choose;
-  return `<div class="game"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
+  const pre=m.pending==='coin'||!!S.choose;
+  return `<div class="game${pre?' pre':''}"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
   ${(()=>{const t=m.msg||(m.drill?.k==='gate'&&!m.drill.done?`Round ${m.drill.ti+1}: hit 3 marks on ${nm(m.drill.ti)} this turn.`:m.drill?.k==='pz'&&!m.drill.fail&&m.drill.cur?`You trail ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Take the lead this turn.`:'');return `<div class="msg${t?'':' empty'}" role="status">${t?esc(t):'&nbsp;'}</div>`})()}
-  ${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}`;
+  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(n)}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}`;
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
@@ -1715,7 +1733,7 @@ function sessSheet(){const s=S.sess,k=s.keys[s.i],nx=s.keys[s.i+1];
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
   const V={dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&(S.sess.up||S.sessMenu)?sessSheet():'');tickTimer();
-  const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review&&!S.match.pending&&!S.choose)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
+  const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===tab)));
   const sh=(S.sess&&(S.sess.up||S.sessMenu))||(S.view==='setup'&&(S.sheet||S.psheet))||(S.view==='game'&&(S.pause||S.rules))||(S.view==='train'&&S.dsheet)||(S.view==='battles'&&S.bsheet);document.body.style.overflow=sh?'hidden':'';if(sh){const f=document.querySelector('#sheet input');(f||$('#sheet'))?.focus({preventScroll:true});if(f&&f.value)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
   const ov=!!(S.view==='game'&&S.match&&S.match.over&&!S.review);if(ov&&!render.ov){try{scrollTo(0,0)}catch(e){}}render.ov=ov;
