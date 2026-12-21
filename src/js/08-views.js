@@ -286,10 +286,7 @@ function vStats(){
     return `<div class="vsr"><span class="vl ${wa?'vw':''}">${fmt(k,a,d)}</span><div class="vbar"><i style="width:${(a||0)/mx*100}%" class="${wa?'vw':''}"></i></div><em>${l}</em><div class="vbar r"><i style="width:${(b||0)/mx*100}%" class="${wb?'vw':''}"></i></div><span class="vr ${wb?'vw':''}">${fmt(k,b,d)}</span></div>`}).join(''):'';
   const h2h=f?(prof(ME_EMAIL).mlog||[]).filter(x=>x.opp.includes(f)):[];const hw=h2h.filter(x=>x.w).length;
   const LB=S.lbK||'avg',lbd=SK.find(x=>x[0]===LB),all=[ME_EMAIL,...fr].map(e=>({e,n:e===ME_EMAIL?ME:P.accounts[e].name,v:pstat(e)[LB]})).sort((x,y)=>(y.v??-1)-(x.v??-1)),top=Math.max(...all.map(x=>x.v||0))||1;
-  return `<div class="hub">
-  <h1 class="h">Stats</h1>${seg('stab',S.stab||'m',[['m','Matches'],['drills','Drills']],'segf')}
-  <section class="card"><h2>Your numbers</h2><div class="tiles2">${[[fmt('avg',me.avg,2),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],[fmt('co',me.co,0),'Checkout %'],[me.hiOut||'–','Best checkout'],[me.t180,'180s'],[me.bestAvg||'–','Best match avg'],[(()=>{const p=prof(ME_EMAIL);return p.legsWon?(p.legDarts/p.legsWon).toFixed(1):'–'})(),'Darts per leg won'],[prof(ME_EMAIL).bestLeg||'–','Best leg (darts)'],[prof(ME_EMAIL).hiLegAvg||'–','Highest leg avg'],[(prof(ME_EMAIL).t140||0),'140+ turns'],[(prof(ME_EMAIL).t100||0),'100+ turns']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
-  ${trendCard()}
+  const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2">${[[fmt('avg',me.avg,2),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],[fmt('co',me.co,0),'Checkout %'],[me.hiOut||'–','Best checkout'],[me.t180,'180s'],[me.bestAvg||'–','Best match avg'],[(()=>{const p=prof(ME_EMAIL);return p.legsWon?(p.legDarts/p.legsWon).toFixed(1):'–'})(),'Darts per leg won'],[prof(ME_EMAIL).bestLeg||'–','Best leg (darts)'],[prof(ME_EMAIL).hiLegAvg||'–','Highest leg avg'],[(prof(ME_EMAIL).t140||0),'140+ turns'],[(prof(ME_EMAIL).t100||0),'100+ turns']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
   <section class="card"><div class="ch"><h2>You vs</h2>${them?`<span class="pill2">${lead[0]}–${lead[1]}</span>`:''}</div>
     ${fr.length?`<div class="chips">${fr.map(e=>`<button class="chip ${e===f?'on':''}" data-a="vsf" data-v="${esc(e)}">${esc(P.accounts[e].name)}</button>`).join('')}</div>
     <div class="vshead"><b>${esc(ME)}</b><span>${h2h.length?`Head to head ${hw}–${h2h.length-hw}`:'No matches together yet'}</span><b>${esc(fname)}</b></div>${rows}
@@ -297,6 +294,13 @@ function vStats(){
   <section class="card"><div class="ch"><h2>Leaderboard</h2><span class="sub">You and your friends</span></div>
     <div class="chips">${SK.slice(0,5).map(([k,l])=>`<button class="chip ${k===LB?'on':''}" data-a="lbk" data-v="${k}">${l}</button>`).join('')}</div>
     <ol class="lb">${all.map((x,i)=>`<li class="${x.e===ME_EMAIL?'me':''}"><span class="pos">${i+1}</span><b>${esc(x.n)}</b><div class="vbar"><i style="width:${(x.v||0)/top*100}%"></i></div><span>${fmt(LB,x.v,lbd[2])}</span></li>`).join('')}</ol></section>
+`;
+  return `<div class="hub">
+  <h1 class="h">Stats</h1>${seg('stab',S.stab||'m',[['m','Matches'],['drills','Drills']],'segf')}
+  ${playerCard(ME_EMAIL)}${pcExtras()}
+  ${trendCard()}
+  <button class="advbtn" data-a="advstats" aria-expanded="${!!S.adv}">${S.adv?'Hide advanced stats':'Show advanced stats'}</button>
+  ${S.adv?advStats():''}
   <section class="card"><h2>Match history</h2>${(P.matches||[]).length?`<div class="mh">${P.matches.map(x=>`<button data-a="match" data-v="${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.d)} · ${esc(x.fmt)}</small></span><span class="mw">${esc(x.win)}${x.setsWon?` · ${x.setsWon.join('–')} sets`:x.won.some(w=>w>1)?` · ${x.won.join('–')}`:''}</span></button>`).join('')}</div>`:'<p class="sub">Finished matches show up here with every turn.</p>'}</section>
   </div>`;
 }
@@ -330,14 +334,7 @@ const crestSvg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${(CRESTS[k]||CRE
 function vProfile(){
   const s=ME_S();
   return `<div class="hub">
-  <section class="mcard" aria-label="Membership card">
-    <svg class="mwm" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="44" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="14" fill="none" stroke="currentColor" stroke-width="3"/>${[...Array(20)].map((_,i)=>{const a=i*18*Math.PI/180;return `<line x1="${100+14*Math.sin(a)}" y1="${100-14*Math.cos(a)}" x2="${100+96*Math.sin(a)}" y2="${100-96*Math.cos(a)}" stroke="currentColor" stroke-width="1.5"/>`}).join('')}</svg>
-    <div class="mtop"><span class="mbrand">Ton+ <em>Society</em></span><span class="mno">No. 0001</span></div>
-    <div class="mnr"><p class="mname">${ME}</p><svg class="seal" viewBox="0 0 80 80" role="img" aria-label="Founding Member seal"><defs><path id="sc" d="M40 40 m-27 0 a27 27 0 1 1 54 0 a27 27 0 1 1 -54 0"/></defs><circle cx="40" cy="40" r="37" fill="#c9a14a"/><circle cx="40" cy="40" r="33" fill="none" stroke="#7a5a1c" stroke-width="1.5"/><text font-size="9.5" font-weight="700" fill="#3a2a0c" letter-spacing="1"><textPath href="#sc">FOUNDING MEMBER · FOUNDING MEMBER ·</textPath></text><text x="40" y="47" text-anchor="middle" font-size="20" font-weight="700" fill="#2a1d06" font-family="Cormorant Garamond,serif">T+</text></svg></div>
-    <div class="mranks"><div><span>01</span><b>${rankOf(s.rating)}</b><i>${s.rating.toLocaleString()}</i></div><div><span>Cricket</span><b>${rankOf(s.crating)}</b><i>${s.crating.toLocaleString()}</i></div></div>
-    <div class="mfoot"><span>Member since Dec 2026</span><span>Best avg 61.2 · Best out 96</span></div>
-  </section>
-  <button class="btn alt" disabled>Share card (in the build)</button>
+  ${playerCard(ME_EMAIL)}${pcExtras()}
   <section class="card"><h2>Account</h2>${(()=>{const t=P.lastSync?Math.round((Date.now()-P.lastSync)/60000):null;
     const st=/@example\.com$/.test(ME_EMAIL)?'Sample member: stays on this device.':!P.synced?(SB.err?esc(SB.err):'Not backed up yet. Connects when you are online.'):SB.err?esc(SB.err):t==null?'Backed up to your club account.':`Backed up ${t<1?'just now':t+' min ago'}. Your stats follow you to any device you sign in on.`;
     return `<p class="sub">${esc(ME_EMAIL)} · Member #${String((P.accounts[ME_EMAIL]||{}).no||'').padStart(4,'0')}</p><p class="note">${st}</p>${SB.note?`<p class="note">${esc(SB.note)}</p>`:''}
@@ -357,6 +354,7 @@ function vProfile(){
     <button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>
     <p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}
     <p class="lbl">Bot speed</p>${seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf')}
+    <p class="lbl">Caller voice</p>${(()=>{let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}const cur=callerVoice();return vs.length?`<div class="vrow"><select class="fbt" aria-label="Caller voice" onchange="setVoice(this.value)">${vs.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(v.name.replace(/^(Microsoft|Google) /,''))} (${esc(v.lang)})</option>`).join('')}</select><button class="btn alt" data-a="vtest">Test</button></div><p class="note">Picks the most natural voice on this device. Phones and computers each have their own voices.</p>`:'<p class="note">This device has no built-in voices.</p>'})()}
     <p class="lbl">Caller</p>${seg('sound',mode(),[['off','Silent'],['big','Big moments'],['bar','Bar mode'],['all','Every score']],'segf')}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol==null?1:P.vol)*100)}" onchange="setVol(this.value)"></label><p class="note">Bar mode is slower and only calls 180s, ton+ checkouts and what's required.</p><p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
     <p class="note">Bot speed and the caller work now.</p></section>
   <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>

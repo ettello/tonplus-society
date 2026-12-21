@@ -12,4 +12,6 @@ c('gear');c('tourgo');c('tournext');c('tournext');c('tourback');ok(T.S.tour===1,
 // Training: every session opens with Loosen up (3/4/5 min by length), then moves on
 for(const [m,w] of [[10,3],[20,4],[30,5]]){T.S.tmin=m;T.S.view='train';T.H.trainstart();ok(T.S.dr&&T.S.dr.k==='loose'&&T.S.dr.m===w,`${m}-min session starts with a ${w}-min Loosen up`);c('lsdone');ok(T.S.sess&&T.S.sess.i===1&&T.S.sess.keys[1]!=='loose','"I\'m warm" moves to the next drill');T.H.sessend&&T.H.sessend()}
 T.S.view='train';w.__T.H.tab('train');const cr=[...doc.querySelectorAll('details.dgroup')].find(x=>/Cricket/.test(x.textContent));ok(cr&&/Three-mark game/.test(cr.textContent),'Three-mark game sits in Cricket drills');
-w.__T.H.tab('stats');const hs=[...doc.querySelectorAll('#app h2')].map(x=>x.textContent);ok(hs[0]==='Your numbers','Stats opens with Your numbers');
+w.__T.H.tab('stats');ok(doc.querySelector('#app .hub > .pcard'),'Stats opens with the player card');ok(!/Your numbers/.test(doc.querySelector('#app').textContent),'advanced stats start hidden');c('advstats');ok(/Your numbers/.test(doc.querySelector('#app').textContent)&&/Leaderboard/.test(doc.querySelector('#app').textContent),'Show advanced stats reveals numbers and leaderboard');
+c('bdopen');ok(doc.querySelector('.bdl'),'badge picker opens');c('bdclose');
+

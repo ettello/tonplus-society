@@ -9,7 +9,7 @@ c('pstep',2);c('pgame','501');c('start');c('coinskip');c('first',0);const sc=v=>
 sc(180);sc(100);sc(180);sc(100);sc(141);c('co',3);c('dd',1);pump();
 ok(T.S.match.over,'Match vs Dev finished');
 c('tab','home');c('view','recap');ok(t().includes('Weekly recap')&&t().includes('1–0'),'Recap shows 1–0 this week');ok(t().includes('180s'),'Recap highlights');
-c('tab','stats');ok(t().includes('You vs')&&t().includes('Head to head 1–0'),'Stats: you vs Dev with H2H 1–0');c('lbk','mpr');ok(t().includes('Leaderboard'),'Leaderboard switches stat');
+c('tab','stats');c('advstats');ok(t().includes('You vs')&&t().includes('Head to head 1–0'),'Stats: you vs Dev with H2H 1–0');c('lbk','mpr');ok(t().includes('Leaderboard'),'Leaderboard switches stat');
 c('tab','battles');ok(!t().includes('Checkout Battle: you and'),'How-to hidden');c('bhow');ok(doc.body.textContent.includes('How battles work'),'(i) opens how-to');c('bhowx');ok(t().includes('Medium')&&t().includes('Mix'),'Ratings per mode');
 // doubles drill
 c('tab','train');c('dopen','dbl');c('dbm','one');c('dbt',16);c('dbp',5);c('dstart');ok(t().includes('D16'),'Doubles drill on D16');c('dbin',1);c('dbin',0);c('dbin',1);ok(t().includes('2 of 3'),'Counts 2 of 3');c('drend');ok(t().includes('67%'),'Result 67%');c('drx');

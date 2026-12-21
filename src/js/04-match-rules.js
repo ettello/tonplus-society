@@ -28,9 +28,9 @@ const rot=(m,p)=>{m.mi[p]=(m.mi[p]+1)%m.members[p].length};
 const lvlOf=(m,i,j)=>m.bots?m.bots[i][j]:null;
 const botTurn=m=>!!(m&&!m.over&&!m.pending&&!m.legcard&&lvlOf(m,m.turn,m.mi[m.turn]));
 const out=(m,t)=>(m.kind==='killer'&&m.lives[t]<=0)||(m.kind==='bobs'&&m.bs[t]<=0);
-function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;
-  if(L.length===3&&L.every(l=>l==='SB'||l==='DB'))cel('Hat Trick','Three bulls');
-  else if(L.length===3&&L.every(l=>l[0]==='T')&&new Set(L).size===3&&k>=9)cel('White Horse','Three different trebles');
+function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;const fe=f=>{if(!m.drill)for(const st of both(m,m.turn))st[f]=(st[f]||0)+1};if(k>=9)fe('c9');
+  if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('Hat Trick','Three bulls')}
+  else if(L.length===3&&L.every(l=>l[0]==='T')&&new Set(L).size===3&&k>=9){fe('cWh');cel('White Horse','Three different trebles')}
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
   else if(k)call(k+(k===1?' mark':' marks'))}
 function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
@@ -112,7 +112,8 @@ function finish(m,p,note){
     const pr=prof(em2),st=m.ms[i][j];pr.games++;if(p===i)pr.wins++;
     if(m.kind==='x01'){pr.xPts+=st.pts;pr.xDarts+=st.darts;if(st.darts)pr.bestAvg=Math.max(pr.bestAvg,+(st.pts/st.darts*3).toFixed(1));pr.hiOut=Math.max(pr.hiOut,st.out);pr.t180+=st.t180}
     if(m.kind==='x01'){pr.dAt=(pr.dAt||0)+(st.dAt||0);pr.dHit=(pr.dHit||0)+(st.dHit||0);pr.t140=(pr.t140||0)+st.t140;pr.t100=(pr.t100||0)+st.t100}
-    if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd}
+    if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cWh','cHt','c9'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
+    if(m.kind==='x01'&&st.xTon)pr.xTon=(pr.xTon||0)+st.xTon;
     if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d}})}
     if(m.kind==='x01'&&!QUIET){pr.qs=pr.qs||{};m.acts.forEach(a=>{if(a.t==='s'&&a.p===i&&a.who===n&&typeof a.res==='number'&&a.v>0&&a.v<180&&a.v!==100&&a.v!==140)pr.qs[a.v]=(pr.qs[a.v]||0)+1})}
     if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));(pr.mlog??=[]).push({t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
@@ -146,8 +147,8 @@ function x01Score(m,v,dd){
     m.opened[p]=true;
   }
   if(left<=1){for(const st of both(m,p))st.darts+=3;m.lastT[p]='Bust';hp(m,p,'Bust');a.res='Bust';m.msg=`Bust. ${m.players[p]} stays on ${r}`}
-  else{m.rem[p]=left;addX(m,p,v,3);m.lastT[p]=v;hp(m,p,v);a.res=v;if(v>=100)cel(String(v),v===180?'Maximum':'Ton+');else call(v===0?'No score':String(v))}
-  if(a.res==='Bust')call('Bust');
+  else{m.rem[p]=left;addX(m,p,v,3);m.lastT[p]=v;hp(m,p,v);a.res=v;if(v>=100)cel(String(v),v===180?'Maximum':'Ton+');else call(v===0?'No score':numWords(v))}
+  if(a.res==='Bust')call('No score');
   if(a.res==='Bust'&&!QUIET&&isNew()&&!P.seenBust&&!lvlOf(m,p,m.mi[p])){P.seenBust=1;saveP();setTimeout(()=>{if(S.match===m){m.coachMsg='Bust! You went below zero, left 1, or finished without a double, so your score stays where it was.';render()}},0)}
   a.after=m.rem[p];
   nextTurn(m);requireCall(m);
@@ -155,7 +156,7 @@ function x01Score(m,v,dd){
 function x01Out(m,v,k,dd){
   const p=m.turn;dd=dd??1;m.acts.push({t:'o',v,k,p,who:thrower(m),dd});addX(m,p,v,k);for(const st of both(m,p)){st.dAt=(st.dAt||0)+dd;st.dHit=(st.dHit||0)+1}
   for(const st of both(m,p))st.out=Math.max(st.out,v);
-  m.rem[p]=0;m.lastT[p]=v+' out';m.td=[];if(v>=100)cel(String(v),'Ton+ checkout');else call('Game shot');legWon(m,p);requireCall(m);
+  m.rem[p]=0;m.lastT[p]=v+' out';m.td=[];if(v>=100){for(const st of both(m,p))st.xTon=(st.xTon||0)+1;cel(String(v),'Ton+ checkout')}else call('Game shot');legWon(m,p);requireCall(m);
 }
 function rebuild(m){
   QUIET=true;try{return rebuild_(m)}finally{QUIET=false}

@@ -25,9 +25,18 @@ function prof(n){return P.profiles[n]??={games:0,wins:0,xPts:0,xDarts:0,bestAvg:
 /* ---------- match engine ---------- */
 let S=null,U=[],botT=null,QUIET=false,CEL=null,SAY=[];
 const mode=()=>S&&(S.sound||P.sound)||'big';
-function call(t,big){if(QUIET)return;const md=mode();if(md==='all'||(md==='big'&&big)||(md==='bar'&&/hundred and eighty|require|checkout/i.test(t)))SAY.push(t)}
-function cel(big,sub){if(QUIET)return;CEL={big,sub};call(sub==='Maximum'?'One hundred and eighty!':sub==='Ton+ checkout'?big+' checkout!':big+'!',true)}
-function requireCall(m){if(QUIET||m.over||m.kind!=='x01')return;const p=m.turn,r=m.rem[p];if(m.opened[p]&&r<=170&&checkout(r))call(`You require ${r}`,true)}
+// Caller speaks like a referee: numbers in words ("one hundred and forty"), no exclamations, no gimmicks
+const W1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],W10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function numWords(n){n=+n;if(n<20)return W1[n];if(n<100)return W10[Math.floor(n/10)]+(n%10?'-'+W1[n%10]:'');const h=Math.floor(n/100),r=n%100;return W1[h]+' hundred'+(r?' and '+numWords(r):'')}
+function call(t,big){if(QUIET)return;const md=mode();if(md==='all'||(md==='big'&&big)||(md==='bar'&&/hundred and eighty|require|game shot/i.test(t)))SAY.push(t)}
+function cel(big,sub){if(QUIET)return;CEL={big,sub};if(sub==='Maximum')call('One hundred and eighty',true);else if(sub==='Ton+')call(numWords(big),true);else if(sub==='Ton+ checkout')call('Game shot',true);else call(big,false)}
+function requireCall(m){if(QUIET||m.over||m.kind!=='x01')return;const p=m.turn,r=m.rem[p];if(m.opened[p]&&r<=170&&checkout(r))call(`You require ${numWords(r)}`,true)}
+// best-sounding installed voice: the player's pick, else natural/premium British, else any English
+function callerVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;if(P.voice){const v=vs.find(x=>x.name===P.voice);if(v)return v}
+  const sc=v=>(/natural|neural|premium|enhanced|online/i.test(v.name)?6:0)+(/en[-_]GB/i.test(v.lang)?4:0)+(/google uk english male|daniel|arthur|oliver|malcolm|george|ryan|thomas/i.test(v.name)?3:0)+(v.localService===false?1:0)-(/novelty|whisper|bells|bubbles|zarvox|trinoids|cellos|bad news|good news|jester|organ|superstar|wobble|albert|fred|junior|ralph|kathy|bahh|boing/i.test(v.name)?20:0);
+  return vs.slice().sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+function sayNow(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=callerVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=/hundred and eighty/i.test(t)?0.8:mode()==='bar'?0.85:0.92;u.pitch=0.95;u.volume=P.vol==null?1:P.vol;speechSynthesis.speak(u)}catch(e){}}
+try{speechSynthesis.onvoiceschanged=()=>{if(S&&S.view==='profile')render()}}catch(e){}
 function freshSetup(){return{rated:isNew()?false:undefined,game:'501',mode:'single',players:[ME,'Player 2'],pemail:[ME_EMAIL,''],pbot:[null,null],teams:[{name:'Team 1',members:[ME,'Player 2'],bots:[null,null],emails:[ME_EMAIL,'']},{name:'Team 2',members:['Player 3','Player 4'],bots:[null,null],emails:['','']}],legs:1,din:false,series:false}}
 const newStat=()=>({pts:0,darts:0,hi:0,t100:0,t140:0,t180:0,out:0,marks:0,cd:0});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
