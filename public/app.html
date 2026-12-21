@@ -980,6 +980,8 @@ body.ofit .game>*{margin-bottom:8px}
 
 /* No double-tap zoom anywhere (taps stay instant) */
 html,body,button,a,input,select,label,[data-a]{touch-action:manipulation}
+/* Old iPad game screens have no tab bar: drop the space reserved for it */
+body.ofit #app{padding-bottom:12px!important}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -4444,7 +4446,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       gridToFlex(app);
       const L2 = app.scrollHeight;
       if (!L2) return;
-      const n = Math.min(1.5, avail / L2);
+      const n = Math.min(1.1, avail / L2);
       if (Math.abs(n - s) < 4e-3) {
         s = n;
         break;

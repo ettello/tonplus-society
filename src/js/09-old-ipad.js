@@ -49,7 +49,7 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
   app.style.maxWidth='none';app.style.marginLeft='0';app.style.marginRight='0';let s=1;
-  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.5,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
+  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.1,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
   app.style.width=(W/s)+'px';unGrid();gridToFlex(app);let L=app.offsetHeight;
   // Give leftover height to the main buttons (keypad, Cricket rows, checkout answers) instead of empty space
   const pad=app.querySelector('.dck,.crrows,.ccbtn'),gap=avail-L*s;

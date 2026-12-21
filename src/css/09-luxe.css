@@ -174,3 +174,5 @@ body.ofit .game>*{margin-bottom:8px}
 
 /* No double-tap zoom anywhere (taps stay instant) */
 html,body,button,a,input,select,label,[data-a]{touch-action:manipulation}
+/* Old iPad game screens have no tab bar: drop the space reserved for it */
+body.ofit #app{padding-bottom:12px!important}
