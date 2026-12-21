@@ -14,7 +14,7 @@ c('tab','battles');ok(!t().includes('Checkout Battle: you and'),'How-to hidden')
 // doubles drill
 c('tab','train');c('dopen','dbl');c('dbm','one');c('dbt',16);c('dbp',5);c('dstart');ok(t().includes('D16'),'Doubles drill on D16');c('dbin',1);c('dbin',0);c('dbin',1);ok(t().includes('2 of 3'),'Counts 2 of 3');c('drend');ok(t().includes('67%'),'Result 67%');c('drx');
 // situational cricket
-c('dopen','sit');c('dstart');ok(t().includes('Situational Cricket')&&t().includes('Win the game'),'Situational Cricket starts mid-game');
+c('dopen','sit');c('dstart');ok(t().includes('Situational Cricket')&&t().includes('Win it from here'),'Situational Cricket starts mid-game');
 let n=0;while(!T.S.match.over&&n<3000){if(T.S.match.turn===0&&!T.S.match.over){try{const b=[...doc.querySelectorAll('[data-a=crd]')].filter(b=>!b.disabled);if(b.length){b[b.length-1].click();c('crent')}else c('crmiss')}catch(e){try{c('crmiss')}catch(_){}}}pump();n++}ok(T.S.match.over,'Situational game plays to the end vs bot ('+(T.S.match.winner===0?'won':'lost')+')');
 // puzzle grading
 const pz={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[0,10]};const after={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[20,10]};const g1=T.pzGrade(pz,after);

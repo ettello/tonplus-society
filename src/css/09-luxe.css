@@ -101,3 +101,8 @@ body:not(.fit) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))
 @keyframes vin{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
 
 .chal i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
+
+/* cricket header panels: name, who they are, points, last turn */
+.crh .side .who2{display:block;font-size:13px;color:var(--mute);padding:4px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crh .side.on .who2{color:#cfdccf}
+.crh .mid b{color:var(--ink);font-weight:600}

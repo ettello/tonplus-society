@@ -190,9 +190,9 @@ function drillPanel(m){const d=m.drill;
   if(d.k==='gate'&&d.done)return `<section class="card pzok"><h2>Three-mark game complete</h2><p>20 through Bull in ${d.turns} turns · ${d.resets||0} restart${d.resets===1?'':'s'}${P.gate!=null?` · best ${P.gate} turns`:''}</p><button class="btn" data-a="gatego">Go again</button></section>`;
   if(d.k==='gate')return `<div class="g9row">${CR.map((v,i)=>`<span class="${i<d.ti?'ok':i===d.ti?'on':''}">${v===25?'Bull':v}</span>`).join('')}</div>`;
   return ''}
-function sitLevel(){const r=prof(ME_EMAIL).rcr;return r==null?(startBot[LVL()]||4):lvlFor(r)}
+function sitLevel(){const s=P.myBot&&P.myBot.s;return s!=null?s:myBotLv('c')}
 function drillMatch(k){const sl=k==='sit'?sitLevel():0;const m=newMatch({game:'cricket',mode:'single',players:k==='pz'?[ME,'Opponent']:k==='sit'?[ME,btOf(sl)]:[ME],pemail:k==='pz'||k==='sit'?[ME_EMAIL,'']:[ME_EMAIL],pbot:k==='pz'?[null,null]:k==='sit'?[null,sl]:[null],legs:1,rated:false,starter:0});
-  if(k==='sit'){m.rated=false;m.pending=null;m.drill={k,log:[]};const g=pzGen(P.pzr||1000);m.mk=g.mk;m.cp=g.cp;m.drill.cur={k:g.k,cp:g.cp.slice()};m.turn=0;return m}
+  if(k==='sit'){m.rated=false;m.pending=null;m.drill={k,log:[]};let g=pzGen(P.pzr||1000);for(let i=0;i<40;i++){const d=g.cp[1]-g.cp[0];if(d>=5&&d<=30)break;g=pzGen(P.pzr||1000)}m.mk=g.mk;m.cp=g.cp;m.drill.cur={k:g.k,cp:g.cp.slice()};m.turn=0;return m}
   m.rated=false;m.pending=null;m.drill={k};if(k==='pz')pzStart(m);else gateStart(m);return m}
 
 /* ---------- saved players ---------- */

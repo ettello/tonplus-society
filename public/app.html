@@ -907,6 +907,11 @@ body:not(.fit) #app{padding-bottom:120px;padding-bottom:calc(120px + env(safe-ar
 @keyframes vin{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
 
 .chal i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
+
+/* cricket header panels: name, who they are, points, last turn */
+.crh .side .who2{display:block;font-size:13px;color:var(--mute);padding:4px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crh .side.on .who2{color:#cfdccf}
+.crh .mid b{color:var(--ink);font-weight:600}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -1428,8 +1433,8 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (d.k === "gate") return `<div class="g9row">${CR.map((v, i) => `<span class="${i < d.ti ? "ok" : i === d.ti ? "on" : ""}">${v === 25 ? "Bull" : v}</span>`).join("")}</div>`;
     return "";
   }, sitLevel2 = function() {
-    const r = prof2(ME_EMAIL).rcr;
-    return r == null ? startBot[LVL()] || 4 : lvlFor(r);
+    const s = P.myBot && P.myBot.s;
+    return s != null ? s : myBotLv2("c");
   }, drillMatch2 = function(k) {
     const sl = k === "sit" ? sitLevel2() : 0;
     const m = newMatch2({ game: "cricket", mode: "single", players: k === "pz" ? [ME, "Opponent"] : k === "sit" ? [ME, btOf(sl)] : [ME], pemail: k === "pz" || k === "sit" ? [ME_EMAIL, ""] : [ME_EMAIL], pbot: k === "pz" ? [null, null] : k === "sit" ? [null, sl] : [null], legs: 1, rated: false, starter: 0 });
@@ -1437,7 +1442,12 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       m.rated = false;
       m.pending = null;
       m.drill = { k, log: [] };
-      const g = pzGen2(P.pzr || 1e3);
+      let g = pzGen2(P.pzr || 1e3);
+      for (let i = 0; i < 40; i++) {
+        const d = g.cp[1] - g.cp[0];
+        if (d >= 5 && d <= 30) break;
+        g = pzGen2(P.pzr || 1e3);
+      }
       m.mk = g.mk;
       m.cp = g.cp;
       m.drill.cur = { k: g.k, cp: g.cp.slice() };
@@ -1800,7 +1810,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     ((_a2 = P.myBot) != null ? _a2 : P.myBot = {})[k] = to;
     m.botAdj = { from: base, to, k };
   }, finish2 = function(m, p, note) {
-    var _a2, _b2, _c2, _d2, _e2;
+    var _a2, _b2, _c2, _d2, _e2, _f2;
     if (m.kind !== "x01" && m.td.length) ((_a2 = m.tlog) != null ? _a2 : m.tlog = []).push({ p: m.turn, leg: m.legNo, l: m.td.map((x) => x.l).join(" ") });
     m.over = true;
     m.winner = p;
@@ -1811,6 +1821,14 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (m.drill) {
       if (m.drill.k === "sit") {
         dlog2("sit", p === 0 ? 1 : 0, p === 0 ? "Won" : "Lost");
+        const b = sitLevel2();
+        let to = b === 11 ? p === 0 ? 1 : 11 : Math.round((b + (p === 0 ? 0.2 : -0.2)) * 10) / 10;
+        if (to !== 11) {
+          if (to < 1) to = 11;
+          to = Math.min(10, to);
+        }
+        ((_b2 = P.myBot) != null ? _b2 : P.myBot = {}).s = to;
+        m.botAdj = { from: b, to, k: "s" };
       }
       return;
     }
@@ -1904,12 +1922,12 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     myBotAdjust2(m, p);
     {
       const pm = prof2(ME_EMAIL);
-      ((_b2 = P.rh) != null ? _b2 : P.rh = []).push({ t: Date.now(), r01: (_c2 = pm.r01) != null ? _c2 : null, rcr: (_d2 = pm.rcr) != null ? _d2 : null });
+      ((_c2 = P.rh) != null ? _c2 : P.rh = []).push({ t: Date.now(), r01: (_d2 = pm.r01) != null ? _d2 : null, rcr: (_e2 = pm.rcr) != null ? _e2 : null });
       if (P.rh.length > 400) P.rh.shift();
     }
     const nm2 = (i, j) => m.members[i][j] + (lvlOf(m, i, j) ? ` (bot L${LV(lvlOf(m, i, j))})` : "");
     m.id = m.id || uuid42();
-    ((_e2 = P.matches) != null ? _e2 : P.matches = []).unshift({
+    ((_f2 = P.matches) != null ? _f2 : P.matches = []).unshift({
       id: Date.now(),
       mid: m.id,
       at: Date.now(),
@@ -2735,13 +2753,13 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       return `<div class="crr${dead ? " dead" : ""}${wide ? " wide" : ""}" ${cols}>${solo ? mid + mk2(0) : left.map(mk2).join("") + mid + right.map(mk2).join("")}</div>`;
     }).join("");
     const side = (i, r) => {
-      var _a3;
-      return `<div class="side c${i}${r ? " r" : ""}${on(m, i) ? " on" : ""}"><span class="nm2">${sname2(m, i)} ${dots2(m, i)}</span>${mem2(m, i)}<b class="pts">${m.cp[i]}</b><span class="prev">MPR ${mpr(m.st[i])} \xB7 Last: ${esc((_a3 = m.lastT[i]) != null ? _a3 : "\u2013")}</span></div>`;
+      const bl = !team(m, i) && lvlOf(m, i, 0), nm2 = team(m, i) ? sname2(m, i) : esc(bl ? m.players[i] : String(m.players[i]).split(" ")[0]), lt = m.lastT[i] == null ? "\u2013" : String(m.lastT[i]).split(" ").join(" \xB7 ");
+      return `<div class="side c${i}${r ? " r" : ""}${on(m, i) ? " on" : ""}"><span class="nm2">${nm2} ${dots2(m, i)}</span>${bl ? `<span class="who2">L${LV(bl)} \xB7 ~${MPRL(bl)} MPR</span>` : `<span class="who2">${m.st[i].cd ? mpr(m.st[i]) + " MPR" : m.players[i] === ME ? "You" : "Player"}</span>`}${mem2(m, i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`;
     };
     const status = `${whoText2(m)}${bt ? " is throwing" : ` \xB7 dart ${Math.min(3, m.td.length + 1)} of 3`}`;
     let head;
     if (solo) head = `<div class="solohead"><div class="sname">${sname2(m, 0)}${m.need > 1 ? ` \xB7 Leg ${m.legNo} ${dots2(m, 0)}` : ""}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter((x) => x >= 3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc((_a2 = m.lastT[0]) != null ? _a2 : "\u2013")} \xB7 dart ${Math.min(3, m.td.length + 1)} of 3</p>`;
-    else if (n === 2) head = `<div class="crh">${side(0)}<div class="mid">${m.need > 1 ? `Leg ${m.legNo}<br>` : ""}${whoText2(m)}${bt ? "<br>is throwing" : `<br>dart ${Math.min(3, m.td.length + 1)} of 3`}</div>${side(1, true)}</div>`;
+    else if (n === 2) head = `<div class="crh">${side(0)}<div class="mid">${m.need > 1 ? `Leg ${m.legNo}<br>` : ""}${bt ? `<b>${esc(m.players[m.turn])}</b><br>is throwing` : `<b>${esc(String(thrower(m)).split(" ")[0])}</b><br>dart ${Math.min(3, m.td.length + 1)} of 3`}</div>${side(1, true)}</div>`;
     else head = `<div class="crh4" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${[...left, ...right].map((i) => side(i, i >= L)).join("")}</div><p class="mid4">${m.need > 1 ? `Leg ${m.legNo} \xB7 ` : ""}${status}</p>`;
     return `${head}<div class="crrows">${rows}</div>
   <div class="crb"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo</button><div class="line" aria-live="polite">${m.td.length ? m.td.map((x) => esc(x.l)).join(", ") : `<span class="sub">${bt ? "Bot is throwing" : "Tap each dart"}</span>`}</div><button class="k go" data-a="crent" ${bt ? "disabled" : ""}>Enter</button></div>
@@ -2778,7 +2796,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (m.fmt === "sets") sub.push(`Sets ${m.setsWon.join("\u2013")} \xB7 legs ${m.won.join("\u2013")}`);
     else if (m.need > 1) sub.push(`Legs ${m.won.join("\u2013")}`);
     if (w != null && m.note && !solo) sub.push(esc(m.note));
-    if (m.botAdj && m.botAdj.from !== m.botAdj.to) sub.push(`Your ${m.botAdj.k === "c" ? "Cricket" : "01"} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} \u2192 ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
+    if (m.botAdj && m.botAdj.from !== m.botAdj.to) sub.push(`Your ${m.botAdj.k === "c" ? "Cricket" : m.botAdj.k === "s" ? "Situational Cricket" : "01"} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} \u2192 ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
     if (humanLost) sub.push(`${btOf(lvlOf(m, w, 0))} \xB7 L${LV(lvlOf(m, w, 0))}. Rematch or try a lower level.`);
     if (solo && m.kind === "cricket") sub.push(`All 7 closed in ${m.st[0].cd} darts`);
     const key = (i) => {
@@ -2943,7 +2961,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const f = fmtMeta2(m);
       if (f) meta.push(f);
     }
-    if (m.drill) meta.length = 0, meta.push("Training");
+    if (m.drill) meta.length = 0;
     else meta.push(isRated(m) ? "Rated" : "Casual");
     if (m.hc) meta.push("Handicap \xB7 unrated");
     else if (m.custom) meta.push("Custom start \xB7 unrated");
@@ -2959,7 +2977,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   ${serStrip2(m)}
   ${(() => {
       var _a2, _b2, _c2;
-      const t = m.msg || (((_a2 = m.drill) == null ? void 0 : _a2.k) === "gate" && !m.drill.done ? `Round ${m.drill.ti + 1}: hit 3 marks on ${nm(m.drill.ti)} this turn.` : ((_b2 = m.drill) == null ? void 0 : _b2.k) === "sit" && !m.over && m.drill.cur ? `Situation: you trail ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]} against the ${esc(m.players[1])}. Win the game.` : ((_c2 = m.drill) == null ? void 0 : _c2.k) === "pz" && !m.drill.fail && m.drill.cur ? `You trail ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]}. Take the lead this turn.` : crLeadMsg2(m));
+      const t = m.msg || (((_a2 = m.drill) == null ? void 0 : _a2.k) === "gate" && !m.drill.done ? `Round ${m.drill.ti + 1}: hit 3 marks on ${nm(m.drill.ti)} this turn.` : ((_b2 = m.drill) == null ? void 0 : _b2.k) === "sit" && !m.over && m.drill.cur ? `You started down ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]}. Win it from here.` : ((_c2 = m.drill) == null ? void 0 : _c2.k) === "pz" && !m.drill.fail && m.drill.cur ? `You trail ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]}. Take the lead this turn.` : crLeadMsg2(m));
       return `<div class="msg${t ? "" : " empty"}" role="status">${t ? esc(t) : "&nbsp;"}</div>`;
     })()}
   ${pre ? `<div class="vsline">${m.players.map((n) => `<b>${esc(n)}</b>`).join("<i>vs</i>")}</div>` : ""}${crLive ? `${m.drill ? drillPanel2(m) : ""}<div class="crw${m.players.length === 1 ? " solo" : ""}">${crBoard2(m)}</div>` : dcLive ? `<div class="dcw">${dcBoard2(m)}</div>` : `<div class="gbd${m.players.length > 2 ? " many" : ""}">${board2(m)}</div><div class="grt">${right}</div>`}</div>${S.pause ? pauseSheet2(m) : ""}${S.rules ? rulesSheet2(m) : ""}${m.legcard && !m.over ? legCard2(m) : ""}${m.coachMsg && !m.over && !m.pending && !S.choose ? `<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>` : ""}`;

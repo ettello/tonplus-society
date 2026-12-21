@@ -114,7 +114,7 @@ function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||tea
 function finish(m,p,note){
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];
-  if(m.drill){if(m.drill.k==='sit'){dlog('sit',p===0?1:0,p===0?'Won':'Lost')}return}
+  if(m.drill){if(m.drill.k==='sit'){dlog('sit',p===0?1:0,p===0?'Won':'Lost');const b=sitLevel();let to=b===11?(p===0?1:11):Math.round((b+(p===0?0.2:-0.2))*10)/10;if(to!==11){if(to<1)to=11;to=Math.min(10,to)}(P.myBot??={}).s=to;m.botAdj={from:b,to,k:'s'}}return}
   if(m.game==='301'&&m.bots.some(b=>b.some(Boolean)))pathDone('bot301');
   if(m.series){m.series.log[m.series.n]={g:m.game,w:p};if(p!=null)m.series.wins[p]++}
   if(m.sample)return;

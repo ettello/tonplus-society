@@ -32,11 +32,12 @@ function crBoard(m){
     const mk=i=>`<span class="mk c${i}${on(m,i)?' on':''}">${SYM[Math.min(3,m.mk[i][ti])]}</span>`;
     const mid=`${b(2,'dt d','D')}${b(1,'num',v===25?'B':v)}${v===25?'<span></span>':b(3,'dt t','T')}`;
     return `<div class="crr${dead?' dead':''}${wide?' wide':''}" ${cols}>${solo?mid+mk(0):left.map(mk).join('')+mid+right.map(mk).join('')}</div>`}).join('');
-  const side=(i,r)=>`<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${sname(m,i)} ${dots(m,i)}</span>${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">MPR ${mpr(m.st[i])} · Last: ${esc(m.lastT[i]??'–')}</span></div>`;
+  const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:String(m.players[i]).split(' ')[0]),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
+    return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'Player')}</span>`}${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`};
   const status=`${whoText(m)}${bt?' is throwing':` · dart ${Math.min(3,m.td.length+1)} of 3`}`;
   let head;
   if(solo)head=`<div class="solohead"><div class="sname">${sname(m,0)}${m.need>1?` · Leg ${m.legNo} ${dots(m,0)}`:''}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</p>`;
-  else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${whoText(m)}${bt?'<br>is throwing':`<br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;
+  else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${bt?`<b>${esc(m.players[m.turn])}</b><br>is throwing`:`<b>${esc(String(thrower(m)).split(' ')[0])}</b><br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;
   else head=`<div class="crh4" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${[...left,...right].map(i=>side(i,i>=L)).join('')}</div><p class="mid4">${m.need>1?`Leg ${m.legNo} · `:''}${status}</p>`;
   return `${head}<div class="crrows">${rows}</div>
   <div class="crb"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo</button><div class="line" aria-live="polite">${m.td.length?m.td.map(x=>esc(x.l)).join(', '):`<span class="sub">${bt?'Bot is throwing':'Tap each dart'}</span>`}</div><button class="k go" data-a="crent" ${bt?'disabled':''}>Enter</button></div>

@@ -5,7 +5,7 @@ function endScreen(m){
   const sub=[];
   if(m.fmt==='sets')sub.push(`Sets ${m.setsWon.join('–')} · legs ${m.won.join('–')}`);else if(m.need>1)sub.push(`Legs ${m.won.join('–')}`);
   if(w!=null&&m.note&&!solo)sub.push(esc(m.note));
-  if(m.botAdj&&m.botAdj.from!==m.botAdj.to)sub.push(`Your ${m.botAdj.k==='c'?'Cricket':'01'} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} → ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
+  if(m.botAdj&&m.botAdj.from!==m.botAdj.to)sub.push(`Your ${m.botAdj.k==='c'?'Cricket':m.botAdj.k==='s'?'Situational Cricket':'01'} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} → ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
   if(humanLost)sub.push(`${btOf(lvlOf(m,w,0))} · L${LV(lvlOf(m,w,0))}. Rematch or try a lower level.`);
   if(solo&&m.kind==='cricket')sub.push(`All 7 closed in ${m.st[0].cd} darts`);
   const key=i=>{const s=m.st[i];return m.kind==='x01'?[avg(s),'3-dart avg']:m.kind==='cricket'?[mpr(s),'MPR']:m.kind==='killer'?[Math.max(0,m.lives[i]),'lives left']:[m.bs[i],'final score']};
