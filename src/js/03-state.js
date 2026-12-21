@@ -27,7 +27,7 @@ function prof(n){return P.profiles[n]??={games:0,wins:0,xPts:0,xDarts:0,bestAvg:
 
 /* ---------- match engine ---------- */
 let S=null,U=[],botT=null,QUIET=false,CEL=null,SAY=[];
-const mode=()=>S&&(S.sound||P.sound)||'big';
+const mode=()=>S&&(S.sound||P.sound)||'off';
 // Caller speaks like a referee: numbers in words ("one hundred and forty"), no exclamations, no gimmicks
 const W1=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],W10=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 function numWords(n){n=+n;if(n<20)return W1[n];if(n<100)return W10[Math.floor(n/10)]+(n%10?'-'+W1[n%10]:'');const h=Math.floor(n/100),r=n%100;return W1[h]+' hundred'+(r?' and '+numWords(r):'')}

@@ -51,16 +51,18 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
-  // Turn history: fixed 4-row box (scroll up for earlier turns) so the screen never shrinks as a leg goes on
+  // Turn history: fixed 3-row box (scroll up for earlier turns) so the screen never shrinks as a leg goes on
   Array.prototype.forEach.call(app.querySelectorAll('.dchist'),h=>{const r=h.querySelector('.dcrow');if(!r)return;const cs=getComputedStyle(r);const rh=r.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)+(parseFloat(getComputedStyle(h).rowGap)||0);
-    h.style.height=Math.round(rh*4+parseFloat(getComputedStyle(h).paddingTop)+parseFloat(getComputedStyle(h).paddingBottom))+'px';h.style.overflowY='auto';h.style.webkitOverflowScrolling='touch';h.style.flex='none'});
-  app.style.maxWidth='none';app.style.marginLeft='0';app.style.marginRight='0';let s=1;
-  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.1,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
+    h.style.height=Math.round(rh*3+parseFloat(getComputedStyle(h).paddingTop)+parseFloat(getComputedStyle(h).paddingBottom))+'px';h.style.overflowY='auto';h.style.webkitOverflowScrolling='touch';h.style.flex='none'});
+  app.style.maxWidth='none';app.style.marginLeft='0';app.style.marginRight='0';app.style.boxSizing='border-box';let s=1;
+  for(let k=0;k<3;k++){app.style.width=(W/s)+'px';unGrid();gridToFlex(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
   app.style.width=(W/s)+'px';unGrid();gridToFlex(app);let L=app.offsetHeight;
   // Give leftover height to the main buttons (keypad, Cricket rows, checkout answers) instead of empty space
-  const pad=app.querySelector('.dck,.crrows,.ccbtn'),gap=avail-L*s;
+  let pad=app.querySelector('.dck,.crrows,.ccbtn');
+  if(!pad){const c=Array.prototype.filter.call(app.querySelectorAll('*'),e=>!/\bseg/.test(e.className||'')&&Array.prototype.filter.call(e.children,k=>k.tagName==='BUTTON').length>=3);pad=c[c.length-1]||null}
+  const gap=avail-L*s;
   if(pad&&gap>12){const kids=Array.prototype.filter.call(pad.children,k=>k.tagName!=='I'&&getComputedStyle(k).display!=='none');const tops=[];kids.forEach(k=>{if(tops.indexOf(k.offsetTop)<0)tops.push(k.offsetTop)});
-    const per=Math.floor((gap/s-4)/Math.max(1,tops.length));if(per>0){const hs=kids.map(k=>k.offsetHeight);kids.forEach((k,i)=>{keep(k);k.style.minHeight=(hs[i]+per)+'px'});L=app.offsetHeight}}
+    const per=Math.floor((gap/s-4)/Math.max(1,tops.length));if(per>0){const hs=kids.map(k=>k.offsetHeight);kids.forEach((k,i)=>{keep(k);k.style.minHeight=(hs[i]+per)+'px'});L=app.offsetHeight;let guard=0;while(L*s>avail+1&&guard++<6){const over=Math.ceil((L*s-avail)/s/Math.max(1,tops.length))+1;kids.forEach(k=>{k.style.minHeight=Math.max(0,parseFloat(k.style.minHeight)-over)+'px'});L=app.offsetHeight}}}
   app.style.transformOrigin='0 0';app.style.transform='scale('+s+')';app.style.marginBottom=(L*s-L)+'px';
   Array.prototype.forEach.call(app.querySelectorAll('.dchist'),h=>{h.scrollTop=h.scrollHeight})}
 function oldFix1(){

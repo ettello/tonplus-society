@@ -1826,7 +1826,7 @@ var __async = (__this, __arguments, generator) => {
     return (_b2 = (_a2 = P.profiles)[n]) != null ? _b2 : _a2[n] = { games: 0, wins: 0, xPts: 0, xDarts: 0, bestAvg: 0, hiOut: 0, t180: 0, cMarks: 0, cDarts: 0, bob27: null };
   }
   let S = null, U = [], botT = null, QUIET = false, CEL = null, SAY = [];
-  const mode = () => S && (S.sound || P.sound) || "big";
+  const mode = () => S && (S.sound || P.sound) || "off";
   const W1 = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], W10 = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
   function numWords(n) {
     n = +n;
@@ -3036,7 +3036,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 4 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account and member number", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "The caller is now off by default. Turn it on any time in Settings \u2192 Caller", "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account and member number", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4457,7 +4457,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       if (!r) return;
       const cs = getComputedStyle(r);
       const rh = r.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom) + (parseFloat(getComputedStyle(h).rowGap) || 0);
-      h.style.height = Math.round(rh * 4 + parseFloat(getComputedStyle(h).paddingTop) + parseFloat(getComputedStyle(h).paddingBottom)) + "px";
+      h.style.height = Math.round(rh * 3 + parseFloat(getComputedStyle(h).paddingTop) + parseFloat(getComputedStyle(h).paddingBottom)) + "px";
       h.style.overflowY = "auto";
       h.style.webkitOverflowScrolling = "touch";
       h.style.flex = "none";
@@ -4465,6 +4465,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     app.style.maxWidth = "none";
     app.style.marginLeft = "0";
     app.style.marginRight = "0";
+    app.style.boxSizing = "border-box";
     let s = 1;
     for (let k = 0; k < 3; k++) {
       app.style.width = W / s + "px";
@@ -4472,7 +4473,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       gridToFlex(app);
       const L2 = app.scrollHeight;
       if (!L2) return;
-      const n = Math.min(1.1, avail / L2);
+      const n = Math.min(1, avail / L2);
       if (Math.abs(n - s) < 4e-3) {
         s = n;
         break;
@@ -4483,7 +4484,12 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     unGrid();
     gridToFlex(app);
     let L = app.offsetHeight;
-    const pad2 = app.querySelector(".dck,.crrows,.ccbtn"), gap = avail - L * s;
+    let pad2 = app.querySelector(".dck,.crrows,.ccbtn");
+    if (!pad2) {
+      const c = Array.prototype.filter.call(app.querySelectorAll("*"), (e) => !/\bseg/.test(e.className || "") && Array.prototype.filter.call(e.children, (k) => k.tagName === "BUTTON").length >= 3);
+      pad2 = c[c.length - 1] || null;
+    }
+    const gap = avail - L * s;
     if (pad2 && gap > 12) {
       const kids = Array.prototype.filter.call(pad2.children, (k) => k.tagName !== "I" && getComputedStyle(k).display !== "none");
       const tops = [];
@@ -4498,6 +4504,14 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
           k.style.minHeight = hs[i] + per + "px";
         });
         L = app.offsetHeight;
+        let guard = 0;
+        while (L * s > avail + 1 && guard++ < 6) {
+          const over = Math.ceil((L * s - avail) / s / Math.max(1, tops.length)) + 1;
+          kids.forEach((k) => {
+            k.style.minHeight = Math.max(0, parseFloat(k.style.minHeight) - over) + "px";
+          });
+          L = app.offsetHeight;
+        }
       }
     }
     app.style.transformOrigin = "0 0";
