@@ -1,5 +1,5 @@
 // Ton+ Society offline cache. Bump VERSION to push an update.
-const VERSION = 'tps-v11';
+const VERSION = 'tps-v12';
 const SHELL = ['/', '/app.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
   '/fonts/barlow-condensed-latin-600-normal.woff2', '/fonts/barlow-condensed-latin-700-normal.woff2',
   '/fonts/cormorant-garamond-latin-600-normal.woff2', '/fonts/cormorant-garamond-latin-700-normal.woff2',

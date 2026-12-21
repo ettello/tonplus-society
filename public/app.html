@@ -185,6 +185,9 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .dblpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}.dblpick .chip{padding:8px 0;text-align:center}
 .drow.lvl{margin-top:8px;min-height:76px}.drow.lvl small{font-size:14px;line-height:1.35}
 .plc{font-size:22px}
+.pathl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pathl li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--pan);border:1px solid var(--line)}.pathl li>span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-weight:700}.pathl li div{display:grid}.pathl small{color:var(--mute);font-size:13px}.pathl li.done span{background:var(--brass);color:#1a1206;border-color:var(--brass)}.pathl li.now{border-color:var(--brass)}.pathl li.lock{opacity:.55}.pathl .k{min-height:40px;padding:0 14px}
+.gloss{margin:0;display:grid;gap:4px}.gloss dt{font-weight:700;color:var(--brass2);margin-top:8px}.gloss dd{margin:0;color:var(--ink);line-height:1.45}
+.coachtip{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:25;width:min(92vw,560px);text-align:left;background:#1d3a2b;border:1px solid var(--brass);border-radius:14px;padding:10px 14px;color:var(--ink);font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5)}.coachtip b{color:var(--brass2);margin-right:6px}.coachtip small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -989,7 +992,7 @@ function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.
   else if(L.length===3&&L.every(l=>l[0]==='T')&&new Set(L).size===3&&k>=9)cel('White Horse','Three different trebles');
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
   else if(k)call(k+(k===1?' mark':' marks'))}
-function nextTurn(m){
+function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
   const n=m.players.length;crCel(m);
   if(m.td.length)m.lastT[m.turn]=m.td.map(x=>x.l).join(' ');
   if(m.drill&&drillTurn(m))return;
@@ -1054,7 +1057,8 @@ function rateMatch(m,loser){
 function finish(m,p,note){
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];
-  if(m.drill){if(m.drill.k==='sit')dlog('sit',p===0?1:0,p===0?'Won':'Lost');return}
+  if(m.drill){if(m.drill.k==='sit'){dlog('sit',p===0?1:0,p===0?'Won':'Lost')}return}
+  if(m.game==='301'&&m.bots.some(b=>b.some(Boolean)))pathDone('bot301');
   if(m.series){m.series.log[m.series.n]={g:m.game,w:p};if(p!=null)m.series.wins[p]++}
   if(m.sample)return;
   m.members.forEach((mem,i)=>mem.forEach((n,j)=>{
@@ -1146,14 +1150,14 @@ function editTurn(v){
 
 /* per-dart games */
 function crHit(m,ti,mult){
-  const p=m.turn,v=CR[ti];let ok=0;
+  const p=m.turn,v=CR[ti];let ok=0;const before0=m.mk[p][ti];
   if(m.drill&&m.drill.log){if(m.drill.k==='sit')m.drill.log.length=0;const y=m.mk[0][ti],o=m.mk[1]?m.mk[1][ti]:0;m.drill.log.push({ti,mult,kind:y>=3&&o>=3?'dead':y>=3?'score':o>=3?'cover':'open'})}
   if(m.drill?.k==='gate'&&ti===m.drill.ti){m.mk[p][ti]=Math.min(3,m.mk[p][ti]+mult);ok=mult}
   else for(let k=0;k<mult;k++){
     if(m.mk[p][ti]<3){m.mk[p][ti]++;ok++}
     else if(m.players.some((_,q)=>q!==p&&m.mk[q][ti]<3)){m.cp[p]+=v;ok++}
   }
-  for(const st of both(m,p))st.marks+=ok;m.tmk=(m.tmk||0)+ok;
+  for(const st of both(m,p))st.marks+=ok;m.tmk=(m.tmk||0)+ok;if(!QUIET)coach(m,ti,mult,before0);
   if((!m.drill||m.drill.k==='sit')&&m.mk[p].every(x=>x>=3)&&m.cp[p]>=Math.max(...m.cp)){crCel(m);legWon(m,p);return'end'}
 }
 const crLabel=(ti,mult)=>CR[ti]===25?(mult===2?'DB':'SB'):(mult===3?'T':mult===2?'D':'')+CR[ti];
@@ -1302,7 +1306,7 @@ function turns(m,i){
 }
 function board(m){
   if(m.kind==='x01')return `<div class="cards">${m.players.map((n,i)=>{
-    const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1?checkout(r):null;
+    const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1?(simpleRoutes()?simpleOut(r):checkout(r)):null;
     const hint=!m.opened[i]?'<div class="hint">Needs a double to start</div>':co?`<div class="hint" aria-label="Checkout">${co.map(d=>d.l).join(' ')}</div>`:'<div class="hint empty">&nbsp;</div>';
     return `<div class="card${on(m,i)?' on':''}"><div class="nm"><span>${sname(m,i)}</span>${dots(m,i)}</div>${mem(m,i)}<div class="big">${r}</div><div class="sub">Avg ${avg(m.st[i])}</div>${turns(m,i)}${hint}</div>`}).join('')}</div>`;
   if(m.kind==='cricket')return `<div class="scroll"><table class="cr"><thead><tr><th></th>${m.players.map((n,i)=>`<th class="${on(m,i)?'on':''}">${sname(m,i)} ${dots(m,i)}${mem(m,i)}<span class="pts">${m.cp[i]}</span>${prev(m,i)}</th>`).join('')}</tr></thead><tbody>${CR.map((v,ti)=>{
@@ -1447,7 +1451,29 @@ function pauseSheet(m){
   return `<div class="scrim" data-a="pausex"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pz-t" tabindex="-1"><div class="grab"></div>${body}</div>`;
 }
 const GRULES={x01:'Score down from the start to exactly zero. Your last dart must be a double (or the bullseye). Go below zero, or leave 1, and it\'s a bust: your score goes back to where the turn started.',cricket:'Close 20 down to 15 and the bull with 3 marks each (single 1, double 2, treble 3). Once you\'ve closed a number and they haven\'t, extra marks score its value. Close everything with the most points to win.',killer:'Each side gets a random number and 3 lives. Hit your own double to become a Killer, then hit other sides\' doubles to take their lives. Last side standing wins.',bobs:'Start on 27. Three darts at each double, D1 to D20 then the bull. Hits add the double\'s value; miss all three and you lose it. Drop to zero and you\'re out.'};
-function rulesSheet(m){const k=m.drill?(m.drill.k==='pz'?'pz':'gate'):m.kind,txt=m.drill?RULES[k]:GRULES[k];return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div><p>${txt}</p>${m.kind==='cricket'?'<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>':''}${m.kind==='x01'?'<p class="sub">Type the turn total and press Enter. Tap a recent score to fix it, or use Undo.</p>':''}</div>`}
+
+/* ---------- Beginner helpers: simple checkout routes, Cricket coaching, first-week path, glossary ---------- */
+function simpleRoutes(){return P.routes?P.routes==='simple':P.me?.level==='new'}
+function simpleOut(r){const L=l=>LBL.get(l),DP=[20,16,8,10,12,18,4,14,6,2,19,17,15,13,11,9,7,5,3,1];
+  if(r===50)return [L('Bull')];if(r<=40&&r%2===0)return [L('D'+r/2)];
+  for(const d of DP){const s=r-2*d;if(s>=1&&s<=20)return [L('S'+s),L('D'+d)];if(s===25)return [L('25'),L('D'+d)]}
+  for(const d of DP){const s=r-2*d;if(s>20&&s<=40){const a=20,b=s-20;if(b>=1)return [L('S'+a),L('S'+b),L('D'+d)]}}
+  return checkout(r)}
+function coach(m,ti,mult,before){if(P.me?.level!=='new'||m.drill||m.kind!=='cricket'||m.turn!==0)return;const c=P.coach??={};const n=CR[ti]===25?'the bull':CR[ti];
+  const o=m.mk.length>1?m.mk[1][ti]:0;let t='';
+  if(!c.mark&&before<3){t=`Each hit is a mark: single = 1, double = 2, treble = 3. 3 marks closes ${n}.`;c.mark=1}
+  else if(!c.close&&before<3&&m.mk[0][ti]>=3){t=`You closed ${n}! Extra hits on it now score ${CR[ti]} points each, until your opponent closes it too.`;c.close=1}
+  else if(!c.pts&&before>=3&&o<3){t=`Points! Hitting a number you've closed scores while it's still open for them.`;c.pts=1}
+  if(t){m.coachMsg=t;saveP()}}
+const PATH=[['gate','Three-mark warm-up','Get the feel for hitting one number.'],['dbl','Doubles practice','1 minute on each common double.'],['atd','Around the doubles','D1 to the bull, every double once.'],['treble','Treble scoring','33 darts at T20.'],['cc','Checkout Challenge','2-dart finishes, first to 3.'],['bot301','301 vs the Intern','Your first full game against a Level 1 bot.'],['sit','Situational Cricket','Win a Cricket game from the middle.']];
+function pathDone(k){const st=P.path||0;if(st<PATH.length&&PATH[st][0]===k){P.path=st+1;saveP();CEL={big:'✓',sub:st+1<PATH.length?`Step ${st+1} done · next: ${PATH[st+1][1]}`:'First week complete!'}}}
+function pathCard(){const st=P.path||0;if(st>=PATH.length||P.pathHide)return '';
+  return `<section class="card path"><div class="ch"><h2>Your first week</h2><span class="pill2">${st} of ${PATH.length}</span></div>
+  <ol class="pathl">${PATH.map(([k,t,d],i)=>`<li class="${i<st?'done':i===st?'now':'lock'}"><span>${i<st?'✓':i+1}</span><div><b>${t}</b><small>${d}</small></div>${i===st?`<button class="k go" data-a="pathgo" data-v="${k}">Start</button>`:''}</li>`).join('')}</ol>
+  <button class="k q" data-a="pathx" style="min-height:36px;margin-top:6px">Hide this</button></section>`}
+const GLOSS=[['Average (3-dart)','Points scored per 3 darts in 01. A pub player might average 40–60; pros average 95+.'],['Bed','A section of the board: single, double or treble.'],['Bogey number','A score you can\'t finish in 3 darts: 169, 168, 166, 165, 163, 162 and 159.'],['Bull / Bullseye','Outer bull (green) is 25. Inner bull (red) is 50 and counts as a double.'],['Bust','In 01, going below zero, leaving 1, or reaching zero without a double. The turn scores nothing.'],['Checkout','Finishing a 01 leg by hitting exactly zero with a double.'],['Checkout %','Doubles hit divided by darts thrown at doubles.'],['Closed','In Cricket, a number with 3 marks. Once closed, extra hits score points if your opponent hasn\'t closed it.'],['Cricket','Close 20 down to 15 and the bull. Most points with everything closed wins.'],['Double in','A 01 rule where your score only starts counting from a double.'],['Double out','You must finish a 01 leg on a double (or the bullseye).'],['Hat Trick','Three bulls in one turn.'],['Leg / Set','A leg is one game. A set is a group of legs, e.g. best of 5 legs wins a set.'],['Mark','A hit in Cricket: single 1, double 2, treble 3.'],['MPR','Marks per round in Cricket: average marks per 3 darts.'],['Oche','The line you throw from (pronounced "ockey").'],['Shanghai','Single, double and treble of the same number in one turn.'],['Ton','A score of 100. "Ton-40" is 140, "Ton-80" is 180, the maximum.'],['Ton+ finish','A checkout of 100 or more.'],['Treble','The thin inner ring. Triple the number.'],['White Horse','In Cricket, trebles on three different numbers nobody has marked yet, in one turn.']];
+function vGloss(){return `<div class="hub"><div class="ch"><h1 class="h">Darts terms</h1><button class="k q" data-a="back" style="min-height:44px">Back</button></div><section class="card"><dl class="gloss">${GLOSS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></section></div>`}
+function rulesSheet(m){const k=m.drill?(m.drill.k==='pz'?'pz':'gate'):m.kind,txt=m.drill?RULES[k]:GRULES[k];return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div><p>${txt}</p>${m.kind==='cricket'?'<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>':''}${m.kind==='x01'?'<p class="sub">Type the turn total and press Enter. Tap a recent score to fix it, or use Undo.</p>':''}<button class="btn alt" data-a="gloss" style="margin-top:8px">Darts terms explained</button></div>`}
 function mTitle(m){if(m.drill)return m.drill.k==='pz'?'Cricket puzzle':m.drill.k==='sit'?'Situational Cricket':'Three-mark warm-up';return m.kind==='x01'&&m.custom?`${m.startV} (custom)`:GAMES[m.game].name}
 function fmtMeta(m,done){
   if(!isMatchKind(m.kind))return'';
@@ -1473,7 +1499,7 @@ function vGame(){
   return `<div class="game${pre?' pre':''}"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
   ${(()=>{const t=m.msg||(m.drill?.k==='gate'&&!m.drill.done?`Round ${m.drill.ti+1}: hit 3 marks on ${nm(m.drill.ti)} this turn.`:m.drill?.k==='sit'&&!m.over&&m.drill.cur?`Situation: you trail ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]} against the ${esc(m.players[1])}. Win the game.`:m.drill?.k==='pz'&&!m.drill.fail&&m.drill.cur?`You trail ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Take the lead this turn.`:'');return `<div class="msg${t?'':' empty'}" role="status">${t?esc(t):'&nbsp;'}</div>`})()}
-  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(n)}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}${m.legcard&&!m.over?legCard(m):''}`;
+  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(n)}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}${m.legcard&&!m.over?legCard(m):''}${m.coachMsg&&!m.over?`<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>`:''}`;
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
@@ -1642,7 +1668,7 @@ function vHome(){
   </section>
   ${(S.chal??[{who:'Rosa',dir:'out',mine:'7 of 10 out · 2.6 avg darts',st:'Waiting on Rosa · closes in 31h'},{who:'Dev',dir:'in',st:'10 numbers · closes in 44h'}]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
   ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
-  ${P.newTips?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark warm-up.</li></ul></section>`:''}
+  ${P.me?.level==='new'?pathCard():''}${P.newTips?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark warm-up.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="acts">
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
     <button class="act alt" data-a="quickbot"><span class="k1">Play a bot</span><b>${BT[lv]} · L${lv}</b><span>About ${AVG[lv]} avg · 501</span><em>Play</em></button>
@@ -1660,6 +1686,7 @@ function vTrain(){
   const f=S.tfocus||'doubles',t=S.tmin||20,keys=['gate','dbl','treble','pz','sit','nine','cc','ladder','atd','bobs'];
   return `<div class="hub">
   <h1 class="h">Train</h1>
+  ${P.me?.level==='new'||(P.path&&P.path<PATH.length)?pathCard():''}
   <section class="card"><div class="ch"><h2>Today's session</h2><span class="pill2">${t} min</span></div>
     <p class="lbl">Focus</p>${seg('tfocus',f,Object.entries(FOCUS),'segf four')}
     <p class="lbl">Time</p>${seg('tmin',t,[[10,'10 min'],[20,'20 min'],[30,'30 min']],'segf')}
@@ -1677,7 +1704,7 @@ function drillSheet(k){const t=S.drs??={tt:20,tn:33,g9:3},s=S.ccs??={rounds:5,ty
   if(k==='ladder')o=`<label class="ladst">Start at <input type="number" data-lad="1" inputmode="numeric" min="61" max="170" value="${P.ladStart||121}" aria-label="Ladder starting number"></label>${seg('ladd',S.ladD||9,[[3,'3 darts'],[6,'6 darts'],[9,'9 darts']],'segf')}`;
   return `<div class="scrim" data-a="dclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ds-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ds-t">${DR[k][0]}</h2><button class="k q done" data-a="dclose">Close</button></div>
   <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="dstart">Start</button></div>`}
-function dlog(k,v,lab){(P.dlog??={})[k]??=[];P.dlog[k].push({t:Date.now(),v,lab});if(P.dlog[k].length>200)P.dlog[k].shift();saveP()}
+function dlog(k,v,lab){if(k!=='pz'||v)pathDone(k);(P.dlog??={})[k]??=[];P.dlog[k].push({t:Date.now(),v,lab});if(P.dlog[k].length>200)P.dlog[k].shift();saveP()}
 const DMETA={dbl:['Doubles practice','Hit %',1],sit:['Situational Cricket','Won (1) / lost (0)',1],treble:['Treble scoring','Treble %',1],cc:['Checkout Challenge','Checkout %',1],pz:['Cricket puzzles','Puzzle rating',1],gate:['Three-mark warm-up','Turns',0],nine:['Game of Nine','Darts',0],atd:['Around the doubles','Darts',0],bobs:["Bob's 27",'Score',1],ladder:['121 ladder','Highest finished',1]};
 function vDrillDetail(k){const [name,unit,up]=DMETA[k],L=(P.dlog?.[k]||[]).slice(-30),W=600,H=140;
   const lo=Math.min(...L.map(x=>x.v)),hi=Math.max(...L.map(x=>x.v)),pad=(hi-lo)||1,pts=L.map((x,i)=>`${(L.length>1?i/(L.length-1)*W:W/2).toFixed(1)},${(H-10-(x.v-lo)/pad*(H-20)).toFixed(1)}`).join(' ');
@@ -1785,6 +1812,8 @@ function vProfile(){
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${(S.pub||{})[k]??(k!=='pub_form')?'checked':''}></label>`).join('')}</section>
   <section class="card" id="prefs"><h2>Preferences</h2>
     <p class="lbl">01 quick scores</p>${seg('qk',S.qk||'std',[['std','Standard'],['mine','My most common']],'segf')}<p class="note">My most common unlocks after 5 games of 01.</p>
+    <p class="lbl">Checkout routes</p>${seg('routes',simpleRoutes()?'simple':'pro',[['simple','Simple'],['pro','Pro']],'segf')}<p class="note">Simple shows easy single-then-double routes. Pro shows the best routes for strong players.</p>
+    <button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>
     <p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}
     <p class="lbl">Bot speed</p>${seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf')}
     <p class="lbl">Caller</p>${seg('sound',S.sound||'off',[['off','Silent'],['big','Big moments'],['all','Every score']],'segf')}<p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
@@ -1847,8 +1876,8 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
     <button class="btn" data-a="obdone">Enter the clubhouse</button></div>`}
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
-  const V={recap:vRecap,welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&((S.sess.up&&sessActive())||S.sessMenu)?sessSheet():'');tickTimer();
-  const tab={recap:'home',dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
+  const V={gloss:vGloss,recap:vRecap,welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&((S.sess.up&&sessActive())||S.sessMenu)?sessSheet():'');tickTimer();
+  const tab={gloss:'home',recap:'home',dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===tab)));
   const sh=(S.sess&&((S.sess.up&&sessActive())||S.sessMenu))||(S.view==='setup'&&(S.sheet||S.psheet))||(S.view==='game'&&(S.pause||S.rules))||(S.view==='train'&&S.dsheet)||(S.view==='battles'&&(S.bsheet||S.bhow));document.body.style.overflow=sh?'hidden':'';if(sh){const f=document.querySelector('#sheet input');(f||$('#sheet'))?.focus({preventScroll:true});if(f&&f.value)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
   const ov=!!(S.view==='game'&&S.match&&S.match.over&&!S.review);if(ov&&!render.ov){try{scrollTo(0,0)}catch(e){}}render.ov=ov;
@@ -2001,6 +2030,13 @@ const H={
   g9bull(v){const d=S.dr;d.hist.push(JSON.stringify({...d,hist:[]}));d.darts+=3;d.bt++;d.bs=+v?d.bs+1:0;if(d.bs>=3){d.over=true;dlog('nine',d.darts,`${d.n} in a row`);P.g9??={};if(P.g9[d.n]==null||d.darts<P.g9[d.n])P.g9[d.n]=d.darts;saveP()}render()},
   g9undo(){const d=S.dr,h=d.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=d.hist;S.dr=o;render()},
   pzgo(){begin(drillMatch('pz'))},pznew(){const m=S.match;push();m.drill.last='';pzStart(m);render()},gatego(){begin(drillMatch('gate'))},
+  pathgo(v){if(v==='bot301'){begin(newMatch({game:'301',mode:'single',players:[ME,BT[1]],pemail:[ME_EMAIL,''],pbot:[null,1],legs:1,din:false,starter:0}));return}
+    if(v==='dbl'){S.dbs={mode:'cycle',tgt:16,per:1}}if(v==='cc'){S.ccs={rounds:3,type:'2',mode:'solo',opp:''}}if(v==='treble'){S.drs={...(S.drs||{}),tt:20,tn:33,g9:3}}S.view='train';S.dsheet=v;H.dstart()},
+  pathx(){P.pathHide=true;saveP();render()},
+  gloss(){S.glossFrom=S.view;S.rules=false;S.view='gloss';render();try{scrollTo(0,0)}catch(e){}},
+  back(){S.view=S.glossFrom||'home';render()},
+  routes(v){P.routes=v;saveP();render()},
+  coachx(){if(S.match)S.match.coachMsg=null;render()},
   tipsx(){P.newTips=false;saveP();render()},
   obnext(){S.ob.step++;render();try{scrollTo(0,0)}catch(e){}},
   obsign(){const o=S.ob,e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
