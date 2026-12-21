@@ -1896,7 +1896,7 @@ const OLD=(()=>{try{
   const mk=(tag,css,kids)=>{const e=document.createElement(tag);e.style.cssText='position:absolute;visibility:hidden;padding:0;border:0;margin:0;'+css;e.innerHTML=kids;document.body.appendChild(e);return e};
   const I='<i style="display:block;width:4px;height:4px"></i><i style="display:block;width:4px;height:4px"></i>';
   const t=mk('div','display:flex;flex-direction:column;gap:1px',I),bf=mk('button','display:flex',I),bg=mk('button','display:grid;grid-template-columns:4px 4px',I);
-  const r={gap:t.scrollHeight<9,bflex:bf.children[1].offsetTop>=4,bgrid:bg.children[1].offsetTop>=4};t.remove();bf.remove();bg.remove();
+  const ok=t.scrollHeight>0&&bf.offsetHeight>0;const r={gap:ok&&t.scrollHeight<9,bflex:ok&&bf.children[1].offsetTop>=4,bgrid:ok&&bg.children[1].offsetTop>=4};t.remove();bf.remove();bg.remove();
   if(/[?&]old=1/.test(location.search))r.gap=r.bflex=r.bgrid=r.sim=true;
   if(r.gap||r.bflex||r.bgrid){document.documentElement.classList.add('oldsafari');return r}return null}catch(e){return null}})();
 const FLEXP=['flexDirection','flexWrap','justifyContent','alignItems','alignContent','justifyItems','gridTemplateColumns','gridTemplateRows','gridAutoFlow','gridAutoRows','gridAutoColumns','textAlign'];
@@ -1904,7 +1904,7 @@ const pxOf=(()=>{const c={};return v=>{if(v==null)return 0;if(v in c)return c[v]
 function oldFix(){if(!OLD)return;
   document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
   if(!OLD.gap||!window.__GAPS)return;
-  __GAPS.forEach(([md,sel,rgv,cgv])=>{if(md&&!matchMedia(md).matches)return;let els;try{els=document.querySelectorAll(sel)}catch(e){return}if(!els.length)return;const rg=rgv==null?null:pxOf(rgv),cg=cgv==null?null:pxOf(cgv);
+  __GAPS.forEach(([md,sel,rgv,cgv])=>{if(md&&!(window.matchMedia&&matchMedia(md).matches))return;let els;try{els=document.querySelectorAll(sel)}catch(e){return}if(!els.length)return;const rg=rgv==null?null:pxOf(rgv),cg=cgv==null?null:pxOf(cgv);
     els.forEach(el=>{const t=el.__w?el.firstChild:el,cs=getComputedStyle(t);
       if(OLD.sim){t.style.rowGap='0';t.style.columnGap='0'}
       if(/grid/.test(cs.display)){if(rg!=null)t.style.gridRowGap=rg+'px';if(cg!=null)t.style.gridColumnGap=cg+'px';return}

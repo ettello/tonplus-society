@@ -2675,7 +2675,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     });
     if (!OLD.gap || !window.__GAPS) return;
     __GAPS.forEach(([md, sel, rgv, cgv]) => {
-      if (md && !matchMedia(md).matches) return;
+      if (md && !(window.matchMedia && matchMedia(md).matches)) return;
       let els;
       try {
         els = document.querySelectorAll(sel);
@@ -3143,7 +3143,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       };
       const I = '<i style="display:block;width:4px;height:4px"></i><i style="display:block;width:4px;height:4px"></i>';
       const t = mk2("div", "display:flex;flex-direction:column;gap:1px", I), bf = mk2("button", "display:flex", I), bg = mk2("button", "display:grid;grid-template-columns:4px 4px", I);
-      const r = { gap: t.scrollHeight < 9, bflex: bf.children[1].offsetTop >= 4, bgrid: bg.children[1].offsetTop >= 4 };
+      const ok = t.scrollHeight > 0 && bf.offsetHeight > 0;
+      const r = { gap: ok && t.scrollHeight < 9, bflex: ok && bf.children[1].offsetTop >= 4, bgrid: ok && bg.children[1].offsetTop >= 4 };
       t.remove();
       bf.remove();
       bg.remove();
