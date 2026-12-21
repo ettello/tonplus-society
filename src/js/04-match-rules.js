@@ -67,7 +67,7 @@ function legWon(m,p){
     m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }
   rot(m,p);m.legNo++;m.starter=(m.starter+1)%m.players.length;startLeg(m);
-  if(!QUIET&&!m.bots.every(b=>b.every(Boolean))&&!P.autoAlt)m.legcard={p,leg:m.legNo-1};
+  if(!QUIET&&!m.bots.every(b=>b.every(Boolean))&&!P.autoAlt&&!m.alt)m.legcard={p,leg:m.legNo-1};
 }
 const RK=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
 const rkOf=r=>RK.filter(x=>r>=x[0]).pop()[1],rkNext=r=>RK.find(x=>x[0]>r);
@@ -354,7 +354,8 @@ const on=(m,i)=>i===m.turn&&!m.over&&!m.pending;
 const BT=['','Intern','Associate','Analyst','Coordinator','Manager','Senior Manager','Director','VP','CFO','CEO'];BT[11]='Trainee';
 const btOf=l=>l===11?'Trainee':BT[Math.max(1,Math.min(10,Math.round(+l||5)))];
 const lvTag=l=>l?`<span class="lv">L${LV(l)}</span>`:'';
-function sname(m,i){return esc(m.players[i])+(!team(m,i)?lvTag(lvlOf(m,i,0)):'')}
+function fn(m,n){n=String(n);if(/^Player \d+$/.test(n)||!n.includes(' ')||BT.some(t=>t&&n.startsWith(t)))return n;const f=n.split(' ')[0];return m.players.filter(x=>String(x).split(' ')[0]===f).length>1?n:f}
+function sname(m,i){return esc(team(m,i)?m.players[i]:fn(m,m.players[i]))+(!team(m,i)?lvTag(lvlOf(m,i,0)):'')}
 function dots(m,i){
   if(m.fmt==='sets')return `<span class="setsc" aria-label="${m.setsWon[i]} sets, ${m.legSet[i]} legs">S${m.setsWon[i]} · L${m.legSet[i]}</span>`;
   if(m.need<=1)return'';

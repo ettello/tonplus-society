@@ -54,6 +54,8 @@ const PZ=[
 ];
 const mk=n=>n>=3?'Ⓧ':n===2?'X':n===1?'/':'';
 function pzBoard(z){return `<table class="pzb2"><thead><tr><th>You <b>${z.you.p}</b></th><th></th><th>Them <b>${z.opp.p}</b></th></tr></thead><tbody>${[20,19,18,17,16,15,25].map(n=>`<tr><td>${mk(z.you.m[n]||0)}</td><td class="n">${n===25?'Bull':n}</td><td>${mk(z.opp.m[n]||0)}</td></tr>`).join('')}</tbody></table>`}
+function dExtra(k,prog){const L=(P.dlog&&P.dlog[k])||[],M=DMETA[k];let best='';if(L.length&&M){const v=L.map(x=>x.v);const b=(M[2]?Math.max:Math.min)(...v);best=/%/.test(M[1])?`Your best: ${b}%`:`Your best: ${b} ${M[1].toLowerCase()}`}
+  return `<div class="dprog"><div class="dbar"><i style="width:${Math.round(Math.max(0,Math.min(1,prog))*100)}%"></i></div>${best?`<span>${esc(best)}</span>`:''}</div>`}
 function vDrill(){const d=S.dr;
  if(d.k==='loose'){const left=d.end-Date.now(),done=d.over||left<=0,ss=S.sess,nx=ss&&ss.keys[ss.i+1];
   return `<div class="hub loose"><h1 class="h">${done?'Warmed up':'Loosen up'}</h1><p class="sub">${done?'Arm feels good? On to the real work.':'Throw at anything on the board. No scoring, no pressure: just find your rhythm.'}</p>
@@ -65,7 +67,7 @@ function vDrill(){const d=S.dr;
    <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>
    ${drillCmp('treble')}<button class="btn" data-a="drgo" data-v="treble">Go again</button><button class="btn alt" data-a="drnext" data-v="treble" style="margin-top:8px">Next drill</button><button class="btn alt" data-a="drshare" data-v="treble" style="margin-top:8px">Share</button><button class="btn alt" data-a="drx" style="margin-top:8px">Back to Train</button></div>`}
   return `<div class="hub cc"><div class="ch"><h1 class="h">T${d.t}</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
-  <section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles · ${pct}%</em></section>
+  ${dExtra('treble',thrown/N)}<section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles · ${pct}%</em></section>${d.h.length?`<div class="drecent" aria-label="Last visits">${d.h.slice(-5).map(x=>`<span class="${x?'hit':''}">${x} T</span>`).join('')}</div>`:''}
   <p class="lbl" style="text-align:center">How many trebles this visit?</p>
   <div class="ccbtn four">${[0,1,2,3].filter(k=>k<=last).map(k=>`<button class="k ${k?'go':''}" data-a="tbin" data-v="${k}">${k}</button>`).join('')}</div>
   ${d.v?'<button class="k q" data-a="tbundo">Undo</button>':''}</div>`}
@@ -97,7 +99,7 @@ function vDrill(){const d=S.dr;
   if(done)return `<div class="hub"><h1 class="h">Around the doubles · ${d.darts} darts</h1><p class="sub">D1 to Bull${P.atd!=null?` · best ${P.atd} darts`:''}</p>${drillCmp('atd')}<button class="btn" data-a="drgo" data-v="atd">Go again</button><button class="btn alt" data-a="drnext" data-v="atd" style="margin-top:8px">Next drill</button><button class="btn alt" data-a="drshare" data-v="atd" style="margin-top:8px">Share</button><button class="btn alt" data-a="drx" style="margin-top:8px">Back to Train</button></div>`;
   const slots=[0,1,2].map(k=>{const x=d.v[k];return `<span class="${x?x.h?'ok':'no':''}">${x?`${x.l} ${x.h?'✓':'✕'}`:'Dart '+(k+1)}</span>`}).join('');
   return `<div class="hub cc"><div class="ch"><h1 class="h">Around the doubles</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
-  <section class="card ccnum"><span>Now on</span><b>${lab(d.ti)}</b><em>${d.ti} of 21 done · ${d.darts} darts</em></section>
+  ${dExtra('atd',d.ti/21)}<section class="card ccnum"><span>Now on</span><b>${lab(d.ti)}</b><em>${d.ti} of 21 done · ${d.darts} darts</em></section>
   <div class="g9row atd">${slots}</div>
   <div class="ccbtn"><button class="k go" data-a="atdin" data-v="1">Hit ${lab(d.ti)}</button><button class="k" data-a="atdin" data-v="0">Miss</button></div>
   ${d.hist.length?'<button class="k q" data-a="atdundo">Undo</button>':''}</div>`}
@@ -186,12 +188,12 @@ function drillTurn(m){const d=m.drill;
 }
 function drillPanel(m){const d=m.drill;
   if(d.k==='pz'&&d.fail){const f=d.fail;return `<section class="card pzno"><h2>Lost the lead race · ${f.score[0]}–${f.score[1]}</h2>${f.out.map(t=>`<p>${esc(t)}</p>`).join('')}<p class="sub"><b>Best play:</b> ${esc(f.best)}</p><p class="sub">Rating ${f.rd[0]} → ${f.rd[1]} (${f.rd[1]-f.rd[0]})</p><button class="btn" data-a="pznew">Next scenario</button></section>`}
-  if(d.k==='pz')return `<p class="sub" style="text-align:center">Puzzle rating ${P.pzr||1000} · ${d.w||0} of ${d.n||0} won${d.cur?` · difficulty ${d.cur.r}`:''}</p>`;
+  if(d.k==='pz')return `<p class="sub" style="text-align:center">Puzzle ${(d.n||0)+1} · ${d.w||0} solved</p>`;
   if(d.k==='gate'&&d.done)return `<section class="card pzok"><h2>Three-mark game complete</h2><p>20 through Bull in ${d.turns} turns · ${d.resets||0} restart${d.resets===1?'':'s'}${P.gate!=null?` · best ${P.gate} turns`:''}</p><button class="btn" data-a="gatego">Go again</button></section>`;
   if(d.k==='gate')return `<div class="g9row">${CR.map((v,i)=>`<span class="${i<d.ti?'ok':i===d.ti?'on':''}">${v===25?'Bull':v}</span>`).join('')}</div>`;
   return ''}
 function sitLevel(){const s=P.myBot&&P.myBot.s;return s!=null?s:myBotLv('c')}
-function drillMatch(k){const sl=k==='sit'?sitLevel():0;const m=newMatch({game:'cricket',mode:'single',players:k==='pz'?[ME,'Opponent']:k==='sit'?[ME,btOf(sl)]:[ME],pemail:k==='pz'||k==='sit'?[ME_EMAIL,'']:[ME_EMAIL],pbot:k==='pz'?[null,null]:k==='sit'?[null,sl]:[null],legs:1,rated:false,starter:0});
+function drillMatch(k){const sl=k==='sit'?sitLevel():0;const m=newMatch({game:'cricket',mode:'single',players:k==='pz'?[ME,'Them']:k==='sit'?[ME,btOf(sl)]:[ME],pemail:k==='pz'||k==='sit'?[ME_EMAIL,'']:[ME_EMAIL],pbot:k==='pz'?[null,null]:k==='sit'?[null,sl]:[null],legs:1,rated:false,starter:0});
   if(k==='sit'){m.rated=false;m.pending=null;m.drill={k,log:[]};let g=pzGen(P.pzr||1000);for(let i=0;i<40;i++){const d=g.cp[1]-g.cp[0];if(d>=5&&d<=30)break;g=pzGen(P.pzr||1000)}m.mk=g.mk;m.cp=g.cp;m.drill.cur={k:g.k,cp:g.cp.slice()};m.turn=0;return m}
   m.rated=false;m.pending=null;m.drill={k};if(k==='pz')pzStart(m);else gateStart(m);return m}
 

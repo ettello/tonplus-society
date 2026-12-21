@@ -130,7 +130,7 @@ function foot(m,perDart){
   const ed=m.kind==='x01'&&legActs(m).some(a=>a.t==='s');
   return `<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo</button>${ed?'<button class="k q" data-a="edit">Edit turns</button>':''}${perDart?`<button class="k q" data-a="endt" ${m.td.length?'':'disabled'}>End turn</button>`:''}</div>`;
 }
-function whoText(m){const l=lvlOf(m,m.turn,m.mi[m.turn]),nm=esc(thrower(m))+(l?` (L${LV(l)})`:'');return team(m,m.turn)?`${nm} · ${esc(m.players[m.turn])}`:nm}
+function whoText(m){const l=lvlOf(m,m.turn,m.mi[m.turn]),nm=esc(team(m,m.turn)?thrower(m):fn(m,thrower(m)))+(l?` (L${LV(l)})`:'');return team(m,m.turn)?`${nm} · ${esc(m.players[m.turn])}`:nm}
 function botPanel(m){
   const l=lvlOf(m,m.turn,m.mi[m.turn]);
   const big=m.kind==='x01'?(m.bt?m.bt.t:0):m.kind==='bobs'?bobTarget(m)===25?'DB':'D'+bobTarget(m):'';

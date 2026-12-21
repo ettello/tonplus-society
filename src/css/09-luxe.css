@@ -106,3 +106,7 @@ body:not(.fit) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))
 .crh .side .who2{display:block;font-size:13px;color:var(--mute);padding:4px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crh .side.on .who2{color:#cfdccf}
 .crh .mid b{color:var(--ink);font-weight:600}
+
+.dprog{display:grid;gap:6px;margin:0 0 10px}.dbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#c9a14a,#ecd394);border-radius:4px}
+.dprog span{font-size:13px;color:var(--mute);text-align:right}
+.drecent{display:flex;gap:6px;justify-content:center;margin:8px 0}.drecent span{min-width:48px;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:600 15px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.drecent span.hit{color:var(--brass2);border-color:rgba(201,161,74,.5)}

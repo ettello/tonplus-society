@@ -32,8 +32,8 @@ function crBoard(m){
     const mk=i=>`<span class="mk c${i}${on(m,i)?' on':''}">${SYM[Math.min(3,m.mk[i][ti])]}</span>`;
     const mid=`${b(2,'dt d','D')}${b(1,'num',v===25?'B':v)}${v===25?'<span></span>':b(3,'dt t','T')}`;
     return `<div class="crr${dead?' dead':''}${wide?' wide':''}" ${cols}>${solo?mid+mk(0):left.map(mk).join('')+mid+right.map(mk).join('')}</div>`}).join('');
-  const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:String(m.players[i]).split(' ')[0]),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
-    return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'Player')}</span>`}${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`};
+  const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:fn(m,m.players[i])),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
+    return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'&nbsp;')}</span>`}${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`};
   const status=`${whoText(m)}${bt?' is throwing':` · dart ${Math.min(3,m.td.length+1)} of 3`}`;
   let head;
   if(solo)head=`<div class="solohead"><div class="sname">${sname(m,0)}${m.need>1?` · Leg ${m.legNo} ${dots(m,0)}`:''}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</p>`;
@@ -46,14 +46,14 @@ function crBoard(m){
 }
 const hasBot=m=>m.bots.some(x=>x.some(Boolean));
 function coinPanel(m){
-  const c=S.coin||{st:'call'},A=esc(m.players[0]),B=esc(m.players[1]);
+  const c=S.coin||{st:'call'},A=esc(fn(m,m.players[0])),B=esc(fn(m,m.players[1]));
   const word=x=>x==='h'?'heads':'tails';
   const rest=c.st==='done'?`transform:rotateX(${c.res==='t'?180:0}deg)`:'';
   const coin=`<div class="toss" aria-hidden="true"><div class="coin${c.st==='flip'?' spin':''}" style="--end:${c.res==='t'?1980:1800}deg;${rest}"><div class="face h"><b>H</b>Heads</div><div class="face t"><b>T</b>Tails</div></div><div class="shadow"></div></div>`;
   if(c.st==='pick')return `<div class="pad coinpad"><h2>Who throws first?</h2><p class="sub">Shot closest to the bull, or decided another way? Tap who starts.</p><div class="grid two"><button class="k go" data-a="first" data-v="0">${A}</button><button class="k go" data-a="first" data-v="1">${B}</button></div><button class="k q" data-a="recoin">Use the coin toss</button></div>`;
   if(c.st==='call'){
     if(m.bots[0].every(Boolean))return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} is calling it…</p>${coin}</div>`;
-    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><button class="k q" data-a="coinskip">Throw for the bull instead</button></div>`;
+    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><button class="k q" data-a="coinskip">Throw for the bull instead</button>${hasBot(m)&&!m.bots[0].every(Boolean)?'<button class="k q" data-a="botalt">Skip: take turns, I start</button>':''}</div>`;
   }
   if(c.st==='flip')return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} called ${word(c.call)}…</p>${coin}<p class="sub" role="status">Flipping</p></div>`;
   const w=c.call===c.res?0:1,W=esc(m.players[w]),L=esc(m.players[1-w]);
