@@ -1114,7 +1114,8 @@ function editTurn(v){
 function crHit(m,ti,mult){
   const p=m.turn,v=CR[ti];let ok=0;
   if(m.drill){const y=m.mk[0][ti],o=m.mk[1]?m.mk[1][ti]:0;m.drill.log.push({ti,mult,kind:y>=3&&o>=3?'dead':y>=3?'score':o>=3?'cover':'open'})}
-  for(let k=0;k<mult;k++){
+  if(m.drill?.k==='gate'&&ti===m.drill.ti){m.mk[p][ti]=Math.min(3,m.mk[p][ti]+mult);ok=mult}
+  else for(let k=0;k<mult;k++){
     if(m.mk[p][ti]<3){m.mk[p][ti]++;ok++}
     else if(m.players.some((_,q)=>q!==p&&m.mk[q][ti]<3)){m.cp[p]+=v;ok++}
   }
@@ -1325,7 +1326,7 @@ function crBoard(m){
   const L=solo?0:Math.ceil(n/2),left=[...Array(L).keys()],right=[...Array(n-L).keys()].map(k=>k+L);
   const wide=n>2,cols=solo?'':`style="grid-template-columns:repeat(${L},minmax(0,1fr)) ${wide?'48px 64px 48px':'56px 88px 56px'} repeat(${n-L},minmax(0,1fr))"`;
   const rows=CR.map((v,ti)=>{
-    const dead=solo?m.mk[0][ti]>=3:m.players.every((_,i)=>m.mk[i][ti]>=3),dis=full||(dead&&!solo)?'disabled':'';
+    const dead=solo?(m.drill?.k==='gate'?false:m.mk[0][ti]>=3):m.players.every((_,i)=>m.mk[i][ti]>=3),dis=full||(dead&&!solo)?'disabled':'';
     const b=(mult,cls,l)=>`<button class="${cls}" data-a="crd" data-v="${ti}" data-m="${mult}" ${dis} aria-label="${['','Single','Double','Treble'][mult]} ${v===25?'bull':v}">${l}</button>`;
     const mk=i=>`<span class="mk c${i}${on(m,i)?' on':''}">${SYM[Math.min(3,m.mk[i][ti])]}</span>`;
     const mid=`${b(2,'dt d','D')}${b(1,'num',v===25?'B':v)}${v===25?'<span></span>':b(3,'dt t','T')}`;
@@ -1771,9 +1772,8 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
     <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me Ton+ news</span></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
     <button class="btn" data-a="obsign">Create my membership</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p></div>`;
-  return `<div class="ob">${dots}<h1 class="h">Set a goal</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
+  return `<div class="ob">${dots}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
     <p class="lbl">Target 01 average</p>${seg('obavg',o.gavg,[[40,'40'],[50,'50'],[60,'60'],[70,'70'],[80,'80+']],'segf')}
-    <p class="lbl">Target rank</p>${seg('obrank',o.grank,[['Member','Member'],['Regular','Regular'],['Captain','Captain'],['Chairman','Chairman']],'segf four')}
     <button class="btn" data-a="obdone">Enter the clubhouse</button></div>`}
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
@@ -1935,7 +1935,7 @@ const H={
     if(o.err){render();return}
     P.accounts[e]={name:n,no:nextNo(),pin:o.pin,country:o.country,me:true};P.me={email:e,name:n,country:o.country,mkt:!!o.mkt,joined:Date.now()};ME=n;ME_EMAIL=e;saveP();o.step=4;render();try{scrollTo(0,0)}catch(err){}},
   obavg(v){S.ob.gavg=+v;render()},obrank(v){S.ob.grank=v;render()},
-  obdone(){P.me.goal={avg:S.ob.gavg,rank:S.ob.grank};saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(e){}},
+  obdone(){P.me.goal={avg:S.ob.gavg};saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(e){}},
   restart(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   chalnew(){S.chalSent=true;render()},
   chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
