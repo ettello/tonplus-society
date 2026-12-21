@@ -134,10 +134,10 @@ function vSetup(){
   return `<div class="setup">${head}
   <button class="drow pls" data-a="pstep" data-v="1"><span><b>${esc(allNames(s).join(' vs '))}</b><small>${s.mode==='teams'?'Teams 2v2':'Players'} · tap to change</small></span><i aria-hidden="true">›</i></button>
   <section class="s"><div class="gtiles">${MATCH_GAMES.map(id=>tile(id,GAMES[id].name,GAMES[id].blurb,!s.series&&s.game===id)).join('')}${tile('chicago','Chicago','Best of 3: 501, Cricket, choice',!!s.series)}</div></section>
-  ${(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;return `<section class="s ratedbox"><h2>Rated match</h2>${why?`<div class="segf"><button disabled>Rated</button><button aria-pressed="true">Casual</button></div><p class="note">${esc(why)}.</p>`:`${seg('rated',on,[[true,'Rated'],[false,'Casual']],'segf')}<p class="note">${on?'Your result moves your rating. Quitting counts as a loss.':'Stats still count; your rating doesn\'t move and you can quit freely.'}</p>`}</section>`})()}
+  ${(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;return `<section class="s ratedbox"><h2>Rating</h2>${why?`<div class="segf"><button disabled>Rated</button><button aria-pressed="true">Casual</button></div><p class="note">${esc(why)}.</p>`:`${seg('rated',on,[[true,'Rated'],[false,'Casual']],'segf')}<p class="note">${on?'Your result moves your rating. Quitting counts as a loss.':'Stats still count; your rating doesn\'t move and you can quit freely.'}</p>`}</section>`})()}
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
   </div>
-  <div class="startbar"><button class="sum" data-a="sheet" aria-label="Change game settings"><b>${s.series?'Chicago best of 3':GAMES[gid].name}</b><span>${optList(s).join(' · ')}</span><i>${GEAR}</i></button><button class="btn" data-a="start">Start</button></div>
+  <div class="startbar"><div class="sum"><b>${s.series?'Chicago best of 3':GAMES[gid].name}</b><span>${optList(s).join(' · ')}</span></div><button class="btn" data-a="start">Start</button></div>
   ${S.sheet?sheet():''}`;
 }
 function vPlayers(){
@@ -181,9 +181,9 @@ function vHome(){
   <section class="acts three">
     <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel())}</span><em>Set up</em></button>
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
-    ${(()=>{const q=myBotLv('x');return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${btOf(q)} · L${LV(q)}</b><span>Matched to you · about ${Math.round(avgOf(q))} avg</span><em>Play</em></button>`})()}
+    ${(()=>{const q=myBotLv('x');return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${btOf(q)}</b><span>L${LV(q)} · about ${Math.round(avgOf(q))} avg<br>${myBotKnown('x')?'Matched to you':'Starting level, adjusts as you play'}</span><em>Play</em></button>`})()}
   </section>
-  ${P.me&&!P.me.guest&&!isNew()?(()=>{const u=lvStep(myBotLv('x'),1);return `<button class="rowlink chal" data-a="quickbot" data-v="up"><span>Up for a challenge? ${btOf(u)} · L${LV(u)}, about ${Math.round(avgOf(u))} avg</span><em>Play</em></button>`})():''}
+  ${P.me&&!P.me.guest&&!isNew()?(()=>{const u=lvStep(myBotLv('x'),1);return `<button class="chal" data-a="quickbot" data-v="up"><span><small>Up for a challenge?</small><b>${btOf(u)} · L${LV(u)}</b><i>About ${Math.round(avgOf(u))} avg, a little better than you</i></span><em>Play</em></button>`})():''}
   ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
   ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="hero">
@@ -350,7 +350,7 @@ function vProfile(){
     ${pushSettings()}
     <p class="lbl">Cricket: next player after 3 darts</p>${seg('crauto',P.crAuto?'on':'off',[['off','Tap Enter'],['on','Automatic']],'segf')}
     <details class="adv"><summary>Advanced</summary><p class="lbl">Who starts each new leg</p>${seg('autoalt',P.autoAlt?'on':'off',[['off','Ask every leg'],['on','Always alternate']],'segf')}</details>
-    <p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Regular'],['expert','Expert']],'segf')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}
+    <p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Intermediate'],['expert','Expert']],'segf')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}
     <p class="lbl">Checkout routes</p>${seg('routes',simpleRoutes()?'simple':'pro',[['simple','Simple'],['pro','Pro']],'segf')}<p class="note">Simple shows easy single-then-double routes. Pro shows the best routes for strong players.</p>
     <button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>
     <p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}
@@ -420,6 +420,7 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
   if(st===4)return `<div class="ob">${dots}<h1 class="h">How well do you know darts?</h1><p class="sub">We'll set the app up to suit you. You can change any of it later in settings.</p>
     ${[['new','New to darts','Never really played. Tap each dart, tips as you go, an easy first bot.'],['beginner','Beginner','Played a bit and know the rules. Simple checkout routes, friendly bots.'],['intermediate','I play regularly','Standard setup: checkout routes on, bots around your level.'],['expert','Experienced','Clean screens, no checkout routes, tougher bots from the start.']].map(([k,t,d])=>`<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
   return `<div class="ob">${dots}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
+    <p class="lbl">About what do you average now?</p>${seg('obself',o.self??'?',[['?','Not sure'],[25,'~25'],[35,'~35'],[45,'~45'],[55,'~55'],[70,'70+']],'segf')}<p class="note">Your first bot starts here, then adjusts as you play.</p>
     <p class="lbl">Target 01 average</p>${seg('obavg',o.gavg,[[40,'40'],[50,'50'],[60,'60'],[70,'70'],[80,'80+']],'segf')}
     <button class="tourpick${o.tour===false?'':' on'}" data-a="obtour" role="switch" aria-checked="${o.tour!==false}"><span class="tpbox"></span><span><b>Show me around</b><small>A one-minute guided tour of the app</small></span></button>
     <button class="btn" data-a="obdone">Enter the clubhouse</button></div>`}

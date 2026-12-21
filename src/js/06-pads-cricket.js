@@ -52,7 +52,7 @@ function coinPanel(m){
   if(c.st==='pick')return `<div class="pad coinpad"><h2>Who throws first?</h2><p class="sub">Shot closest to the bull, or decided another way? Tap who starts.</p><div class="grid two"><button class="k go" data-a="first" data-v="0">${A}</button><button class="k go" data-a="first" data-v="1">${B}</button></div><button class="k q" data-a="recoin">Use the coin toss</button></div>`;
   if(c.st==='call'){
     if(m.bots[0].every(Boolean))return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} is calling it…</p>${coin}</div>`;
-    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><button class="k q" data-a="coinskip">Closest to the bull or other way</button></div>`;
+    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><button class="k q" data-a="coinskip">Throw for the bull instead</button></div>`;
   }
   if(c.st==='flip')return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} called ${word(c.call)}…</p>${coin}<p class="sub" role="status">Flipping</p></div>`;
   const w=c.call===c.res?0:1,W=esc(m.players[w]),L=esc(m.players[1-w]);

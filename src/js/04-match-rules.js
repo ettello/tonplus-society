@@ -49,7 +49,7 @@ function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
 function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n===2?`${m.won[0]}–${m.won[1]}`:m.players.map((x,i)=>esc(x)+' '+m.won[i]).join(' · ');
   const order=[def,...m.players.map((_,i)=>i).filter(i=>i!==def)];
   return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
-  <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt==='sets'?`Set ${m.setNo} · `:''}Legs ${score}</p>
+  <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt==='sets'?`Set ${m.setNo} · `:''}Legs ${score}</p>${m.kind==='x01'?(()=>{const r=legRows(m)[lc.leg-1];if(!r)return '';return `<div class="legsum">${m.players.map((nm,i)=>{const x=r.per[i];return x.d?`<div${i===lc.p?' class="w"':''}><b>${esc(nm)}</b><span>${x.d} darts · ${x.avg.toFixed(1)} avg${i===lc.p&&r.out?` · ${r.out} out`:''}</span></div>`:''}).join('')}</div>`})():''}
   <p class="lbl">Who throws first in leg ${m.legNo}?</p>
   <div class="legpick">${m.players.map((x,i)=>`<button class="btn${i===def?'':' alt'}" data-a="legok" data-v="${i}">${esc(x)}${i===def?'<small>next in turn</small>':''}</button>`).join('')}</div>
   ${n===2?'<button class="btn alt" data-a="legcoin" style="margin-top:8px">Flip a coin</button>':''}</div>`}
@@ -99,9 +99,10 @@ function rateMatch(m,loser){
   if(up&&!QUIET)S.rankup={name:m.players[up[0]],rank:rkOf(up[1].after),rating:up[1].after,placed:!!up[1].placed,fmt:m.kind==='cricket'?'Cricket':'01'};
 }
 /* ---------- Your bot: follows your level, nudged after every 1v1 bot match ---------- */
+function myBotKnown(k){if(P.myBot&&P.myBot[k]!=null)return true;if(P.me&&P.me.selfAvg)return true;return (prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket':x.k==='x01')).length>=3}
 function myBotLv(k){const cur=P.myBot&&P.myBot[k];if(cur!=null)return cur;const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket'&&x.cd:x.k==='x01'&&x.darts));
   if(ml.length>=3){const a=k==='c'?ml.reduce((q,x)=>q+x.marks,0)/ml.reduce((q,x)=>q+x.cd,0)*3*25:ml.reduce((q,x)=>q+x.pts,0)/ml.reduce((q,x)=>q+x.darts,0)*3;return lvOfAvg(a)}
-  return startBot[LVL()]||4}
+  if(P.me&&P.me.selfAvg)return lvOfAvg(P.me.selfAvg);return startBot[LVL()]||4}
 function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||team(m,0)||team(m,1)||!(m.kind==='x01'||m.kind==='cricket'))return;
   const bi=m.bots[0][0]?0:m.bots[1][0]?1:-1;if(bi<0||m.bots[1-bi][0])return;const hi=1-bi;if(((m.emails&&m.emails[hi][0])||'')!==ME_EMAIL)return;
   const k=m.kind==='cricket'?'c':'x',base=myBotLv(k),played=m.bots[bi][0],won=p===hi,st=m.ms[hi][0];

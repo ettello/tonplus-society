@@ -17,16 +17,16 @@ function cardData(e){const p=prof(e),a=P.accounts[e]||{},ml=(p.mlog||[]).filter(
   const r01=p.r01??1000,rcr=p.rcr??1000,top=Math.max(r01,rcr),tn=rankOf(top),nx=nextRank(top),me=e===ME_EMAIL&&P.me;
   const since=(me&&P.me.joined)||a.joined;
   return {name:a.name||(me&&P.me.name)||'Member',no:a.no?String(a.no).padStart(4,'0'):null,since:since?new Date(since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,cc:((me&&P.me.country)||a.country||'').toUpperCase(),
-    r01,rcr,rk01:rankOf(r01),rkCr:rankOf(rcr),tn,t:TIER[tn],top,nx,
+    r01,rcr,rk01:p.r01==null?'Placement':rankOf(r01),rkCr:p.rcr==null?'Placement':rankOf(rcr),sub01:p.r01==null?`${(p.r01pl&&p.r01pl.g)||0} of 5 games`:r01.toLocaleString(),subCr:p.rcr==null?`${(p.rcrpl&&p.rcrpl.g)||0} of 5 games`:rcr.toLocaleString(),fresh:!(p.games>0),tn,t:TIER[tn],top,nx,
     avg:xd?(sum('pts',x=>x.k==='x01')/xd*3).toFixed(2):'–',mpr:cd?(sum('marks',x=>x.k==='cricket')/cd*3).toFixed(2):'–',co:da?Math.round(100*sum('dHit',x=>x.k==='x01')/da)+'%':'–',
     leg:p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:myBadges(e).map(k=>({k,lab:BADGES[k].lab,cap:BADGES[k].cap(p)})),founder:a.no&&a.no<=100}}
 function playerCard(e){const d=cardData(e);
   return `<section class="pcard pc-${d.t.c}" aria-label="${esc(d.name)}'s player card">
   <div class="pct"><span class="pcb">Ton+ Society</span>${d.no?`<span class="pcno">No. ${d.no}</span>`:''}</div>
   <p class="pcn">${esc(d.name)}</p><p class="pcm">${d.cc?`<span class="pcc">${esc(d.cc)}</span>`:''}${d.since?`Member since ${d.since}`:''}</p>
-  <div class="pcr"><div><span>01 rank</span><b>${d.rk01}</b><i>${d.r01.toLocaleString()}</i></div><div><span>Cricket rank</span><b>${d.rkCr}</b><i>${d.rcr.toLocaleString()}</i></div></div>
-  <div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-  <p class="pcf">Last 30 days · best checkout and 180s are lifetime</p>
+  <div class="pcr"><div><span>01 rank</span><b>${d.rk01}</b><i>${d.sub01}</i></div><div><span>Cricket rank</span><b>${d.rkCr}</b><i>${d.subCr}</i></div></div>
+  ${d.fresh?'<p class="pcempty">Your averages, best leg and checkouts fill in after your first match.</p>':`<div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b${v==='–'?' class="na"':''}>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <p class="pcf">Last 30 days · best checkout and 180s are lifetime</p>`}
   <div class="pcbot"><div class="pcbs">${d.badges.length?d.badges.map(b=>`<div class="pcbd"><i>${b.lab}</i><span>${esc(b.cap)}</span></div>`).join(''):'<p class="pcnone">Badges appear as you hit 180s, ton+ checkouts and Cricket feats.</p>'}</div>${d.founder?'<div class="pcseal"><span>Founding</span><span>Member</span></div>':''}</div>
   </section>`}
 // ---- story image (1080×1920) drawn on canvas so it can be shared as a picture
@@ -47,7 +47,7 @@ function drawStory(e){const d=cardData(e),t=d.t,W=1080,H=1920,cv=document.create
   T('Ton+ Society',L,y+84,F(700,40,'s'),t.acc);if(d.no){g.font=F(600,30,'c');T(`No. ${d.no}`,R,y+80,F(600,30,'c'),t.sub,'right')}
   T(d.name,L,y+186,F(700,72,'s'),t.ink);
   T([d.cc,d.since?`Member since ${d.since}`:''].filter(Boolean).join('  ·  '),L,y+234,F(400,26),t.sub);
-  [[d.rk01,d.r01,'01 RANK'],[d.rkCr,d.rcr,'CRICKET RANK']].forEach(([rk,r,l],i)=>{const bx2=L+i*(316+20);rr(g,bx2,y+270,316,126,24);g.strokeStyle=t.line;g.lineWidth=2;g.stroke();T(l,bx2+24,y+308,F(500,22),t.sub);T(rk,bx2+24,y+352,F(700,44,'s'),t.acc);T(r.toLocaleString(),bx2+24,y+382,F(400,24),t.sub)});
+  [[d.rk01,d.sub01,'01 RANK'],[d.rkCr,d.subCr,'CRICKET RANK']].forEach(([rk,r,l],i)=>{const bx2=L+i*(316+20);rr(g,bx2,y+270,316,126,24);g.strokeStyle=t.line;g.lineWidth=2;g.stroke();T(l,bx2+24,y+308,F(500,22),t.sub);T(rk,bx2+24,y+352,F(700,44,'s'),t.acc);T(String(r),bx2+24,y+382,F(400,24),t.sub)});
   [[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].forEach(([v,l],i)=>{const cx=L+(i%3)*216,cy=y+470+Math.floor(i/3)*112;T(String(v),cx,cy,F(700,56,'c'),t.ink);T(l,cx,cy+32,F(400,22),t.sub)});
   T('Last 30 days · best checkout and 180s are lifetime',L,y+716,F(400,20),t.sub);
   d.badges.forEach((b,i)=>{const cx=L+60+i*164,cy=y+h-150;g.beginPath();g.arc(cx,cy,56,0,7);g.fillStyle=t.coin;g.fill();g.lineWidth=6;g.strokeStyle=t.ring;g.beginPath();g.arc(cx,cy,53,0,7);g.stroke();T(b.lab,cx,cy+14,F(700,b.lab.length>3?34:40,'c'),t.cink,'center');T(b.cap,cx,cy+96,F(400,21),t.sub,'center')});

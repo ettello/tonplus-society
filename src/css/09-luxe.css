@@ -64,3 +64,40 @@ body{background:#06100b}
 /* tab bar */
 .tabs{background:linear-gradient(180deg,#0b1711,#050c08);border-top:1px solid rgba(201,161,74,.25)}
 header{border-bottom:1px solid rgba(201,161,74,.18)}
+
+/* ---------- Polish pass ---------- */
+.pcard .pcempty{margin:4px 0;font-size:14px;line-height:1.45;color:var(--pcs)}
+.pcs b.na{color:var(--pcs);opacity:.6;font-weight:600}
+.pcbot{align-items:center}.pcbd~.pcseal,.pcbs:has(.pcbd)+.pcseal{margin-bottom:18px}.pcseal{margin-bottom:0}
+/* card headings: serif titles, small-caps labels, notes as plain text */
+.hub .card h2,.sheet h2,.s h2{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:700!important;font-size:25px;letter-spacing:0!important;line-height:1.15}
+.trend .tline{font-size:16px;font-weight:500;line-height:1.45;color:var(--ink)}
+.h,.acts .act b,.pcn,.pcr b,.pcb,.hub .card h2,.sheet h2{font-variant-numeric:lining-nums}
+.acts .act.alt b{font-size:34px}.acts .act span{line-height:1.4}
+/* challenge row */
+.chal{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 16px;background:linear-gradient(160deg,#13281f,#0a1711);border:1px solid rgba(201,161,74,.3);border-radius:16px;color:var(--ink);text-align:left;font:inherit}
+.chal small{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}.chal b{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-variant-numeric:lining-nums}
+.chal em{font-style:normal;font-weight:700;color:var(--brass2);flex:none}
+/* welcome card hide */
+.wchide{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px}
+/* setup steps as a segmented control */
+.steps.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.steps.two li{border:0;padding:0;counter-increment:none}.steps.two li::before{content:none!important}
+.steps.two button{display:block;text-align:center!important;min-height:44px;border-radius:10px;font:600 15px/1 'Barlow',system-ui,sans-serif!important;color:var(--mute);text-decoration:none}
+.steps.two li.on button{background:linear-gradient(180deg,#ecd394,#c9a14a);color:#1a1206}
+.startbar .sum{display:grid;gap:2px;background:none;border:0;color:var(--ink);text-align:left;min-width:0}.startbar .sum span{font-size:13px;color:var(--mute)}
+/* battles unrated */
+.tiles2 .ur b{color:var(--mute);opacity:.6}
+/* leg-won summary */
+.legsum{display:grid;gap:6px;margin:6px 0 10px}.legsum div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}.legsum div.w{border-color:var(--brass)}.legsum span{color:var(--mute)}
+/* bigger remaining scores on phones (2 players) */
+@media (max-width:560px){.dcp:not(.sm) .dcs b{font-size:clamp(64px,10.5vh,104px)!important}}
+/* room under every page for the floating Home button */
+body:not(.fit) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+/* motion: quick fade between views, slight press on buttons */
+@media (prefers-reduced-motion:no-preference){html:not(.oldsafari) #app.vin{animation:vin .16s ease-out}
+  html:not(.oldsafari) .btn:active,html:not(.oldsafari) .act:active,html:not(.oldsafari) .chal:active,html:not(.oldsafari) .drow:active{transform:scale(.98)}
+  html:not(.oldsafari) .btn,html:not(.oldsafari) .act,html:not(.oldsafari) .chal{transition:transform .1s}}
+@keyframes vin{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.chal i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}

@@ -14,7 +14,7 @@ function dev(seed){const vc=new VirtualConsole();vc.on('jsdomError',e=>console.l
  ok(g.T.P.me.email==='gg@x.com'&&g.T.P.profiles['gg@x.com']&&g.T.P.profiles['gg@x.com'].games>=1&&!g.T.P.profiles['guest@tonplus.local'],'claimed game carried into the new account');
  // new player: per-dart, walkthrough, aim, trainee
  const n=dev({profiles:{},log:[],accounts:{'n@x.com':{name:'Newbie',no:3,pin:'1234',me:true}},me:{email:'n@x.com',name:'Newbie',level:'new',joined:Date.now()}});await wait(50);
- ok(/Welcome to the club/.test(n.t()),'welcome card on new account');ok(/points per 3 darts/.test(n.t()),'plain-English label');ok(/01 rank: play 5 games/.test(n.t()),'placement wording');ok(/Trainee · L0/.test(n.t())&&/301/.test(n.t()),'first game suggests 301 vs Trainee');
+ ok(/Welcome to the club/.test(n.t()),'welcome card on new account');ok(/points per 3 darts/.test(n.t()),'plain-English label');ok(/01 rank: play 5 games/.test(n.t()),'placement wording');ok(/Trainee/.test(n.t())&&/L0 · about 12 avg/.test(n.t())&&/301/.test(n.t()),'first game suggests 301 vs Trainee');
  n.c('quickbot');await wait(30);const m=n.T.S.match;ok(m.game==='301'&&m.rated===false&&m.bots[1][0]===11,'quick game: 301, casual, Trainee');
  if(n.T.S.rules)n.c('rulesx');n.c('coinskip');n.c('first',0);ok(!!n.doc.querySelector('.coachtip')&&/Tap what each dart hit/.test(n.t()),'walkthrough step 1 shows');n.c('coachx');n.c('coachx');n.c('coachx');ok(n.T.P.seenWalk&&!n.doc.querySelector('.coachtip'),'walkthrough completes');
  console.log('DBG',m.pending,m.turn,n.T.S.view,!!n.doc.querySelector('.dcw'),n.T.P.pdMode);if(m.pending==='coin'){n.c('coinskip');n.c('first',0)}ok(!!n.doc.querySelector('.pdgrid'),'dart-by-dart pad is on for new players');
