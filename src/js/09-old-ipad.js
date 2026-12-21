@@ -17,6 +17,7 @@ function oldFix(){if(!OLD)return;try{oldFix1()}catch(e){window.onerror&&window.o
 // Old WebKit can't resolve heights inside flex items, so fit-to-screen layouts
 // overflow. Hand out exact pixel heights from the top down instead.
 function oldFill(){const app=document.getElementById('app');if(!app)return;
+  app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';
   if(!document.body.classList.contains('fit')){if(app.__fh){app.style.height='';app.__fh=0}return}
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
   const vis=e=>{const s=getComputedStyle(e);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'};
@@ -24,11 +25,13 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const inner=(e,hh)=>{const s=getComputedStyle(e);return hh-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth)};
   const fill=(el,hh,depth)=>{if(hh<=0||depth>7)return;el.style.height=hh+'px';el.style.boxSizing='border-box';const s=getComputedStyle(el);if(!/flex/.test(s.display))return;
     const kids=Array.prototype.slice.call(el.children).filter(vis);if(!kids.length)return;const ih=inner(el,hh);
-    if(s.flexDirection.indexOf('column')===0){let fixed=0,grow=0;kids.forEach(k=>{const g=parseFloat(getComputedStyle(k).flexGrow)||0;if(g>0)grow+=g;else fixed+=outer(k)});
+    if(s.flexDirection.indexOf('column')===0){let fixed=0,grow=0;kids.forEach(k=>{const g=parseFloat(getComputedStyle(k).flexGrow)||0;if(g>0)grow+=g;else{k.style.flexShrink='0';fixed+=outer(k)}});
       if(!grow)return;const left=Math.max(0,ih-fixed);kids.forEach(k=>{const ks=getComputedStyle(k),g=parseFloat(ks.flexGrow)||0;if(g>0)fill(k,Math.floor(left*g/grow)-parseFloat(ks.marginTop)-parseFloat(ks.marginBottom),depth+1)})}
     else kids.forEach(k=>{const ks=getComputedStyle(k);if(/flex|grid/.test(ks.display)&&(ks.alignSelf==='stretch'||(ks.alignSelf==='auto'&&s.alignItems!=='flex-start'&&s.alignItems!=='center'&&s.alignItems!=='flex-end')))fill(k,ih-parseFloat(ks.marginTop)-parseFloat(ks.marginBottom),depth+1)})};
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
-  app.__fh=1;fill(app,innerHeight-(hd?hd.offsetHeight:0)-th,0)}
+  app.__fh=1;const avail=innerHeight-(hd?hd.offsetHeight:0)-th;fill(app,avail,0);
+  // Safety net: if anything still spills past the screen, scale the page down to fit (never up).
+  app.style.height='';const L=app.scrollHeight;if(L>avail+2){const W=document.documentElement.clientWidth;let sc=avail/L;app.style.maxWidth='none';app.style.width=(W/sc)+'px';const L2=app.scrollHeight;sc=Math.min(1,avail/L2);app.style.width=(W/sc)+'px';app.style.transformOrigin='0 0';app.style.transform='scale('+sc+')';app.style.marginBottom=(app.offsetHeight*sc-app.offsetHeight)+'px'}else app.style.height=avail+'px'}
 function oldFix1(){
   document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
   if(!OLD.gap||!window.__GAPS)return;
