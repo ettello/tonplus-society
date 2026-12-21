@@ -124,7 +124,7 @@ function vSetup(){
     ${la?`<button class="drow again" data-a="again"><span><b>Play again</b><small>${esc(la.series?'Chicago series':GAMES[la.game]?.name||'')} · ${esc(allNames(la).join(' vs '))}</small></span><i aria-hidden="true">›</i></button>`:''}
     <section class="s">${seg('mode',s.mode,[['single','Singles'],['teams','Teams 2v2']],'segf')}</section>
     <section class="s">${people}
-    <p class="note">Tap a player to add them by email. Try rosa@example.com.</p></section>
+    <p class="note">Tap a player to add them by email.</p></section>
     ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
     </div>${S.psheet?psSheet():''}
     <div class="startbar"><div class="sum2"><b>${s.mode==='teams'?'2 teams':s.players.length+(s.players.length===1?' player':' players')}</b><span>${allNames(s).map(esc).join(', ')}</span></div><button class="btn" data-a="pstep" data-v="2">Done</button></div>
@@ -338,7 +338,6 @@ function vProfile(){
   return `<div class="hub">
   ${playerCard(ME_EMAIL)}${pcExtras()}
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button>
-  <section class="card"><h2>Your crest</h2><div class="crests">${Object.keys(CRESTS).map(k=>`<button class="crest${(S.crest||'shield')===k?' on':''}" data-a="crest" data-v="${k}" aria-pressed="${(S.crest||'shield')===k}" aria-label="${k} crest">${crestSvg(k)}</button>`).join('')}</div></section>
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${(S.pub||{})[k]??(k!=='pub_form')?'checked':''}></label>`).join('')}</section>
   <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>

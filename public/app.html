@@ -960,6 +960,9 @@ body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
   text-shadow:0 1px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.35);letter-spacing:.5px}
 .pcbd i::after{content:'';position:absolute;top:9px;left:9px;right:9px;bottom:9px;border-radius:50%;border:1px dashed rgba(0,0,0,.18)}
 .pcbd .rib{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.28);border:1px solid var(--pcl);color:var(--pcs);font-size:10.5px;white-space:nowrap}
+
+body[data-view=welcome] header .hic{display:none!important}
+.dcn .dclv{display:block;font:500 12px/1.2 'Barlow',system-ui,sans-serif;color:var(--mute);margin-top:2px;white-space:nowrap}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -2467,7 +2470,10 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     const side = (i) => {
       const r = m.rem[i], co = S.coHint !== false && r <= 170 && r > 1 && m.opened[i] ? simpleRoutes2() ? simpleOut2(r) : checkout2(r) : null;
       const lt = m.lastT[i], me = i === m.turn && lft != null;
-      return `<div class="dcp${on(m, i) ? " on" : ""}${two && i ? " r" : ""}${two ? "" : " sm"}"><div class="dcn">${sname2(m, i)}</div>${mem2(m, i)}<div class="dcs"><span class="dcx">${(() => {
+      return `<div class="dcp${on(m, i) ? " on" : ""}${two && i ? " r" : ""}${two ? "" : " sm"}"><div class="dcn">${(() => {
+        const bl = !team(m, i) && lvlOf(m, i, 0);
+        return bl ? `${esc(m.players[i])}<small class="dclv">L${LV(bl)} \xB7 ~${Math.round(avgOf(bl))} avg</small>` : sname2(m, i);
+      })()}</div>${mem2(m, i)}<div class="dcs"><span class="dcx">${(() => {
         const L = legStat2(m, i);
         return `<em title="This leg's average">${L.d ? (L.p / L.d * 3).toFixed(1) : "\u2013"}<small>leg</small></em><i title="Match average">${avg(m.st[i])}<small>match</small></i><s title="Darts this leg">${L.d}<small>darts</small></s>`;
       })()}</span><b class="${me ? lft < 0 || lft === 1 ? "bustv" : "live" : ""}">${me ? lft < 0 || lft === 1 ? "Bust" : lft : r}</b></div>${co && canPin() && !botTurn(m) ? `<button class="hint pin" data-a="myroute" data-v="${r}" title="Tap to set your own route">${routeLabel(r, co)}</button>` : `<div class="hint${co || !m.opened[i] ? "" : " empty"}">${!m.opened[i] ? "Needs a double" : co ? routeLabel(r, co) : "&nbsp;"}</div>`}</div>`;
@@ -3159,7 +3165,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ${la ? `<button class="drow again" data-a="again"><span><b>Play again</b><small>${esc(la.series ? "Chicago series" : ((_a2 = GAMES[la.game]) == null ? void 0 : _a2.name) || "")} \xB7 ${esc(allNames2(la).join(" vs "))}</small></span><i aria-hidden="true">\u203A</i></button>` : ""}
     <section class="s">${seg2("mode", s.mode, [["single", "Singles"], ["teams", "Teams 2v2"]], "segf")}</section>
     <section class="s">${people}
-    <p class="note">Tap a player to add them by email. Try rosa@example.com.</p></section>
+    <p class="note">Tap a player to add them by email.</p></section>
     ${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}
     </div>${S.psheet ? psSheet2() : ""}
     <div class="startbar"><div class="sum2"><b>${s.mode === "teams" ? "2 teams" : s.players.length + (s.players.length === 1 ? " player" : " players")}</b><span>${allNames2(s).map(esc).join(", ")}</span></div><button class="btn" data-a="pstep" data-v="2">Done</button></div>
@@ -3465,7 +3471,6 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="hub">
   ${playerCard2(ME_EMAIL)}${pcExtras2()}
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button>
-  <section class="card"><h2>Your crest</h2><div class="crests">${Object.keys(CRESTS).map((k) => `<button class="crest${(S.crest || "shield") === k ? " on" : ""}" data-a="crest" data-v="${k}" aria-pressed="${(S.crest || "shield") === k}" aria-label="${k} crest">${crestSvg(k)}</button>`).join("")}</div></section>
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[["pub_card", "Membership card"], ["pub_ranks", "Ranks and ratings"], ["pub_best", "Best stats"], ["pub_form", "Recent form (30 days)"]].map(([k, l]) => {
       var _a2;
       return `<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${((_a2 = (S.pub || {})[k]) != null ? _a2 : k !== "pub_form") ? "checked" : ""}></label>`;
@@ -4660,12 +4665,21 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   (_a = P.accounts) != null ? _a : P.accounts = {};
   let ME_EMAIL = ((_b = P.me) == null ? void 0 : _b.email) || "";
   const pinHash = (e, p) => sha2562("tps1|" + String(e).toLowerCase() + "|" + p).slice(0, 40);
-  [["rosa@example.com", "Rosa", "2580"], ["dev@example.com", "Dev", "1111"]].forEach(([e, n, pin], i) => {
+  if (location.host === "x.vercel.app") [["rosa@example.com", "Rosa", "2580"], ["dev@example.com", "Dev", "1111"]].forEach(([e, n, pin], i) => {
     var _a2, _b2, _c2, _d2;
     (_b2 = (_a2 = P.accounts)[e]) != null ? _b2 : _a2[e] = { name: n };
     (_d2 = (_c2 = P.accounts[e]).no) != null ? _d2 : _c2.no = i + 1;
     if (!P.accounts[e].ph && P.accounts[e].pin == null) P.accounts[e].ph = pinHash(e, pin);
   });
+  else {
+    Object.keys(P.accounts || {}).forEach((e) => {
+      if (/@example\.com$/.test(e)) {
+        delete P.accounts[e];
+        if (P.profiles) delete P.profiles[e];
+      }
+    });
+    if (P.recent) P.recent = P.recent.filter((e) => !/@example\.com$/.test(e));
+  }
   hashPins2();
   if (0) {
     Object.assign(prof2("rosa@example.com"), { games: 24, wins: 14, xPts: 58200, xDarts: 3e3, bestAvg: 71.3, hiOut: 121, t180: 3, t140: 18, t100: 66, cMarks: 1300, cDarts: 1500, dAt: 400, dHit: 128, r01: 1240, rcr: 1310, sample: true });

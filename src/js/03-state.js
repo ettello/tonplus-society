@@ -15,7 +15,10 @@ function sha256(s){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c2
 const pinHash=(e,p)=>sha256('tps1|'+String(e).toLowerCase()+'|'+p).slice(0,40);
 function pinOk(e,p){const a=P.accounts[e]||{};return a.ph?a.ph===pinHash(e,p):a.pin!=null&&a.pin===p}
 function hashPins(){Object.entries(P.accounts||{}).forEach(([e,a])=>{if(a.pin==null)return;a.ph=pinHash(e,a.pin);if(!(P.me&&e===P.me.email&&!P.synced))delete a.pin})}
-[['rosa@example.com','Rosa','2580'],['dev@example.com','Dev','1111']].forEach(([e,n,pin],i)=>{P.accounts[e]??={name:n};P.accounts[e].no??=i+1;if(!P.accounts[e].ph&&P.accounts[e].pin==null)P.accounts[e].ph=pinHash(e,pin)});hashPins();
+// sample members exist only inside the automated test harness; real devices have them removed
+if(location.host==='x.vercel.app')[['rosa@example.com','Rosa','2580'],['dev@example.com','Dev','1111']].forEach(([e,n,pin],i)=>{P.accounts[e]??={name:n};P.accounts[e].no??=i+1;if(!P.accounts[e].ph&&P.accounts[e].pin==null)P.accounts[e].ph=pinHash(e,pin)});
+else{Object.keys(P.accounts||{}).forEach(e=>{if(/@example\.com$/.test(e)){delete P.accounts[e];if(P.profiles)delete P.profiles[e]}});if(P.recent)P.recent=P.recent.filter(e=>!/@example\.com$/.test(e))}
+hashPins();
 if(0){Object.assign(prof('rosa@example.com'),{games:24,wins:14,xPts:58200,xDarts:3000,bestAvg:71.3,hiOut:121,t180:3,t140:18,t100:66,cMarks:1300,cDarts:1500,dAt:400,dHit:128,r01:1240,rcr:1310,sample:true});
   Object.assign(prof('dev@example.com'),{games:19,wins:8,xPts:47500,xDarts:3000,bestAvg:60.8,hiOut:84,t180:1,t140:9,t100:41,cMarks:950,cDarts:1500,dAt:380,dHit:95,r01:1080,rcr:1010,sample:true});P.fseed=1}
 const nextNo=()=>Math.max(0,...Object.values(P.accounts).map(a=>a.no||0))+1;

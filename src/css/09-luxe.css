@@ -155,3 +155,6 @@ body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
   text-shadow:0 1px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.35);letter-spacing:.5px}
 .pcbd i::after{content:'';position:absolute;top:9px;left:9px;right:9px;bottom:9px;border-radius:50%;border:1px dashed rgba(0,0,0,.18)}
 .pcbd .rib{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.28);border:1px solid var(--pcl);color:var(--pcs);font-size:10.5px;white-space:nowrap}
+
+body[data-view=welcome] header .hic{display:none!important}
+.dcn .dclv{display:block;font:500 12px/1.2 'Barlow',system-ui,sans-serif;color:var(--mute);margin-top:2px;white-space:nowrap}
