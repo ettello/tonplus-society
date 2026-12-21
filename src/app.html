@@ -1889,13 +1889,32 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
   return `<div class="ob">${dots}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
     <p class="lbl">Target 01 average</p>${seg('obavg',o.gavg,[[40,'40'],[50,'50'],[60,'60'],[70,'70'],[80,'80+']],'segf')}
     <button class="btn" data-a="obdone">Enter the clubhouse</button></div>`}
-// Old Safari (iOS 12/13): buttons can't be flex/grid containers and flex
-// containers ignore gap. Detect once; patch the DOM after each render.
-const OLD=(()=>{try{const t=document.createElement('div');t.style.cssText='position:absolute;visibility:hidden;display:flex;flex-direction:column;gap:1px';t.innerHTML='<i style="height:1px;display:block"></i><i style="height:1px;display:block"></i>';const b=document.createElement('button');b.style.cssText='position:absolute;visibility:hidden;display:flex;flex-direction:column;padding:0;border:0';b.innerHTML='<i style="display:block;width:4px;height:4px"></i><i style="display:block;width:4px;height:4px"></i>';document.body.appendChild(t);document.body.appendChild(b);const r={gap:t.scrollHeight!==3,btn:b.children[1].offsetTop<4};t.remove();b.remove();if(r.gap||r.btn)document.documentElement.classList.add('oldsafari');if(/[?&]old=1/.test(location.search)){document.documentElement.classList.add('oldsafari');return{gap:true,btn:true,sim:true}}return r.gap||r.btn?r:null}catch(e){return null}})();
-const FLEXP=['flexDirection','flexWrap','justifyContent','alignItems','alignContent','justifyItems','gridTemplateColumns','gridTemplateRows','gridAutoFlow','gridAutoRows','gridAutoColumns','rowGap','columnGap','textAlign'];
-function oldFix(root){if(!OLD)return;root=root||document.body;
-  if(OLD.btn)root.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b);if(!/flex|grid/.test(cs.display))return;const w=document.createElement('span');w.className='bw';w.style.display=cs.display.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.minHeight='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=cs.display.startsWith('inline')?'inline-block':'block'});
-  if(OLD.gap)root.querySelectorAll('*').forEach(el=>{const cs=getComputedStyle(el);if(!/flex/.test(cs.display))return;const rg=parseFloat(cs.rowGap)||0,cg=parseFloat(cs.columnGap)||0;if(!rg&&!cg)return;const kids=[...el.children].filter(k=>{const s=getComputedStyle(k);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'});const col=cs.flexDirection.startsWith('column'),wrap=cs.flexWrap!=='nowrap';if(OLD.sim){el.style.rowGap='0';el.style.columnGap='0'}kids.forEach((k,i)=>{const s=getComputedStyle(k),last=i===kids.length-1;if(col){if(!last&&!parseFloat(s.marginBottom)&&rg)k.style.marginBottom=rg+'px'}else{if(!last&&!parseFloat(s.marginRight)&&s.marginLeft!=='auto'&&cg)k.style.marginRight=cg+'px';if(wrap&&rg&&!parseFloat(s.marginBottom))k.style.marginBottom=rg+'px'}})})}
+// Old Safari (iOS 12/13): buttons can't be flex/grid containers and `gap` is
+// dropped. Detect once; after each render wrap such buttons and re-apply gaps
+// (collected at build time into window.__GAPS) as margins / grid-gap.
+const OLD=(()=>{try{
+  const mk=(tag,css,kids)=>{const e=document.createElement(tag);e.style.cssText='position:absolute;visibility:hidden;padding:0;border:0;margin:0;'+css;e.innerHTML=kids;document.body.appendChild(e);return e};
+  const I='<i style="display:block;width:4px;height:4px"></i><i style="display:block;width:4px;height:4px"></i>';
+  const t=mk('div','display:flex;flex-direction:column;gap:1px',I),bf=mk('button','display:flex',I),bg=mk('button','display:grid;grid-template-columns:4px 4px',I);
+  const r={gap:t.scrollHeight<9,bflex:bf.children[1].offsetTop>=4,bgrid:bg.children[1].offsetTop>=4};t.remove();bf.remove();bg.remove();
+  if(/[?&]old=1/.test(location.search))r.gap=r.bflex=r.bgrid=r.sim=true;
+  if(r.gap||r.bflex||r.bgrid){document.documentElement.classList.add('oldsafari');return r}return null}catch(e){return null}})();
+const FLEXP=['flexDirection','flexWrap','justifyContent','alignItems','alignContent','justifyItems','gridTemplateColumns','gridTemplateRows','gridAutoFlow','gridAutoRows','gridAutoColumns','textAlign'];
+const pxOf=(()=>{const c={};return v=>{if(v==null)return 0;if(v in c)return c[v];const e=document.createElement('div');e.style.cssText='position:absolute;visibility:hidden;width:0';e.style.height=v;document.body.appendChild(e);const n=e.offsetHeight;e.remove();return c[v]=n}})();
+function oldFix(){if(!OLD)return;
+  document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
+  if(!OLD.gap||!window.__GAPS)return;
+  __GAPS.forEach(([md,sel,rgv,cgv])=>{if(md&&!matchMedia(md).matches)return;let els;try{els=document.querySelectorAll(sel)}catch(e){return}if(!els.length)return;const rg=rgv==null?null:pxOf(rgv),cg=cgv==null?null:pxOf(cgv);
+    els.forEach(el=>{const t=el.__w?el.firstChild:el,cs=getComputedStyle(t);
+      if(OLD.sim){t.style.rowGap='0';t.style.columnGap='0'}
+      if(/grid/.test(cs.display)){if(rg!=null)t.style.gridRowGap=rg+'px';if(cg!=null)t.style.gridColumnGap=cg+'px';return}
+      if(!/flex/.test(cs.display))return;
+      const kids=[...t.children].filter(k=>{const s=getComputedStyle(k);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'});
+      const col=cs.flexDirection.indexOf('column')===0,wrap=cs.flexWrap!=='nowrap';
+      kids.forEach((k,i)=>{const s=getComputedStyle(k),last=i===kids.length-1;
+        if(col){if(rg!=null&&!last&&(k.__gb||!parseFloat(s.marginBottom))){k.style.marginBottom=rg+'px';k.__gb=1}}
+        else{if(cg!=null&&!last&&s.marginLeft!=='auto'&&(k.__gr||!parseFloat(s.marginRight))){k.style.marginRight=cg+'px';k.__gr=1}
+          if(wrap&&rg!=null&&(k.__gb||!parseFloat(s.marginBottom))){k.style.marginBottom=rg+'px';k.__gb=1}}})})})}
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
   const V={fb:vFb,gloss:vGloss,recap:vRecap,welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&((S.sess.up&&sessActive())||S.sessMenu)?sessSheet():'');tickTimer();
