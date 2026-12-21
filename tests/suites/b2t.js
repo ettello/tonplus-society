@@ -5,7 +5,7 @@ const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVi
 const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no '+a+' '+v);b.click()};
 const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const k=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 (async()=>{
- ok(T.mode()==='big','caller defaults to big moments');
+ ok(T.mode()==='off','caller is off by default');
  c('tab','play');ok(!!doc.querySelector('[data-a=pgame]')&&!!doc.querySelector('.drow.pls'),'Play opens on the game step with a players row');
  // recent players: add Rosa via PIN, then she appears as a recent chip with ✓
  c('pstep',1);const slot=[...doc.querySelectorAll('[data-a]')].find(b=>/^(slot|pslot|psopen|editp)/.test(b.dataset.a)&&/Player 2/.test(b.textContent));if(slot)slot.click();
