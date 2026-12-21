@@ -162,3 +162,6 @@ body[data-view=welcome] header .hic{display:none!important}
 .obnum{display:flex;align-items:center;gap:12px;margin:8px 0 2px}.obnum span{color:var(--mute);font-size:14px;flex:1}
 .obnum input{width:120px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0b1711;color:var(--ink);font:600 18px/1 'Barlow',system-ui,sans-serif;text-align:center}
 .obnum input:focus{border-color:var(--brass);outline:none}
+
+/* Old iPad plain game layout: keep empty Cricket mark cells visible */
+body.ofit .crr>*{min-height:40px}
