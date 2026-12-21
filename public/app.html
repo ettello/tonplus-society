@@ -191,8 +191,52 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .fbl{border-color:var(--brass)!important}.fbt{width:100%;box-sizing:border-box;background:var(--bg2,#0f1a14);color:var(--ink);border:1px solid var(--line,#2c3b33);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
 html:not(.oldsafari) .hub.home{display:flex;flex-direction:column;gap:14px;min-height:var(--avail,auto)}html:not(.oldsafari) .hub.home>*{flex:none}html:not(.oldsafari) .hub.home>.acts{flex:1 1 auto}html:not(.oldsafari) .hub.home>.today{flex:.35 1 auto}.oldsafari .rowlink .bw{display:block!important;text-align:left!important}.oldsafari .rowlink .bw>:last-child{float:right}.oldsafari .rowlink .bw:after{content:'';display:block;clear:both}
 .oldsafari .tabs .homec .hc{margin-top:0;width:46px;height:46px}.oldsafari .tabs .homec svg{width:24px;height:24px}
+
+.dcw{display:flex;flex-direction:column;gap:6px;width:100%;max-width:1100px;margin:0 auto}
+body.fit .dcw{flex:1;min-height:0}
+.dchead{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);gap:6px;align-items:stretch}
+.dcp{background:var(--pan);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.dcp.on{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.dcn{background:#0b1d15;padding:6px 10px;font-weight:700;font-size:21.12px;font-size:clamp(16px,2.2vh,22px);text-align:center;color:#cfdccf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcp.on .dcn{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206}
+.dcs{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 10px 0}
+.dcs b{font:700 96px/1 'Barlow Condensed',sans-serif;font:700 clamp(56px,10vh,124px)/1 'Barlow Condensed',sans-serif;color:var(--ink)}
+.dcp.on .dcs b{color:#fff}
+.dcx{display:flex;flex-direction:column;align-items:flex-end;font:600 21.12px/1.15 'Barlow Condensed',sans-serif;font:600 clamp(16px,2.2vh,24px)/1.15 'Barlow Condensed',sans-serif}
+.dcx em{font-style:normal;color:var(--brass2)}.dcx i{font-style:normal;color:#cfdccf}
+.dcp.r .dcs{flex-direction:row-reverse}.dcp.r .dcx{align-items:flex-start}
+.dcp .hint{text-align:center;margin:0;padding:2px 8px 8px;font:600 21.12px/1.3 'Barlow Condensed',sans-serif;font:600 clamp(15px,2.2vh,22px)/1.3 'Barlow Condensed',sans-serif;color:var(--brass2)}
+.dcp .hint.empty{visibility:hidden}
+.dcm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dcm b{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206;border-radius:10px;padding:8px 6px;min-width:60px;text-align:center;font:700 28.8px/1 'Barlow Condensed',sans-serif;font:700 clamp(20px,3vh,30px)/1 'Barlow Condensed',sans-serif}
+.dcm small{font-size:12px;color:var(--mute);text-align:center}
+.dchist{min-height:84px;max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#06120d;border:1px solid var(--line);border-radius:12px;padding:4px 0}
+body.fit .dchist{flex:1 1 0;max-height:none}
+.dcrow{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:center}
+.dcrow button,.dcrow>span:not(.n){background:none;border:0;padding:0 18px;text-align:right;font:700 38.4px/1.2 'Barlow Condensed',sans-serif;font:700 clamp(24px,4vh,44px)/1.2 'Barlow Condensed',sans-serif;color:var(--ink);min-height:1.2em}
+.dcrow .r{text-align:left}
+.dcrow .bust{color:#e58a8a}
+.dcrow .n{text-align:center;font:600 26.88px/1.4 'Barlow Condensed',sans-serif;font:600 clamp(17px,2.8vh,28px)/1.4 'Barlow Condensed',sans-serif;color:var(--mute);border-left:2px solid var(--line);border-right:2px solid var(--line)}
+.dcrow .n.cur{color:var(--brass2)}
+.dcpad{gap:6px}
+body.fit .dcpad{flex:none;display:flex;flex-direction:column}
+.dctop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:6px}
+.dctop .k{min-height:62.4px;min-height:clamp(46px,6.5vh,72px);font-size:24.96px;font-size:clamp(18px,2.6vh,26px);font-weight:700}
+.k.back{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206}
+.k.back:disabled{opacity:.45}
+.dcdisp{background:#020806;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;min-height:62.4px;min-height:clamp(46px,6.5vh,72px);min-width:0}
+.dcdisp b{font:700 38.4px/1 'Barlow Condensed',sans-serif;font:700 clamp(26px,4vh,40px)/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap;overflow:hidden}
+.dcdisp span{font-size:17px;font-size:clamp(13px,1.8vh,17px);color:var(--brass2);text-align:right}
+.dck{display:grid;grid-template-columns:minmax(0,.8fr) repeat(3,minmax(0,1fr)) minmax(0,.8fr);grid-template-rows:repeat(4,minmax(52px,1fr));gap:6px}
+body.fit .dck{grid-template-rows:repeat(4,69.12px);grid-template-rows:repeat(4,clamp(44px,7.2vh,92px))}
+.dck .k{min-height:0;font-size:38.4px;font-size:clamp(22px,4vh,40px)}
+.dck .k.q{font-size:28.8px;font-size:clamp(18px,3vh,30px)}
+.dck .k.ton{background:#1f6b3d;color:#fff;border-color:#2e8a52}
+.dck .k.max{background:#7a2323;color:#fff;border-color:#a33}
+.dcp .hint{background:none!important;border:0!important;box-shadow:none!important}
+@media (max-width:560px){.dchead,.dcrow{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}.dcs{flex-direction:column!important;gap:0;padding-top:2px}.dcx{flex-direction:row;gap:10px;order:2}.dcp.r .dcx{align-items:center}.dcx{align-items:center}.dcs b{font-size:76.8px;font-size:clamp(48px,8vh,80px)}.dcm b{min-width:46px;font-size:20px}.dcrow button,.dcrow>span:not(.n){padding:0 10px}.dcdisp span{font-size:12px}}
 </style>
-<script>if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};if(!Object.fromEntries)Object.fromEntries=function(e){var o={};Array.from(e).forEach(function(p){o[p[0]]=p[1]});return o};window.__GAPS=[["","body.fit .game","6px","6px"],["","body.fit .game .top","8px","8px"],["","body.fit .game .cards","6px","6px"],["","body.fit .grt>.pad","6px","6px"],["","body.fit .crw","6px","6px"],["","body.fit .crrows","5.76px","5.76px"],["","body.fit .crr","6px","6px"],["","body.fit .g9row","4px","4px"],["","body.fit .hub.cc","8px","8px"],["(max-height:720px)","body.fit .game","4px","4px"],["",".howto","6px","6px"],["","body.fit .solohead","6px","6px"],["","body.fit .sstat","6px","6px"],["",".game.pre .vsline","12px","12px"],["","body.fit .game.pre .grt>.pad","19.2px","19.2px"],["",".ob","14px","14px"],["",".obdots","6px","6px"],["",".obc","12px","12px"],["",".obf","6px","6px"],["",".obck","10px","10px"],["",".chips","6px","6px"],["",".vsr","6px","6px"],["",".lb","6px","6px"],["",".lb li","8px","8px"],["",".dblpick","4px","4px"],["",".pathl","6px","6px"],["",".pathl li","10px","10px"],["",".gloss","4px","4px"],["","html:not(.oldsafari) .hub.home","14px","14px"],["","header","10px","14px"],["",".brand","10px","10px"],["",".tabs","4px","4px"],["",".tabs button","2px","2px"],["",".home","12px","12px"],["",".htop","10px","10px"],["",".ranks2","6px","6px"],["",".avgs2","14px","14px"],["",".acts","12px","12px"],["",".act","2px","2px"],["",".today","8px","8px"],["",".today>*","4px","4px"],["",".steps","6px","6px"],["",".pausebtn","6px","6px"],["",".pzb","10px","10px"],["",".cel","14px","14px"],["",".rchg","6px","6px"],["",".rchg .rl","8px","8px"],["",".rv","10px","10px"],["",".rankup","6px","6px"],["",".mcard","6px","6px"],["",".mnr","10px","10px"],["",".mranks","10px","10px"],["",".mfoot","8px","8px"],["",".dlist","6px","6px"],["",".drow","10px","10px"],["",".drow span","2px","2px"],["",".bigbtns","8px","8px"],["",".crests","8px","8px"],["",".tg","10px","10px"],["",".hcrow","8px","8px"],["",".hcrow label","4px","4px"],["",".mh","6px","6px"],["",".mh button","10px","10px"],["",".ratedbox","8px","8px"],["",".pf","6px","6px"],["",".pslot","10px","10px"],["",".mini","4px","12px"],["",".mini .mr","2px","10px"],["",".pdots","16px","16px"],["",".ppad","8px","8px"],["",".ladst","8px","8px"],["",".chal","10px","10px"],["",".pzopts","8px","8px"],["",".ladpad","8px","8px"],["",".g9row","6px","6px"],["",".ccsb","8px","8px"],["",".ccsb>div","2px","2px"],["",".ccnum","4px","4px"],["",".ccbtn","8px","8px"],["",".cc","12px","12px"],["",".ccl","4px","4px"],["",".ccl>div","6px","6px"],["",".hub","14px","14px"],["",".hero","10px","10px"],["",".rankline","6px","12px"],["",".avgs","10px","10px"],["",".avg","2px","2px"],["",".card","10px","10px"],["",".ch","8px","8px"],["",".plan","6px","6px"],["",".plan li",null,"10px"],["",".duo","14px","14px"],["",".chal","4px","4px"],["",".botbtn",null,"14px"],["",".recap","8px","8px"],["",".ach","6px","6px"],["",".ach li",null,"10px"],["",".drill",null,"10px"],["",".blocks","8px","8px"],["",".tiles2","8px","8px"],["",".hbars","6px","6px"],["",".hbars div","8px","8px"],["",".pcard","16px","16px"],["",".game","14px","14px"],["",".game .top","2px","12px"],["",".top","4px","16px"],["",".ser","8px","8px"],["",".cards","10px","10px"],["",".nm","8px","8px"],["",".pad","10px","10px"],["",".disp","10px","10px"],["",".grid","8px","8px"],["",".kp3","6px","6px"],["",".qcol","6px","6px"],["",".quick","6px","6px"],["",".row","8px","8px"],["",".slots","8px","8px"],["",".turns","6px","6px"],["",".crw","10px","10px"],["",".crh","10px","10px"],["",".crrows","6px","6px"],["",".crr","8px","8px"],["",".crb","8px","8px"],["",".tiles","10px","10px"],["",".prow","8px","8px"],["",".teams","12px","12px"],["",".team","8px","8px"],["",".seg","6px","6px"],["",".pcards","10px","10px"],["",".stats","8px","8px"],["",".shead","12px","12px"],["",".segf","4px","4px"],["",".gtiles","8px","8px"],["",".chi","8px","8px"],["",".plist","8px","8px"],["",".prow","8px","8px"],["",".startbar","10px","10px"],["",".sum",null,"10px"],["",".empty","14px","14px"],["",".botsel","6px","6px"],["",".elist","6px","6px"],["",".elist button","8px","8px"],["",".solohead","8px","8px"],["",".crh4","8px","8px"],["",".crr.wide","5px","5px"],["",".spd","6px","6px"],["",".endwrap","14px","14px"],["",".end","14px","14px"],["",".etiles","10px","10px"],["",".etile","2px","2px"],["",".ebtns","10px","10px"]];window.onerror = function(m, s, l, c) {
+<script>if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};if(!Object.fromEntries)Object.fromEntries=function(e){var o={};Array.from(e).forEach(function(p){o[p[0]]=p[1]});return o};window.__GAPS=[["","body.fit .game","6px","6px"],["","body.fit .game .top","8px","8px"],["","body.fit .game .cards","6px","6px"],["","body.fit .grt>.pad","6px","6px"],["","body.fit .crw","6px","6px"],["","body.fit .crrows","5.76px","5.76px"],["","body.fit .crr","6px","6px"],["","body.fit .g9row","4px","4px"],["","body.fit .hub.cc","8px","8px"],["(max-height:720px)","body.fit .game","4px","4px"],["",".howto","6px","6px"],["","body.fit .solohead","6px","6px"],["","body.fit .sstat","6px","6px"],["",".game.pre .vsline","12px","12px"],["","body.fit .game.pre .grt>.pad","19.2px","19.2px"],["",".ob","14px","14px"],["",".obdots","6px","6px"],["",".obc","12px","12px"],["",".obf","6px","6px"],["",".obck","10px","10px"],["",".chips","6px","6px"],["",".vsr","6px","6px"],["",".lb","6px","6px"],["",".lb li","8px","8px"],["",".dblpick","4px","4px"],["",".pathl","6px","6px"],["",".pathl li","10px","10px"],["",".gloss","4px","4px"],["","html:not(.oldsafari) .hub.home","14px","14px"],["",".dcw","6px","6px"],["",".dchead","6px","6px"],["",".dcs","12px","12px"],["",".dcm","4px","4px"],["",".dcpad","6px","6px"],["",".dctop","6px","6px"],["",".dcdisp","8px","8px"],["",".dck","6px","6px"],["(max-width:560px)",".dcs","0","0"],["(max-width:560px)",".dcx","10px","10px"],["","header","10px","14px"],["",".brand","10px","10px"],["",".tabs","4px","4px"],["",".tabs button","2px","2px"],["",".home","12px","12px"],["",".htop","10px","10px"],["",".ranks2","6px","6px"],["",".avgs2","14px","14px"],["",".acts","12px","12px"],["",".act","2px","2px"],["",".today","8px","8px"],["",".today>*","4px","4px"],["",".steps","6px","6px"],["",".pausebtn","6px","6px"],["",".pzb","10px","10px"],["",".cel","14px","14px"],["",".rchg","6px","6px"],["",".rchg .rl","8px","8px"],["",".rv","10px","10px"],["",".rankup","6px","6px"],["",".mcard","6px","6px"],["",".mnr","10px","10px"],["",".mranks","10px","10px"],["",".mfoot","8px","8px"],["",".dlist","6px","6px"],["",".drow","10px","10px"],["",".drow span","2px","2px"],["",".bigbtns","8px","8px"],["",".crests","8px","8px"],["",".tg","10px","10px"],["",".hcrow","8px","8px"],["",".hcrow label","4px","4px"],["",".mh","6px","6px"],["",".mh button","10px","10px"],["",".ratedbox","8px","8px"],["",".pf","6px","6px"],["",".pslot","10px","10px"],["",".mini","4px","12px"],["",".mini .mr","2px","10px"],["",".pdots","16px","16px"],["",".ppad","8px","8px"],["",".ladst","8px","8px"],["",".chal","10px","10px"],["",".pzopts","8px","8px"],["",".ladpad","8px","8px"],["",".g9row","6px","6px"],["",".ccsb","8px","8px"],["",".ccsb>div","2px","2px"],["",".ccnum","4px","4px"],["",".ccbtn","8px","8px"],["",".cc","12px","12px"],["",".ccl","4px","4px"],["",".ccl>div","6px","6px"],["",".hub","14px","14px"],["",".hero","10px","10px"],["",".rankline","6px","12px"],["",".avgs","10px","10px"],["",".avg","2px","2px"],["",".card","10px","10px"],["",".ch","8px","8px"],["",".plan","6px","6px"],["",".plan li",null,"10px"],["",".duo","14px","14px"],["",".chal","4px","4px"],["",".botbtn",null,"14px"],["",".recap","8px","8px"],["",".ach","6px","6px"],["",".ach li",null,"10px"],["",".drill",null,"10px"],["",".blocks","8px","8px"],["",".tiles2","8px","8px"],["",".hbars","6px","6px"],["",".hbars div","8px","8px"],["",".pcard","16px","16px"],["",".game","14px","14px"],["",".game .top","2px","12px"],["",".top","4px","16px"],["",".ser","8px","8px"],["",".cards","10px","10px"],["",".nm","8px","8px"],["",".pad","10px","10px"],["",".disp","10px","10px"],["",".grid","8px","8px"],["",".kp3","6px","6px"],["",".qcol","6px","6px"],["",".quick","6px","6px"],["",".row","8px","8px"],["",".slots","8px","8px"],["",".turns","6px","6px"],["",".crw","10px","10px"],["",".crh","10px","10px"],["",".crrows","6px","6px"],["",".crr","8px","8px"],["",".crb","8px","8px"],["",".tiles","10px","10px"],["",".prow","8px","8px"],["",".teams","12px","12px"],["",".team","8px","8px"],["",".seg","6px","6px"],["",".pcards","10px","10px"],["",".stats","8px","8px"],["",".shead","12px","12px"],["",".segf","4px","4px"],["",".gtiles","8px","8px"],["",".chi","8px","8px"],["",".plist","8px","8px"],["",".prow","8px","8px"],["",".startbar","10px","10px"],["",".sum",null,"10px"],["",".empty","14px","14px"],["",".botsel","6px","6px"],["",".elist","6px","6px"],["",".elist button","8px","8px"],["",".solohead","8px","8px"],["",".crh4","8px","8px"],["",".crr.wide","5px","5px"],["",".spd","6px","6px"],["",".endwrap","14px","14px"],["",".end","14px","14px"],["",".etiles","10px","10px"],["",".etile","2px","2px"],["",".ebtns","10px","10px"]];window.onerror = function(m, s, l, c) {
   try {
     var a = JSON.parse(localStorage.getItem("tps.err") || "[]");
     a.unshift((/* @__PURE__ */ new Date()).toISOString().slice(11, 19) + " " + m + " @" + l + ":" + c);
@@ -1498,6 +1542,14 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     }
   }, x01Score2 = function(m, v, dd) {
     const p = m.turn, r = m.rem[p], left = r - v, a = { t: "s", v, p, who: thrower(m) };
+    if (!QUIET && !m.sample && v > 0 && v < 180 && v !== 100 && v !== 140 && m.emails && !lvlOf(m, p, m.mi[p])) {
+      const em = (m.emails[p] || [])[m.mi[p]];
+      if (em) {
+        const pr = prof2(em);
+        pr.qs = pr.qs || {};
+        pr.qs[v] = (pr.qs[v] || 0) + 1;
+      }
+    }
     m.acts.push(a);
     if (dd) {
       a.dd = dd;
@@ -1886,6 +1938,50 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       const pb = !team(m, i) && !lvlOf(m, i, 0) && m.emails ? (_a2 = P.profiles[m.emails[i][0]]) == null ? void 0 : _a2.bob27 : null;
       return `<div class="card${on(m, i) ? " on" : ""}${m.bs[i] <= 0 ? " out" : ""}"><div class="nm"><span>${sname2(m, i)}</span>${pb != null ? `<span class="sub">Best ${pb}</span>` : ""}</div>${mem2(m, i)}<div class="big">${m.bs[i]}</div><div class="sub">${m.bs[i] <= 0 ? "Out" : m.over ? "Finished" : `Round ${m.round} of 21`}</div>${prev2(m, i)}</div>`;
     }).join("")}</div>`;
+  }, quickSet2 = function(m) {
+    const em = m.emails && !lvlOf(m, m.turn, m.mi[m.turn]) ? (m.emails[m.turn] || [])[m.mi[m.turn]] : null, qs = em ? prof2(em).qs : null;
+    if ((S.qk || "mine") !== "mine" || !qs) return [QK_L, QK_R];
+    const tot = Object.values(qs).reduce((a, b) => a + b, 0);
+    if (tot < 60) return [QK_L, QK_R];
+    let top = Object.keys(qs).map(Number).sort((a, b) => qs[b] - qs[a]).slice(0, 8);
+    [...QK_L, ...QK_R].forEach((v) => {
+      if (top.length < 8 && !top.includes(v)) top.push(v);
+    });
+    top.sort((a, b) => a - b);
+    return [top.slice(0, 4), top.slice(4)];
+  }, dcBoard2 = function(m) {
+    const acts = legActs2(m).filter((a) => a.t === "s"), col = [[], []];
+    acts.forEach((a, k) => {
+      a.n = k + 1;
+      col[a.p].push(a);
+    });
+    const rows = Math.max(col[0].length, col[1].length + (m.turn === 1 ? 1 : 0), col[0].length + (m.turn === 0 ? 1 : 0), 1);
+    const cell = (a, i) => a ? `<button class="${i ? "r" : ""}${a.res === "Bust" || a.res === "No double" ? " bust" : ""}" data-a="editpick" data-v="${a.i}" data-n="${a.n}" aria-label="Edit turn ${a.n}">${a.res === "Bust" ? "Bust" : a.res === "No double" ? "\u2013" : a.v}</button>` : `<span class="${i ? "r" : ""}"></span>`;
+    const hist = [...Array(rows).keys()].map((k) => {
+      const cur = !botTurn(m) && k === col[m.turn].length;
+      return `<div class="dcrow">${cell(col[0][k], 0)}<span class="n${cur ? " cur" : ""}">${cur && m.turn === 0 ? "\u25C0 " : ""}${k + 1}${cur && m.turn === 1 ? " \u25B6" : ""}</span>${cell(col[1][k], 1)}</div>`;
+    }).join("");
+    const side = (i) => {
+      const r = m.rem[i], co = S.coHint !== false && r <= 170 && r > 1 && m.opened[i] ? simpleRoutes2() ? simpleOut2(r) : checkout2(r) : null;
+      const lt = m.lastT[i];
+      return `<div class="dcp${on(m, i) ? " on" : ""}${i ? " r" : ""}"><div class="dcn">${sname2(m, i)}</div>${mem2(m, i)}<div class="dcs"><span class="dcx"><em title="Average">${avg(m.st[i])}</em><i title="Last turn">${lt == null ? "\u2013" : esc(lt)}</i></span><b>${r}</b></div><div class="hint${co || !m.opened[i] ? "" : " empty"}">${!m.opened[i] ? "Needs a double" : co ? co.map((d) => d.l).join(" ") : "&nbsp;"}</div></div>`;
+    };
+    const sc = m.fmt === "sets" ? `${m.setsWon[0]}-${m.setsWon[1]}` : `${m.won[0]}-${m.won[1]}`;
+    const mid = `<div class="dcm"><b>${sc}</b><small>${m.fmt === "sets" ? `Sets \xB7 L${m.legSet[0]}-${m.legSet[1]}` : m.need > 1 ? "Legs" : "Leg " + m.legNo}</small></div>`;
+    const area = botTurn(m) || S.edit || S.ask ? pad2(m) : dcPad2(m);
+    return `<div class="dchead">${side(0)}${mid}${side(1)}</div><div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}${hasBot(m) && botTurn(m) ? "" : ""}`;
+  }, dcPad2 = function(m) {
+    const ev = calc2(S.entry), rem = m.rem[m.turn], typing = S.entry !== "", lft = rem - (isNaN(ev) ? 0 : ev), op = m.opened[m.turn];
+    const note = !typing ? `${whoText2(m)} to throw` : isNaN(ev) ? "" : ev > 180 ? "Max 180" : !op ? "" : lft < 0 || lft === 1 ? "Bust" : lft === 0 ? "Checkout" : `leaves ${lft}`;
+    const shown = typing ? `${esc(S.entry)}${/[×+−]/.test(S.entry) && !isNaN(ev) ? " = " + ev : ""}` : "";
+    const [L, R] = quickSet2(m), q = (v) => `<button class="k q" data-a="quick" data-v="${v}">${v}</button>`, o = (v) => `<button class="k q op" data-a="op" data-v="${v}">${v}</button>`;
+    const lc = typing ? ["\xD73", "\xD72", "+", "\u2212"].map(o) : L.map(q), rc = typing ? ["+25", "+50", "\xD7", "C"].map(o) : R.map(q);
+    const d = (v) => `<button class="k" data-a="key" data-v="${v}">${v}</button>`;
+    const r4 = typing ? `<button class="k" data-a="key" data-v="del" aria-label="Delete digit">Del</button>${d(0)}<button class="k go" data-a="key" data-v="ent">Enter</button>` : `<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;
+    const right = typing ? `<button class="k go" data-a="key" data-v="ent">Enter</button>` : op && rem <= 170 ? `<button class="k miss" data-a="bustk">Bust</button>` : `<button class="k miss" data-a="quick" data-v="0">Miss</button>`;
+    const back = typing ? `<button class="k q" data-a="op" data-v="C">Clear</button>` : `<button class="k back" data-a="undo" ${U.length ? "" : "disabled"}>Back</button>`;
+    return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp" aria-live="polite"><b>${shown || "&nbsp;"}</b><span>${note}</span></div>${right}</div>
+  <div class="dck">${lc[0]}${d(1)}${d(2)}${d(3)}${rc[0]}${lc[1]}${d(4)}${d(5)}${d(6)}${rc[1]}${lc[2]}${d(7)}${d(8)}${d(9)}${rc[2]}${lc[3]}${r4}${rc[3]}</div></div>`;
   }, slots2 = function(m) {
     return `<div class="slots" aria-label="Darts this turn">${[0, 1, 2].map((k) => {
       var _a2, _b2;
@@ -2163,6 +2259,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (m.over && !S.choose && !S.review) return `<div class="endwrap">${serStrip2(m)}${endScreen2(m)}</div>`;
     const right = S.choose ? choosePanel2(m) : m.pending === "coin" ? coinPanel2(m) : m.over ? `<div class="pad"><p class="lbl" style="margin:0">Final board</p><button class="btn" data-a="review" data-v="0">Back to results</button></div>` : pad2(m);
     const crLive = m.kind === "cricket" && !m.over && !m.pending && !S.choose;
+    const dcLive = m.kind === "x01" && !m.over && !m.pending && !S.choose && m.players.length === 2;
     const pre = m.pending === "coin" || !!S.choose;
     return `<div class="game${pre ? " pre" : ""}"><div class="top"><h1>${mTitle2(m)}</h1><span class="meta">${meta.join(" \xB7 ")}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over ? '<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>' : ""}${m.sample ? '<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>' : ""}</div>
   ${serStrip2(m)}
@@ -2171,7 +2268,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const t = m.msg || (((_a2 = m.drill) == null ? void 0 : _a2.k) === "gate" && !m.drill.done ? `Round ${m.drill.ti + 1}: hit 3 marks on ${nm(m.drill.ti)} this turn.` : ((_b2 = m.drill) == null ? void 0 : _b2.k) === "sit" && !m.over && m.drill.cur ? `Situation: you trail ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]} against the ${esc(m.players[1])}. Win the game.` : ((_c2 = m.drill) == null ? void 0 : _c2.k) === "pz" && !m.drill.fail && m.drill.cur ? `You trail ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]}. Take the lead this turn.` : "");
       return `<div class="msg${t ? "" : " empty"}" role="status">${t ? esc(t) : "&nbsp;"}</div>`;
     })()}
-  ${pre ? `<div class="vsline">${m.players.map((n) => `<b>${esc(n)}</b>`).join("<i>vs</i>")}</div>` : ""}${crLive ? `${m.drill ? drillPanel2(m) : ""}<div class="crw${m.players.length === 1 ? " solo" : ""}">${crBoard2(m)}</div>` : `<div class="gbd${m.players.length > 2 ? " many" : ""}">${board2(m)}</div><div class="grt">${right}</div>`}</div>${S.pause ? pauseSheet2(m) : ""}${S.rules ? rulesSheet2(m) : ""}${m.legcard && !m.over ? legCard2(m) : ""}${m.coachMsg && !m.over ? `<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>` : ""}`;
+  ${pre ? `<div class="vsline">${m.players.map((n) => `<b>${esc(n)}</b>`).join("<i>vs</i>")}</div>` : ""}${crLive ? `${m.drill ? drillPanel2(m) : ""}<div class="crw${m.players.length === 1 ? " solo" : ""}">${crBoard2(m)}</div>` : dcLive ? `<div class="dcw">${dcBoard2(m)}</div>` : `<div class="gbd${m.players.length > 2 ? " many" : ""}">${board2(m)}</div><div class="grt">${right}</div>`}</div>${S.pause ? pauseSheet2(m) : ""}${S.rules ? rulesSheet2(m) : ""}${m.legcard && !m.over ? legCard2(m) : ""}${m.coachMsg && !m.over ? `<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>` : ""}`;
   }, seg2 = function(act, cur, opts, cls) {
     return `<div class="${cls || "seg"}" role="group">${opts.map(([v, l]) => `<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`;
   }, allNames2 = function(s) {
@@ -2575,7 +2672,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       return `<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${((_a2 = (S.pub || {})[k]) != null ? _a2 : k !== "pub_form") ? "checked" : ""}></label>`;
     }).join("")}</section>
   <section class="card" id="prefs"><h2>Preferences</h2>
-    <p class="lbl">01 quick scores</p>${seg2("qk", S.qk || "std", [["std", "Standard"], ["mine", "My most common"]], "segf")}<p class="note">My most common unlocks after 5 games of 01.</p>
+    <p class="lbl">01 quick scores</p>${seg2("qk", S.qk || "mine", [["std", "Standard"], ["mine", "My most common"]], "segf")}<p class="note">Standard: 26 40 41 43 \xB7 45 60 81 85. My most common swaps in the scores you hit most once you've played about 5 games of 01.</p>
     <p class="lbl">Checkout routes</p>${seg2("routes", simpleRoutes2() ? "simple" : "pro", [["simple", "Simple"], ["pro", "Pro"]], "segf")}<p class="note">Simple shows easy single-then-double routes. Pro shows the best routes for strong players.</p>
     <button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>
     <p class="lbl">Text size</p>${seg2("tsize", S.tsize || "n", [["n", "Normal"], ["l", "Large"]], "segf")}
@@ -2894,6 +2991,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (av) av.innerHTML = crestSvg(S.crest || "shield");
     fitVars2();
     oldFix2();
+    document.querySelectorAll(".dchist").forEach((e) => {
+      e.scrollTop = e.scrollHeight;
+    });
     maybeBot2();
   }, cfgFrom2 = function(m, game, sr, starter) {
     const legs = sr ? sr.legs : m.legsN;
@@ -2966,7 +3066,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (!S.tsize && P.tsize) S.tsize = P.tsize;
     render2();
   };
-  var srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, boot = boot2;
+  var srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -3125,6 +3225,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const on = (m, i) => i === m.turn && !m.over && !m.pending;
   const BT = ["", "Intern", "Associate", "Analyst", "Coordinator", "Manager", "Senior Manager", "Director", "VP", "CFO", "CEO"];
   const lvTag = (l) => l ? `<span class="lv">L${l}</span>` : "";
+  const QK_L = [26, 40, 41, 43], QK_R = [45, 60, 81, 85];
   const hasBot = (m) => m.bots.some((x) => x.some(Boolean));
   const isRated = (m) => m.rated !== false && m.emails && m.emails.every((e, i) => lvlOf(m, i, 0) || e[0]) && !m.sample && !m.custom && !m.hc && (m.kind === "x01" || m.kind === "cricket") && m.players.length >= 2 && m.members.every((x) => x.length === 1);
   const humansIn = (m) => m.members.map((x, i) => lvlOf(m, i, 0) ? null : i).filter((i) => i != null);
