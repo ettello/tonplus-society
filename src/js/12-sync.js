@@ -38,7 +38,7 @@ function pushSettings(){if(!pushOK())return `<p class="note">${cloudOK()?"This b
 function setRemind(v){P.remindHour=v==='off'?null:+v;saveP();if(P.push)pushSave().catch(()=>{})}
 function syncSoon(ms){if(!cloudOK())return;SB.dirty=true;clearTimeout(SB.t);SB.t=setTimeout(syncNow,ms||30000)}
 function outbox(fn,args){(P.outbox??=[]).push({fn,args,at:Date.now()});saveP();setTimeout(syncNow,500)}
-async function flushOutbox(){const q=P.outbox||[];while(q.length){const it=q[0];try{if(it.fn==='@notify'){const r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(it.args)}).catch(()=>{throw Error('offline')});void r}else await rpc(it.fn,it.args)}catch(e){if(isOff(e))return false;console.warn('outbox drop',it.fn,e.message)}q.shift();saveP()}return true}
+async function flushOutbox(){const q=P.outbox||[];while(q.length){const it=q[0];try{if(it.fn==='@notify'){fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(it.args)}).catch(()=>{})}else await rpc(it.fn,it.args)}catch(e){if(isOff(e))return false;console.warn('outbox drop',it.fn,e.message)}q.shift();saveP()}return true}
 // First sync for members created before accounts existed (testers' phones): upload what's on the phone.
 async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name;
   for(let k=0;k<6;k++){try{const r=await rpc('sign_up',{p_device:devId(),p_email:e,p_name:name,p_pin:a.pin||'0000',p_country:P.me.country||'US',p_level:P.me.level||null,p_marketing:!!P.me.mkt,p_data:myBlob()});

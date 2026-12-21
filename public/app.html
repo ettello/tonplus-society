@@ -7277,10 +7277,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const it = q[0];
       try {
         if (it.fn === "@notify") {
-          const r = await fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.args) }).catch(() => {
-            throw Error("offline");
+          fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.args) }).catch(() => {
           });
-          void r;
         } else await rpc(it.fn, it.args);
       } catch (e) {
         if (isOff(e)) return false;
