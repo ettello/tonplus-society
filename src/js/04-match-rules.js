@@ -29,8 +29,7 @@ const lvlOf=(m,i,j)=>m.bots?m.bots[i][j]:null;
 const botTurn=m=>!!(m&&!m.over&&!m.pending&&!m.legcard&&lvlOf(m,m.turn,m.mi[m.turn]));
 const out=(m,t)=>(m.kind==='killer'&&m.lives[t]<=0)||(m.kind==='bobs'&&m.bs[t]<=0);
 function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;const fe=f=>{if(!m.drill)for(const st of both(m,m.turn))st[f]=(st[f]||0)+1};if(k>=9)fe('c9');
-  if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('Hat Trick','Three bulls')}
-  else if(L.length===3&&L.every(l=>l[0]==='T')&&new Set(L).size===3&&k>=9){fe('cWh');cel('White Horse','Three different trebles')}
+  if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('3B','Three bulls')}
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
   else if(k)call(k+(k===1?' mark':' marks'))}
 function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
@@ -125,7 +124,7 @@ function finish(m,p,note){
     const pr=prof(em2),st=m.ms[i][j];pr.games++;if(p===i)pr.wins++;
     if(m.kind==='x01'){pr.xPts+=st.pts;pr.xDarts+=st.darts;if(st.darts)pr.bestAvg=Math.max(pr.bestAvg,+(st.pts/st.darts*3).toFixed(1));pr.hiOut=Math.max(pr.hiOut,st.out);pr.t180+=st.t180}
     if(m.kind==='x01'){pr.dAt=(pr.dAt||0)+(st.dAt||0);pr.dHit=(pr.dHit||0)+(st.dHit||0);pr.t140=(pr.t140||0)+st.t140;pr.t100=(pr.t100||0)+st.t100}
-    if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cWh','cHt','c9'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
+    if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cHt','c9'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
     if(m.kind==='x01'&&st.xTon)pr.xTon=(pr.xTon||0)+st.xTon;
     if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d}})}
     if(m.kind==='x01'&&!QUIET){pr.qs=pr.qs||{};m.acts.forEach(a=>{if(a.t==='s'&&a.p===i&&a.who===n&&typeof a.res==='number'&&a.v>0&&a.v<180&&a.v!==100&&a.v!==140)pr.qs[a.v]=(pr.qs[a.v]||0)+1})}

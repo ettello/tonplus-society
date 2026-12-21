@@ -8,8 +8,7 @@ const TIER={
 const BADGES={
   t180:{lab:'180',name:'180s',n:p=>p.t180||0,cap:p=>`× ${p.t180||0}`},
   ton:{lab:'T+',name:'Ton+ checkouts',n:p=>p.xTon||0,cap:p=>`× ${p.xTon||0}${p.hiOut>=100?' · hi '+p.hiOut:''}`},
-  wh:{lab:'W.H.',name:'White Horses',n:p=>p.cWh||0,cap:p=>`White Horse ×${p.cWh||0}`},
-  ht:{lab:'H.T.',name:'Hat Tricks',n:p=>p.cHt||0,cap:p=>`Hat Trick ×${p.cHt||0}`},
+  ht:{lab:'3B',name:'3B (three bulls)',n:p=>p.cHt||0,cap:p=>`3B ×${p.cHt||0}`},
   m9:{lab:'9M',name:'9-mark rounds',n:p=>p.c9||0,cap:p=>`9 marks ×${p.c9||0}`},
   champ:{lab:'W1',name:'Weekly board wins',n:()=>P.champs||0,cap:()=>`Weekly champ ×${P.champs||0}`}};
 function myBadges(e){const p=prof(e),earned=Object.keys(BADGES).filter(k=>BADGES[k].n(p)>0),pick=(e===ME_EMAIL&&P.badges||[]).filter(k=>earned.includes(k));return (pick.length?pick:earned).slice(0,3)}

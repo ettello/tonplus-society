@@ -1708,10 +1708,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     if (k >= 9) fe("c9");
     if (L.length === 3 && L.every((l) => l === "SB" || l === "DB")) {
       fe("cHt");
-      cel2("Hat Trick", "Three bulls");
-    } else if (L.length === 3 && L.every((l) => l[0] === "T") && new Set(L).size === 3 && k >= 9) {
-      fe("cWh");
-      cel2("White Horse", "Three different trebles");
+      cel2("3B", "Three bulls");
     } else if (k >= 5) cel2(k + " marks", k >= 9 ? "Nine-mark round" : "Big round");
     else if (k) call2(k + (k === 1 ? " mark" : " marks"));
   }, nextTurn2 = function(m) {
@@ -1937,7 +1934,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       if (m.kind === "cricket") {
         pr.cMarks += st.marks;
         pr.cDarts += st.cd;
-        ["cWh", "cHt", "c9"].forEach((f) => {
+        ["cHt", "c9"].forEach((f) => {
           if (st[f]) pr[f] = (pr[f] || 0) + st[f];
         });
       }
@@ -4768,7 +4765,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const humansIn = (m) => m.members.map((x, i) => lvlOf(m, i, 0) ? null : i).filter((i) => i != null);
   const GRULES = { x01: "Score down from the start to exactly zero. Your last dart must be a double (or the bullseye). Go below zero, or leave 1, and it's a bust: your score goes back to where the turn started.", cricket: "Close 20 down to 15 and the bull with 3 marks each (single 1, double 2, treble 3). Once you've closed a number and they haven't, extra marks score its value. Close everything with the most points to win.", killer: "Each side gets a random number and 3 lives. Hit your own double to become a Killer, then hit other sides' doubles to take their lives. Last side standing wins.", bobs: "Start on 27. Three darts at each double, D1 to D20 then the bull. Hits add the double's value; miss all three and you lose it. Drop to zero and you're out." };
   const PATH = [["gate", "Three-mark game", "Get the feel for hitting one number."], ["dbl", "Doubles practice", "1 minute on each common double."], ["atd", "Around the doubles", "D1 to the bull, every double once."], ["treble", "Treble scoring", "33 darts at T20."], ["cc", "Checkout Challenge", "2-dart finishes, first to 3."], ["bot301", "301 vs a bot", "Your first full game against an easy bot."], ["sit", "Situational Cricket", "Win a Cricket game from the middle."]];
-  const GLOSS = [["Average (3-dart)", "Points scored per 3 darts in 01. A pub player might average 40\u201360; pros average 95+."], ["Bed", "A section of the board: single, double or treble."], ["Bogey number", "A score you can't finish in 3 darts: 169, 168, 166, 165, 163, 162 and 159."], ["Bull / Bullseye", "Outer bull (green) is 25. Inner bull (red) is 50 and counts as a double."], ["Bust", "In 01, going below zero, leaving 1, or reaching zero without a double. The turn scores nothing."], ["Checkout", "Finishing a 01 leg by hitting exactly zero with a double."], ["Checkout %", "Doubles hit divided by darts thrown at doubles."], ["Closed", "In Cricket, a number with 3 marks. Once closed, extra hits score points if your opponent hasn't closed it."], ["Cricket", "Close 20 down to 15 and the bull. Most points with everything closed wins."], ["Double in", "A 01 rule where your score only starts counting from a double."], ["Double out", "You must finish a 01 leg on a double (or the bullseye)."], ["Hat Trick", "Three bulls in one turn."], ["Leg / Set", "A leg is one game. A set is a group of legs, e.g. best of 5 legs wins a set."], ["Mark", "A hit in Cricket: single 1, double 2, treble 3."], ["MPR", "Marks per round in Cricket: average marks per 3 darts."], ["Oche", 'The line you throw from (pronounced "ockey").'], ["Shanghai", "Single, double and treble of the same number in one turn."], ["Ton", 'A score of 100. "Ton-40" is 140, "Ton-80" is 180, the maximum.'], ["Ton+ finish", "A checkout of 100 or more."], ["Treble", "The thin inner ring. Triple the number."], ["White Horse", "In Cricket, trebles on three different numbers nobody has marked yet, in one turn."]];
+  const GLOSS = [["Average (3-dart)", "Points scored per 3 darts in 01. A pub player might average 40\u201360; pros average 95+."], ["Bed", "A section of the board: single, double or treble."], ["Bogey number", "A score you can't finish in 3 darts: 169, 168, 166, 165, 163, 162 and 159."], ["Bull / Bullseye", "Outer bull (green) is 25. Inner bull (red) is 50 and counts as a double."], ["Bust", "In 01, going below zero, leaving 1, or reaching zero without a double. The turn scores nothing."], ["Checkout", "Finishing a 01 leg by hitting exactly zero with a double."], ["Checkout %", "Doubles hit divided by darts thrown at doubles."], ["Closed", "In Cricket, a number with 3 marks. Once closed, extra hits score points if your opponent hasn't closed it."], ["Cricket", "Close 20 down to 15 and the bull. Most points with everything closed wins."], ["Double in", "A 01 rule where your score only starts counting from a double."], ["Double out", "You must finish a 01 leg on a double (or the bullseye)."], ["3B", "Three bulls in one turn (any mix of single and double bull). Also called a Hat Trick."], ["Leg / Set", "A leg is one game. A set is a group of legs, e.g. best of 5 legs wins a set."], ["Mark", "A hit in Cricket: single 1, double 2, treble 3."], ["MPR", "Marks per round in Cricket: average marks per 3 darts."], ["Oche", 'The line you throw from (pronounced "ockey").'], ["Shanghai", "Single, double and treble of the same number in one turn."], ["Ton", 'A score of 100. "Ton-40" is 140, "Ton-80" is 180, the maximum.'], ["Ton+ finish", "A checkout of 100 or more."], ["Treble", "The thin inner ring. Triple the number."]];
   const FBA = ["Scoring 01", "Cricket", "Killer", "Training", "Battles", "Stats", "Sign-up", "Looks / layout", "Other"];
   const GEAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
   let ME = ((_c = P.me) == null ? void 0 : _c.name) || "You";
@@ -7352,8 +7349,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const BADGES = {
     t180: { lab: "180", name: "180s", n: (p) => p.t180 || 0, cap: (p) => `\xD7 ${p.t180 || 0}` },
     ton: { lab: "T+", name: "Ton+ checkouts", n: (p) => p.xTon || 0, cap: (p) => `\xD7 ${p.xTon || 0}${p.hiOut >= 100 ? " \xB7 hi " + p.hiOut : ""}` },
-    wh: { lab: "W.H.", name: "White Horses", n: (p) => p.cWh || 0, cap: (p) => `White Horse \xD7${p.cWh || 0}` },
-    ht: { lab: "H.T.", name: "Hat Tricks", n: (p) => p.cHt || 0, cap: (p) => `Hat Trick \xD7${p.cHt || 0}` },
+    ht: { lab: "3B", name: "3B (three bulls)", n: (p) => p.cHt || 0, cap: (p) => `3B \xD7${p.cHt || 0}` },
     m9: { lab: "9M", name: "9-mark rounds", n: (p) => p.c9 || 0, cap: (p) => `9 marks \xD7${p.c9 || 0}` },
     champ: { lab: "W1", name: "Weekly board wins", n: () => P.champs || 0, cap: () => `Weekly champ \xD7${P.champs || 0}` }
   };
