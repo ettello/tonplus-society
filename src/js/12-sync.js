@@ -37,8 +37,9 @@ async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name
           const sg=r.data&&r.data.prof?r.data.prof.games||0:0;if(P.accounts[e]){P.accounts[e].ph=P.accounts[e].ph||pinHash(e,a.pin||'');delete P.accounts[e].pin}if((prof(e).games||0)>sg)P.synced=1,SB.dirty=true;else applyBlob(e,r.data);P.synced=1;saveP();return true}
         catch(e2){SB.err='This email already has a club account with a different PIN. Sign out and sign in with that PIN.';return false}}
       SB.err=err.message;return false}}return false}
-function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},T=d.set||{},U2=d.push||{},Q=d.qs||{};
-  for(const k in A)pr[k]=(pr[k]||0)+A[k];for(const k in X)pr[k]=Math.max(pr[k]||0,X[k]);for(const k in T)pr[k]=T[k];
+function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},T=d.set||{},U2=d.push||{},Q=d.qs||{},PL=d.pull||{};
+  for(const k in A)pr[k]=(pr[k]||0)+A[k];for(const k in X)pr[k]=Math.max(pr[k]||0,X[k]);for(const k in T){if(T[k]==null)delete pr[k];else pr[k]=T[k]}
+  for(const k in PL){if(!Array.isArray(pr[k]))continue;PL[k].forEach(it=>{const js=JSON.stringify(it),ix=pr[k].findIndex(z=>JSON.stringify(z)===js);if(ix>=0)pr[k].splice(ix,1)})}
   for(const k in U2){pr[k]=(pr[k]||[]).concat(U2[k]);if(pr[k].length>400)pr[k]=pr[k].slice(-400)}
   if(Object.keys(Q).length){pr.qs=pr.qs||{};for(const k in Q)pr.qs[k]=(pr.qs[k]||0)+Q[k]}}
 async function syncNow(){if(SB.busy||!P.me||/@(example\.com|tonplus\.local)$/.test(ME_EMAIL))return;SB.busy=true;SB.err='';
@@ -54,18 +55,23 @@ async function syncNow(){if(SB.busy||!P.me||/@(example\.com|tonplus\.local)$/.te
   }catch(e){SB.err=isOff(e)?'':e.message}finally{SB.busy=false;if(S&&S.view==='profile')render()}}
 function saveP0(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 // What changed in each member's stats during a match on this device, so their own phone can add it
-function statDelta(b,a){const d={add:{},max:{},set:{},push:{},qs:{}};let any=0;
+function statDelta(b,a){const d={add:{},max:{},set:{},push:{},qs:{},prev:{}};let any=0;
   for(const k in a){const x=a[k],y=b[k];
     if(k==='qs'&&x&&typeof x==='object'){for(const q in x){const dd=x[q]-((y||{})[q]||0);if(dd){d.qs[q]=dd;any=1}}continue}
     if(Array.isArray(x)){const n=Array.isArray(y)?y.length:0;if(x.length>n){d.push[k]=x.slice(n);any=1}continue}
-    if(typeof x==='number'){if(x===y)continue;any=1;if(/^(best|hi)/.test(k))d.max[k]=x;else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d)/.test(k))d.set[k]=x;else d.add[k]=x-(y||0);continue}
-    if(x!==y&&(typeof x!=='object'||x===null)){d.set[k]=x;any=1}}
+    if(typeof x==='number'){if(x===y)continue;any=1;if(/^(best|hi)/.test(k)&&k!=='bestLeg'){d.max[k]=x;d.prev[k]=y??null}else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d|legs)/.test(k)){d.set[k]=x;d.prev[k]=y??null}else d.add[k]=x-(y||0);continue}
+    if(x!==y&&(typeof x!=='object'||x===null)){d.set[k]=x;d.prev[k]=y??null;any=1}}
   return any?d:null}
+// The exact opposite of a match's stat change, used when a mis-scored match is deleted
+function negate(d){const n={add:{},set:{},pull:{},qs:{}};for(const k in d.add||{})n.add[k]=-d.add[k];for(const k in d.set||{})n.set[k]=(d.prev||{})[k]??null;for(const k in d.max||{})n.set[k]=(d.prev||{})[k]??null;
+  for(const k in d.push||{})n.pull[k]=d.push[k];for(const k in d.qs||{})n.qs[k]=-d.qs[k];return n}
 function confirmTok(e){const c=(P.confirms||{})[e];return c&&c.exp>Date.now()?c.t:null}
 function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const dv=devId();
-  Object.keys(snap).forEach(e=>{const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;const d=statDelta(snap[e],prof(e));if(d)outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d})});
+  const mid=m.id||(m.id=uuid4()),keep={};
+  Object.keys(snap).forEach(e=>{const d=statDelta(snap[e],prof(e));if(!d)return;d.mid=mid;keep[e]=d;const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d})});
+  P.mdel??={};const now=Date.now();for(const k in P.mdel)if(now-P.mdel[k].at>864e5)delete P.mdel[k];if(Object.keys(keep).length)P.mdel[mid]={at:now,d:keep};
   if(cloudOK()||Object.keys(P.confirms||{}).length){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
-    outbox('save_match',{p_device:dv,p_id:m.id||uuid4(),p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:m.cfg},p_finished:new Date().toISOString()})}
+    outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:m.cfg},p_finished:new Date().toISOString()})}
   syncSoon(1500)}
 function localSignOut(why){const e=ME_EMAIL;
   if(P.shared||why==='elsewhere'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}

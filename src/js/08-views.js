@@ -298,6 +298,11 @@ function vStats(){
   <section class="card"><h2>Match history</h2>${(P.matches||[]).length?`<div class="mh">${P.matches.map(x=>`<button data-a="match" data-v="${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.d)} · ${esc(x.fmt)}</small></span><span class="mw">${esc(x.win)}${x.setsWon?` · ${x.setsWon.join('–')} sets`:x.won.some(w=>w>1)?` · ${x.won.join('–')}`:''}</span></button>`).join('')}</div>`:'<p class="sub">Finished matches show up here with every turn.</p>'}</section>
   </div>`;
 }
+function mdelCard(x){if(!x.mid||!P.mdel||!P.mdel[x.mid]||Date.now()-x.at>864e5)return '';const opp=(x.emails||[]).filter(e=>e&&e!==ME_EMAIL),A=S.mdelAsk;
+  if(A&&A.mid===x.mid)return `<section class="card mdel"><h2>Delete this match?</h2><p class="sub">${opp.length?`${esc((P.accounts[A.e]||{}).name||A.e)} confirms with their PIN. Stats and ratings from this match are taken back for both of you.`:'Stats and ratings from this match are taken back.'}</p>
+    ${opp.length?`<input type="password" inputmode="numeric" maxlength="4" data-mdpin="1" value="${esc(A.pin||'')}" placeholder="Their 4-digit PIN" class="fbt" style="max-width:220px">`:''}${A.err?`<p class="err">${esc(A.err)}</p>`:''}
+    <div class="pzb"><button class="btn" data-a="mdelgo" ${A.busy?'disabled':''}>${A.busy?'Checking…':'Delete match'}</button><button class="btn alt" data-a="mdelx">Cancel</button></div></section>`;
+  return `<section class="card"><h2>Scored wrong?</h2><p class="sub">Within 24 hours you can delete a mis-scored match. ${opp.length?'The other player confirms with their PIN.':''}</p><button class="btn alt" data-a="mdel" data-v="${x.id}">Delete this match</button></section>`}
 function vMatch(){
   const x=(P.matches||[]).find(y=>y.id===S.mid);
   if(!x)return `<div class="hub"><p class="sub">Match not found.</p><button class="btn alt" data-a="view" data-v="stats">Back to Stats</button></div>`;
@@ -309,7 +314,7 @@ function vMatch(){
   return `<div class="hub"><button class="back" data-a="view" data-v="stats">← Stats</button>
   <section class="card"><div class="ch"><h2>${esc(x.title)}</h2><span class="sub">${esc(x.d)}</span></div><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · legs ${x.won.join('–')} · ${esc(x.fmt)}</p>
   <div class="tiles2">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div></section>
-  <section class="card"><h2>Every turn</h2>${turns||'<p class="sub">No turns recorded.</p>'}</section></div>`;
+  <section class="card"><h2>Every turn</h2>${turns||'<p class="sub">No turns recorded.</p>'}</section>${mdelCard(x)}</div>`;
 }
 const CRESTS={
  board:'<circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="4" fill="currentColor"/>',

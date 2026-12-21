@@ -286,6 +286,16 @@ const H={
   sets(v){S.setup.sets=+v;render()},
   cs(v){S.setup.cstart=v==='c'?701:null;render()},
   hc(v){const s=S.setup;s.hc=v==='true';if(s.hc)s.hcv=hcSuggest(s);render()},
+  mdel(v){const x=(P.matches||[]).find(y=>y.id===+v);if(!x)return;const opp=(x.emails||[]).filter(e=>e&&e!==ME_EMAIL);S.mdelAsk={mid:x.mid,id:x.id,e:opp[0]||null,pin:''};render()},
+  mdelx(){S.mdelAsk=null;render()},
+  mdelgo(){const A=S.mdelAsk;if(!A||A.busy)return;const pe=document.querySelector('[data-mdpin]');if(pe)A.pin=pe.value;A.err='';
+    const done=()=>{const rec=P.mdel[A.mid];if(!rec){A.err='This match can no longer be deleted.';render();return}const dv=devId();
+      Object.entries(rec.d).forEach(([e,d])=>{const n=negate(d);n.undo=A.mid;if(e===ME_EMAIL||!P.accounts[e]?.remote){applyEvent(prof(e),n);return}const tok=confirmTok(e);if(tok)outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:n})});
+      delete P.mdel[A.mid];P.matches=(P.matches||[]).filter(y=>y.id!==A.id);if(cloudOK()||P.confirms)outbox('delete_match',{p_device:dv,p_id:A.mid});count('feature:match-deleted');SB.dirty=true;S.mdelAsk=null;saveP();S.view='stats';render()};
+    if(!A.e){done();return}
+    if(!/^\d{4}$/.test(A.pin||'')){A.err='Enter their 4-digit PIN.';render();return}
+    if(P.accounts[A.e]&&P.accounts[A.e].remote){A.busy=true;render();rpc('confirm_player',{p_device:devId(),p_email:A.e,p_pin:A.pin}).then(r=>{A.busy=false;(P.confirms??={})[A.e]={t:r.confirm,exp:Date.now()+12*3600e3};done()},err=>{A.busy=false;A.pin='';A.err=isOff(err)?'No connection, so the PIN can\'t be checked right now.':err.message;render()});return}
+    if(pinOk(A.e,A.pin))done();else{A.pin='';A.err='Wrong PIN.';render()}},
   match(v){S.mid=+v;S.view='match';render();try{scrollTo(0,0)}catch(e){}},
   delp(v){delete P.profiles[v];saveP();render()}
 };

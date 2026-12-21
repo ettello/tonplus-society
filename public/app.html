@@ -1670,8 +1670,12 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       if (P.rh.length > 400) P.rh.shift();
     }
     const nm2 = (i, j) => m.members[i][j] + (lvlOf(m, i, j) ? ` (bot L${LV(lvlOf(m, i, j))})` : "");
+    m.id = m.id || uuid42();
     ((_e2 = P.matches) != null ? _e2 : P.matches = []).unshift({
       id: Date.now(),
+      mid: m.id,
+      at: Date.now(),
+      emails: m.players.map((_, i) => !lvlOf(m, i, 0) && m.emails && !team(m, i) ? m.emails[i][0] || null : null),
       d: (/* @__PURE__ */ new Date()).toLocaleString(void 0, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
       title: mTitle2(m) + (m.series ? ` \xB7 Chicago game ${m.series.n + 1}` : ""),
       kind: m.kind,
@@ -3064,6 +3068,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     })(), "Darts per leg won"], [prof2(ME_EMAIL).bestLeg || "\u2013", "Best leg (darts)"], [prof2(ME_EMAIL).hiLegAvg || "\u2013", "Highest leg avg"], [prof2(ME_EMAIL).t140 || 0, "140+ turns"], [prof2(ME_EMAIL).t100 || 0, "100+ turns"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>${me.games ? "" : '<p class="sub">Play a match to start filling these in.</p>'}</section>
   <section class="card"><h2>Match history</h2>${(P.matches || []).length ? `<div class="mh">${P.matches.map((x) => `<button data-a="match" data-v="${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.d)} \xB7 ${esc(x.fmt)}</small></span><span class="mw">${esc(x.win)}${x.setsWon ? ` \xB7 ${x.setsWon.join("\u2013")} sets` : x.won.some((w) => w > 1) ? ` \xB7 ${x.won.join("\u2013")}` : ""}</span></button>`).join("")}</div>` : '<p class="sub">Finished matches show up here with every turn.</p>'}</section>
   </div>`;
+  }, mdelCard2 = function(x) {
+    if (!x.mid || !P.mdel || !P.mdel[x.mid] || Date.now() - x.at > 864e5) return "";
+    const opp = (x.emails || []).filter((e) => e && e !== ME_EMAIL), A = S.mdelAsk;
+    if (A && A.mid === x.mid) return `<section class="card mdel"><h2>Delete this match?</h2><p class="sub">${opp.length ? `${esc((P.accounts[A.e] || {}).name || A.e)} confirms with their PIN. Stats and ratings from this match are taken back for both of you.` : "Stats and ratings from this match are taken back."}</p>
+    ${opp.length ? `<input type="password" inputmode="numeric" maxlength="4" data-mdpin="1" value="${esc(A.pin || "")}" placeholder="Their 4-digit PIN" class="fbt" style="max-width:220px">` : ""}${A.err ? `<p class="err">${esc(A.err)}</p>` : ""}
+    <div class="pzb"><button class="btn" data-a="mdelgo" ${A.busy ? "disabled" : ""}>${A.busy ? "Checking\u2026" : "Delete match"}</button><button class="btn alt" data-a="mdelx">Cancel</button></div></section>`;
+    return `<section class="card"><h2>Scored wrong?</h2><p class="sub">Within 24 hours you can delete a mis-scored match. ${opp.length ? "The other player confirms with their PIN." : ""}</p><button class="btn alt" data-a="mdel" data-v="${x.id}">Delete this match</button></section>`;
   }, vMatch2 = function() {
     const x = (P.matches || []).find((y) => y.id === S.mid);
     if (!x) return `<div class="hub"><p class="sub">Match not found.</p><button class="btn alt" data-a="view" data-v="stats">Back to Stats</button></div>`;
@@ -3087,7 +3098,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="hub"><button class="back" data-a="view" data-v="stats">\u2190 Stats</button>
   <section class="card"><div class="ch"><h2>${esc(x.title)}</h2><span class="sub">${esc(x.d)}</span></div><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon ? ` \xB7 sets ${x.setsWon.join("\u2013")}` : ""} \xB7 legs ${x.won.join("\u2013")} \xB7 ${esc(x.fmt)}</p>
   <div class="tiles2">${x.players.map((n, i) => `<div><b>${esc(x.stats[i].replace(/^\D+/, ""))}</b><span>${esc(n)} \xB7 ${esc(x.stats[i].replace(/[\d.–]+.*$/, "").trim())}</span></div>`).join("")}</div></section>
-  <section class="card"><h2>Every turn</h2>${turns3 || '<p class="sub">No turns recorded.</p>'}</section></div>`;
+  <section class="card"><h2>Every turn</h2>${turns3 || '<p class="sub">No turns recorded.</p>'}</section>${mdelCard2(x)}</div>`;
   }, vProfile2 = function() {
     var _a2;
     const s = ME_S2();
@@ -3566,10 +3577,20 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     setTimeout(syncNow, 500);
   }, applyEvent2 = function(pr, d) {
     if (!d) return;
-    const A = d.add || {}, X = d.max || {}, T = d.set || {}, U2 = d.push || {}, Q = d.qs || {};
+    const A = d.add || {}, X = d.max || {}, T = d.set || {}, U2 = d.push || {}, Q = d.qs || {}, PL = d.pull || {};
     for (const k in A) pr[k] = (pr[k] || 0) + A[k];
     for (const k in X) pr[k] = Math.max(pr[k] || 0, X[k]);
-    for (const k in T) pr[k] = T[k];
+    for (const k in T) {
+      if (T[k] == null) delete pr[k];
+      else pr[k] = T[k];
+    }
+    for (const k in PL) {
+      if (!Array.isArray(pr[k])) continue;
+      PL[k].forEach((it) => {
+        const js = JSON.stringify(it), ix = pr[k].findIndex((z) => JSON.stringify(z) === js);
+        if (ix >= 0) pr[k].splice(ix, 1);
+      });
+    }
     for (const k in U2) {
       pr[k] = (pr[k] || []).concat(U2[k]);
       if (pr[k].length > 400) pr[k] = pr[k].slice(-400);
@@ -3584,7 +3605,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     } catch (e) {
     }
   }, statDelta2 = function(b, a) {
-    const d = { add: {}, max: {}, set: {}, push: {}, qs: {} };
+    const d = { add: {}, max: {}, set: {}, push: {}, qs: {}, prev: {} };
     let any = 0;
     for (const k in a) {
       const x = a[k], y = b[k];
@@ -3609,32 +3630,55 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       if (typeof x === "number") {
         if (x === y) continue;
         any = 1;
-        if (/^(best|hi)/.test(k)) d.max[k] = x;
-        else if (/^r(01|cr)$/.test(k) || y == null && !/^(games|wins|t\d+|x|c|d)/.test(k)) d.set[k] = x;
-        else d.add[k] = x - (y || 0);
+        if (/^(best|hi)/.test(k) && k !== "bestLeg") {
+          d.max[k] = x;
+          d.prev[k] = y != null ? y : null;
+        } else if (/^r(01|cr)$/.test(k) || y == null && !/^(games|wins|t\d+|x|c|d|legs)/.test(k)) {
+          d.set[k] = x;
+          d.prev[k] = y != null ? y : null;
+        } else d.add[k] = x - (y || 0);
         continue;
       }
       if (x !== y && (typeof x !== "object" || x === null)) {
         d.set[k] = x;
+        d.prev[k] = y != null ? y : null;
         any = 1;
       }
     }
     return any ? d : null;
+  }, negate2 = function(d) {
+    var _a2, _b2;
+    const n = { add: {}, set: {}, pull: {}, qs: {} };
+    for (const k in d.add || {}) n.add[k] = -d.add[k];
+    for (const k in d.set || {}) n.set[k] = (_a2 = (d.prev || {})[k]) != null ? _a2 : null;
+    for (const k in d.max || {}) n.set[k] = (_b2 = (d.prev || {})[k]) != null ? _b2 : null;
+    for (const k in d.push || {}) n.pull[k] = d.push[k];
+    for (const k in d.qs || {}) n.qs[k] = -d.qs[k];
+    return n;
   }, confirmTok2 = function(e) {
     const c = (P.confirms || {})[e];
     return c && c.exp > Date.now() ? c.t : null;
   }, queueMatchSync2 = function(m, snap) {
+    var _a2;
     if (!P.me && !Object.keys(snap).length) return;
     const dv = devId2();
+    const mid = m.id || (m.id = uuid42()), keep = {};
     Object.keys(snap).forEach((e) => {
+      const d = statDelta2(snap[e], prof2(e));
+      if (!d) return;
+      d.mid = mid;
+      keep[e] = d;
       const tok = confirmTok2(e);
       if (e === ME_EMAIL || !tok) return;
-      const d = statDelta2(snap[e], prof2(e));
-      if (d) outbox2("push_event", { p_device: dv, p_email: e, p_confirm: tok, p_payload: d });
+      outbox2("push_event", { p_device: dv, p_email: e, p_confirm: tok, p_payload: d });
     });
+    (_a2 = P.mdel) != null ? _a2 : P.mdel = {};
+    const now = Date.now();
+    for (const k in P.mdel) if (now - P.mdel[k].at > 864e5) delete P.mdel[k];
+    if (Object.keys(keep).length) P.mdel[mid] = { at: now, d: keep };
     if (cloudOK() || Object.keys(P.confirms || {}).length) {
       const players = m.members.flatMap((mm, i) => mm.map((n, j) => ({ name: n, email: lvlOf(m, i, j) ? null : m.emails && m.emails[i][j] || null, bot: lvlOf(m, i, j) || null })));
-      outbox2("save_match", { p_device: dv, p_id: m.id || uuid42(), p_players: players, p_data: { game: m.game, kind: m.kind, winner: m.winner, acts: m.acts, cfg: m.cfg }, p_finished: (/* @__PURE__ */ new Date()).toISOString() });
+      outbox2("save_match", { p_device: dv, p_id: mid, p_players: players, p_data: { game: m.game, kind: m.kind, winner: m.winner, acts: m.acts, cfg: m.cfg }, p_finished: (/* @__PURE__ */ new Date()).toISOString() });
     }
     syncSoon2(1500);
   }, localSignOut2 = function(why) {
@@ -3682,7 +3726,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       flushUsage();
     }, 800);
   };
-  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, boot = boot2;
+  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -5849,6 +5893,84 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       s.hc = v === "true";
       if (s.hc) s.hcv = hcSuggest2(s);
       render2();
+    },
+    mdel(v) {
+      const x = (P.matches || []).find((y) => y.id === +v);
+      if (!x) return;
+      const opp = (x.emails || []).filter((e) => e && e !== ME_EMAIL);
+      S.mdelAsk = { mid: x.mid, id: x.id, e: opp[0] || null, pin: "" };
+      render2();
+    },
+    mdelx() {
+      S.mdelAsk = null;
+      render2();
+    },
+    mdelgo() {
+      const A = S.mdelAsk;
+      if (!A || A.busy) return;
+      const pe = document.querySelector("[data-mdpin]");
+      if (pe) A.pin = pe.value;
+      A.err = "";
+      const done = () => {
+        const rec = P.mdel[A.mid];
+        if (!rec) {
+          A.err = "This match can no longer be deleted.";
+          render2();
+          return;
+        }
+        const dv = devId2();
+        Object.entries(rec.d).forEach(([e, d]) => {
+          var _a2;
+          const n = negate2(d);
+          n.undo = A.mid;
+          if (e === ME_EMAIL || !((_a2 = P.accounts[e]) == null ? void 0 : _a2.remote)) {
+            applyEvent2(prof2(e), n);
+            return;
+          }
+          const tok = confirmTok2(e);
+          if (tok) outbox2("push_event", { p_device: dv, p_email: e, p_confirm: tok, p_payload: n });
+        });
+        delete P.mdel[A.mid];
+        P.matches = (P.matches || []).filter((y) => y.id !== A.id);
+        if (cloudOK() || P.confirms) outbox2("delete_match", { p_device: dv, p_id: A.mid });
+        count2("feature:match-deleted");
+        SB.dirty = true;
+        S.mdelAsk = null;
+        saveP2();
+        S.view = "stats";
+        render2();
+      };
+      if (!A.e) {
+        done();
+        return;
+      }
+      if (!/^\d{4}$/.test(A.pin || "")) {
+        A.err = "Enter their 4-digit PIN.";
+        render2();
+        return;
+      }
+      if (P.accounts[A.e] && P.accounts[A.e].remote) {
+        A.busy = true;
+        render2();
+        rpc("confirm_player", { p_device: devId2(), p_email: A.e, p_pin: A.pin }).then((r) => {
+          var _a2;
+          A.busy = false;
+          ((_a2 = P.confirms) != null ? _a2 : P.confirms = {})[A.e] = { t: r.confirm, exp: Date.now() + 12 * 36e5 };
+          done();
+        }, (err) => {
+          A.busy = false;
+          A.pin = "";
+          A.err = isOff(err) ? "No connection, so the PIN can't be checked right now." : err.message;
+          render2();
+        });
+        return;
+      }
+      if (pinOk2(A.e, A.pin)) done();
+      else {
+        A.pin = "";
+        A.err = "Wrong PIN.";
+        render2();
+      }
     },
     match(v) {
       S.mid = +v;

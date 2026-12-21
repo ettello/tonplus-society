@@ -125,7 +125,8 @@ function finish(m,p,note){
   rateMatch(m);
   {const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
-  (P.matches??=[]).unshift({id:Date.now(),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),
+  m.id=m.id||uuid4();
+  (P.matches??=[]).unshift({id:Date.now(),mid:m.id,at:Date.now(),emails:m.players.map((_,i)=>!lvlOf(m,i,0)&&m.emails&&!team(m,i)?m.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),
     players:m.players.map((n,i)=>team(m,i)?n:nm(i,0)),win:p==null?(note||'No winner'):m.players[p],won:m.won.slice(),setsWon:m.fmt==='sets'?m.setsWon.slice():null,
     stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null});
   P.matches=P.matches.slice(0,30);saveP();
