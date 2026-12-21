@@ -1305,6 +1305,41 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       SB && (SB.err = "This device is out of storage space. Recent changes may not be saved.");
     }
     if (typeof syncSoon2 === "function") syncSoon2();
+  }, sha2562 = function(s) {
+    const K = [1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993, 2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987, 1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774, 264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986, 2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711, 113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291, 1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411, 3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344, 430227734, 506948616, 659060556, 883997877, 958139571, 1322822218, 1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424, 2428436474, 2756734187, 3204031479, 3329325298];
+    const b = unescape(encodeURIComponent(s)), l = b.length, w = [];
+    for (let i = 0; i < l; i++) w[i >> 2] |= b.charCodeAt(i) << 24 - i % 4 * 8;
+    w[l >> 2] |= 128 << 24 - l % 4 * 8;
+    w[(l + 8 >> 6 << 4) + 15] = l * 8;
+    let H2 = [1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225];
+    const r = (x, n) => x >>> n | x << 32 - n;
+    for (let j = 0; j < w.length; j += 16) {
+      const W = [];
+      let [a, bb, c, d, e, f, g, hh] = H2;
+      for (let i = 0; i < 64; i++) {
+        W[i] = i < 16 ? w[j + i] | 0 : (r(W[i - 2], 17) ^ r(W[i - 2], 19) ^ W[i - 2] >>> 10) + W[i - 7] + (r(W[i - 15], 7) ^ r(W[i - 15], 18) ^ W[i - 15] >>> 3) + W[i - 16] | 0;
+        const t1 = hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + (e & f ^ ~e & g) + K[i] + W[i] | 0, t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & bb ^ a & c ^ bb & c) | 0;
+        hh = g;
+        g = f;
+        f = e;
+        e = d + t1 | 0;
+        d = c;
+        c = bb;
+        bb = a;
+        a = t1 + t2 | 0;
+      }
+      H2 = [H2[0] + a | 0, H2[1] + bb | 0, H2[2] + c | 0, H2[3] + d | 0, H2[4] + e | 0, H2[5] + f | 0, H2[6] + g | 0, H2[7] + hh | 0];
+    }
+    return H2.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+  }, pinOk2 = function(e, p) {
+    const a = P.accounts[e] || {};
+    return a.ph ? a.ph === pinHash(e, p) : a.pin != null && a.pin === p;
+  }, hashPins2 = function() {
+    Object.entries(P.accounts || {}).forEach(([e, a]) => {
+      if (a.pin == null) return;
+      a.ph = pinHash(e, a.pin);
+      if (!(P.me && e === P.me.email && !P.synced)) delete a.pin;
+    });
   }, prof2 = function(n) {
     var _a2, _b2;
     return (_b2 = (_a2 = P.profiles)[n]) != null ? _b2 : _a2[n] = { games: 0, wins: 0, xPts: 0, xDarts: 0, bestAvg: 0, hiOut: 0, t180: 0, cMarks: 0, cDarts: 0, bob27: null };
@@ -3571,7 +3606,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       syncNow();
     }, 800);
   };
-  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, boot = boot2;
+  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -3704,12 +3739,14 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const SB = { cfg: null, busy: false, t: null, dirty: false, last: 0, err: "" };
   (_a = P.accounts) != null ? _a : P.accounts = {};
   let ME_EMAIL = ((_b = P.me) == null ? void 0 : _b.email) || "";
+  const pinHash = (e, p) => sha2562("tps1|" + String(e).toLowerCase() + "|" + p).slice(0, 40);
   [["rosa@example.com", "Rosa", "2580"], ["dev@example.com", "Dev", "1111"]].forEach(([e, n, pin], i) => {
-    var _a2, _b2, _c2, _d2, _e2, _f2;
+    var _a2, _b2, _c2, _d2;
     (_b2 = (_a2 = P.accounts)[e]) != null ? _b2 : _a2[e] = { name: n };
     (_d2 = (_c2 = P.accounts[e]).no) != null ? _d2 : _c2.no = i + 1;
-    (_f2 = (_e2 = P.accounts[e]).pin) != null ? _f2 : _e2.pin = pin;
+    if (!P.accounts[e].ph && P.accounts[e].pin == null) P.accounts[e].ph = pinHash(e, pin);
   });
+  hashPins2();
   if (0) {
     Object.assign(prof2("rosa@example.com"), { games: 24, wins: 14, xPts: 58200, xDarts: 3e3, bestAvg: 71.3, hiOut: 121, t180: 3, t140: 18, t100: 66, cMarks: 1300, cDarts: 1500, dAt: 400, dHit: 128, r01: 1240, rcr: 1310, sample: true });
     Object.assign(prof2("dev@example.com"), { games: 19, wins: 8, xPts: 47500, xDarts: 3e3, bestAvg: 60.8, hiOut: 84, t180: 1, t140: 9, t100: 41, cMarks: 950, cDarts: 1500, dAt: 380, dHit: 95, r01: 1080, rcr: 1010, sample: true });
@@ -4902,7 +4939,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
           delete P.profiles["guest@tonplus.local"];
           delete P.accounts["guest@tonplus.local"];
         }
-        P.accounts[e] = { name: n, no: res.no || nextNo(), pin: o.pin, country: o.country, me: true };
+        P.accounts[e] = __spreadProps(__spreadValues({ name: n, no: res.no || nextNo() }, res.ok ? {} : { pin: o.pin }), { ph: pinHash(e, o.pin), country: o.country, me: true });
         P.me = { email: e, name: n, country: o.country, mkt: !!o.mkt, joined: Date.now() };
         if (wasGuest) SB.dirty = true;
         ME = n;
@@ -5576,7 +5613,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         return;
       }
       if (ps.step === "pin") {
-        if (ps.pin === P.accounts[ps.email].pin) {
+        if (pinOk2(ps.email, ps.pin)) {
           H.psdone();
           return;
         }
@@ -5636,7 +5673,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const ps = S.psheet, s = S.setup, g = slotGet2(s, ps.key);
       P.recent = [ps.email, ...(P.recent || []).filter((e) => e !== ps.email)].slice(0, 8);
       ((_a2 = P.pinOk) != null ? _a2 : P.pinOk = {})[ps.email] = Date.now();
-      if (!P.accounts[ps.email]) P.accounts[ps.email] = { name: ps.name.trim(), no: nextNo(), pin: ps.pin1, pending: Date.now() };
+      if (!P.accounts[ps.email]) P.accounts[ps.email] = { name: ps.name.trim(), no: nextNo(), ph: pinHash(ps.email, ps.pin1), pending: Date.now() };
       saveP2();
       g.em[g.i] = ps.email;
       g.arr[g.i] = P.accounts[ps.email].name;
@@ -5886,7 +5923,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
           ME = name;
           SB.note = `Your name was taken on the club list, so you're "${name}" now. Change it any time in Profile.`;
         }
-        P.accounts[e] = __spreadProps(__spreadValues({}, a), { no: r.member_no || a.no });
+        P.accounts[e] = __spreadProps(__spreadValues({}, a), { no: r.member_no || a.no, ph: a.ph || pinHash(e, a.pin || "0000") });
+        delete P.accounts[e].pin;
         P.synced = 1;
         saveP2();
         return true;
@@ -5900,6 +5938,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
           try {
             const r = await rpc("sign_in", { p_device: devId2(), p_email: e, p_pin: a.pin || "" });
             const sg = r.data && r.data.prof ? r.data.prof.games || 0 : 0;
+            if (P.accounts[e]) {
+              P.accounts[e].ph = P.accounts[e].ph || pinHash(e, a.pin || "");
+              delete P.accounts[e].pin;
+            }
             if ((prof2(e).games || 0) > sg) P.synced = 1, SB.dirty = true;
             else applyBlob2(e, r.data);
             P.synced = 1;
