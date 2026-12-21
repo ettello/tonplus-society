@@ -802,7 +802,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     }).join("")}</div></section>
   <div class="bigbtns"><button class="btn" data-a="bsheet">Start a battle</button><button class="btn alt" data-a="chalnew">${S.chalSent ? "Link copied \xB7 send it by text" : "Challenge a friend"}</button></div>
   <section class="card"><div class="ch"><h2>Challenges</h2><span class="sub">48h to finish</span></div>
-    <div class="mh" style="margin-top:12px">${ch.map((c, i) => `<div class="chal"><span><b>${c.dir !== "out" ? "From " : "To "}${esc(c.who)}</b><small>${c.mine ? esc(c.mine) + " \xB7 " : ""}${esc(c.st)}</small></span>${c.dir === "done" ? '<i class="sub">Done</i>' : c.dir === "in" ? `<button class="k go" data-a="chalplay" data-v="${i}" style="min-height:44px">Play</button>` : '<i class="sub">Sent</i>'}</div>`).join("")}</div></section>
+    <div class="mh" style="margin-top:12px">${ch.length ? "" : '<p class="sub" style="margin:0">No challenges yet. Tap Challenge a friend to send one.</p>'}${ch.map((c, i) => `<div class="chal"><span><b>${c.dir !== "out" ? "From " : "To "}${esc(c.who)}</b><small>${c.mine ? esc(c.mine) + " \xB7 " : ""}${esc(c.st)}</small></span>${c.dir === "done" ? '<i class="sub">Done</i>' : c.dir === "in" ? `<button class="k go" data-a="chalplay" data-v="${i}" style="min-height:44px">Play</button>` : '<i class="sub">Sent</i>'}</div>`).join("")}</div></section>
   </div>${S.bhow ? `<div class="scrim" data-a="bhowx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How battles work</h2><button class="k q done" data-a="bhowx">Close</button></div><ul class="howto">
     <li><b>Checkout Battle:</b> you and an opponent get the same random finish each round, one visit (3 darts) each.</li>
     <li><b>Winning a round:</b> fewest darts to check out takes it. A miss loses to any checkout. Same darts, or both miss, and nobody scores.</li>
@@ -2703,7 +2703,65 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     } catch (e) {
       window.onerror && window.onerror("oldFix: " + e.message, "", 0, 0);
     }
+    try {
+      oldFill2();
+    } catch (e) {
+      window.onerror && window.onerror("oldFill: " + e.message, "", 0, 0);
+    }
     dbg2();
+  }, oldFill2 = function() {
+    const app = document.getElementById("app");
+    if (!app) return;
+    if (!document.body.classList.contains("fit")) {
+      if (app.__fh) {
+        app.style.height = "";
+        app.__fh = 0;
+      }
+      return;
+    }
+    const hd = document.querySelector("header"), tb = document.querySelector(".tabs");
+    const vis = (e) => {
+      const s = getComputedStyle(e);
+      return s.display !== "none" && s.position !== "absolute" && s.position !== "fixed";
+    };
+    const outer = (e) => {
+      const s = getComputedStyle(e);
+      return e.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
+    };
+    const inner = (e, hh) => {
+      const s = getComputedStyle(e);
+      return hh - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth);
+    };
+    const fill = (el, hh, depth) => {
+      if (hh <= 0 || depth > 7) return;
+      el.style.height = hh + "px";
+      el.style.boxSizing = "border-box";
+      const s = getComputedStyle(el);
+      if (!/flex/.test(s.display)) return;
+      const kids = Array.prototype.slice.call(el.children).filter(vis);
+      if (!kids.length) return;
+      const ih = inner(el, hh);
+      if (s.flexDirection.indexOf("column") === 0) {
+        let fixed = 0, grow = 0;
+        kids.forEach((k) => {
+          const g = parseFloat(getComputedStyle(k).flexGrow) || 0;
+          if (g > 0) grow += g;
+          else fixed += outer(k);
+        });
+        if (!grow) return;
+        const left = Math.max(0, ih - fixed);
+        kids.forEach((k) => {
+          const ks = getComputedStyle(k), g = parseFloat(ks.flexGrow) || 0;
+          if (g > 0) fill(k, Math.floor(left * g / grow) - parseFloat(ks.marginTop) - parseFloat(ks.marginBottom), depth + 1);
+        });
+      } else kids.forEach((k) => {
+        const ks = getComputedStyle(k);
+        if (/flex|grid/.test(ks.display) && (ks.alignSelf === "stretch" || ks.alignSelf === "auto" && s.alignItems !== "flex-start" && s.alignItems !== "center" && s.alignItems !== "flex-end")) fill(k, ih - parseFloat(ks.marginTop) - parseFloat(ks.marginBottom), depth + 1);
+      });
+    };
+    const th = tb && getComputedStyle(tb).display !== "none" ? tb.offsetHeight : 0;
+    app.__fh = 1;
+    fill(app, innerHeight - (hd ? hd.offsetHeight : 0) - th, 0);
   }, oldFix12 = function() {
     document.querySelectorAll("button").forEach((b) => {
       if (b.__w || !b.firstChild) return;
@@ -2908,7 +2966,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (!S.tsize && P.tsize) S.tsize = P.tsize;
     render2();
   };
-  var srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, boot = boot2;
+  var srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {

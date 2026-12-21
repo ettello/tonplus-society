@@ -751,7 +751,7 @@ function vBattles(){const b=(P.cc||{}),r=b.rating||1000,bt=b.battle||{w:0,l:0},c
   <section class="card"><div class="ch"><h2>Battle rating <button class="ibtn" data-a="bhow" aria-label="How battles work">i</button></h2><span class="sub">Record ${bt.w}–${bt.l}</span></div><div class="tiles2">${[['2','2-dart'],['3','3-dart'],['mix','Mix']].map(([k,l])=>{const v=(P.cc?.ratings||{})[k]||1000;return `<div><b>${v}</b><span>${l} · ${rankOf(v)}</span></div>`}).join('')}</div></section>
   <div class="bigbtns"><button class="btn" data-a="bsheet">Start a battle</button><button class="btn alt" data-a="chalnew">${S.chalSent?'Link copied · send it by text':'Challenge a friend'}</button></div>
   <section class="card"><div class="ch"><h2>Challenges</h2><span class="sub">48h to finish</span></div>
-    <div class="mh" style="margin-top:12px">${ch.map((c,i)=>`<div class="chal"><span><b>${c.dir!=='out'?'From ':'To '}${esc(c.who)}</b><small>${c.mine?esc(c.mine)+' · ':''}${esc(c.st)}</small></span>${c.dir==='done'?'<i class="sub">Done</i>':c.dir==='in'?`<button class="k go" data-a="chalplay" data-v="${i}" style="min-height:44px">Play</button>`:'<i class="sub">Sent</i>'}</div>`).join('')}</div></section>
+    <div class="mh" style="margin-top:12px">${ch.length?'':'<p class="sub" style="margin:0">No challenges yet. Tap Challenge a friend to send one.</p>'}${ch.map((c,i)=>`<div class="chal"><span><b>${c.dir!=='out'?'From ':'To '}${esc(c.who)}</b><small>${c.mine?esc(c.mine)+' · ':''}${esc(c.st)}</small></span>${c.dir==='done'?'<i class="sub">Done</i>':c.dir==='in'?`<button class="k go" data-a="chalplay" data-v="${i}" style="min-height:44px">Play</button>`:'<i class="sub">Sent</i>'}</div>`).join('')}</div></section>
   </div>${S.bhow?`<div class="scrim" data-a="bhowx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How battles work</h2><button class="k q done" data-a="bhowx">Close</button></div><ul class="howto">
     <li><b>Checkout Battle:</b> you and an opponent get the same random finish each round, one visit (3 darts) each.</li>
     <li><b>Winning a round:</b> fewest darts to check out takes it. A miss loses to any checkout. Same darts, or both miss, and nobody scores.</li>
@@ -1909,7 +1909,22 @@ function dbg(){if(!/[?&]debug=1/.test(location.search))return;let d=document.get
   const q=s=>document.querySelector(s),cs=(s,p)=>{const e=q(s);return e?getComputedStyle(e)[p]:'-'},rb=s=>{const e=q(s);if(!e)return'-';const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)};
   let errs=[];try{errs=JSON.parse(localStorage.getItem('tps.err')||'[]')}catch(e){}
   d.textContent=['OLD '+JSON.stringify(OLD)+'  html.class='+document.documentElement.className,'body font: '+cs('body','fontFamily')+' '+cs('body','fontSize'),'button font: '+cs('.tabs button','fontFamily'),'rowlink: disp '+cs('.rowlink','display')+' bw '+(q('.rowlink .bw')?cs('.rowlink .bw','display'):'none')+' box '+rb('.rowlink'),'tabs '+rb('.tabs')+'  home circle '+rb('.tabs .hc'),'view '+S.view+'  vw '+innerWidth+'x'+innerHeight+'  gaps '+(window.__GAPS?__GAPS.length:'none'),'errors: '+(errs.slice(0,4).join(' | ')||'none')].join('\n')}
-function oldFix(){if(!OLD)return;try{oldFix1()}catch(e){window.onerror&&window.onerror('oldFix: '+e.message,'',0,0)}dbg()}
+function oldFix(){if(!OLD)return;try{oldFix1()}catch(e){window.onerror&&window.onerror('oldFix: '+e.message,'',0,0)}try{oldFill()}catch(e){window.onerror&&window.onerror('oldFill: '+e.message,'',0,0)}dbg()}
+// Old WebKit can't resolve heights inside flex items, so fit-to-screen layouts
+// overflow. Hand out exact pixel heights from the top down instead.
+function oldFill(){const app=document.getElementById('app');if(!app)return;
+  if(!document.body.classList.contains('fit')){if(app.__fh){app.style.height='';app.__fh=0}return}
+  const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
+  const vis=e=>{const s=getComputedStyle(e);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'};
+  const outer=e=>{const s=getComputedStyle(e);return e.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom)};
+  const inner=(e,hh)=>{const s=getComputedStyle(e);return hh-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth)};
+  const fill=(el,hh,depth)=>{if(hh<=0||depth>7)return;el.style.height=hh+'px';el.style.boxSizing='border-box';const s=getComputedStyle(el);if(!/flex/.test(s.display))return;
+    const kids=Array.prototype.slice.call(el.children).filter(vis);if(!kids.length)return;const ih=inner(el,hh);
+    if(s.flexDirection.indexOf('column')===0){let fixed=0,grow=0;kids.forEach(k=>{const g=parseFloat(getComputedStyle(k).flexGrow)||0;if(g>0)grow+=g;else fixed+=outer(k)});
+      if(!grow)return;const left=Math.max(0,ih-fixed);kids.forEach(k=>{const ks=getComputedStyle(k),g=parseFloat(ks.flexGrow)||0;if(g>0)fill(k,Math.floor(left*g/grow)-parseFloat(ks.marginTop)-parseFloat(ks.marginBottom),depth+1)})}
+    else kids.forEach(k=>{const ks=getComputedStyle(k);if(/flex|grid/.test(ks.display)&&(ks.alignSelf==='stretch'||(ks.alignSelf==='auto'&&s.alignItems!=='flex-start'&&s.alignItems!=='center'&&s.alignItems!=='flex-end')))fill(k,ih-parseFloat(ks.marginTop)-parseFloat(ks.marginBottom),depth+1)})};
+  const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
+  app.__fh=1;fill(app,innerHeight-(hd?hd.offsetHeight:0)-th,0)}
 function oldFix1(){
   document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
   if(!OLD.gap||!window.__GAPS)return;
