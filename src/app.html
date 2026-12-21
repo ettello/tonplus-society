@@ -1504,6 +1504,31 @@ function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])ret
   const avg5=l5.length?(l5.reduce((a,b)=>a+b,0)/l5.length):null,trend=avg5==null?'':(up?last>avg5:last<avg5)?'▲ better than your last 5':(last===avg5?'level with your last 5':'▼ below your last 5');
   return `<div class="dcmp"><div><b>${last}</b><span>this time</span></div><div><b>${best}</b><span>your best${last===best&&L.length>1?' 🎉':''}</span></div><div><b>${avg5==null?'–':(+avg5.toFixed(1))}</b><span>last 5 avg</span></div></div><p class="sub" style="text-align:center">${esc(u)} · ${trend||'first time logged'}</p>`}
 function lastGameLabel(){const s=S.setup||{};const g=s.series?'Chicago':(GAMES[s.game]||{}).name||'501';return `${g} · ${(s.players||[]).length||2} players`}
+// Match result share card: a 1080×1350 image drawn on a canvas
+function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f3b28');bg.addColorStop(1,'#04110b');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='#d8b45a';g.lineWidth=6;g.strokeRect(36,36,W-72,H-72);
+  const T=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||'#f3ead7';g.textAlign=al||'center';g.fillText(t,x,y)};
+  T('Ton+ Society',W/2,140,"700 64px 'Cormorant Garamond',Georgia,serif",'#d8b45a');
+  const sr=m.series;T(`${GAMES[m.game].name}${sr?' · Chicago':''}${m.fmt==='sets'?` · Sets ${m.setsWon.join('–')}`:m.need>1?` · Legs ${m.won.join('–')}`:''}`,W/2,210,"600 40px 'Barlow',system-ui,sans-serif",'#cfdccf');
+  const n=Math.min(m.players.length,4),cw=(W-120)/n,isX=m.kind==='x01';
+  m.players.slice(0,4).forEach((nm,i)=>{const x=60+cw*i+cw/2,win=m.winner===i,st=m.st[i];
+    if(win){g.fillStyle='rgba(216,180,90,.16)';g.fillRect(60+cw*i+10,260,cw-20,520)}
+    T(win?'WINNER':' ',x,320,"700 30px 'Barlow',system-ui,sans-serif",'#d8b45a');
+    T(nm.length>14?nm.slice(0,13)+'…':nm,x,400,`700 ${n>2?48:62}px 'Barlow Condensed',system-ui,sans-serif`,'#ffffff');
+    const big=isX?avg(st):(st.cd?(st.marks/st.cd*3).toFixed(2):'–');T(big,x,560,`700 ${n>2?110:150}px 'Barlow Condensed',system-ui,sans-serif`,win?'#e9c66c':'#f3ead7');
+    T(isX?'3-dart average':'marks per round',x,610,"500 30px 'Barlow',system-ui,sans-serif",'#9fb3a6');
+    const rc=m.rchg&&m.rchg[i],dd=rc&&rc.before!=null?rc.after-rc.before:null;if(dd!=null)T(`${dd>=0?'+':''}${dd} rating`,x,680,"600 34px 'Barlow',system-ui,sans-serif",dd>=0?'#7fd19b':'#e58a8a');
+    if(isX){const x2=[];if(st.t180)x2.push(st.t180+'×180');if(st.hiOut)x2.push('out '+st.hiOut);T(x2.join('  ·  '),x,740,"500 30px 'Barlow',system-ui,sans-serif",'#cfdccf')}});
+  if(isX){const R=legRows(m);if(R.length){const best=R.filter(r=>r.w!=null).map(r=>({p:r.w,d:r.per[r.w].d})).sort((a,b)=>a.d-b.d)[0];
+    if(best)T(`Best leg: ${m.players[best.p]} in ${best.d} darts`,W/2,880,"600 38px 'Barlow',system-ui,sans-serif",'#f3ead7')}}
+  T(new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),W/2,980,"500 32px 'Barlow',system-ui,sans-serif",'#9fb3a6');
+  g.fillStyle='#d8b45a';g.fillRect(140,1120,W-280,110);T('Join free · '+location.host,W/2,1190,"700 42px 'Barlow',system-ui,sans-serif",'#1a1206');
+  return cv}
+async function shareCard(m){const cv=drawCard(m),name='tonplus-result.png';count('feature:share-card');
+  const blob=await new Promise(r=>{try{cv.toBlob(r,'image/png')}catch(e){r(null)}});
+  try{if(blob&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Ton+ Society',text:`Join me on Ton+ Society: ${location.origin}`});return}}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=blob?URL.createObjectURL(blob):cv.toDataURL('image/png');S.cardUrl=url;render()}
 function legsOf(m){const L=[];let cur={acts:[]};m.acts.forEach(a=>{if(a.t==='st')return;cur.acts.push(a);if(a.t==='o'){L.push(cur);cur={acts:[]}}});return L}
 function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{const per=m.players.map((_,p)=>{let pts=0,d=0,t100=0,t140=0,t180=0;lg.acts.forEach(a=>{if(a.p!==p)return;if(a.t==='s'){d+=3;if(typeof a.res==='number'){pts+=a.v;if(a.v===180)t180++;else if(a.v>=140)t140++;else if(a.v>=100)t100++}}else if(a.t==='o'){d+=a.k||3;pts+=a.v;if(a.v>=100)t100++}});return {pts,d,avg:d?pts/d*3:0,t100,t140,t180}});const o=lg.acts.find(a=>a.t==='o');return {n:i+1,w:o?o.p:null,out:o?o.v:null,per}})}
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
@@ -1678,7 +1703,7 @@ function endScreen(m){
   else{cols=['Player','Final score','Doubles hit','Hit rate'];row=(n,i,s,x)=>[n,x?'':m.bs[i],s.marks,s.cd?Math.round(s.marks/s.cd*100)+'%':'–']}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
   const rows=m.players.map((n,i)=>`<tr>${row(team(m,i)?n:nm(i,0),i,m.st[i],false).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`+(team(m,i)?m.members[i].map((mn,j)=>`<tr class="m">${row(nm(i,j),i,m.ms[i][j],true).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join(''):'')).join('');
-  let serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}<button class="btn big rematch" data-a="rematch">${sr?'New series, same teams':m.kind==='bobs'||solo?'Go again':'Rematch'}</button><button class="btn alt" data-a="view" data-v="setup">New game</button>`;
+  let serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}<button class="btn big rematch" data-a="rematch">${sr?'New series, same teams':m.kind==='bobs'||solo?'Go again':'Rematch'}</button><button class="btn alt" data-a="view" data-v="setup">New game</button>${!solo&&!m.sample?'<button class="btn alt" data-a="sharecard">Share result</button>':''}`;
   if(sr){
     const top=Math.max(...sr.wins),done=top>=2;
     serHtml=`<p class="eser">Series: ${m.players.map((n,i)=>esc(n)+' '+sr.wins[i]).join(' – ')}${done?` · <b>${esc(m.players[sr.wins.indexOf(top)])} wins the series</b>`:''}</p>`;
@@ -1691,6 +1716,7 @@ function endScreen(m){
   <div class="ebtns">${btns}</div>
   ${(()=>{const R=m.players.map((n,i)=>row(team(m,i)?n:nm(i,0),i,m.st[i],false));
     return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r,i)=>`<th class="${m.winner===i?'w':''}">${esc(r[0])}</th>`).join('')}</tr></thead><tbody>${cols.slice(1).map((c,ci)=>`<tr><td>${c}</td>${R.map(r=>`<td>${esc(r[ci+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`})()}
+  ${S.cardUrl?`<div class="scrim" data-a="cardx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your result card</h2><button class="k q done" data-a="cardx">Done</button></div><img src="${S.cardUrl}" alt="Match result card" style="width:100%;border-radius:12px"><p class="note">Press and hold the image to save or share it.</p><a class="btn" href="${S.cardUrl}" download="tonplus-result.png">Download image</a></div>`:''}
   ${legTable(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
   <p class="note">${m.sample?'Sample matches are not saved.':'Saved to Players on this device. Bots are not saved.'}</p></div>`;
@@ -2416,6 +2442,8 @@ const H={
   drshare(v){const L=(P.dlog&&P.dlog[v])||[],x=L[L.length-1];if(!x)return;const txt=`${DMETA[v][0]}: ${x.v} (${DMETA[v][1]})${x.lab?' · '+x.lab:''} on Ton+ Society`;try{navigator.share?navigator.share({text:txt,url:location.origin}):navigator.clipboard.writeText(txt+' '+location.origin)}catch(e){}},
   invite(){const txt=`Join me on Ton+ Society, a free darts scorer and trainer: ${location.origin}`;try{navigator.share?navigator.share({title:'Ton+ Society',text:txt,url:location.origin}):navigator.clipboard.writeText(txt).then(()=>alert('Link copied. Paste it in a text.'))}catch(e){}},
   wnx(){P.seenVer=APPV;saveP();render()},
+  sharecard(){if(S.match)shareCard(S.match)},
+  cardx(){S.cardUrl=null;render()},
   crauto(v){P.crAuto=v==='on';saveP();render()},
   autoalt(v){P.autoAlt=v==='on';saveP();render()},
   pdset(v){P.pdMode=v==='on';saveP();render()},
