@@ -30,6 +30,7 @@ function endScreen(m){
   ${(()=>{const R=m.players.map((n,i)=>row(team(m,i)?n:nm(i,0),i,m.st[i],false));
     return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r,i)=>`<th class="${m.winner===i?'w':''}">${esc(r[0])}</th>`).join('')}</tr></thead><tbody>${cols.slice(1).map((c,ci)=>`<tr><td>${c}</td>${R.map(r=>`<td>${esc(r[ci+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`})()}
   ${S.cardUrl?`<div class="scrim" data-a="cardx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your result card</h2><button class="k q done" data-a="cardx">Done</button></div><img src="${S.cardUrl}" alt="Match result card" style="width:100%;border-radius:12px"><p class="note">Press and hold the image to save or share it.</p><a class="btn" href="${S.cardUrl}" download="tonplus-result.png">Download image</a></div>`:''}
+  ${!m.sample&&!m.drill?pushCard():''}
   ${legTable(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
   <p class="note">${m.sample?'Sample matches are not saved.':'Saved to Players on this device. Bots are not saved.'}</p></div>`;

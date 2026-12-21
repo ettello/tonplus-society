@@ -1,5 +1,5 @@
 // Ton+ Society offline cache. Bump VERSION to push an update.
-const VERSION = 'tps-v36';
+const VERSION = 'tps-v37';
 const SHELL = ['/', '/app.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
   '/fonts/barlow-condensed-latin-600-normal.woff2', '/fonts/barlow-condensed-latin-700-normal.woff2',
   '/fonts/cormorant-garamond-latin-600-normal.woff2', '/fonts/cormorant-garamond-latin-700-normal.woff2',
@@ -14,4 +14,13 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(VERSION).then(k => k.put(r, c)); } return res; })));
+});
+// Push notifications (match landed, practice reminder, weekly recap)
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {} } catch { d = { body: e.data && e.data.text() } }
+  e.waitUntil(self.registration.showNotification(d.title || 'Ton+ Society', { body: d.body || '', tag: d.tag || 'tps', icon: '/icon-192.png', badge: '/icon-192.png', data: { url: d.url || '/' } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => { for (const w of ws) { if ('focus' in w) { w.navigate && w.navigate(url); return w.focus(); } } return self.clients.openWindow(url); }));
 });

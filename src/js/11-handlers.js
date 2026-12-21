@@ -296,6 +296,10 @@ const H={
     if(!/^\d{4}$/.test(A.pin||'')){A.err='Enter their 4-digit PIN.';render();return}
     if(P.accounts[A.e]&&P.accounts[A.e].remote){A.busy=true;render();rpc('confirm_player',{p_device:devId(),p_email:A.e,p_pin:A.pin}).then(r=>{A.busy=false;(P.confirms??={})[A.e]={t:r.confirm,exp:Date.now()+12*3600e3};done()},err=>{A.busy=false;A.pin='';A.err=isOff(err)?'No connection, so the PIN can\'t be checked right now.':err.message;render()});return}
     if(pinOk(A.e,A.pin))done();else{A.pin='';A.err='Wrong PIN.';render()}},
+  pushon(){pushOn()},
+  pushno(){P.pushAsked=1;saveP();render()},
+  pushset(v){if(v==='on')pushOn();else pushOff()},
+  recapset(v){P.recapPush=v==='on';saveP();if(P.push)pushSave().catch(()=>{});render()},
   match(v){S.mid=+v;S.view='match';render();try{scrollTo(0,0)}catch(e){}},
   delp(v){delete P.profiles[v];saveP();render()}
 };

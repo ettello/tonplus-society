@@ -2562,6 +2562,7 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r, i) => `<th class="${m.winner === i ? "w" : ""}">${esc(r[0])}</th>`).join("")}</tr></thead><tbody>${cols.slice(1).map((c, ci) => `<tr><td>${c}</td>${R.map((r) => `<td>${esc(r[ci + 1])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     })()}
   ${S.cardUrl ? `<div class="scrim" data-a="cardx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your result card</h2><button class="k q done" data-a="cardx">Done</button></div><img src="${S.cardUrl}" alt="Match result card" style="width:100%;border-radius:12px"><p class="note">Press and hold the image to save or share it.</p><a class="btn" href="${S.cardUrl}" download="tonplus-result.png">Download image</a></div>` : ""}
+  ${!m.sample && !m.drill ? pushCard2() : ""}
   ${legTable2(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
   <p class="note">${m.sample ? "Sample matches are not saved." : "Saved to Players on this device. Bots are not saved."}</p></div>`;
@@ -3129,6 +3130,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     }).join("")}</section>
   <section class="card" id="prefs"><h2>Preferences</h2>
     <p class="lbl">01 quick scores</p>${seg2("qk", S.qk || "mine", [["std", "Standard"], ["mine", "My most common"]], "segf")}<p class="note">Standard: 26 40 41 43 \xB7 45 60 81 85. My most common swaps in the scores you hit most once you've played about 5 games of 01.</p>
+    ${pushSettings2()}
     <p class="lbl">Cricket: next player after 3 darts</p>${seg2("crauto", P.crAuto ? "on" : "off", [["off", "Tap Enter"], ["on", "Automatic"]], "segf")}
     <details class="adv"><summary>Advanced</summary><p class="lbl">Who starts each new leg</p>${seg2("autoalt", P.autoAlt ? "on" : "off", [["off", "Ask every leg"], ["on", "Always alternate"]], "segf")}</details>
     <p class="lbl">Experience level</p>${seg2("lvlset", LVL(), [["new", "New"], ["beginner", "Beginner"], ["intermediate", "Regular"], ["expert", "Expert"]], "segf")}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg2("pdset", ((_a2 = P.pdMode) != null ? _a2 : isNew()) ? "on" : "off", [["on", "On"], ["off", "Off"]], "segf")}
@@ -3565,6 +3567,22 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ((_a2 = P.uq) != null ? _a2 : P.uq = {})[k] = (P.uq[k] || 0) + 1;
     clearTimeout(SB.ut);
     SB.ut = setTimeout(flushUsage, 2e4);
+  }, pushCard2 = function() {
+    if (!cloudOK() || !pushOK() || P.pushAsked || Notification.permission !== "default") return "";
+    return `<section class="card pushc"><h2>Get a heads-up?</h2><p class="sub">We'll let you know when a match from the bar lands on your account, plus a practice reminder if you want one.</p><div class="pzb"><button class="btn" data-a="pushon">Turn on</button><button class="btn alt" data-a="pushno">Not now</button></div></section>`;
+  }, pushSettings2 = function() {
+    if (!pushOK()) return `<p class="note">${cloudOK() ? "This browser can't do notifications. On iPhone, add Ton+ to your home screen first (iOS 16.4 or newer)." : "Sign in to a club account to get notifications."}</p>`;
+    const on2 = P.push && Notification.permission === "granted";
+    const hrs = [["off", "Off"], ...[8, 10, 12, 15, 17, 18, 19, 20, 21].map((x) => [String(x), (x % 12 || 12) + (x < 12 ? "am" : "pm")])];
+    return `<p class="lbl">Notifications</p>${seg2("pushset", on2 ? "on" : "off", [["off", "Off"], ["on", "On"]], "segf")}${on2 ? `<p class="lbl">Practice reminder</p><select class="fbt" data-a2="remind" onchange="setRemind(this.value)">${hrs.map(([v, l]) => {
+      var _a2;
+      return `<option value="${v}" ${String((_a2 = P.remindHour) != null ? _a2 : "off") === v ? "selected" : ""}>${l}</option>`;
+    }).join("")}</select><p class="lbl">Monday recap</p>${seg2("recapset", P.recapPush === false ? "off" : "on", [["on", "On"], ["off", "Off"]], "segf")}` : ""}`;
+  }, setRemind2 = function(v) {
+    P.remindHour = v === "off" ? null : +v;
+    saveP2();
+    if (P.push) pushSave().catch(() => {
+    });
   }, syncSoon2 = function(ms) {
     if (!cloudOK()) return;
     SB.dirty = true;
@@ -3671,6 +3689,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const tok = confirmTok2(e);
       if (e === ME_EMAIL || !tok) return;
       outbox2("push_event", { p_device: dv, p_email: e, p_confirm: tok, p_payload: d });
+      const pi = m.members.findIndex((mm) => m.emails && m.emails[m.members.indexOf(mm)].includes(e)), others = m.players.filter((_, i) => i !== pi).join(" & ");
+      outbox2("@notify", { device: dv, email: e, confirm: tok, body: `${m.winner === pi ? "You won" : "Match result"}: ${GAMES[m.game].name} vs ${others}${m.need > 1 ? ` (${m.won.join("\u2013")})` : ""}. Added to your stats.` });
     });
     (_a2 = P.mdel) != null ? _a2 : P.mdel = {};
     const now = Date.now();
@@ -3726,7 +3746,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       flushUsage();
     }, 800);
   };
-  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, boot = boot2;
+  var lvStep = lvStep2, srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, sha256 = sha2562, pinOk = pinOk2, hashPins = hashPins2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, farm = farm2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, legStat = legStat2, setVol = setVol2, trendCard = trendCard2, drillCmp = drillCmp2, lastGameLabel = lastGameLabel2, drawCard = drawCard2, legsOf = legsOf2, legRows = legRows2, legTable = legTable2, whatsNewRow = whatsNewRow2, vWhatsNew = vWhatsNew2, aimNote = aimNote2, crLeadMsg = crLeadMsg2, welcomeSteps = welcomeSteps2, welcomeCard = welcomeCard2, lvlUpCard = lvlUpCard2, pdPad = pdPad2, pdSubmit = pdSubmit2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, mdelCard = mdelCard2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, count = count2, pushCard = pushCard2, pushSettings = pushSettings2, setRemind = setRemind2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, negate = negate2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, seenInit = seenInit2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -3928,6 +3948,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     render2();
   }
   const CHANGELOG = [
+    { v: "1.5", d: "Dec 21", t: "Notifications, share cards and fixing mistakes", items: ["Share your result as an image card", "Get notified when a match from the bar lands on your account (turn on after a match, or in Settings)", "Practice reminder at your time and a Monday recap notification", "Delete a mis-scored match within 24 hours: the other player confirms with their PIN and both stats roll back", "Crash reports go straight to the club admin so bugs get fixed faster"] },
     { v: "1.4", d: "Dec 21", t: "Cleaner Home and safer PINs", items: ["Home puts Play, a bot game and training first; stats sit lower down", "Simpler fonts: the fancy serif is only on titles now", "PINs are no longer stored readable on devices", "Wrong PIN lockouts only affect the device being guessed on", `"What's new" (this page) after each update`, "Every update now runs 160+ automatic checks before it goes live"] },
     { v: "1.3", d: "Dec 21", t: "Stats, routes and battles", items: ["Leg-by-leg table on the end screen, Rematch front and center", "New stats: darts per leg won, best leg, highest leg average, 100+ and 140+ turns", 'Stats opens with your trend ("up 2.1 this month")', "Intermediate and Expert can tap a checkout route to set their own", "Battles: Easy (40 and under), Medium, Hard", "Drills grouped, and results compare to your best and last 5", "Invite a friend; feedback saves straight to the club"] },
     { v: "1.2", d: "Dec 21", t: "Faster at the bar", items: ["Pick the game first; players row on the same screen", "Recent players: last 8, no PIN again for 2 hours", "Between legs: tap who throws first or flip a coin", "01 board shows leg average, match average and darts thrown", "Caller: big moments on by default, Bar mode, volume", "Cricket can move to the next player after 3 darts (Settings)", "Win by two for the deciding leg or set"] },
@@ -5972,6 +5993,25 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         render2();
       }
     },
+    pushon() {
+      pushOn();
+    },
+    pushno() {
+      P.pushAsked = 1;
+      saveP2();
+      render2();
+    },
+    pushset(v) {
+      if (v === "on") pushOn();
+      else pushOff();
+    },
+    recapset(v) {
+      P.recapPush = v === "on";
+      saveP2();
+      if (P.push) pushSave().catch(() => {
+      });
+      render2();
+    },
     match(v) {
       S.mid = +v;
       S.view = "match";
@@ -6150,12 +6190,71 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     } catch (e) {
     }
   }
+  const pushOK = () => {
+    try {
+      return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !!(SB.cfg && SB.cfg.vapid);
+    } catch (e) {
+      return false;
+    }
+  };
+  const urlB64 = (s) => {
+    const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from([...b].map((c) => c.charCodeAt(0)));
+  };
+  async function pushSave() {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(SB.cfg.vapid) });
+    let tz = "America/New_York";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz;
+    } catch (e) {
+    }
+    return rpc("save_push", { p_device: devId2(), p_sub: sub.toJSON(), p_tz: tz, p_remind: P.remindHour == null ? null : P.remindHour, p_recap: P.recapPush !== false });
+  }
+  async function pushOn() {
+    P.pushAsked = 1;
+    saveP2();
+    if (!pushOK()) return;
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        P.push = 0;
+        saveP2();
+        render2();
+        return;
+      }
+      await pushSave();
+      P.push = 1;
+      count2("feature:push-on");
+      saveP2();
+    } catch (e) {
+      SB.err = "Notifications: " + e.message;
+    }
+    render2();
+  }
+  async function pushOff() {
+    P.push = 0;
+    saveP2();
+    try {
+      const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+      await rpc("delete_push", { p_device: devId2() });
+    } catch (e) {
+    }
+    render2();
+  }
   async function flushOutbox() {
     const q = P.outbox || [];
     while (q.length) {
       const it = q[0];
       try {
-        await rpc(it.fn, it.args);
+        if (it.fn === "@notify") {
+          const r = await fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(it.args) }).catch(() => {
+            throw Error("offline");
+          });
+          void r;
+        } else await rpc(it.fn, it.args);
       } catch (e) {
         if (isOff(e)) return false;
         console.warn("outbox drop", it.fn, e.message);

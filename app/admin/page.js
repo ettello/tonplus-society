@@ -16,7 +16,7 @@ export default function Admin() {
     finally { setBusy(false) }
   }
   async function load(t = tab) { setData(null); const d = await call(t === 'matches' ? 'matches' : t, t === 'matches' && q ? { email: q } : {}); if (d) setData(d) }
-  useEffect(() => { if (ok) load() }, [ok, tab]);
+  useEffect(() => { if (ok && tab !== 'setup') load() }, [ok, tab]);
   async function login(e) { e.preventDefault(); const r = await call('overview'); if (r) { sessionStorage.setItem('tpsAdmin', pw); setOk(true); setData(r) } }
 
   if (!ok) return (<main style={{ maxWidth: 420, margin: '10vh auto', padding: 24, color: C.ink }}>
@@ -25,13 +25,14 @@ export default function Admin() {
       <button style={{ ...btn(true), width: '100%', marginTop: 12, padding: 12 }} disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button></form>
     {err && <p style={{ color: C.bad }}>{err}</p>}</main>);
 
-  const tabs = [['overview', 'Overview'], ['feedback', 'Feedback'], ['errors', 'Errors'], ['members', 'Members'], ['matches', 'Matches']];
+  const tabs = [['overview', 'Overview'], ['feedback', 'Feedback'], ['errors', 'Errors'], ['members', 'Members'], ['matches', 'Matches'], ['setup', 'Push setup']];
   return (<main style={{ maxWidth: 1000, margin: '0 auto', padding: 20, color: C.ink }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><h1 style={{ fontFamily: 'Georgia,serif', color: C.brass, margin: 0 }}>Ton+ admin</h1>
       <button style={btn(false)} onClick={() => { sessionStorage.removeItem('tpsAdmin'); setOk(false); setPw('') }}>Sign out</button></div>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' }}>{tabs.map(([k, l]) => <button key={k} style={btn(tab === k)} onClick={() => setTab(k)}>{l}</button>)}<button style={btn(false)} onClick={() => load()}>↻ Refresh</button></div>
     {err && <p style={{ color: C.bad }}>{err}</p>}
     {busy && !data && <p style={{ color: C.mute }}>Loading…</p>}
+    {tab === 'setup' && <PushSetup />}
     {data && tab === 'overview' && <Overview d={data} />}
     {data && tab === 'feedback' && (data.length ? data.map(f => <div key={f.id} style={box}><small style={{ color: C.mute }}>{when(f.created_at)}{f.meta?.v ? ` · ${f.meta.v}` : ''}</small><pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '8px 0 0' }}>{f.body}</pre></div>) : <p>No feedback yet.</p>)}
     {data && tab === 'errors' && (data.length ? data.map(e => <div key={e.id} style={box}><small style={{ color: C.mute }}>{when(e.at)} · {e.view} · {e.ver}</small><div style={{ fontFamily: 'monospace', margin: '6px 0' }}>{e.msg}</div><small style={{ color: C.mute }}>{e.ua}</small></div>) : <p>No errors reported. 🎯</p>)}
@@ -69,4 +70,21 @@ function Members({ list, call, reload }) {
         <button style={{ ...btn(false), color: C.bad }} onClick={async () => { if (prompt(`Type ${m.email} to permanently remove this account:`) === m.email) { await call('removeAccount', { email: m.email }); reload() } }}>Remove</button></span>
     </div>)}
   </>);
+}
+
+function PushSetup() {
+  const [k, setK] = useState(null);
+  const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function gen() {
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey), raw = await crypto.subtle.exportKey('raw', pair.publicKey);
+    const sec = b64(crypto.getRandomValues(new Uint8Array(24)));
+    setK({ pub: b64(raw), priv: jwk.d, cron: sec });
+  }
+  const row = (name, val, note) => <div style={{ margin: '12px 0' }}><b>{name}</b> <small style={{ color: C.mute }}>{note}</small><div style={{ display: 'flex', gap: 8, marginTop: 6 }}><input readOnly value={val} style={{ flex: 1, padding: 10, borderRadius: 8, border: `1px solid ${C.line}`, background: C.bg, color: C.ink, fontFamily: 'monospace' }} /><button style={btn(false)} onClick={() => navigator.clipboard.writeText(val)}>Copy</button></div></div>;
+  return (<div style={box}>
+    <p>Push notifications need 3 settings in <b>Vercel → Settings → Environment Variables</b>. These are made right here in your browser and never sent anywhere. Generate once, add all 3, then redeploy. Don't generate again later, or everyone's notifications stop until they turn them back on.</p>
+    <button style={btn(true)} onClick={gen}>Generate push keys</button>
+    {k && <>{row('NEXT_PUBLIC_VAPID_PUBLIC_KEY', k.pub, '(public)')}{row('VAPID_PRIVATE_KEY', k.priv, '(secret: mark Sensitive)')}{row('CRON_SECRET', k.cron, '(secret: mark Sensitive; also goes into v6-cron.sql)')}</>}
+  </div>);
 }

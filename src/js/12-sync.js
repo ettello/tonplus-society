@@ -23,9 +23,22 @@ async function flushUsage(){const day=new Date().toISOString().slice(0,10),q=P.u
   try{await rpc('track',{p_device:devId(),p_counts:q});P.uq={};P.uDay=day;saveP0()}catch(e){}
   try{const eq=JSON.parse(localStorage.getItem('tps.errq')||'[]');if(eq.length){localStorage.setItem('tps.errq','[]');const ua=(navigator.userAgent.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows NT [\d.]+)/)||[''])[0]+' '+((navigator.userAgent.match(/(OS \d+_\d+|Chrome\/\d+|Version\/[\d.]+)/)||[''])[0]);
     for(const m of eq.slice(0,5))await rpc('report_error',{p_msg:m,p_view:String(S&&S.view||''),p_ua:ua,p_ver:APPV})}}catch(e){}}
+// ---------- push notifications ----------
+const pushOK=()=>{try{return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&!!(SB.cfg&&SB.cfg.vapid)}catch(e){return false}};
+const urlB64=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function pushSave(){const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(SB.cfg.vapid)});
+  let tz='America/New_York';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
+  return rpc('save_push',{p_device:devId(),p_sub:sub.toJSON(),p_tz:tz,p_remind:P.remindHour==null?null:P.remindHour,p_recap:P.recapPush!==false})}
+async function pushOn(){P.pushAsked=1;saveP();if(!pushOK())return;try{const perm=await Notification.requestPermission();if(perm!=='granted'){P.push=0;saveP();render();return}await pushSave();P.push=1;count('feature:push-on');saveP()}catch(e){SB.err='Notifications: '+e.message}render()}
+async function pushOff(){P.push=0;saveP();try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();await rpc('delete_push',{p_device:devId()})}catch(e){}render()}
+function pushCard(){if(!cloudOK()||!pushOK()||P.pushAsked||Notification.permission!=='default')return '';return `<section class="card pushc"><h2>Get a heads-up?</h2><p class="sub">We'll let you know when a match from the bar lands on your account, plus a practice reminder if you want one.</p><div class="pzb"><button class="btn" data-a="pushon">Turn on</button><button class="btn alt" data-a="pushno">Not now</button></div></section>`}
+function pushSettings(){if(!pushOK())return `<p class="note">${cloudOK()?"This browser can't do notifications. On iPhone, add Ton+ to your home screen first (iOS 16.4 or newer).":'Sign in to a club account to get notifications.'}</p>`;
+  const on=P.push&&Notification.permission==='granted';const hrs=[['off','Off'],...[8,10,12,15,17,18,19,20,21].map(x=>[String(x),(x%12||12)+(x<12?'am':'pm')])];
+  return `<p class="lbl">Notifications</p>${seg('pushset',on?'on':'off',[['off','Off'],['on','On']],'segf')}${on?`<p class="lbl">Practice reminder</p><select class="fbt" data-a2="remind" onchange="setRemind(this.value)">${hrs.map(([v,l])=>`<option value="${v}" ${String(P.remindHour??'off')===v?'selected':''}>${l}</option>`).join('')}</select><p class="lbl">Monday recap</p>${seg('recapset',P.recapPush===false?'off':'on',[['on','On'],['off','Off']],'segf')}`:''}`}
+function setRemind(v){P.remindHour=v==='off'?null:+v;saveP();if(P.push)pushSave().catch(()=>{})}
 function syncSoon(ms){if(!cloudOK())return;SB.dirty=true;clearTimeout(SB.t);SB.t=setTimeout(syncNow,ms||30000)}
 function outbox(fn,args){(P.outbox??=[]).push({fn,args,at:Date.now()});saveP();setTimeout(syncNow,500)}
-async function flushOutbox(){const q=P.outbox||[];while(q.length){const it=q[0];try{await rpc(it.fn,it.args)}catch(e){if(isOff(e))return false;console.warn('outbox drop',it.fn,e.message)}q.shift();saveP()}return true}
+async function flushOutbox(){const q=P.outbox||[];while(q.length){const it=q[0];try{if(it.fn==='@notify'){const r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(it.args)}).catch(()=>{throw Error('offline')});void r}else await rpc(it.fn,it.args)}catch(e){if(isOff(e))return false;console.warn('outbox drop',it.fn,e.message)}q.shift();saveP()}return true}
 // First sync for members created before accounts existed (testers' phones): upload what's on the phone.
 async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name;
   for(let k=0;k<6;k++){try{const r=await rpc('sign_up',{p_device:devId(),p_email:e,p_name:name,p_pin:a.pin||'0000',p_country:P.me.country||'US',p_level:P.me.level||null,p_marketing:!!P.me.mkt,p_data:myBlob()});
@@ -68,7 +81,7 @@ function negate(d){const n={add:{},set:{},pull:{},qs:{}};for(const k in d.add||{
 function confirmTok(e){const c=(P.confirms||{})[e];return c&&c.exp>Date.now()?c.t:null}
 function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const dv=devId();
   const mid=m.id||(m.id=uuid4()),keep={};
-  Object.keys(snap).forEach(e=>{const d=statDelta(snap[e],prof(e));if(!d)return;d.mid=mid;keep[e]=d;const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d})});
+  Object.keys(snap).forEach(e=>{const d=statDelta(snap[e],prof(e));if(!d)return;d.mid=mid;keep[e]=d;const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d});const pi=m.members.findIndex(mm=>m.emails&&m.emails[m.members.indexOf(mm)].includes(e)),others=m.players.filter((_,i)=>i!==pi).join(' & ');outbox('@notify',{device:dv,email:e,confirm:tok,body:`${m.winner===pi?'You won':'Match result'}: ${GAMES[m.game].name} vs ${others}${m.need>1?` (${m.won.join('–')})`:''}. Added to your stats.`})});
   P.mdel??={};const now=Date.now();for(const k in P.mdel)if(now-P.mdel[k].at>864e5)delete P.mdel[k];if(Object.keys(keep).length)P.mdel[mid]={at:now,d:keep};
   if(cloudOK()||Object.keys(P.confirms||{}).length){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
     outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:m.cfg},p_finished:new Date().toISOString()})}
