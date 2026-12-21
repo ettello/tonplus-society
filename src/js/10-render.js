@@ -9,7 +9,7 @@ function render(){
   if(CEL){const c=CEL;CEL=null;const el=document.createElement('div');el.className='cel';el.setAttribute('role','status');el.innerHTML=`<b>${esc(c.big)}</b><span>${esc(c.sub)}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}
   if(SAY.length){const t=SAY.join('. ');SAY=[];try{if(mode()!=='off'&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=mode()==='bar'?0.95:1.05;u.volume=P.vol==null?1:P.vol;speechSynthesis.speak(u)}}catch(e){}}
   const av=document.querySelector('.avbtn');if(av)av.innerHTML=crestSvg(S.crest||'shield');
-  fitVars();oldFix();document.querySelectorAll('.dchist').forEach(e=>{e.scrollTop=e.scrollHeight});maybeBot();
+  fitVars();oldFix();document.querySelectorAll('.dchist').forEach(e=>{e.scrollTop=e.scrollHeight});maybeBot();tourDraw();
 }
 
 /* ---------- actions ---------- */

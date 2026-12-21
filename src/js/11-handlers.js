@@ -201,7 +201,7 @@ const H={
     err=>{o.busy=false;o.pin='';o.err=isOff(err)?'No connection. Signing in needs the internet.':err.message;render()})},
   obl(v){P.me.level=v;P.pdMode=v==='new';S.ob.gavg={new:40,beginner:50,intermediate:60,expert:80}[v];S.coHint=v!=='expert';P.coHint=S.coHint;if(v==='new')P.newTips=true;saveP();S.ob.step=5;render();try{scrollTo(0,0)}catch(e){}},
   obavg(v){S.ob.gavg=+v;render()},obrank(v){S.ob.grank=v;render()},
-  obdone(){P.me.goal={avg:S.ob.gavg};saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(e){}},
+  obdone(){P.me.goal={avg:S.ob.gavg};saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
   restart(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   chalnew(){S.chalSent=true;render()},
   chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
