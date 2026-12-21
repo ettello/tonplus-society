@@ -281,6 +281,16 @@ body.fit .eask{flex:none;min-height:calc(4 * clamp(44px,7.2vh,92px) + 3 * 6px + 
 .avgs2 span small{display:block;font-size:12px;color:var(--mute)}
 .lvup{border-color:var(--brass)}
 .pdpad .dcdisp b{font-size:clamp(18px,3vh,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.steps.two{grid-template-columns:repeat(2,minmax(0,1fr))}.steps.two button{width:100%;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
+.drow.pls{margin-bottom:10px}
+.legpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.legpick .btn small{display:block;font-size:12px;opacity:.75;font-weight:500}
+.dcx small{font-size:.62em;margin-left:3px;color:var(--mute);font-weight:500}.dcx s{text-decoration:none;color:#cfdccf}
+.dcp:not(.on){opacity:.62}.dcp.on .dcn{font-size:clamp(18px,2.8vh,28px);letter-spacing:.02em}.dcp.on .dcn:before{content:'▶ '}
+.dck{grid-template-rows:repeat(4,minmax(56px,1fr))}body.fit .dck{grid-template-rows:repeat(4,clamp(48px,7.6vh,96px))}
+.pdgrid{grid-auto-rows:clamp(44px,6.4vh,76px)}
+.vol{display:flex;align-items:center;gap:12px;margin:10px 0 0}.vol input{flex:1}
+details.adv{margin:12px 0 4px}details.adv summary{color:var(--mute);cursor:pointer}
 </style>
 <script>window.onerror=function(m,s,l,c){try{var a=JSON.parse(localStorage.getItem('tps.err')||'[]');a.unshift(new Date().toISOString().slice(11,19)+' '+m+' @'+l+':'+c);localStorage.setItem('tps.err',JSON.stringify(a.slice(0,6)))}catch(e){}};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1050,9 +1060,9 @@ function prof(n){return P.profiles[n]??={games:0,wins:0,xPts:0,xDarts:0,bestAvg:
 
 /* ---------- match engine ---------- */
 let S=null,U=[],botT=null,QUIET=false,CEL=null,SAY=[];
-const mode=()=>S&&S.sound||'off';
-function call(t,big){if(QUIET)return;const md=mode();if(md==='all'||(md==='big'&&big))SAY.push(t)}
-function cel(big,sub){if(QUIET)return;CEL={big,sub};call(sub==='Maximum'?'One hundred and eighty!':big+'!',true)}
+const mode=()=>S&&(S.sound||P.sound)||'big';
+function call(t,big){if(QUIET)return;const md=mode();if(md==='all'||(md==='big'&&big)||(md==='bar'&&/hundred and eighty|require|checkout/i.test(t)))SAY.push(t)}
+function cel(big,sub){if(QUIET)return;CEL={big,sub};call(sub==='Maximum'?'One hundred and eighty!':sub==='Ton+ checkout'?big+' checkout!':big+'!',true)}
 function requireCall(m){if(QUIET||m.over||m.kind!=='x01')return;const p=m.turn,r=m.rem[p];if(m.opened[p]&&r<=170&&checkout(r))call(`You require ${r}`,true)}
 function freshSetup(){return{rated:isNew()?false:undefined,game:'501',mode:'single',players:[ME,'Player 2'],pemail:[ME_EMAIL,''],pbot:[null,null],teams:[{name:'Team 1',members:[ME,'Player 2'],bots:[null,null],emails:[ME_EMAIL,'']},{name:'Team 2',members:['Player 3','Player 4'],bots:[null,null],emails:['','']}],legs:1,din:false,series:false}}
 const newStat=()=>({pts:0,darts:0,hi:0,t100:0,t140:0,t180:0,out:0,marks:0,cd:0});
@@ -1063,7 +1073,7 @@ function newMatch(s,sample){
   const sides=s.mode==='teams'?s.teams.map(t=>({name:t.name,members:t.members.slice(),bots:(t.bots||t.members.map(()=>null)).slice(),emails:t.members.map((_,j)=>(t.bots||[])[j]?'':em((t.emails||[])[j]))})):s.players.map((n,i)=>({name:n,members:[n],bots:[(s.pbot||[])[i]??null],emails:[(s.pbot||[])[i]?'':em((s.pemail||[])[i])]}));
   const g=GAMES[s.game];
   const fm=isMatchKind(g.kind)?(s.fmt||'bo'):'bo';
-  const m={rated:s.rated!==false,game:s.game,kind:g.kind,fmt:fm,legsN:s.legs,setsN:s.sets||2,need:!isMatchKind(g.kind)?1:fm==='ft'?s.legs:(s.legs+1)/2,setNeed:s.sets||2,din:!!s.din,startV:g.kind==='x01'?(s.cstart>1?s.cstart:g.start):0,custom:g.kind==='x01'&&s.cstart>1&&s.cstart!==g.start,hc:(s.hc&&s.hcv&&isMatchKind(g.kind)&&s.mode!=='teams')?s.hcv.slice():null,
+  const m={rated:s.rated!==false,game:s.game,kind:g.kind,fmt:fm,legsN:s.legs,setsN:s.sets||2,need:!isMatchKind(g.kind)?1:fm==='ft'?s.legs:(s.legs+1)/2,setNeed:s.sets||2,din:!!s.din,wb2:!!s.wb2,startV:g.kind==='x01'?(s.cstart>1?s.cstart:g.start):0,custom:g.kind==='x01'&&s.cstart>1&&s.cstart!==g.start,hc:(s.hc&&s.hcv&&isMatchKind(g.kind)&&s.mode!=='teams')?s.hcv.slice():null,
     sample:!!sample,over:false,winner:null,note:'',msg:'',legNo:1,starter:s.starter??0,acts:[],bt:null};
   m.players=sides.map(x=>x.name);m.members=sides.map(x=>x.members);m.emails=sides.map(x=>x.emails.map(e=>validEmail(e)?e:''));m.bots=sides.map(x=>x.bots);m.mi=sides.map(()=>0);
   m.won=sides.map(()=>0);m.setsWon=sides.map(()=>0);m.legSet=sides.map(()=>0);m.setNo=1;m.lastT=sides.map(()=>null);
@@ -1111,21 +1121,23 @@ function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n=
   return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt==='sets'?`Set ${m.setNo} · `:''}Legs ${score}</p>
   <p class="lbl">Who throws first in leg ${m.legNo}?</p>
-  <button class="btn" data-a="legok" data-v="${def}">${esc(m.players[def])} throws first</button>
-  ${order.slice(1).map(i=>`<button class="btn alt" data-a="legok" data-v="${i}" style="margin-top:8px">${esc(m.players[i])} instead</button>`).join('')}</div>`}
+  <div class="legpick">${m.players.map((x,i)=>`<button class="btn${i===def?'':' alt'}" data-a="legok" data-v="${i}">${esc(x)}${i===def?'<small>next in turn</small>':''}</button>`).join('')}</div>
+  ${n===2?'<button class="btn alt" data-a="legcoin" style="margin-top:8px">Flip a coin</button>':''}</div>`}
 function legWon(m,p){
   m.won[p]++;
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   if(m.fmt==='sets'){
     m.legSet[p]++;
-    if(m.legSet[p]>=m.need){m.setsWon[p]++;if(m.setsWon[p]>=m.setNeed){finish(m,p);return}m.msg=`${m.players[p]} wins set ${m.setNo}`;m.setNo++;m.legSet=m.players.map(()=>0)}
+    const sl=m.legSet[p]-Math.max(...m.legSet.filter((_,i)=>i!==p)),dec=m.wb2&&m.setsWon.every(x=>x===m.setNeed-1);
+    if(m.legSet[p]>=m.need&&(!dec||sl>=2||m.legSet[p]>=m.need+2)){m.setsWon[p]++;if(m.setsWon[p]>=m.setNeed){finish(m,p);return}m.msg=`${m.players[p]} wins set ${m.setNo}`;m.setNo++;m.legSet=m.players.map(()=>0)}
     else m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }else{
-    if(m.won[p]>=m.need){finish(m,p);return}
+    const wl=m.won[p]-Math.max(...m.won.filter((_,i)=>i!==p));
+    if(m.won[p]>=m.need&&(!m.wb2||m.need<2||wl>=2||m.won[p]>=m.need+2)){finish(m,p);return}
     m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }
   rot(m,p);m.legNo++;m.starter=(m.starter+1)%m.players.length;startLeg(m);
-  if(!QUIET&&!m.bots.every(b=>b.every(Boolean)))m.legcard={p,leg:m.legNo-1};
+  if(!QUIET&&!m.bots.every(b=>b.every(Boolean))&&!P.autoAlt)m.legcard={p,leg:m.legNo-1};
 }
 const RK=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
 const rkOf=r=>RK.filter(x=>r>=x[0]).pop()[1],rkNext=r=>RK.find(x=>x[0]>r);
@@ -1437,14 +1449,16 @@ function dcBoard(m){
     if(two)return `<div class="dcrow">${c(0)}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${c(1)}</div>`;
     return `<div class="dcrow many" style="grid-template-columns:44px repeat(${n},minmax(0,1fr))"><span class="n${cur?' cur':''}">${k+1}</span>${m.players.map((_,i)=>c(i)).join('')}</div>`}).join('');
   const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const lt=m.lastT[i],me=i===m.turn&&lft!=null;
-    return `<div class="dcp${on(m,i)?' on':''}${two&&i?' r':''}${two?'':' sm'}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx"><em title="Average">${avg(m.st[i])}</em><i title="Last turn">${lt==null?'–':esc(lt)}</i></span><b class="${me?(lft<0||lft===1?'bustv':'live'):''}">${me?(lft<0||lft===1?'Bust':lft):r}</b></div><div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?co.map(d=>d.l).join(' '):'&nbsp;'}</div></div>`};
+    return `<div class="dcp${on(m,i)?' on':''}${two&&i?' r':''}${two?'':' sm'}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx">${(()=>{const L=legStat(m,i);return `<em title="This leg's average">${L.d?(L.p/L.d*3).toFixed(1):'–'}<small>leg</small></em><i title="Match average">${avg(m.st[i])}<small>match</small></i><s title="Darts this leg">${L.d}<small>darts</small></s>`})()}</span><b class="${me?(lft<0||lft===1?'bustv':'live'):''}">${me?(lft<0||lft===1?'Bust':lft):r}</b></div><div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?co.map(d=>d.l).join(' '):'&nbsp;'}</div></div>`};
   const sc=m.fmt==='sets'?m.setsWon.join('-'):m.won.join('-');
-  const mid=`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets · L${m.legSet.join('-')}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
+  const mid=`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets<br>Legs ${m.legSet.join('-')}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
   const head=two?`<div class="dchead">${side(0)}${mid}${side(1)}</div>`:`<div class="dchead many" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${m.players.map((_,i)=>side(i)).join('')}</div><p class="dcleg">${m.fmt==='sets'?`Sets ${sc} · Legs ${m.legSet.join('-')}`:m.need>1?`Legs ${sc}`:`Leg ${m.legNo}`}</p>`;
   const area=S.eask?editAsk(m):botTurn(m)||S.edit||S.ask?pad(m):pdOn(m)?pdPad(m):dcPad(m);
   return `${head}<div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}`;
 }
 function editAsk(m){const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
+function legStat(m,i){let p=0,d=0;legActs(m).forEach(a=>{if(a.t==='s'&&a.p===i){d+=3;if(typeof a.res==='number')p+=a.v}});return {p,d}}
+function setVol(v){P.vol=Math.max(.1,Math.min(1,v/100));saveP()}
 const BOGEY=[169,168,166,165,163,162,159];
 function aimNote(m){const r=m.rem[m.turn],who=`${whoText(m)} to throw`;if(!isNew()||botTurn(m))return who;
   if(!m.opened[m.turn])return 'Aim: any double to start';
@@ -1719,7 +1733,8 @@ function sheet(){
     o+=opt(s.series?'Match length per game':'Match length',seg('fmt',f,[['bo','Best of'],['ft','First to'],['sets','Sets']],'segf')
       +(f==='bo'?seg('legs',s.legs,[[1,'1 leg'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],'segf four')
        :f==='ft'?seg('legs',s.legs,[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],'segf')
-       :`<p class="lbl" style="margin:8px 0 4px">First to</p>${seg('sets',s.sets||2,[[2,'2 sets'],[3,'3 sets'],[4,'4 sets']],'segf')}<p class="lbl" style="margin:8px 0 4px">Each set</p>${seg('legs',[3,5].includes(s.legs)?s.legs:3,[[3,'Best of 3 legs'],[5,'Best of 5 legs']],'segf')}`),
+       :`<p class="lbl" style="margin:8px 0 4px">First to</p>${seg('sets',s.sets||2,[[2,'2 sets'],[3,'3 sets'],[4,'4 sets']],'segf')}<p class="lbl" style="margin:8px 0 4px">Each set</p>${seg('legs',[3,5].includes(s.legs)?s.legs:3,[[3,'Best of 3 legs'],[5,'Best of 5 legs']],'segf')}`)
+      +((f==='sets'||s.legs>1)?`<p class="lbl" style="margin:8px 0 4px">${f==='sets'?'Deciding set':'Deciding leg'}</p>${seg('wb2',s.wb2?'on':'off',[['off','Normal'],['on','Win by two']],'segf')}<p class="note">${s.wb2?'Must win by 2 legs; sudden death after 2 extra legs.':''}</p>`:''),
       f==='ft'?`First to ${s.legs} leg${s.legs>1?'s':''} wins.`:'');}
   if(s.series||k==='x01')o+=opt(s.series?'501 start':'Start',seg('din',!!s.din,[[false,'Single in'],[true,'Double in']],'segf'),'Every 01 game finishes on a double.');
   if(!s.series&&k==='x01')o+=opt('Starting score',seg('cs',s.cstart>1?'c':'std',[['std',String(GAMES[gid].start)],['c','Custom']],'segf')+(s.cstart>1?`<input type="number" id="cstart" data-cs="1" inputmode="numeric" min="2" max="9999" value="${s.cstart}" aria-label="Custom starting score" style="margin-top:8px">`:''),s.cstart>1?'Custom starting scores are casual (unrated).':'');
@@ -1739,7 +1754,7 @@ function miniBadge(e){const ac=P.accounts[e],pr=P.profiles[e]||{};const r1=pr.r0
   return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no||0).padStart(4,'0')}${(ac.no||999)<=100?' · Founding Member':''}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`}
 function psSheet(){
   const ps=S.psheet;let body;
-  if(ps.step==='email')body=`<h2 id="ps-t">Find a player</h2><p class="sub">Type their email and press Enter.</p><input type="email" id="ps_email" data-ps="email" value="${esc(ps.email||'')}" placeholder="name@email.com" autocomplete="off" inputmode="email" enterkeyhint="search">${ps.err?`<p class="err">${esc(ps.err)}</p>`:''}<div class="pzb"><button class="btn" data-a="psfind">Find player</button><button class="btn alt" data-a="psguest">Play as a guest (no stats)</button></div>`;
+  if(ps.step==='email')body=`<h2 id="ps-t">Find a player</h2><p class="sub">Type their email and press Enter.</p>${(()=>{const s=S.setup,inG=new Set((s.mode==='teams'?s.teams.flatMap(t=>t.emails||[]):(s.pemail||[])).filter(Boolean));const R=(P.recent||[]).filter(e=>P.accounts[e]&&e!==ME_EMAIL&&!inG.has(e)).slice(0,8);return R.length?`<p class="lbl" style="margin:0 0 6px">Recent players</p><div class="chips rec">${R.map(e=>`<button class="chip" data-a="psrecent" data-v="${esc(e)}">${esc(P.accounts[e].name)}${Date.now()-((P.pinOk||{})[e]||0)<72e5?' ✓':''}</button>`).join('')}</div><p class="lbl" style="margin:12px 0 6px">Or find by email</p>`:''})()}<input type="email" id="ps_email" data-ps="email" value="${esc(ps.email||'')}" placeholder="name@email.com" autocomplete="off" inputmode="email" enterkeyhint="search">${ps.err?`<p class="err">${esc(ps.err)}</p>`:''}<div class="pzb"><button class="btn" data-a="psfind">Find player</button><button class="btn alt" data-a="psguest">Play as a guest (no stats)</button></div>`;
   else if(ps.step==='found')body=`<h2 id="ps-t">Is this you?</h2>${miniBadge(ps.email)}<div class="pzb"><button class="btn" data-a="pssend">Yes, that's me</button><button class="btn alt" data-a="psback">No, use a different email</button></div><p class="note">Next, they enter their 4-digit PIN.</p>`;
   else if(ps.step==='new')body=`<h2 id="ps-t">New to Ton+ Society</h2><p class="sub">No member uses ${esc(ps.email)} yet. Add a name to create their profile.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name||'')}" maxlength="16" placeholder="Name">${ps.err?`<p class="err">${esc(ps.err)}</p>`:''}<div class="pzb"><button class="btn" data-a="pssend">Next: create a PIN</button><button class="btn alt" data-a="psback">Use a different email</button></div>`;
   else if(ps.step==='pin'||ps.step==='pin1'||ps.step==='pin2'){
@@ -1788,7 +1803,7 @@ function ratedWhy(s){
 function vSetup(){
   const s=S.setup,st=S.pstep||1,gid=s.series?'501':s.game;
   const saved=Object.keys(P.profiles).filter(n=>!allNames(s).includes(n));
-  const steps=`<ol class="steps">${['Players','Game','Who starts'].map((l,i)=>`<li class="${i+1===st?'on':i+1<st?'done':''}">${i+1<st?`<button data-a="pstep" data-v="${i+1}">${l}</button>`:`<span>${l}</span>`}</li>`).join('')}</ol>`;
+  const steps=`<ol class="steps two">${[[2,'Game'],[1,'Players']].map(([k,l])=>`<li class="${k===st?'on':''}"><button data-a="pstep" data-v="${k}">${l}</button></li>`).join('')}</ol>`;
   const head=`<div class="shead"><h1 class="h">${st===1?"Who's playing?":'Pick a game'}</h1><button class="gear" data-a="sheet" aria-label="Game settings" aria-expanded="${!!S.sheet}">${GEAR}</button></div>${steps}`;
   if(st===1){
     const people=s.mode==='teams'
@@ -1802,11 +1817,12 @@ function vSetup(){
     <p class="note">Tap a player to add them by email. Try rosa@example.com.</p></section>
     ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
     </div>${S.psheet?psSheet():''}
-    <div class="startbar"><div class="sum2"><b>${s.mode==='teams'?'2 teams':s.players.length+(s.players.length===1?' player':' players')}</b><span>${allNames(s).map(esc).join(', ')}</span></div><button class="btn" data-a="pstep" data-v="2">Next</button></div>
+    <div class="startbar"><div class="sum2"><b>${s.mode==='teams'?'2 teams':s.players.length+(s.players.length===1?' player':' players')}</b><span>${allNames(s).map(esc).join(', ')}</span></div><button class="btn" data-a="pstep" data-v="2">Done</button></div>
     ${S.sheet?sheet():''}`;
   }
   const tile=(id,name,blurb,on)=>`<button class="tile" data-a="pgame" data-v="${id}" aria-pressed="${on}"><b>${name}</b><span>${blurb}</span></button>`;
   return `<div class="setup">${head}
+  <button class="drow pls" data-a="pstep" data-v="1"><span><b>${esc(allNames(s).join(' vs '))}</b><small>${s.mode==='teams'?'Teams 2v2':'Players'} · tap to change</small></span><i aria-hidden="true">›</i></button>
   <section class="s"><div class="gtiles">${MATCH_GAMES.map(id=>tile(id,GAMES[id].name,GAMES[id].blurb,!s.series&&s.game===id)).join('')}${tile('chicago','Chicago','Best of 3: 501, Cricket, choice',!!s.series)}</div></section>
   ${(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;return `<section class="s ratedbox"><h2>Rated match</h2>${why?`<div class="segf"><button disabled>Rated</button><button aria-pressed="true">Casual</button></div><p class="note">${esc(why)}.</p>`:`${seg('rated',on,[[true,'Rated'],[false,'Casual']],'segf')}<p class="note">${on?'Your result moves your rating. Quitting counts as a loss.':'Stats still count; your rating doesn\'t move and you can quit freely.'}</p>`}</section>`})()}
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
@@ -2012,12 +2028,14 @@ function vProfile(){
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${(S.pub||{})[k]??(k!=='pub_form')?'checked':''}></label>`).join('')}</section>
   <section class="card" id="prefs"><h2>Preferences</h2>
     <p class="lbl">01 quick scores</p>${seg('qk',S.qk||'mine',[['std','Standard'],['mine','My most common']],'segf')}<p class="note">Standard: 26 40 41 43 · 45 60 81 85. My most common swaps in the scores you hit most once you've played about 5 games of 01.</p>
+    <p class="lbl">Cricket: next player after 3 darts</p>${seg('crauto',P.crAuto?'on':'off',[['off','Tap Enter'],['on','Automatic']],'segf')}
+    <details class="adv"><summary>Advanced</summary><p class="lbl">Who starts each new leg</p>${seg('autoalt',P.autoAlt?'on':'off',[['off','Ask every leg'],['on','Always alternate']],'segf')}</details>
     <p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Regular'],['expert','Expert']],'segf')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}
     <p class="lbl">Checkout routes</p>${seg('routes',simpleRoutes()?'simple':'pro',[['simple','Simple'],['pro','Pro']],'segf')}<p class="note">Simple shows easy single-then-double routes. Pro shows the best routes for strong players.</p>
     <button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>
     <p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}
     <p class="lbl">Bot speed</p>${seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf')}
-    <p class="lbl">Caller</p>${seg('sound',S.sound||'off',[['off','Silent'],['big','Big moments'],['all','Every score']],'segf')}<p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
+    <p class="lbl">Caller</p>${seg('sound',mode(),[['off','Silent'],['big','Big moments'],['bar','Bar mode'],['all','Every score']],'segf')}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol==null?1:P.vol)*100)}" onchange="setVol(this.value)"></label><p class="note">Bar mode is slower and only calls 180s, ton+ checkouts and what's required.</p><p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
     <p class="note">Bot speed and the caller work now.</p></section>
   <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
@@ -2139,7 +2157,7 @@ function render(){
   const ov=!!(S.view==='game'&&S.match&&S.match.over&&!S.review);if(ov&&!render.ov){try{scrollTo(0,0)}catch(e){}}render.ov=ov;
   if(S.rankup&&S.view==='game'&&!document.querySelector('.rankup')){const r=S.rankup;const el=document.createElement('div');el.className='rankup';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.innerHTML=`<div class="crest"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 6l50 18v40c0 34-22 58-50 70C32 122 10 98 10 64V24z" fill="#123d29" stroke="#e6c983" stroke-width="4"/><circle cx="60" cy="66" r="26" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="12" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="4" fill="#e6c983"/></svg></div><p class="ru1">${r.placed?`Placement complete. Your ${r.fmt} rank:`:`Ton+ Society has made you a ${r.fmt}`}</p><h2>${esc(r.rank)}</h2><p class="sub">${esc(r.name)} · ${r.rating.toLocaleString()} rating</p><button class="btn" data-a="rankok">Continue</button>`;document.body.appendChild(el);call(r.placed?'Placed as '+r.rank:'Welcome, '+r.rank,true)}
   if(CEL){const c=CEL;CEL=null;const el=document.createElement('div');el.className='cel';el.setAttribute('role','status');el.innerHTML=`<b>${esc(c.big)}</b><span>${esc(c.sub)}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}
-  if(SAY.length){const t=SAY.join('. ');SAY=[];try{if(mode()!=='off'&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u)}}catch(e){}}
+  if(SAY.length){const t=SAY.join('. ');SAY=[];try{if(mode()!=='off'&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=mode()==='bar'?0.95:1.05;u.volume=P.vol==null?1:P.vol;speechSynthesis.speak(u)}}catch(e){}}
   const av=document.querySelector('.avbtn');if(av)av.innerHTML=crestSvg(S.crest||'shield');
   fitVars();oldFix();document.querySelectorAll('.dchist').forEach(e=>{e.scrollTop=e.scrollHeight});maybeBot();
 }
@@ -2215,7 +2233,8 @@ const H={
   },
   coinskip(){S.coin={st:'pick'};render()},
   recoin(){S.coin={st:'call'};render()},
-  first(v){const m=S.match,i=+v;m.starter=i;m.turn=i;m.pending=null;m.cfg.starter=i;if(m.series&&m.series.n===0)m.series.first=i;S.coin=null;render()},
+  legcoin(){const m=S.match;if(!m||!m.legcard)return;m.legcard=null;m.pending='coin';m.midLeg=1;S.coin={st:'call'};S.entry='';render()},
+  first(v){const m=S.match,i=+v;if(m.midLeg){m.midLeg=0;m.pending=null;if(i!==m.starter&&m.kind==='x01')m.acts.push({t:'st',p:i});m.starter=i;m.turn=i;S.coin=null;render();return}m.starter=i;m.turn=i;m.pending=null;m.cfg.starter=i;if(m.series&&m.series.n===0)m.series.first=i;S.coin=null;render()},
   key(v){
     if(S.match&&S.match.legcard)return;
     if(v==='del')S.entry=S.entry.slice(0,-1);
@@ -2242,7 +2261,7 @@ const H={
   editx(){S.edit=null;render()},
   mod(v){S.mod=S.mod===+v?1:+v;render()},
   cr(v){const ti=+v,bull=CR[ti]===25,mult=bull?Math.min(2,S.mod):S.mod;S.mod=1;dart(m=>crHit(m,ti,mult),crLabel(ti,mult),mult)},
-  crd(v,b){const ti=+v,mult=+b.dataset.m;dart(m=>crHit(m,ti,mult),crLabel(ti,mult),mult,true)},
+  crd(v,b){const ti=+v,mult=+b.dataset.m;dart(m=>crHit(m,ti,mult),crLabel(ti,mult),mult,true);const m=S.match;if(P.crAuto&&m&&!m.over&&m.td.length>=3&&!botTurn(m)){const mm=m,n=m.acts?m.acts.length:0;setTimeout(()=>{if(S.match===mm&&mm.td.length>=3&&!mm.over)H.crent()},450)}},
   crent(){const m=S.match;if(!m||m.over||botTurn(m)||m.drill?.fail||m.drill?.done)return;push();if(!m.td.length)m.lastT[m.turn]='No marks';for(const st of both(m,m.turn))st.cd+=3-m.td.length;nextTurn(m);render()},
   crmiss(){const m=S.match;if(!m||m.over||m.td.length||botTurn(m)||m.drill?.fail||m.drill?.done)return;push();m.lastT[m.turn]='Miss';for(const st of both(m,m.turn))st.cd+=3;nextTurn(m);render()},
   crclr(){const m=S.match;if(botTurn(m))return;let k=m.td.length;while(k-->0&&U.length)S.match=JSON.parse(U.pop());render()},
@@ -2325,13 +2344,16 @@ const H={
     sbCfg().then(c=>{if(!c){done({err:Error('offline')});return}
     rpc('sign_up',{p_device:devId(),p_email:e,p_name:n,p_pin:o.pin,p_country:o.country,p_level:null,p_marketing:!!o.mkt,p_data:{}}).then(r=>({ok:1,no:r.member_no}),err=>({err}))
     .then(done)})},
+  wb2(v){S.setup.wb2=v==='on';render()},
+  crauto(v){P.crAuto=v==='on';saveP();render()},
+  autoalt(v){P.autoAlt=v==='on';saveP();render()},
   pdset(v){P.pdMode=v==='on';saveP();render()},
   wchide(){P.wcHide=1;saveP();render()},
   a2hs(){P.a2hsDone=1;saveP();S.a2hsHelp=1;render()},
   lvlset(v){P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;saveP();render()},
   lvlno(){P.lvlNo=Date.now();saveP();render()},
   obskip(){S.ob.step=3;render()},
-  obguest(){P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=1;render();try{scrollTo(0,0)}catch(e){}},
+  obguest(){P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
   objoinguest(){S.ob={step:3,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,fromGuest:1};S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
   obsi(){S.ob={...S.ob,step:'si',err:'',pin:''};render()},
   objoin(){S.ob={...S.ob,step:3,err:'',pin:''};render()},
@@ -2363,7 +2385,7 @@ const H={
   speed(v){S.speed=v;P.speed=v;saveP();render()},
   cohint(v){S.coHint=v==='true';P.coHint=S.coHint;saveP();render()},
   review(v){S.review=v==='1';render();try{scrollTo(0,0)}catch(e){}},
-  tab(v){if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=1}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
+  tab(v){if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   tfocus(v){S.tfocus=v;render()},
   tmin(v){S.tmin=+v;render()},
   coachv(v){S.coachv=v;render()},
@@ -2394,6 +2416,7 @@ const H={
   psopen(v){const g=slotGet(S.setup,v),e=(g.em[g.i]||'').trim().toLowerCase();S.psheet={key:v,step:'email',email:e,name:P.accounts[e]?'':(/^Player \d$/.test(g.arr[g.i])?'':g.arr[g.i])};render()},
   psclose(){S.psheet=null;render()},
   psback(){const ps=S.psheet;ps.step='email';ps.err='';ps.pin='';ps.tries=ps.tries||0;render()},
+  psrecent(v){const ps=S.psheet,e=v;ps.email=e;ps.err='';ps.pin='';const fresh=Date.now()-((P.pinOk||{})[e]||0)<72e5&&(!P.accounts[e].remote||confirmTok(e));if(fresh){H.psdone();return}ps.step='pin';render()},
   psfind(){const ps=S.psheet,e=(ps.email||'').trim().toLowerCase();ps.err='';
     if(!validEmail(e)){ps.err='That email doesn\'t look right.';render();return}
     const s=S.setup,used=(s.mode==='teams'?s.teams.flatMap((t,ti)=>(t.emails||[]).map((x,j)=>[`t:${ti}:${j}`,x])):(s.pemail||[]).map((x,i)=>[`s:${i}`,x])).some(([k,x])=>k!==ps.key&&(x||'').toLowerCase()===e);
@@ -2416,7 +2439,7 @@ const H={
       rpc('create_player',{p_device:devId(),p_email:ps.email,p_name:ps.name.trim(),p_pin:ps.pin1}).then(r=>{ps.busy=false;P.accounts[ps.email]={name:r.name,no:r.member_no,remote:1};(P.confirms??={})[ps.email]={t:r.confirm,exp:Date.now()+12*3600e3};H.psdone()},
         err=>{ps.busy=false;if(isOff(err)){H.psdone();return}ps.pin='';ps.pin1='';ps.step=/name is taken/i.test(err.message)?'new':'pin1';ps.err=/name is taken/i.test(err.message)?'That name is taken in the club. Pick another.':err.message;render()});return}
     if(ps.step==='pin2'){if(ps.pin===ps.pin1){H.psdone();return}ps.pin='';ps.pin1='';ps.step='pin1';ps.err="PINs didn't match. Start again.";render()}},
-  psdone(){const ps=S.psheet,s=S.setup,g=slotGet(s,ps.key);if(!P.accounts[ps.email])P.accounts[ps.email]={name:ps.name.trim(),no:nextNo(),pin:ps.pin1,pending:Date.now()};saveP();
+  psdone(){const ps=S.psheet,s=S.setup,g=slotGet(s,ps.key);P.recent=[ps.email,...(P.recent||[]).filter(e=>e!==ps.email)].slice(0,8);(P.pinOk??={})[ps.email]=Date.now();if(!P.accounts[ps.email])P.accounts[ps.email]={name:ps.name.trim(),no:nextNo(),pin:ps.pin1,pending:Date.now()};saveP();
     g.em[g.i]=ps.email;g.arr[g.i]=P.accounts[ps.email].name;S.psheet=null;S.err='';render()},
   psforgot(){const ps=S.psheet;ps.err='';ps.pin='';ps.step='forgot';render()},
   psconfirm(){const ps=S.psheet;if((ps.codeIn||'').trim()!==ps.code){ps.err='That code doesn\'t match. Check the email and try again.';render();return}
