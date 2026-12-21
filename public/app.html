@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Ton+ Society</title>
 <meta name="claude:search" content="Ton+ Society, a darts scoring app prototype for 501, 301, Cricket and Killer, plus a Bob's 27 doubles training drill. Play singles or 2v2, against bots with ten skill levels, or with a bot partner; run a best-of-3 Chicago series with an animated coin toss; edit past 01 turns. Big keypad and dart-by-dart Cricket entry with checkout suggestions, averages, MPR and saved player history on a dark dartboard-colored scoreboard, like bar and league scoring apps.">
 
@@ -168,6 +168,14 @@ body.fit .game.pre .coinpad .k.q{font-size:clamp(15px,2.2vh,19px);min-height:cla
 body.fit .game.pre .coinpad .k small{display:block;font:500 13px Barlow,sans-serif;opacity:.8;margin-top:4px}
 .k.q.bust{background:#3a1d1a;color:#ffb3aa}
 .legc h2{margin:6px 0 0;font-family:'Cormorant Garamond',serif;font-size:30px}.legc .btn{width:100%}
+body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welcome] .avbtn{display:none}
+.ob{max-width:520px;margin:0 auto;display:grid;gap:14px;min-height:calc(100dvh - 120px);align-content:center}
+.obdots{display:flex;gap:6px;justify-content:center}.obdots i{width:8px;height:8px;border-radius:50%;background:#2a3d33}.obdots i.on{background:var(--brass2);width:22px;border-radius:4px}.obdots i.done{background:var(--brass)}
+.obc{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}.obc h1{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,8vw,44px);margin:0}.obc p{font-size:18px;line-height:1.5;color:var(--mute);margin:0}
+.obcrest svg{width:96px;height:96px}
+.obf{display:grid;gap:6px}.obf span{font-size:14px;color:var(--mute)}.obf input,.obf select{min-height:52px;font-size:18px;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);padding:0 14px}
+.obck{display:flex;gap:10px;align-items:center;font-size:16px}.obck input{width:22px;height:22px}
+.sheet{max-height:85dvh}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -632,7 +640,7 @@ input[type=text]{font:inherit;font-size:16px;background:#06120d;color:var(--ink)
 
 <script>
 {
-const LS='oche.v1';
+const LS='tps.v2';
 const IMPOSSIBLE=new Set([163,166,169,172,173,175,176,178,179]);
 const GAMES={
   '501':{name:'501',kind:'x01',start:501,blurb:'Count down from 501'},
@@ -900,8 +908,8 @@ let P={profiles:{},log:[]};
 try{const t=JSON.parse(localStorage.getItem(LS));if(t&&t.profiles)P=t}catch(e){}
 function saveP(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 P.accounts??={};
-const ME_EMAIL='ettello@example.com';
-[[ME_EMAIL,'Ettello','1234'],['rosa@example.com','Rosa','2580'],['dev@example.com','Dev','1111']].forEach(([e,n,pin],i)=>{P.accounts[e]??={name:n};P.accounts[e].no??=i+1;P.accounts[e].pin??=pin});
+let ME_EMAIL=P.me?.email||'';
+[['rosa@example.com','Rosa','2580'],['dev@example.com','Dev','1111']].forEach(([e,n,pin],i)=>{P.accounts[e]??={name:n};P.accounts[e].no??=i+1;P.accounts[e].pin??=pin});
 const nextNo=()=>Math.max(0,...Object.values(P.accounts).map(a=>a.no||0))+1;
 const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||'');
 function prof(n){return P.profiles[n]??={games:0,wins:0,xPts:0,xDarts:0,bestAvg:0,hiOut:0,t180:0,cMarks:0,cDarts:0,bob27:null}}
@@ -912,7 +920,7 @@ const mode=()=>S&&S.sound||'off';
 function call(t,big){if(QUIET)return;const md=mode();if(md==='all'||(md==='big'&&big))SAY.push(t)}
 function cel(big,sub){if(QUIET)return;CEL={big,sub};call(sub==='Maximum'?'One hundred and eighty!':big+'!',true)}
 function requireCall(m){if(QUIET||m.over||m.kind!=='x01')return;const p=m.turn,r=m.rem[p];if(m.opened[p]&&r<=170&&checkout(r))call(`You require ${r}`,true)}
-function freshSetup(){return{game:'501',mode:'single',players:['Ettello','Player 2'],pemail:['ettello@example.com',''],pbot:[null,null],teams:[{name:'Team 1',members:['Ettello','Player 2'],bots:[null,null],emails:['ettello@example.com','']},{name:'Team 2',members:['Player 3','Player 4'],bots:[null,null],emails:['','']}],legs:1,din:false,series:false}}
+function freshSetup(){return{game:'501',mode:'single',players:[ME,'Player 2'],pemail:[ME_EMAIL,''],pbot:[null,null],teams:[{name:'Team 1',members:[ME,'Player 2'],bots:[null,null],emails:[ME_EMAIL,'']},{name:'Team 2',members:['Player 3','Player 4'],bots:[null,null],emails:['','']}],legs:1,din:false,series:false}}
 const newStat=()=>({pts:0,darts:0,hi:0,t100:0,t140:0,t180:0,out:0,marks:0,cd:0});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newSeries(n,legs){return{games:['501','cricket',null],wins:Array(n).fill(0),n:0,first:null,legs,log:[]}}
@@ -1487,7 +1495,7 @@ function psSheet(){
     ${locked?`<p class="sub">Too many wrong tries. They can reset their PIN by email, or play as a guest for now.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Use a different email</button></div>`
     :`<div class="ppad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k?`<button class="k" data-a="pinkey" data-v="${k}" ${k==='del'?'aria-label="Delete digit"':''}>${k==='del'?'Del':k}</button>`:'<span></span>').join('')}</div>
     <div class="row">${ps.step==='pin'?'<button class="k q" data-a="psforgot">Forgot PIN</button>':''}<button class="k q" data-a="psback">Back</button></div>`}
-    ${ps.step==='pin'?`<p class="snote">Prototype sample PINs: Ettello 1234 · Rosa 2580 · Dev 1111.</p>`:''}`;
+    ${ps.step==='pin'?`<p class="snote">Sample members: Rosa 2580 · Dev 1111. Your own PIN is the one you created.</p>`:''}`;
   }
   else if(ps.step==='forgot')body=`<h2 id="ps-t">Reset PIN</h2><p class="sub">We'll email a reset link to ${esc(ps.email)}. They set a new PIN from their own phone.</p><p class="snote">Prototype: no email is sent.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
   else body=`<h2 id="ps-t">Guest player</h2><p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name||'')}" maxlength="16" placeholder="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button><button class="btn alt" data-a="psback">Add an email instead</button></div>`;
@@ -1561,7 +1569,10 @@ function vPlayers(){
   <section class="s"><h2>Recent games</h2>${P.log.length?`<div class="scroll res"><table class="stack"><thead><tr><th>Date</th><th>Game</th><th>Winner</th><th>Stats</th></tr></thead><tbody>${P.log.map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(l.g)}</td><td>${esc(l.w)}</td><td>${esc(l.s)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No finished games yet.</p>'}</section>`;
 }
 /* ---------- hub screens (sample numbers until real match data exists) ---------- */
-const ME='Ettello';
+let ME=P.me?.name||'You';
+function ME_S(){const p=prof(ME_EMAIL),s={...SAMPLE};
+  s.rating=p.r01??1000;s.crating=p.rcr??1000;s.avg=p.xDarts?(p.xPts/p.xDarts*3).toFixed(2):'–';s.mpr=p.cDarts?(p.cMarks/p.cDarts*3).toFixed(2):'–';s.avgD=0;s.mprD=0;
+  s.streak=P.streak||0;s.freezes=P.freezes||0;s.today=0;s.davg='–';s.f9='–';s.co='–';s.t100=p.t100||0;s.t140=p.t140||0;s.t180=p.t180||0;s.hist=(p.r01h&&p.r01h.length>1)?p.r01h:[1000,s.rating];s.crHit=CR.map(n=>[n,0]);s.real=true;return s}
 const SAMPLE={rating:1384,crating:1466,avg:52.4,avgD:2.1,mpr:2.31,mprD:0.12,davg:44.8,f9:58.9,co:31,t100:34,t140:9,t180:2,streak:6,today:45,freezes:2,
   hist:[1000,1032,1061,1049,1098,1140,1126,1185,1210,1236,1229,1262,1301,1288,1322,1349,1340,1371,1384],
   crHit:[[20,38],[19,34],[18,29],[17,31],[16,27],[15,30],[25,14]]};
@@ -1580,17 +1591,17 @@ const svgI=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" strok
 const sampleNote='<p class="snote">Sample numbers. Your real match stats fill these in as you play.</p>';
 function ring(v,max,label){const r=26,c=2*Math.PI*r,f=Math.min(1,v/max);return `<svg class="ring" viewBox="0 0 64 64" aria-label="${label}"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
 function vHome(){
-  const s=SAMPLE,rk=rankOf(s.rating),nx=nextRank(s.rating),lv=lvlFor(s.rating),f=S.tfocus||'doubles',t=S.tmin||20;
+  const s=ME_S(),rk=rankOf(s.rating),nx=nextRank(s.rating),lv=lvlFor(s.rating),f=S.tfocus||'doubles',t=S.tmin||20;
   const live=S.match&&!S.match.over&&!S.match.sample;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
   const monday=new Date().getDay()===1;
   return `<div class="hub home">
   <section class="hero">
-    <div class="htop"><p class="greet">${greet}, ${ME}</p><div class="ranks2"><button class="rank" data-a="view" data-v="stats">01 · ${rk} ${s.rating.toLocaleString()}</button><button class="rank" data-a="view" data-v="stats">Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
+    <div class="htop"><p class="greet">${greet}, ${ME}</p><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 · ${rk} ${s.rating.toLocaleString()}`:`01 · Placement ${pp.r01pl?.g||0} of 5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}`:`Cricket · Placement ${pp.rcrpl?.g||0} of 5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
     <div class="avgs2">
-      <button data-a="view" data-v="stats"><span>01 average</span><b>${s.avg}</b><em>▲ ${s.avgD}</em></button>
+      <button data-a="view" data-v="stats"><span>01 average</span><b>${s.avg}</b>${s.avgD?`<em>▲ ${s.avgD}</em>`:''}</button>
       <i></i>
-      <button data-a="view" data-v="stats"><span>Cricket MPR</span><b>${s.mpr}</b><em>▲ ${s.mprD}</em></button>
+      <button data-a="view" data-v="stats"><span>Cricket MPR</span><b>${s.mpr}</b>${s.mprD?`<em>▲ ${s.mprD}</em>`:''}</button>
     </div>
     <p class="win30">Last 30 days of matches${nx?` · 01: ${nx[0]-s.rating} to ${nx[1]}`:''}</p>
   </section>
@@ -1651,7 +1662,7 @@ function vDrillStats(){if(S.dstat)return vDrillDetail(S.dstat);const c=(t,rows,k
   ${c('121 ladder',[['–','Highest finished']],'ladder')}</div>`}
 function vStats(){
   if(S.stab==='drills')return vDrillStats();
-  const s=SAMPLE,w=600,h=200,min=900,max=1600,xs=i=>i/(s.hist.length-1)*w,ys=r=>h-(r-min)/(max-min)*h;
+  const s=ME_S(),w=600,h=200,min=900,max=1600,xs=i=>i/(s.hist.length-1)*w,ys=r=>h-(r-min)/(max-min)*h;
   const bands=RANKS.slice(1).map(([r,n],i)=>{const top=RANKS[i+2]?RANKS[i+2][0]:max;return `<rect x="0" y="${ys(Math.min(top,max))}" width="${w}" height="${Math.max(0,ys(r)-ys(Math.min(top,max)))}" class="band b${i%2}"/><text x="6" y="${ys(r)-6}" class="bt">${n}</text>`}).join('');
   const pts=s.hist.map((r,i)=>`${xs(i).toFixed(1)},${ys(r).toFixed(1)}`).join(' ');
   const tile=(v,l,t,w)=>`<div class="${w?'weak':''}"><b>${v}${t?`<em class="${t>0?'up':'dn'}">${t>0?'▲':'▼'} ${Math.abs(t)}</em>`:''}</b><span>${l}${w?' · work on this':''}</span></div>`;
@@ -1699,7 +1710,7 @@ const CRESTS={
 };
 const crestSvg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${(CRESTS[k]||CRESTS.shield)}</svg>`;
 function vProfile(){
-  const s=SAMPLE;
+  const s=ME_S();
   return `<div class="hub">
   <section class="mcard" aria-label="Membership card">
     <svg class="mwm" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="44" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="100" r="14" fill="none" stroke="currentColor" stroke-width="3"/>${[...Array(20)].map((_,i)=>{const a=i*18*Math.PI/180;return `<line x1="${100+14*Math.sin(a)}" y1="${100-14*Math.cos(a)}" x2="${100+96*Math.sin(a)}" y2="${100-96*Math.cos(a)}" stroke="currentColor" stroke-width="1.5"/>`}).join('')}</svg>
@@ -1719,6 +1730,7 @@ function vProfile(){
     <p class="note">Bot speed and the caller work now.</p></section>
   <section class="card"><div class="ch"><h2>Weekly recap</h2><span class="sub">Every Monday</span></div><div class="recap"><div><b>212</b><span>darts at doubles</span></div><div><b>140</b><span>best turn</span></div><div><b>3–1</b><span>matches</span></div></div><p class="sub">Best moment: a 96 checkout on Thursday. Weakest double: D16 at 18%.</p></section>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
+  <section class="card"><h2>Testing</h2><p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button></section>
   <section class="card"><h2>Account & privacy</h2><ul class="ach"><li><b>PIN</b><span>Change your 4-digit PIN</span><i>Soon</i></li><li><b>Leaderboards</b><span>Friends only (public is opt-in)</span><i>Soon</i></li><li><b>Delete my account</b><span>Your matches show as "Former member" for others</span><i>Soon</i></li></ul></section>
   </div>`;
 }
@@ -1742,9 +1754,30 @@ function sessSheet(){const s=S.sess,k=s.keys[s.i],nx=s.keys[s.i+1];
   <p class="lbl">Keep playing ${DR[k][0]}</p><div class="segf">${[1,2,3,4,5].map(n=>`<button data-a="sessadd" data-v="${n}">+${n} min</button>`).join('')}</div>
   <button class="btn" data-a="sessnext">${nx?'Next: '+DR[nx][0]:'Finish session'}</button>
   <button class="btn alt" data-a="sessend" style="margin-top:8px">End session</button></div>`}
+
+/* ---------- First run: 3 intro screens, sign up, goal ---------- */
+const COUNTRIES=[['US','United States'],['CA','Canada'],['GB','United Kingdom'],['IE','Ireland'],['AU','Australia'],['NZ','New Zealand'],['NL','Netherlands'],['DE','Germany'],['BE','Belgium'],['ZA','South Africa'],['PH','Philippines'],['MX','Mexico'],['XX','Other']];
+function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,grank:'Regular'};const st=o.step;
+  const dots=`<div class="obdots">${[0,1,2,3,4].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
+  const intro=[['Welcome to Ton+ Society','A private club for steel-tip darts players. Score your matches, train with drills, and climb the ranks.'],
+   ['Ranks','Everyone starts at 1000. Your first 5 rated games place you. Guest, Member, Regular, Captain, Chairman: separate ranks for 01 and Cricket.'],
+   ['Train and battle','Daily drills keep your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats.']];
+  if(st<3)return `<div class="ob">${dots}<div class="obc"><div class="obcrest">${document.querySelector('.brand svg')?.outerHTML||''}</div><h1>${intro[st][0]}</h1><p>${intro[st][1]}</p></div><button class="btn" data-a="obnext">${st<2?'Next':'Join the Society'}</button></div>`;
+  if(st===3)return `<div class="ob">${dots}<h1 class="h">Join the Society</h1>
+    <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
+    <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>
+    <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${esc(o.pin)}" placeholder="••••"></label>
+    <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c,n])=>`<option value="${c}" ${o.country===c?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me Ton+ news</span></label>
+    ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
+    <button class="btn" data-a="obsign">Create my membership</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p></div>`;
+  return `<div class="ob">${dots}<h1 class="h">Set a goal</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
+    <p class="lbl">Target 01 average</p>${seg('obavg',o.gavg,[[40,'40'],[50,'50'],[60,'60'],[70,'70'],[80,'80+']],'segf')}
+    <p class="lbl">Target rank</p>${seg('obrank',o.grank,[['Member','Member'],['Regular','Regular'],['Captain','Captain'],['Chairman','Chairman']],'segf four')}
+    <button class="btn" data-a="obdone">Enter the clubhouse</button></div>`}
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
-  const V={dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&(S.sess.up||S.sessMenu)?sessSheet():'');tickTimer();
+  const V={welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&(S.sess.up||S.sessMenu)?sessSheet():'');tickTimer();
   const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===tab)));
   const sh=(S.sess&&(S.sess.up||S.sessMenu))||(S.view==='setup'&&(S.sheet||S.psheet))||(S.view==='game'&&(S.pause||S.rules))||(S.view==='train'&&S.dsheet)||(S.view==='battles'&&S.bsheet);document.body.style.overflow=sh?'hidden':'';if(sh){const f=document.querySelector('#sheet input');(f||$('#sheet'))?.focus({preventScroll:true});if(f&&f.value)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
@@ -1894,6 +1927,16 @@ const H={
   g9bull(v){const d=S.dr;d.hist.push(JSON.stringify({...d,hist:[]}));d.darts+=3;d.bt++;d.bs=+v?d.bs+1:0;if(d.bs>=3){d.over=true;dlog('nine',d.darts,`${d.n} in a row`);P.g9??={};if(P.g9[d.n]==null||d.darts<P.g9[d.n])P.g9[d.n]=d.darts;saveP()}render()},
   g9undo(){const d=S.dr,h=d.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=d.hist;S.dr=o;render()},
   pzgo(){begin(drillMatch('pz'))},pznew(){const m=S.match;push();m.drill.last='';pzStart(m);render()},gatego(){begin(drillMatch('gate'))},
+  obnext(){S.ob.step++;render();try{scrollTo(0,0)}catch(e){}},
+  obsign(){const o=S.ob,e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
+    if(!validEmail(e))o.err='Enter a valid email.';else if(P.accounts[e])o.err='That email is already a member.';
+    else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>a.name.toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>a.name.toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
+    else if(!/^\d{4}$/.test(o.pin||''))o.err='Your PIN needs exactly 4 digits.';
+    if(o.err){render();return}
+    P.accounts[e]={name:n,no:nextNo(),pin:o.pin,country:o.country,me:true};P.me={email:e,name:n,country:o.country,mkt:!!o.mkt,joined:Date.now()};ME=n;ME_EMAIL=e;saveP();o.step=4;render();try{scrollTo(0,0)}catch(err){}},
+  obavg(v){S.ob.gavg=+v;render()},obrank(v){S.ob.grank=v;render()},
+  obdone(){P.me.goal={avg:S.ob.gavg,rank:S.ob.grank};saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(e){}},
+  restart(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   chalnew(){S.chalSent=true;render()},
   chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
   ccgo(){S.bsheet=false;const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view;S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
@@ -1922,7 +1965,7 @@ const H={
   sessnext(){const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;P.taskDone=Math.floor((Date.now()-4*3600e3)/864e5);saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';render();flashT('Session complete');return}sessGo()},
   sessend(){S.sess=null;S.sessMenu=false;render()},
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
-  quickbot(){const lv=lvlFor(SAMPLE.rating);begin(newMatch({game:'501',mode:'single',players:[ME,'Bot 1'],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
+  quickbot(){const lv=lvlFor(ME_S().rating);begin(newMatch({game:'501',mode:'single',players:[ME,'Bot 1'],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
   pstep(v){if(+v===2){const s=S.setup;const names=(s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players).map(n=>n.trim().toLowerCase());if(names.some(n=>!n)){S.err='Every player needs a name.';render();return}if(new Set(names).size<names.length){S.err='Each player needs a different name.';render();return}}S.err='';S.pstep=+v;render();try{scrollTo(0,0)}catch(e){}},
   pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v}S.err='';render()},
   pause(){S.pause=true;render()},
@@ -1980,6 +2023,7 @@ document.addEventListener('input',e=>{
   else if(t.matches('[data-cs]'))s.cstart=Math.max(2,Math.min(9999,+t.value||0));
   else if(t.matches('[data-hc]')){(s.hcv??=[0,0])[+t.dataset.hc]=Math.max(0,+t.value||0)}
   else if(t.matches('[data-ps]')&&S.psheet){S.psheet[t.dataset.ps]=t.value}
+  else if(t.matches('[data-ob]')&&S.ob){S.ob[t.dataset.ob]=t.type==='checkbox'?t.checked:t.value}
   else if(t.matches('[data-lad]')){const v=+t.value;if(v>=61&&v<=170){P.ladStart=v;saveP()}}
   else if(t.matches('[data-cc]')&&S.ccs){S.ccs[t.dataset.cc]=t.value}
   else if(t.matches('[data-pub]')){(S.pub??={})[t.dataset.pub]=t.checked}
@@ -2011,6 +2055,7 @@ function boot(d){
   const sp=P.speed;
   if(d&&d.S&&d.S.v===5){S=d.S;U=d.U||[];if(S.coin&&S.coin.st==='flip')S.coin.st='done';if(S.match)S.match.bt=null}
   else seed();
+  if(!P.me){S.view='welcome';S.match=null}
   S.speed=S.speed||sp||'med';
   if(S.coHint==null&&P.coHint!=null)S.coHint=P.coHint;
   if(!S.tsize&&P.tsize)S.tsize=P.tsize;
