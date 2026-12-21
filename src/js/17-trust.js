@@ -47,3 +47,17 @@ Object.assign(H,{mnsave(){const v=S.mnv||{},me=P.me,g=me.goal=me.goal||{};S.mnEr
     if(k==='selfAvg'||k==='selfMpr'){if(n!==me[k]){me[k]=n??undefined;(P.myBot??={})[k==='selfAvg'?'x':'c']=null}}else g[k]=n??undefined}
   S.mnv={};S.mnOk=1;saveP();syncSoon&&syncSoon(2000);render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-mev]')){(S.mnv??={})[t.dataset.mev]=t.value;S.mnOk=0}});
+
+// ---------- auto-update: pick up new versions without a manual refresh ----------
+// Checks when the app comes back to the screen and every 10 minutes. A new version reloads the
+// page only at a safe moment: not mid-game, mid-drill, signing up, or with a sheet open.
+let updReady=false;
+const safeToReload=()=>S&&!isLive()&&!S.ob&&S.tour==null&&!S.sheet&&!S.dsh&&!S.del&&!S.bdsheet&&!S.dsheet&&!S.sess&&S.view!=='fb';
+function maybeReload(){if(updReady&&safeToReload()){updReady=false;try{count('feature:auto-update')}catch(e){}location.reload()}}
+if('serviceWorker' in navigator){
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}updReady=true;maybeReload()});
+  const check=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+  setInterval(check,600e3);setInterval(maybeReload,5e3);
+}
