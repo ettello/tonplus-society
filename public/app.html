@@ -4432,19 +4432,33 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function layReport() {
     if (!/[?&]lay=1/.test(location.search)) return;
     let d = document.getElementById("lay");
+    let bt = document.getElementById("laybtn");
+    if (!bt) {
+      bt = document.createElement("button");
+      bt.id = "laybtn";
+      bt.textContent = "Layout";
+      bt.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:10000;background:#fff;color:#000;border:0;border-radius:8px;padding:8px 12px;font:600 15px sans-serif;opacity:.85";
+      document.body.appendChild(bt);
+    }
     if (!d) {
       d = document.createElement("div");
       d.id = "lay";
-      d.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;color:#000;font:15px/1.25 Menlo,monospace;padding:6px 8px;max-height:55vh;overflow:auto;white-space:pre";
+      d.style.cssText = "display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;color:#000;font:14px/1.22 Menlo,monospace;padding:6px 8px;max-height:70vh;overflow:auto;white-space:pre";
       d.onclick = () => {
-        d.style.display = d.style.display === "none" ? "" : "none";
+        d.style.display = "none";
+        bt.style.display = "";
       };
       document.body.appendChild(d);
+      bt.onclick = () => {
+        layReport();
+        d.style.display = "";
+        bt.style.display = "none";
+      };
     }
     const app = document.getElementById("app");
     if (!app) return;
     const rows = [], walk = (e, dep) => {
-      if (dep > 6 || rows.length > 34) return;
+      if (dep > 7 || rows.length > 48) return;
       Array.prototype.forEach.call(e.children, (k) => {
         if (k.id === "lay") return;
         const cs = getComputedStyle(k);
