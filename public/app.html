@@ -138,6 +138,18 @@ body.fit .sstat{padding:4px 8px;display:flex;align-items:baseline;gap:6px}
 body.fit .sstat b{font-size:clamp(18px,3.2vh,34px)}body.fit .sstat span{font-size:12px}
 body.fit .solohead .sline,body.fit .solohead>p{font-size:12px;margin:0}
 body.fit .g9row span{padding:2px 8px;font-size:14px}
+/* font sizes follow the actual button size (container queries) so text never clips */
+body.fit .kp3{container-type:size}
+body.fit .kp3 .k{padding:0;line-height:1}
+body.fit .kp3 .grid .k{font-size:clamp(13px,min(11cqh,9cqw),34px)}
+body.fit .kp3 .grid .go{font-size:clamp(12px,min(8cqh,5.4cqw),26px)}
+body.fit .kp3 .qcol .k{font-size:clamp(11px,min(7.5cqh,5.2cqw),19px)}
+body.fit .crrows{container-type:size}
+body.fit .crr .num,body.fit .crr .dt,body.fit .crr .mk{padding:0;line-height:1}
+body.fit .crr .num,body.fit .crw.solo .crr .num{font-size:clamp(12px,7.2cqh,44px)}
+body.fit .crr .dt,body.fit .crw.solo .crr .dt{font-size:clamp(11px,5.2cqh,28px)}
+body.fit .crr .mk,body.fit .crw.solo .crr .mk{font-size:clamp(12px,8cqh,50px)}
+body.fit section.pzno{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;max-width:720px;margin:0 auto;max-height:65vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6);background:#121916}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
