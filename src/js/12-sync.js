@@ -1,0 +1,81 @@
+/* ---------- cloud accounts + sync (Supabase, via database functions only) ---------- */
+const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','streak','freezes','taskDone','coach','ladStart','dblTrack','coHint'];
+function uuid4(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>(x+256).toString(16).slice(1)).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+function devId(){if(!P.device){P.device=uuid4();saveP()}return P.device}
+async function sbCfg(){
+  if(!SB.cfg){try{SB.cfg=JSON.parse(localStorage.getItem('tps.cfg')||'null')}catch(e){}}
+  if(!SB.cfgTried){SB.cfgTried=1;try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){const c=await r.json();if(c&&c.url&&c.key){SB.cfg=c;localStorage.setItem('tps.cfg',JSON.stringify(c))}}}catch(e){}}
+  return SB.cfg}
+async function rpc(fn,args){const c=await sbCfg();if(!c)throw Error('offline');
+  let r;try{r=await fetch(c.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw Error('offline')}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw Error((j&&(j.message||j.hint))||('Server error '+r.status));
+  if(j&&j.error)throw Error(j.error);return j}
+const isOff=e=>e&&e.message==='offline';
+const cloudOK=()=>!!(P.me&&P.synced&&!/@(example\.com|tonplus\.local)$/.test(ME_EMAIL));
+function myBlob(){const pr=prof(ME_EMAIL),s=pstat(ME_EMAIL),dev={};SYNCK.forEach(k=>{if(P[k]!==undefined)dev[k]=P[k]});
+  return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt},dev,
+    pub:{avg:s.avg==null?null:+s.avg.toFixed(2),mpr:s.mpr==null?null:+s.mpr.toFixed(2),games:pr.games||0,wins:pr.wins||0,bestAvg:pr.bestAvg||0,hiOut:pr.hiOut||0,t180:pr.t180||0}}}
+function applyBlob(e,d){if(!d||!d.prof)return;P.profiles[e]=d.prof;P.evCur=d.evCur||0;if(d.dev)SYNCK.forEach(k=>{if(k in d.dev)P[k]=d.dev[k]});if(d.me&&P.me)Object.assign(P.me,d.me)}
+// Anonymous usage counts + crash reports (no names, emails or stats)
+function count(k){(P.uq??={})[k]=(P.uq[k]||0)+1;clearTimeout(SB.ut);SB.ut=setTimeout(flushUsage,20000)}
+async function flushUsage(){const day=new Date().toISOString().slice(0,10),q=P.uq||{};if(P.uDay===day&&!Object.keys(q).length)return;
+  try{await rpc('track',{p_device:devId(),p_counts:q});P.uq={};P.uDay=day;saveP0()}catch(e){}
+  try{const eq=JSON.parse(localStorage.getItem('tps.errq')||'[]');if(eq.length){localStorage.setItem('tps.errq','[]');const ua=(navigator.userAgent.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows NT [\d.]+)/)||[''])[0]+' '+((navigator.userAgent.match(/(OS \d+_\d+|Chrome\/\d+|Version\/[\d.]+)/)||[''])[0]);
+    for(const m of eq.slice(0,5))await rpc('report_error',{p_msg:m,p_view:String(S&&S.view||''),p_ua:ua,p_ver:APPV})}}catch(e){}}
+function syncSoon(ms){if(!cloudOK())return;SB.dirty=true;clearTimeout(SB.t);SB.t=setTimeout(syncNow,ms||30000)}
+function outbox(fn,args){(P.outbox??=[]).push({fn,args,at:Date.now()});saveP();setTimeout(syncNow,500)}
+async function flushOutbox(){const q=P.outbox||[];while(q.length){const it=q[0];try{await rpc(it.fn,it.args)}catch(e){if(isOff(e))return false;console.warn('outbox drop',it.fn,e.message)}q.shift();saveP()}return true}
+// First sync for members created before accounts existed (testers' phones): upload what's on the phone.
+async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name;
+  for(let k=0;k<6;k++){try{const r=await rpc('sign_up',{p_device:devId(),p_email:e,p_name:name,p_pin:a.pin||'0000',p_country:P.me.country||'US',p_level:P.me.level||null,p_marketing:!!P.me.mkt,p_data:myBlob()});
+      if(name!==P.me.name){P.me.name=name;a.name=name;ME=name;SB.note=`Your name was taken on the club list, so you're "${name}" now. Change it any time in Profile.`}
+      P.accounts[e]={...a,no:r.member_no||a.no,ph:a.ph||pinHash(e,a.pin||'0000')};delete P.accounts[e].pin;P.synced=1;saveP();return true}
+    catch(err){if(isOff(err))return false;
+      if(/name is taken/i.test(err.message)){name=P.me.name.replace(/ \d+$/,'')+' '+(k+2);continue}
+      if(/already a member/i.test(err.message)){try{const r=await rpc('sign_in',{p_device:devId(),p_email:e,p_pin:a.pin||''});
+          const sg=r.data&&r.data.prof?r.data.prof.games||0:0;if(P.accounts[e]){P.accounts[e].ph=P.accounts[e].ph||pinHash(e,a.pin||'');delete P.accounts[e].pin}if((prof(e).games||0)>sg)P.synced=1,SB.dirty=true;else applyBlob(e,r.data);P.synced=1;saveP();return true}
+        catch(e2){SB.err='This email already has a club account with a different PIN. Sign out and sign in with that PIN.';return false}}
+      SB.err=err.message;return false}}return false}
+function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},T=d.set||{},U2=d.push||{},Q=d.qs||{};
+  for(const k in A)pr[k]=(pr[k]||0)+A[k];for(const k in X)pr[k]=Math.max(pr[k]||0,X[k]);for(const k in T)pr[k]=T[k];
+  for(const k in U2){pr[k]=(pr[k]||[]).concat(U2[k]);if(pr[k].length>400)pr[k]=pr[k].slice(-400)}
+  if(Object.keys(Q).length){pr.qs=pr.qs||{};for(const k in Q)pr.qs[k]=(pr.qs[k]||0)+Q[k]}}
+async function syncNow(){if(SB.busy||!P.me||/@(example\.com|tonplus\.local)$/.test(ME_EMAIL))return;SB.busy=true;SB.err='';
+  try{
+    if(!P.synced){if(!await migrate())return}
+    const dv=devId(),me=await rpc('me',{p_device:dv});
+    if(!me){localSignOut('elsewhere');return}
+    const ev=await rpc('pull_events',{p_device:dv,p_after:P.evCur||0});
+    if(ev&&ev.length){const pr=prof(ME_EMAIL);ev.forEach(x=>{applyEvent(pr,x.payload);P.evCur=Math.max(P.evCur||0,x.id)});SB.dirty=true;saveP0()}
+    if(SB.dirty){const pr=prof(ME_EMAIL);await rpc('save_me',{p_device:dv,p_data:myBlob(),p_r01:pr.r01??null,p_rcr:pr.rcr??null,p_crest:S.crest||null,p_public:null});SB.dirty=false}
+    await flushOutbox();SB.last=Date.now();P.lastSync=SB.last;saveP0();
+    if(ev&&ev.length&&S.view!=='game')render();
+  }catch(e){SB.err=isOff(e)?'':e.message}finally{SB.busy=false;if(S&&S.view==='profile')render()}}
+function saveP0(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
+// What changed in each member's stats during a match on this device, so their own phone can add it
+function statDelta(b,a){const d={add:{},max:{},set:{},push:{},qs:{}};let any=0;
+  for(const k in a){const x=a[k],y=b[k];
+    if(k==='qs'&&x&&typeof x==='object'){for(const q in x){const dd=x[q]-((y||{})[q]||0);if(dd){d.qs[q]=dd;any=1}}continue}
+    if(Array.isArray(x)){const n=Array.isArray(y)?y.length:0;if(x.length>n){d.push[k]=x.slice(n);any=1}continue}
+    if(typeof x==='number'){if(x===y)continue;any=1;if(/^(best|hi)/.test(k))d.max[k]=x;else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d)/.test(k))d.set[k]=x;else d.add[k]=x-(y||0);continue}
+    if(x!==y&&(typeof x!=='object'||x===null)){d.set[k]=x;any=1}}
+  return any?d:null}
+function confirmTok(e){const c=(P.confirms||{})[e];return c&&c.exp>Date.now()?c.t:null}
+function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const dv=devId();
+  Object.keys(snap).forEach(e=>{const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;const d=statDelta(snap[e],prof(e));if(d)outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d})});
+  if(cloudOK()||Object.keys(P.confirms||{}).length){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
+    outbox('save_match',{p_device:dv,p_id:m.id||uuid4(),p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:m.cfg},p_finished:new Date().toISOString()})}
+  syncSoon(1500)}
+function localSignOut(why){const e=ME_EMAIL;
+  if(P.shared||why==='elsewhere'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}
+  P.me=null;P.synced=0;P.evCur=0;ME='';ME_EMAIL='';saveP0();
+  S.ob={step:'si',email:why==='elsewhere'?e:'',pin:'',note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':''};
+  S.view='welcome';S.match=null;render()}
+async function signOutNow(why){if(cloudOK()){try{SB.dirty=true;await syncNow();await rpc('sign_out',{p_device:devId()})}catch(e){}}localSignOut(why)}
+// Shared devices (the bar iPad): sign out after an hour without a tap
+let LASTACT=Date.now();['pointerdown','touchstart','keydown'].forEach(t=>addEventListener(t,()=>{LASTACT=Date.now()},{passive:true}));
+setInterval(()=>{if(P&&P.shared&&P.me&&Date.now()-LASTACT>3600e3)signOutNow('auto')},60e3);
+setInterval(()=>{if(P&&P.me&&navigator.onLine!==false)syncNow()},180e3);
+addEventListener('online',()=>{syncNow();flushUsage()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+function seenInit(){if(P.me&&!P.me.guest&&P.seenVer===undefined)P.seenVer='0'}

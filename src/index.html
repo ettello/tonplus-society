@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Ton+ Society</title>
+<meta name="claude:search" content="Ton+ Society, a darts scoring app prototype for 501, 301, Cricket and Killer, plus a Bob's 27 doubles training drill. Play singles or 2v2, against bots with ten skill levels, or with a bot partner; run a best-of-3 Chicago series with an animated coin toss; edit past 01 turns. Big keypad and dart-by-dart Cricket entry with checkout suggestions, averages, MPR and saved player history on a dark dartboard-colored scoreboard, like bar and league scoring apps.">
+
+<style>@include(css/01-base.css)</style>
+<script>window.onerror=function(m,s,l,c){try{var a=JSON.parse(localStorage.getItem('tps.err')||'[]');a.unshift(new Date().toISOString().slice(11,19)+' '+m+' @'+l+':'+c);localStorage.setItem('tps.err',JSON.stringify(a.slice(0,6)));var q=JSON.parse(localStorage.getItem('tps.errq')||'[]');if(q.length<10){q.push(String(m).slice(0,300)+' @'+l+':'+c);localStorage.setItem('tps.errq',JSON.stringify(q))}}catch(e){}};</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#050f0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-192.png">
+</head>
+<body>
+<style>@include(css/02-screens.css)</style>
+<header>
+  <button class="brand" data-a="tab" data-v="home" aria-label="Ton+ Society home">
+    <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="14.9" cy="36.1" rx="1.6" ry="3.4" transform="rotate(-10 14.9 36.1)" fill="#c9a14a"/><ellipse cx="10.0" cy="33.1" rx="1.6" ry="3.4" transform="rotate(12 10.0 33.1)" fill="#c9a14a"/><ellipse cx="6.5" cy="28.6" rx="1.6" ry="3.4" transform="rotate(34 6.5 28.6)" fill="#c9a14a"/><ellipse cx="5.0" cy="23.0" rx="1.6" ry="3.4" transform="rotate(56 5.0 23.0)" fill="#c9a14a"/><ellipse cx="5.7" cy="17.4" rx="1.6" ry="3.4" transform="rotate(78 5.7 17.4)" fill="#c9a14a"/><ellipse cx="8.5" cy="12.4" rx="1.6" ry="3.4" transform="rotate(100 8.5 12.4)" fill="#c9a14a"/><ellipse cx="25.1" cy="36.1" rx="1.6" ry="3.4" transform="rotate(10 25.1 36.1)" fill="#c9a14a"/><ellipse cx="30.0" cy="33.1" rx="1.6" ry="3.4" transform="rotate(-12 30.0 33.1)" fill="#c9a14a"/><ellipse cx="33.5" cy="28.6" rx="1.6" ry="3.4" transform="rotate(-34 33.5 28.6)" fill="#c9a14a"/><ellipse cx="35.0" cy="23.0" rx="1.6" ry="3.4" transform="rotate(-56 35.0 23.0)" fill="#c9a14a"/><ellipse cx="34.3" cy="17.4" rx="1.6" ry="3.4" transform="rotate(-78 34.3 17.4)" fill="#c9a14a"/><ellipse cx="31.5" cy="12.4" rx="1.6" ry="3.4" transform="rotate(-100 31.5 12.4)" fill="#c9a14a"/><path d="M20 9l8 3v8c0 6-3.6 9.6-8 11.5-4.4-1.9-8-5.5-8-11.5v-8z" fill="#123d29" stroke="#e6c983" stroke-width="1.4"/><path d="M15.5 25.5l9-9M24.5 25.5l-9-9" stroke="#e6c983" stroke-width="1.4" stroke-linecap="round"/><path d="M14.5 15.5l2 .5-.5-2M25.5 15.5l-2 .5.5-2" stroke="#e6c983" stroke-width="1.2" fill="none"/><path d="M16 7.5l1.6-2.5 2.4 2 2.4-2 1.6 2.5z" fill="#e6c983"/></svg>
+    <span>Ton+ <em>Society</em></span>
+  </button>
+  <button id="stimer" class="stimer" data-a="sessmenu" hidden aria-label="Session timer"></button>
+  <button class="hgear" data-a="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  <button class="avbtn" data-a="view" data-v="profile" aria-label="Your profile"></button>
+  <span class="hlabs" aria-hidden="true"><i>Settings</i><i>You</i></span>
+</header>
+
+<style>@include(css/03-fit.css)</style>
+
+<style>@include(css/04-boards.css)</style>
+
+<style>@include(css/05-features.css)</style>
+
+<style>@include(css/06-polish.css)</style>
+
+<style>@include(css/07-old-ipad.css)</style>
+
+<style>@include(css/08-latest.css)</style>
+<nav class="tabs" aria-label="Main">
+  <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
+  <button data-a="tab" data-v="battles" data-t="battles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l10 10M14 18l4-4M16 16l4 4M20 4L10 14M10 18l-4-4M8 16l-4 4"/></svg>Battles</button>
+  <button class="homec" data-a="tab" data-v="home" data-t="home" aria-label="Home"><span class="hc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
+  <button data-a="tab" data-v="train" data-t="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Train</button>
+  <button data-a="tab" data-v="stats" data-t="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Stats</button>
+</nav>
+<main id="app"><p class="sub">Loading scorer…</p></main>
+
+<script>@include(js/00-games.js)
+@include(js/01-checkout-bots.js)
+@include(js/02-battles-drills.js)
+@include(js/03-state.js)
+@include(js/04-match-rules.js)
+@include(js/05-board-01.js)
+@include(js/06-pads-cricket.js)
+@include(js/07-end-screen.js)
+@include(js/08-views.js)
+@include(js/09-old-ipad.js)
+@include(js/10-render.js)
+@include(js/11-handlers.js)
+@include(js/12-sync.js)
+@include(js/13-boot.js)</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))</script>
+</body>
+</html>

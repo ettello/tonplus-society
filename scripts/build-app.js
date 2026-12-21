@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path');
 const esbuild=require(process.env.ESBUILD_PATH||'esbuild');
 const root=path.join(__dirname,'..');
-let h=fs.readFileSync(process.argv[2]||path.join(root,'src/app.html'),'utf8');
+let h=process.argv[2]?fs.readFileSync(process.argv[2],'utf8'):require('./assemble')(root);
 const poly=`if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};if(!Object.fromEntries)Object.fromEntries=function(e){var o={};Array.from(e).forEach(function(p){o[p[0]]=p[1]});return o};`;
 // Old Safari (iOS 10) has no min()/max()/clamp()/env(), container or dvh units.
 // For every declaration using them we emit a static px copy first, computed for

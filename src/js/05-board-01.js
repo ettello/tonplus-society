@@ -1,0 +1,147 @@
+function dcBoard(m){
+  const n=m.players.length,two=n===2,acts=legActs(m).filter(a=>a.t==='s'),col=m.players.map(()=>[]);acts.forEach((a,k)=>{a.n=k+1;col[a.p].push(a)});
+  const rows=Math.max(1,...col.map((c,i)=>c.length+(m.turn===i&&!m.over?1:0)));
+  const pdT=pdOn(m)&&(S.pdD||[]).length?pdTot():null;
+  const typing=!botTurn(m)&&!S.edit&&!S.ask&&!S.eask&&(S.entry!==''||pdT!=null),ev=pdT!=null?pdT:typing?calc(S.entry):NaN,okv=typing&&!isNaN(ev)&&ev<=180,lft=okv?m.rem[m.turn]-ev:null;
+  const al=i=>two?(i?'r':''):'c';
+  const cell=(a,i)=>a?`<button class="${al(i)}${a.res==='Bust'||a.res==='No double'?' bust':''}${S.eask&&S.eask.i===a.i?' sel':''}" data-a="editask" data-v="${a.i}" data-n="${a.n}" aria-label="Edit turn ${a.n}">${a.res==='Bust'?'Bust':a.res==='No double'?'–':a.v}</button>`:`<span class="${al(i)}"></span>`;
+  const pend=i=>`<span class="${al(i)} pend">${okv?ev:''}</span>`;
+  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;const c=i=>cur&&m.turn===i&&typing?pend(i):cell(col[i][k],i);
+    if(two)return `<div class="dcrow">${c(0)}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${c(1)}</div>`;
+    return `<div class="dcrow many" style="grid-template-columns:44px repeat(${n},minmax(0,1fr))"><span class="n${cur?' cur':''}">${k+1}</span>${m.players.map((_,i)=>c(i)).join('')}</div>`}).join('');
+  const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const lt=m.lastT[i],me=i===m.turn&&lft!=null;
+    return `<div class="dcp${on(m,i)?' on':''}${two&&i?' r':''}${two?'':' sm'}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx">${(()=>{const L=legStat(m,i);return `<em title="This leg's average">${L.d?(L.p/L.d*3).toFixed(1):'–'}<small>leg</small></em><i title="Match average">${avg(m.st[i])}<small>match</small></i><s title="Darts this leg">${L.d}<small>darts</small></s>`})()}</span><b class="${me?(lft<0||lft===1?'bustv':'live'):''}">${me?(lft<0||lft===1?'Bust':lft):r}</b></div>${co&&canPin()&&!botTurn(m)?`<button class="hint pin" data-a="myroute" data-v="${r}" title="Tap to set your own route">${routeLabel(r,co)}</button>`:`<div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?routeLabel(r,co):'&nbsp;'}</div>`}</div>`};
+  const sc=m.fmt==='sets'?m.setsWon.join('-'):m.won.join('-');
+  const mid=`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets<br>Legs ${m.legSet.join('-')}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
+  const head=two?`<div class="dchead">${side(0)}${mid}${side(1)}</div>`:`<div class="dchead many" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${m.players.map((_,i)=>side(i)).join('')}</div><p class="dcleg">${m.fmt==='sets'?`Sets ${sc} · Legs ${m.legSet.join('-')}`:m.need>1?`Legs ${sc}`:`Leg ${m.legNo}`}</p>`;
+  const area=S.eask?editAsk(m):botTurn(m)||S.edit||S.ask?pad(m):pdOn(m)?pdPad(m):dcPad(m);
+  return `${head}<div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}`;
+}
+function editAsk(m){const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
+function legStat(m,i){let p=0,d=0;legActs(m).forEach(a=>{if(a.t==='s'&&a.p===i){d+=3;if(typeof a.res==='number')p+=a.v}});return {p,d}}
+function setVol(v){P.vol=Math.max(.1,Math.min(1,v/100));saveP()}
+function trendCard(){const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&x.darts),now=Date.now(),a=(f,t)=>{const s=ml.filter(x=>x.t>=f&&x.t<t),d=s.reduce((q,x)=>q+x.darts,0);return d?s.reduce((q,x)=>q+x.pts,0)/d*3:null};
+  const cur=a(now-30*864e5,now),prev=a(now-60*864e5,now-30*864e5);let line;
+  if(cur==null)line='Play a 01 match and your trend shows up here.';else if(prev==null)line=`Your 01 average is ${cur.toFixed(1)} over the last 30 days.`;else{const d=cur-prev;line=Math.abs(d)<0.5?`Your 01 average is steady at ${cur.toFixed(1)} this month.`:`Your 01 average is ${d>0?'up':'down'} ${Math.abs(d).toFixed(1)} this month (${cur.toFixed(1)}).`}
+  const pts=ml.slice(-20).map(x=>x.pts/x.darts*3),W=300,H=60;let svg='';if(pts.length>1){const mx=Math.max(...pts),mn=Math.min(...pts),sp=mx-mn||1;svg=`<svg viewBox="0 0 ${W} ${H}" class="spark" aria-hidden="true"><polyline fill="none" stroke="var(--brass2)" stroke-width="2.5" points="${pts.map((v,i)=>`${(i/(pts.length-1)*W).toFixed(1)},${(H-4-(v-mn)/sp*(H-8)).toFixed(1)}`).join(' ')}"/></svg>`}
+  return `<section class="card trend"><p class="tline">${line}</p>${svg}</section>`}
+const canPin=()=>['intermediate','expert'].includes(LVL());
+const routeLabel=(r,co)=>(P.myRoutes&&P.myRoutes[r])||co.map(d=>d.l).join(' ');
+const DORDER=['gate','treble','nine','dbl','atd','bobs','cc','ladder','pz','sit'];
+function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';const up=DMETA[k][2],u=DMETA[k][1],last=L[L.length-1].v,vals=L.map(x=>x.v),best=up?Math.max(...vals):Math.min(...vals),l5=vals.slice(-6,-1);
+  const avg5=l5.length?(l5.reduce((a,b)=>a+b,0)/l5.length):null,trend=avg5==null?'':(up?last>avg5:last<avg5)?'▲ better than your last 5':(last===avg5?'level with your last 5':'▼ below your last 5');
+  return `<div class="dcmp"><div><b>${last}</b><span>this time</span></div><div><b>${best}</b><span>your best${last===best&&L.length>1?' 🎉':''}</span></div><div><b>${avg5==null?'–':(+avg5.toFixed(1))}</b><span>last 5 avg</span></div></div><p class="sub" style="text-align:center">${esc(u)} · ${trend||'first time logged'}</p>`}
+function lastGameLabel(){const s=S.setup||{};const g=s.series?'Chicago':(GAMES[s.game]||{}).name||'501';return `${g} · ${(s.players||[]).length||2} players`}
+// Match result share card: a 1080×1350 image drawn on a canvas
+function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f3b28');bg.addColorStop(1,'#04110b');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='#d8b45a';g.lineWidth=6;g.strokeRect(36,36,W-72,H-72);
+  const T=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||'#f3ead7';g.textAlign=al||'center';g.fillText(t,x,y)};
+  T('Ton+ Society',W/2,140,"700 64px 'Cormorant Garamond',Georgia,serif",'#d8b45a');
+  const sr=m.series;T(`${GAMES[m.game].name}${sr?' · Chicago':''}${m.fmt==='sets'?` · Sets ${m.setsWon.join('–')}`:m.need>1?` · Legs ${m.won.join('–')}`:''}`,W/2,210,"600 40px 'Barlow',system-ui,sans-serif",'#cfdccf');
+  const n=Math.min(m.players.length,4),cw=(W-120)/n,isX=m.kind==='x01';
+  m.players.slice(0,4).forEach((nm,i)=>{const x=60+cw*i+cw/2,win=m.winner===i,st=m.st[i];
+    if(win){g.fillStyle='rgba(216,180,90,.16)';g.fillRect(60+cw*i+10,260,cw-20,520)}
+    T(win?'WINNER':' ',x,320,"700 30px 'Barlow',system-ui,sans-serif",'#d8b45a');
+    T(nm.length>14?nm.slice(0,13)+'…':nm,x,400,`700 ${n>2?48:62}px 'Barlow Condensed',system-ui,sans-serif`,'#ffffff');
+    const big=isX?avg(st):(st.cd?(st.marks/st.cd*3).toFixed(2):'–');T(big,x,560,`700 ${n>2?110:150}px 'Barlow Condensed',system-ui,sans-serif`,win?'#e9c66c':'#f3ead7');
+    T(isX?'3-dart average':'marks per round',x,610,"500 30px 'Barlow',system-ui,sans-serif",'#9fb3a6');
+    const rc=m.rchg&&m.rchg[i],dd=rc&&rc.before!=null?rc.after-rc.before:null;if(dd!=null)T(`${dd>=0?'+':''}${dd} rating`,x,680,"600 34px 'Barlow',system-ui,sans-serif",dd>=0?'#7fd19b':'#e58a8a');
+    if(isX){const x2=[];if(st.t180)x2.push(st.t180+'×180');if(st.hiOut)x2.push('out '+st.hiOut);T(x2.join('  ·  '),x,740,"500 30px 'Barlow',system-ui,sans-serif",'#cfdccf')}});
+  if(isX){const R=legRows(m);if(R.length){const best=R.filter(r=>r.w!=null).map(r=>({p:r.w,d:r.per[r.w].d})).sort((a,b)=>a.d-b.d)[0];
+    if(best)T(`Best leg: ${m.players[best.p]} in ${best.d} darts`,W/2,880,"600 38px 'Barlow',system-ui,sans-serif",'#f3ead7')}}
+  T(new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),W/2,980,"500 32px 'Barlow',system-ui,sans-serif",'#9fb3a6');
+  g.fillStyle='#d8b45a';g.fillRect(140,1120,W-280,110);T('Join free · '+location.host,W/2,1190,"700 42px 'Barlow',system-ui,sans-serif",'#1a1206');
+  return cv}
+async function shareCard(m){const cv=drawCard(m),name='tonplus-result.png';count('feature:share-card');
+  const blob=await new Promise(r=>{try{cv.toBlob(r,'image/png')}catch(e){r(null)}});
+  try{if(blob&&navigator.canShare){const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Ton+ Society',text:`Join me on Ton+ Society: ${location.origin}`});return}}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=blob?URL.createObjectURL(blob):cv.toDataURL('image/png');S.cardUrl=url;render()}
+function legsOf(m){const L=[];let cur={acts:[]};m.acts.forEach(a=>{if(a.t==='st')return;cur.acts.push(a);if(a.t==='o'){L.push(cur);cur={acts:[]}}});return L}
+function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{const per=m.players.map((_,p)=>{let pts=0,d=0,t100=0,t140=0,t180=0;lg.acts.forEach(a=>{if(a.p!==p)return;if(a.t==='s'){d+=3;if(typeof a.res==='number'){pts+=a.v;if(a.v===180)t180++;else if(a.v>=140)t140++;else if(a.v>=100)t100++}}else if(a.t==='o'){d+=a.k||3;pts+=a.v;if(a.v>=100)t100++}});return {pts,d,avg:d?pts/d*3:0,t100,t140,t180}});const o=lg.acts.find(a=>a.t==='o');return {n:i+1,w:o?o.p:null,out:o?o.v:null,per}})}
+function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
+  return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
+const CHANGELOG=[
+ {v:'1.4',d:'Dec 21',t:'Cleaner Home and safer PINs',items:['Home puts Play, a bot game and training first; stats sit lower down','Simpler fonts: the fancy serif is only on titles now','PINs are no longer stored readable on devices','Wrong PIN lockouts only affect the device being guessed on','"What\'s new" (this page) after each update','Every update now runs 160+ automatic checks before it goes live']},
+ {v:'1.3',d:'Dec 21',t:'Stats, routes and battles',items:['Leg-by-leg table on the end screen, Rematch front and center','New stats: darts per leg won, best leg, highest leg average, 100+ and 140+ turns','Stats opens with your trend ("up 2.1 this month")','Intermediate and Expert can tap a checkout route to set their own','Battles: Easy (40 and under), Medium, Hard','Drills grouped, and results compare to your best and last 5','Invite a friend; feedback saves straight to the club']},
+ {v:'1.2',d:'Dec 21',t:'Faster at the bar',items:['Pick the game first; players row on the same screen','Recent players: last 8, no PIN again for 2 hours','Between legs: tap who throws first or flip a coin','01 board shows leg average, match average and darts thrown','Caller: big moments on by default, Bar mode, volume','Cricket can move to the next player after 3 darts (Settings)','Win by two for the deciding leg or set']},
+ {v:'1.1',d:'Dec 21',t:'Friendlier for new players',items:['New level: Beginner','Trainee bot, easier than the Intern','Dart-by-dart entry (tap each dart; on for New to darts)','First-game walkthrough, "Aim for" line and bust explained','Cricket banner shows who is ahead and what to aim at','Just score a game as a guest, then claim it','Welcome card with first steps']},
+ {v:'1.0',d:'Dec 21',t:'Club accounts',items:['Sign up and sign in with email + PIN','Your stats back up and follow you to any device','Bar iPad results land on your own phone','Shared-device mode signs out after an hour']}];
+const APPV=CHANGELOG[0].v;
+const VERSION_TAG='tps-'+APPV;
+function whatsNewRow(){const fresh=P.me&&!P.me.guest&&P.seenVer!==APPV&&P.seenVer!==undefined;const c=CHANGELOG[0];
+  return fresh?`<section class="card wn"><div class="ch"><h2>New in this update</h2><button class="k q" data-a="wnx" style="min-height:36px">Got it</button></div><ul class="wnlist">${c.items.slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="k q" data-a="view" data-v="whatsnew" style="min-height:40px;width:100%;margin-top:6px">See everything new</button></section>`:`<button class="rowlink" data-a="view" data-v="whatsnew"><span>What's new</span><em>v${APPV}</em></button>`}
+function vWhatsNew(){if(P.seenVer!==APPV){P.seenVer=APPV;saveP()}return `<div class="hub"><div class="top"><button class="k q" data-a="tab" data-v="home" style="min-height:44px">‹ Back</button><h1 style="margin:0">What's new</h1><span></span></div>
+  ${CHANGELOG.map(c=>`<section class="card"><div class="ch"><h2>${esc(c.t)}</h2><span class="pill2">v${c.v} · ${esc(c.d)}</span></div><ul class="wnlist">${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join('')}
+  <p class="note" style="text-align:center">Ton+ Society v${APPV}</p></div>`}
+const BOGEY=[169,168,166,165,163,162,159];
+function aimNote(m){const r=m.rem[m.turn],who=`${whoText(m)} to throw`;if(!isNew()||botTurn(m))return who;
+  if(!m.opened[m.turn])return 'Aim: any double to start';
+  if(r<=170&&r>1){const co=simpleRoutes()?simpleOut(r):checkout(r);if(co)return 'Aim: '+co.map(d=>d.l).join(' → ');if(BOGEY.includes(r))return `${r} can't be finished in 3 darts. Score to leave a finish.`}
+  return who}
+const pdOn=m=>m&&m.kind==='x01'&&!botTurn(m)&&(P.pdMode??isNew());
+const pdTot=()=>(S.pdD||[]).reduce((a,d)=>a+d.v,0);
+const WALK=()=>pdOn(S.match)?["Tap what each dart hit. For a double or treble, tap Double or Treble first, then the number.","Missed the board? Tap Miss. Tapped the wrong one? Back removes the last dart.","After your darts, tap Enter. Your score goes down and it's the next player's turn."]:["Add up your 3 darts and type the total, like 45. The side buttons are common scores.","Made a mistake? Back deletes a digit, or undoes the last turn.","Tap Enter to submit. Your score goes down and it's the next player's turn."];
+function crLeadMsg(m){if(m.kind!=='cricket'||m.drill||m.over||m.pending||!(isNew()||isBeg())||botTurn(m)||m.players.length<2)return '';
+  const p=m.turn,opp=m.players.map((_,i)=>i).filter(i=>i!==p),om=Math.max(...opp.map(i=>m.cp[i])),lead=m.cp[p]-om;
+  const myOpen=CR.filter((_,ti)=>m.mk[p][ti]>=3&&opp.some(i=>m.mk[i][ti]<3)).map(v=>v===25?'Bull':v),theirs=CR.filter((_,ti)=>m.mk[p][ti]<3&&opp.some(i=>m.mk[i][ti]>=3)).map(v=>v===25?'Bull':v);
+  if(lead<0)return `You're behind by ${-lead}. ${theirs.length?`Close ${theirs[0]} to stop them scoring`:'Close numbers'}${myOpen.length?`, or score on ${myOpen[0]}`:''}.`;
+  if(lead>0)return `You lead by ${lead}. ${theirs.length?`Close ${theirs[0]} to protect it.`:'Keep closing numbers.'}`;
+  return `Level on points. ${myOpen.length?`Score on ${myOpen[0]} to take the lead.`:'Close a number to get ahead.'}`}
+const plain=()=>isNew()&&Date.now()-(P.me?.joined||0)<7*864e5;
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function welcomeSteps(){const pr=prof(ME_EMAIL);return [['Play your first game',(pr.games||0)>0,'quickbot'],['Try the three-mark warm-up',!!(P.dlog&&P.dlog.gate&&P.dlog.gate.length),'pathgo:gate'],['Add Ton+ to your home screen',standalone()||!!P.a2hsDone,'a2hs']]}
+const welcomeOn=()=>!!P.me&&!P.me.guest&&!P.wcHide&&welcomeSteps().some(s=>!s[1]);
+function welcomeCard(){if(!welcomeOn())return '';const st=welcomeSteps();return `<section class="card wcard"><div class="ch"><h2>Welcome to the club</h2><button class="k q" data-a="wchide" style="min-height:36px">Hide</button></div><ol class="wsteps">${st.map(([l,d,a])=>{const[x,v]=a.split(':');return `<li class="${d?'done':''}"><button data-a="${x}" ${v?`data-v="${v}"`:''} ${d?'disabled':''}><b>${d?'✓':'○'}</b><span>${l}</span></button></li>`}).join('')}</ol>${S.a2hsHelp?'<p class="note"><b>iPhone/iPad:</b> tap Share (the square with an arrow) → Add to Home Screen. <b>Android:</b> tap ⋮ → Install app (or Add to Home screen). It then opens full screen and works offline.</p>':''}<button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px;width:100%">Darts terms explained</button></section>`}
+const LVUP={new:['beginner',10,30],beginner:['intermediate',25,45]};
+function lvlUpCard(){const L=LVUP[LVL()];if(!L||!P.me||P.me.guest)return '';const pr=prof(ME_EMAIL),a=pr.xDarts?pr.xPts/pr.xDarts*3:0;if(!((pr.games||0)>=L[1]||((pr.games||0)>=3&&a>=L[2])))return '';if(P.lvlNo&&Date.now()-P.lvlNo<7*864e5)return '';
+  const nm={beginner:'Beginner',intermediate:'Intermediate'}[L[0]];return `<section class="card lvup"><h2>You've got the hang of it</h2><p class="sub">Switch to <b>${nm}</b>? ${L[0]==='beginner'?'You keep simple checkout routes and Cricket tips; scoring goes back to typing totals (you can switch any time).':'Pro checkout routes and tougher bots. Change it any time in Settings.'}</p><div class="pzb"><button class="btn" data-a="lvlset" data-v="${L[0]}">Switch to ${nm}</button><button class="btn alt" data-a="lvlno">Not now</button></div></section>`}
+function pdPad(m){const D=S.pdD||(S.pdD=[]),mod=S.pdMod||1,tot=pdTot(),full=D.length>=3;
+  const lab=d=>d.v===0?'Miss':d.n===25?(d.m===2?'Bull':'25'):(d.m===3?'T':d.m===2?'D':'S')+d.n;
+  const shown=D.length?`${D.map(lab).join(' · ')}<i> = ${tot}</i>`:'';
+  const note=D.length?'':aimNote(m);
+  const nb=n=>`<button class="k${n===25?' bull':''}" data-a="pdn" data-v="${n}" ${full||(n===25&&mod===3)?'disabled':''}>${n===25?(mod===2?'Bull':'25'):n}</button>`;
+  const md=(v,l)=>`<button class="k q${mod===v?' sel':''}" data-a="pdmod" data-v="${v}" aria-pressed="${mod===v}">${l}</button>`;
+  return `<div class="pad dcpad pdpad"><div class="dctop"><button class="k back" data-a="pdback" ${D.length||U.length?'':'disabled'}>Back</button><div class="dcdisp${D.length?' ty':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span></div>${D.length?'<button class="k go" data-a="pdent">Enter</button>':'<button class="k miss" data-a="pdmiss">Miss</button>'}</div>
+  <div class="pdmods">${md(1,'Single')}${md(2,'Double')}${md(3,'Treble')}<button class="k q pdtog" data-a="pdtog">Totals</button></div>
+  <div class="pdgrid">${[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(nb).join('')}${nb(25)}<button class="k miss" data-a="pdn" data-v="0" ${full?'disabled':''}>Miss</button></div></div>`}
+function pdSubmit(){const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn(m))return;const D=S.pdD||[];if(!D.length)return;
+  const r=m.rem[m.turn];let start=0;
+  if(!m.opened[m.turn]){start=D.findIndex(d=>d.m===2||(d.n===25&&d.m===2));if(start<0){S.pdD=[];push();x01Score(m,0);render();return}}
+  let left=r,dd=0,v=0;
+  for(let k=start;k<D.length;k++){const d=D[k];if(left<=40&&left%2===0||left===50)dd++;left-=d.v;v+=d.v;
+    if(left===0&&d.m===2){m.pdUsed=1;S.pdD=[];push();x01Out(m,v,k+1,dblTrack()?dd:undefined);render();return}
+    if(left<=1)break}
+  m.pdUsed=1;S.pdD=[];push();x01Score(m,v,dblTrack()&&dd?dd:undefined);render()}
+function dcPad(m){
+  const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',lft=rem-(isNaN(ev)?0:ev),op=m.opened[m.turn];
+  const note=!typing?aimNote(m):isNaN(ev)?'':ev>180?'Max 180':'';
+  const shown=typing?`${esc(S.entry)}${/[×+−]/.test(S.entry)&&!isNaN(ev)?' = '+ev:''}`:'';
+  const [L,R]=quickSet(m),q=v=>`<button class="k q" data-a="quick" data-v="${v}">${v}</button>`,o=v=>`<button class="k q op" data-a="op" data-v="${v}">${v}</button>`;
+  const qd=v=>`<button class="k q" data-a="quick" data-v="${v}" ${typing?'disabled':''}>${v}</button>`;const lc=L.map(qd),rc=R.map(qd);
+  const d=v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`;
+  const r4=typing?`<button class="k opk" data-a="op" data-v="×" aria-label="Times">×</button>${d(0)}<button class="k opk" data-a="op" data-v="+" aria-label="Plus">+</button>`:`<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;
+  const right=typing?`<button class="k go" data-a="key" data-v="ent">Enter</button>`:op&&rem<=170?`<button class="k miss" data-a="bustk">Bust</button>`:`<button class="k miss" data-a="quick" data-v="0">Miss</button>`;
+  const back=typing?`<button class="k back" data-a="key" data-v="del" aria-label="Delete last digit">Back</button>`:`<button class="k back" data-a="undo" ${U.length?'':'disabled'}>Back</button>`;
+  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp${typing?' ty':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span>${typing?'':'<button class="pdsw" data-a="pdtog" aria-label="Enter dart by dart">Per dart</button>'}</div>${right}</div>
+  <div class="dck">${lc[0]}${d(1)}${d(2)}${d(3)}${rc[0]}${lc[1]}${d(4)}${d(5)}${d(6)}${rc[1]}${lc[2]}${d(7)}${d(8)}${d(9)}${rc[2]}${lc[3]}${r4}${rc[3]}</div></div>`;
+}
+function slots(m){return `<div class="slots" aria-label="Darts this turn">${[0,1,2].map(k=>`<span>${esc(m.td[k]?.l??'')}</span>`).join('')}</div>`}
+function foot(m,perDart){
+  const ed=m.kind==='x01'&&legActs(m).some(a=>a.t==='s');
+  return `<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo</button>${ed?'<button class="k q" data-a="edit">Edit turns</button>':''}${perDart?`<button class="k q" data-a="endt" ${m.td.length?'':'disabled'}>End turn</button>`:''}</div>`;
+}
+function whoText(m){const l=lvlOf(m,m.turn,m.mi[m.turn]),nm=esc(thrower(m))+(l?` (L${LV(l)})`:'');return team(m,m.turn)?`${nm} · ${esc(m.players[m.turn])}`:nm}
+function botPanel(m){
+  const l=lvlOf(m,m.turn,m.mi[m.turn]);
+  const big=m.kind==='x01'?(m.bt?m.bt.t:0):m.kind==='bobs'?bobTarget(m)===25?'DB':'D'+bobTarget(m):'';
+  return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${BT[l]} · L${LV(l)} · ${m.kind==='cricket'?MPRL(l)+' MPR':AVG[l]+' avg'}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo my last turn</button></div></div>`;
+}
+function editPanel(m){
+  const list=legActs(m).filter(a=>a.t==='s');
+  if(S.edit.i!=null){const a=m.acts[S.edit.i];
+    return `<div class="pad"><div class="disp"><span class="sub">Editing turn ${S.edit.n} · ${esc(a.who)}<br>Was ${a.v}${a.res==='Bust'?' (bust)':''}</span><b aria-live="polite">${S.entry||'0'}</b></div>
+    <div class="grid">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`).join('')}<button class="k" data-a="key" data-v="del" aria-label="Delete digit">Del</button><button class="k" data-a="key" data-v="0">0</button><button class="k go" data-a="key" data-v="ent">Save</button></div>
+    <div class="row"><button class="k q" data-a="editback">Back to list</button></div></div>`}
+  return `<div class="pad"><h2>Edit a turn</h2><p class="sub">Tap a turn from this leg to change it. Every score after it is recalculated.</p><div class="elist">${list.map((a,k)=>`<button data-a="editpick" data-v="${a.i}" data-n="${k+1}"><span class="sub">${k+1}</span><span>${esc(a.who)}</span><span><b>${esc(a.res==='Bust'?'Bust':a.res==='No double'?'No dbl':a.v)}</b> <span class="sub">→ ${a.after}</span></span></button>`).join('')}</div><button class="k q" data-a="editx">Done</button></div>`;
+}

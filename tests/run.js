@@ -3,7 +3,7 @@
 // which fails the Vercel build, so a broken update never goes live.
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
 const root=path.join(__dirname,'..'),out=path.join(__dirname,'.build');fs.mkdirSync(out,{recursive:true});
-let h=fs.readFileSync(path.join(root,'src/app.html'),'utf8');
+let h=require('../scripts/assemble')(root);
 const hook="window.__T={get S(){return S},get P(){return P},H,checkout,minOut,x01Score,newMatch,calc,pzGrade,sessActive,simpleOut,get U(){return U},mode,get SB(){return SB},syncNow,get ME(){return ME_EMAIL}};\n";
 if(!h.includes('window.claude?.hot?.snapshot('))throw Error('hook anchor missing');
 h=h.replace('window.claude?.hot?.snapshot(',hook+'window.claude?.hot?.snapshot(').replace('<script>if("serviceWorker"','<script>if(0&&"serviceWorker"');
