@@ -40,6 +40,9 @@ function gridToFlex(root){const gs=[];Array.prototype.forEach.call(root.querySel
         if(row.length===1){if(c.w>=p.cw-2){ks.width='100%';ks.marginLeft='0'}else{const lg=c.l,rg=p.cw-c.l-c.w;if(Math.abs(lg-rg)<3){ks.marginLeft='auto';ks.marginRight='auto'}else ks.marginLeft=pc(lg)}}
         else{ks.width=pc(c.w);ks.marginLeft=pc(Math.max(0,c.l-right))}right=c.l+c.w})})})}
 function oldFill(){const app=document.getElementById('app');if(!app)return;
+  // Pop-ups inside a scaled page get stuck inside it on old Safari: lift them out so they float over the board
+  const root=app.firstElementChild;Array.prototype.forEach.call(document.querySelectorAll('body>.oldfloat'),e=>{if(e.__src!==root)e.parentNode.removeChild(e)});
+  Array.prototype.forEach.call(app.querySelectorAll('.pzno,.cel,.coachtip,.sheet,.scrim,.rankup'),e=>{if(getComputedStyle(e).position!=='fixed')return;e.classList.add('oldfloat');e.__src=root;document.body.appendChild(e)});
   unGrid();
   pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
   app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';app.style.marginLeft='';app.style.marginRight='';

@@ -176,3 +176,7 @@ body.ofit .game>*{margin-bottom:8px}
 html,body,button,a,input,select,label,[data-a]{touch-action:manipulation}
 /* Old iPad game screens have no tab bar: drop the space reserved for it */
 body.ofit #app{padding-bottom:12px!important}
+/* Puzzle result: a centred pop-up over the board, on every device (the board behind never moves) */
+body section.pzno.pzno{position:fixed;left:50%;top:50%;right:auto;bottom:auto;width:92%;max-width:560px;height:auto;max-height:80vh;overflow:auto;margin:0;z-index:30;
+  -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#121916;border:1px solid #c0473f;border-radius:16px;padding:18px 20px;box-shadow:0 24px 70px rgba(0,0,0,.7);display:block;text-align:left}
+body section.pzno.pzno .btn{margin-top:10px}
