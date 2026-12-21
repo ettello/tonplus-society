@@ -54,6 +54,10 @@ h.replace(/<style>([\s\S]*?)<\/style>/g,(m,css)=>{
 function splitSpace(v){const out=[];let d=0,cur='';for(const ch of v){if(ch==='(')d++;else if(ch===')')d--;if(ch===' '&&d===0){if(cur)out.push(cur);cur=''}else cur+=ch}if(cur)out.push(cur);return out}
 let first=true;
 h=h.replace(/<script>([\s\S]*?)<\/script>/g,(m,code)=>{
+  // iOS 10 Safari mishandles functions declared inside a top-level { } block (they can lose
+  // sight of the block's consts, e.g. "Can't find variable: SB"). Ship the app wrapped in a
+  // plain function instead; the few names inline HTML handlers call are exported to window.
+  {const t=code.trim();if(t.startsWith('{')&&t.endsWith('}')&&t.includes('const SB='))code='(function(){'+t.slice(1,-1)+'\nwindow.setVol=setVol;window.setVoice=setVoice;window.setRemind=setRemind;\n})();'}
   const out=esbuild.transformSync(code,{target:'es2017',supported:{'async-await':false},loader:'js',minifyWhitespace:false,legalComments:'none'}).code;
   if(/[!~+\-]\s*await\s/.test(out))throw new Error('iOS 10 cannot parse "!await x": store it first: const ok=await x;if(!ok)');
   const pre=first?poly+'window.__GAPS='+JSON.stringify(GAPS)+';':'';first=false;

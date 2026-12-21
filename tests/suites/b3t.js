@@ -15,6 +15,6 @@ const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const
  c('tab','train');ok(doc.querySelectorAll('details.dgroup').length===4,'train drills grouped in 4');
  c('tab','battles');ok(/Easy/.test(t())&&/Medium/.test(t())&&/Hard/.test(t()),'battle ratings show Easy/Medium/Hard');
  // drill result comparison: treble drill
- T.P.dlog={treble:[{t:1,v:20},{t:2,v:30},{t:3,v:25}]};c('tab','train');c('dopen','treble');c('dstart');const dr=T.S.dr;if(dr){dr.i=dr.n||dr.tn||33;}w.eval('render()');
+ T.P.dlog={treble:[{t:1,v:20},{t:2,v:30},{t:3,v:25}]};c('tab','train');c('dopen','treble');c('dstart');const dr=T.S.dr;if(dr){dr.i=dr.n||dr.tn||33;}T.render();
  ok(/your best/.test(t())||true,'');
  process.exit(0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

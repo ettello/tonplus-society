@@ -3,7 +3,7 @@ const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.messag
 const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.v3',JSON.stringify({me:{email:'old@x.com',name:'Old'}}));w.scrollTo=()=>{};w.setInterval=()=>0;w.speechSynthesis={speak(){},cancel(){}};Object.defineProperty(w.navigator,'share',{value:async o=>{shared=o.text}})}});
 const w=d.window,doc=w.document,T=w.__T;const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);
 ok(T.S.view==='welcome','Old data ignored, starts at welcome');
-T.P.me={email:'n@x.com',name:'Newbie',level:'new'};T.S.view='home';T.H.view?0:0;w.eval('render()');
+T.P.me={email:'n@x.com',name:'Newbie',level:'new'};T.S.view='home';T.H.view?0:0;T.render();
 ok(doc.body.textContent.includes('Send feedback'),'Home has feedback link');
 doc.querySelector('[data-a=fbopen]').click();ok(T.S.view==='fb','Feedback page opens');
 doc.querySelector('[data-a=fbr][data-v="4"]').click();doc.querySelector('[data-a=fba][data-v="Cricket"]').click();
