@@ -13,13 +13,16 @@ function dbg(){if(!/[?&]debug=1/.test(location.search))return;let d=document.get
   const q=s=>document.querySelector(s),cs=(s,p)=>{const e=q(s);return e?getComputedStyle(e)[p]:'-'},rb=s=>{const e=q(s);if(!e)return'-';const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)};
   let errs=[];try{errs=JSON.parse(localStorage.getItem('tps.err')||'[]')}catch(e){}
   d.textContent=['OLD '+JSON.stringify(OLD)+'  html.class='+document.documentElement.className,'body font: '+cs('body','fontFamily')+' '+cs('body','fontSize'),'button font: '+cs('.tabs button','fontFamily'),'rowlink: disp '+cs('.rowlink','display')+' bw '+(q('.rowlink .bw')?cs('.rowlink .bw','display'):'none')+' box '+rb('.rowlink'),'tabs '+rb('.tabs')+'  home circle '+rb('.tabs .hc'),'view '+S.view+'  vw '+innerWidth+'x'+innerHeight+'  gaps '+(window.__GAPS?__GAPS.length:'none'),'errors: '+(errs.slice(0,4).join(' | ')||'none')].join('\n')}
-function oldFix(){if(!OLD)return;try{oldFix1()}catch(e){window.onerror&&window.onerror('oldFix: '+e.message,'',0,0)}try{oldFill()}catch(e){window.onerror&&window.onerror('oldFill: '+e.message,'',0,0)}dbg()}
+let oldT=0;function oldFix(again){setTimeout(layReport,50);if(!OLD)return;if(!again){clearTimeout(oldT);oldT=setTimeout(()=>oldFix(true),450)}try{oldFix1()}catch(e){window.onerror&&window.onerror('oldFix: '+e.message,'',0,0)}try{oldFill()}catch(e){window.onerror&&window.onerror('oldFill: '+e.message,'',0,0)}dbg()}
 // Old WebKit (iOS 10) can't do the stretch-to-fill game layout (boxes overlap or spill off the
 // bottom). There the game screens use the plain layout (every box its natural size) and the
 // whole screen is scaled as one piece to fit exactly between the header and the bottom edge.
+let pinned=[];
 function oldFill(){const app=document.getElementById('app');if(!app)return;
+  pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
   app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';
   if(!document.body.classList.contains('ofit'))return;
+  Array.prototype.forEach.call(app.querySelectorAll('*'),e=>{const p=e.parentElement;if(p&&p!==document.body){const ps=getComputedStyle(p);if(/flex/.test(ps.display)&&ps.flexDirection.indexOf('column')===0){e.style.flexShrink='0';pinned.push(e)}}});
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
@@ -40,4 +43,12 @@ function oldFix1(){
       kids.forEach((k,i)=>{const s=getComputedStyle(k),last=i===kids.length-1;
         if(col){if(rg!=null&&!last&&(k.__gb||!parseFloat(s.marginBottom))){k.style.marginBottom=rg+'px';k.__gb=1}}
         else{if(cg!=null&&!last&&s.marginLeft!=='auto'&&(k.__gr||!parseFloat(s.marginRight))){k.style.marginRight=cg+'px';k.__gr=1}
-          if(wrap&&rg!=null&&(k.__gb||!parseFloat(s.marginBottom))){k.style.marginBottom=rg+'px';k.__gb=1}}})})})}
+          if(wrap&&rg!=null&&(k.__gb||!parseFloat(s.marginBottom))){k.style.marginBottom=rg+'px';k.__gb=1}}})})})}// Layout report for odd devices: open the app with ?lay=1. Lists the real size of each box on
+// screen so a single photo shows how this device laid the page out. Tap the panel to hide it.
+function layReport(){if(!/[?&]lay=1/.test(location.search))return;let d=document.getElementById('lay');
+  if(!d){d=document.createElement('div');d.id='lay';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;color:#000;font:15px/1.25 Menlo,monospace;padding:6px 8px;max-height:55vh;overflow:auto;white-space:pre';d.onclick=()=>{d.style.display=d.style.display==='none'?'':'none'};document.body.appendChild(d)}
+  const app=document.getElementById('app');if(!app)return;const rows=[],walk=(e,dep)=>{if(dep>6||rows.length>34)return;Array.prototype.forEach.call(e.children,k=>{if(k.id==='lay')return;const cs=getComputedStyle(k);if(cs.display==='none')return;const r=k.getBoundingClientRect();if(r.height<14&&!k.children.length)return;
+    const nm=(k.className&&k.className.baseVal===undefined?String(k.className):'').split(' ').filter(Boolean).slice(0,2).join('.')||k.tagName.toLowerCase();
+    rows.push('  '.repeat(dep)+nm.slice(0,16).padEnd(16-2*dep>4?16:4)+' y'+Math.round(r.top)+' h'+Math.round(r.height)+' in'+k.scrollHeight+' '+cs.display.replace('inline-','i').slice(0,4)+(/flex/.test(cs.display)?cs.flexDirection[0]:'')+' f'+cs.flexGrow+cs.flexShrink+' '+(k.style.height||''));
+    if(r.height>40)walk(k,dep+1)})};
+  walk(app,0);d.textContent='W'+innerWidth+' H'+innerHeight+' app.tf '+app.style.transform+' cls '+document.body.className+'\n'+rows.join('\n')}

@@ -165,3 +165,6 @@ body[data-view=welcome] header .hic{display:none!important}
 
 /* Old iPad plain game layout: keep empty Cricket mark cells visible */
 body.ofit .crr>*{min-height:40px}
+/* Old iPad: iOS 10 grid sizes rows once and never updates them -> stack the game screen instead */
+body.ofit .game{display:block}
+body.ofit .game>*{margin-bottom:12px}
