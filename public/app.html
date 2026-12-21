@@ -1251,7 +1251,9 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
     try {
       localStorage.setItem(LS, JSON.stringify(P));
     } catch (e) {
+      SB && (SB.err = "This device is out of storage space. Recent changes may not be saved.");
     }
+    if (typeof syncSoon2 === "function") syncSoon2();
   }, prof2 = function(n) {
     var _a2, _b2;
     return (_b2 = (_a2 = P.profiles)[n]) != null ? _b2 : _a2[n] = { games: 0, wins: 0, xPts: 0, xDarts: 0, bestAvg: 0, hiOut: 0, t180: 0, cMarks: 0, cDarts: 0, bob27: null };
@@ -1486,6 +1488,14 @@ var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
       if (p != null) m.series.wins[p]++;
     }
     if (m.sample) return;
+    if (!QUIET) {
+      const snap = {};
+      m.members.forEach((mem3, i) => mem3.forEach((n, j) => {
+        const e = !lvlOf(m, i, j) && m.emails && m.emails[i][j];
+        if (e) snap[e] = JSON.parse(JSON.stringify(prof2(e)));
+      }));
+      setTimeout(() => queueMatchSync2(m, snap), 0);
+    }
     m.members.forEach((mem3, i) => mem3.forEach((n, j) => {
       var _a3, _b3, _c3;
       if (lvlOf(m, i, j)) return;
@@ -2710,6 +2720,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <div class="mfoot"><span>Member since Dec 2026</span><span>Best avg 61.2 \xB7 Best out 96</span></div>
   </section>
   <button class="btn alt" disabled>Share card (in the build)</button>
+  <section class="card"><h2>Account</h2>${(() => {
+      const t = P.lastSync ? Math.round((Date.now() - P.lastSync) / 6e4) : null;
+      const st = /@example\.com$/.test(ME_EMAIL) ? "Sample member: stays on this device." : !P.synced ? SB.err ? esc(SB.err) : "Not backed up yet. Connects when you are online." : SB.err ? esc(SB.err) : t == null ? "Backed up to your club account." : `Backed up ${t < 1 ? "just now" : t + " min ago"}. Your stats follow you to any device you sign in on.`;
+      return `<p class="sub">${esc(ME_EMAIL)} \xB7 Member #${String((P.accounts[ME_EMAIL] || {}).no || "").padStart(4, "0")}</p><p class="note">${st}</p>${SB.note ? `<p class="note">${esc(SB.note)}</p>` : ""}
+    <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared ? "checked" : ""}></label>
+    <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf ? "Tap again to sign out" : "Sign out"}</button></div>`;
+    })()}</section>
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button>
   <section class="card"><h2>Your crest</h2><div class="crests">${Object.keys(CRESTS).map((k) => `<button class="crest${(S.crest || "shield") === k ? " on" : ""}" data-a="crest" data-v="${k}" aria-pressed="${(S.crest || "shield") === k}" aria-label="${k} crest">${crestSvg(k)}</button>`).join("")}</div></section>
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[["pub_card", "Membership card"], ["pub_ranks", "Ranks and ratings"], ["pub_best", "Best stats"], ["pub_form", "Recent form (30 days)"]].map(([k, l]) => {
@@ -2792,7 +2809,14 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       ["Ranks", "Everyone starts at 1000. Your first 5 rated games place you. Guest, Member, Regular, Captain, Chairman: separate ranks for 01 and Cricket."],
       ["Train and battle", "Daily drills keep your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats."]
     ];
-    if (st < 3) return `<div class="ob">${dots3}<div class="obc"><div class="obcrest">${((_b2 = document.querySelector(".brand svg")) == null ? void 0 : _b2.outerHTML) || ""}</div><h1>${intro[st][0]}</h1><p>${intro[st][1]}</p></div><button class="btn" data-a="obnext">${st < 2 ? "Next" : "Join the Society"}</button></div>`;
+    if (st < 3) return `<div class="ob">${dots3}<div class="obc"><div class="obcrest">${((_b2 = document.querySelector(".brand svg")) == null ? void 0 : _b2.outerHTML) || ""}</div><h1>${intro[st][0]}</h1><p>${intro[st][1]}</p></div><button class="btn" data-a="obnext">${st < 2 ? "Next" : "Join the Society"}</button>${st === 0 ? '<button class="btn alt" data-a="obsi">Already a member? Sign in</button>' : ""}</div>`;
+    if (st === "si") return `<div class="ob"><h1 class="h">Sign in</h1>${o.note ? `<p class="sub">${esc(o.note)}</p>` : ""}
+    <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email || "")}" placeholder="you@email.com"></label>
+    <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin || "")}" placeholder="\u2022\u2022\u2022\u2022"></label>
+    ${o.err ? `<p class="err" role="alert">${esc(o.err)}</p>` : ""}
+    <button class="btn" data-a="obsignin" ${o.busy ? "disabled" : ""}>${o.busy ? "Signing in\u2026" : "Sign in"}</button>
+    <button class="btn alt" data-a="objoin">New here? Join the Society</button>
+    <p class="note">Signing in here signs you out of any other device.</p></div>`;
     if (st === 3) return `<div class="ob">${dots3}<h1 class="h">Join the Society</h1>
     <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
     <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>
@@ -2800,7 +2824,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c, n]) => `<option value="${c}" ${o.country === c ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt ? "checked" : ""}> <span>Send me Ton+ news</span></label>
     ${o.err ? `<p class="err" role="alert">${esc(o.err)}</p>` : ""}
-    <button class="btn" data-a="obsign">Create my membership</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p></div>`;
+    <button class="btn" data-a="obsign" ${o.busy ? "disabled" : ""}>${o.busy ? "Creating\u2026" : "Create my membership"}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><p class="note">You use your PIN to confirm it's you when you play on someone else's phone.</p></div>`;
     if (st === 4) return `<div class="ob">${dots3}<h1 class="h">How well do you know darts?</h1><p class="sub">We'll set the app up to suit you. You can change any of it later in settings.</p>
     ${[["new", "New to darts", "Rules on hand, checkout routes shown, gentler bots and tips as you go."], ["intermediate", "I play regularly", "Standard setup: checkout routes on, bots around your level."], ["expert", "Experienced", "Clean screens, no checkout routes, tougher bots from the start."]].map(([k, t, d]) => `<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">\u203A</i></button>`).join("")}</div>`;
     return `<div class="ob">${dots3}<h1 class="h">Set a target</h1><p class="sub">Shown as progress on Home. Change it any time.</p>
@@ -3094,6 +3118,146 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     m.msg = "";
     U = [];
     QUIET = false;
+  }, uuid42 = function() {
+    try {
+      if (crypto.randomUUID) return crypto.randomUUID();
+    } catch (e) {
+    }
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = b[6] & 15 | 64;
+    b[8] = b[8] & 63 | 128;
+    const h = [...b].map((x) => (x + 256).toString(16).slice(1)).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }, devId2 = function() {
+    if (!P.device) {
+      P.device = uuid42();
+      saveP2();
+    }
+    return P.device;
+  }, myBlob2 = function() {
+    const pr = prof2(ME_EMAIL), s = pstat2(ME_EMAIL), dev = {};
+    SYNCK.forEach((k) => {
+      if (P[k] !== void 0) dev[k] = P[k];
+    });
+    return {
+      v: 1,
+      evCur: P.evCur || 0,
+      prof: pr,
+      me: { goal: P.me.goal, level: P.me.level, joined: P.me.joined, mkt: P.me.mkt },
+      dev,
+      pub: { avg: s.avg == null ? null : +s.avg.toFixed(2), mpr: s.mpr == null ? null : +s.mpr.toFixed(2), games: pr.games || 0, wins: pr.wins || 0, bestAvg: pr.bestAvg || 0, hiOut: pr.hiOut || 0, t180: pr.t180 || 0 }
+    };
+  }, applyBlob2 = function(e, d) {
+    if (!d || !d.prof) return;
+    P.profiles[e] = d.prof;
+    P.evCur = d.evCur || 0;
+    if (d.dev) SYNCK.forEach((k) => {
+      if (k in d.dev) P[k] = d.dev[k];
+    });
+    if (d.me && P.me) Object.assign(P.me, d.me);
+  }, syncSoon2 = function(ms) {
+    if (!cloudOK()) return;
+    SB.dirty = true;
+    clearTimeout(SB.t);
+    SB.t = setTimeout(syncNow, ms || 3e4);
+  }, outbox2 = function(fn, args) {
+    var _a2;
+    ((_a2 = P.outbox) != null ? _a2 : P.outbox = []).push({ fn, args, at: Date.now() });
+    saveP2();
+    setTimeout(syncNow, 500);
+  }, applyEvent2 = function(pr, d) {
+    if (!d) return;
+    const A = d.add || {}, X = d.max || {}, T = d.set || {}, U2 = d.push || {}, Q = d.qs || {};
+    for (const k in A) pr[k] = (pr[k] || 0) + A[k];
+    for (const k in X) pr[k] = Math.max(pr[k] || 0, X[k]);
+    for (const k in T) pr[k] = T[k];
+    for (const k in U2) {
+      pr[k] = (pr[k] || []).concat(U2[k]);
+      if (pr[k].length > 400) pr[k] = pr[k].slice(-400);
+    }
+    if (Object.keys(Q).length) {
+      pr.qs = pr.qs || {};
+      for (const k in Q) pr.qs[k] = (pr.qs[k] || 0) + Q[k];
+    }
+  }, saveP02 = function() {
+    try {
+      localStorage.setItem(LS, JSON.stringify(P));
+    } catch (e) {
+    }
+  }, statDelta2 = function(b, a) {
+    const d = { add: {}, max: {}, set: {}, push: {}, qs: {} };
+    let any = 0;
+    for (const k in a) {
+      const x = a[k], y = b[k];
+      if (k === "qs" && x && typeof x === "object") {
+        for (const q in x) {
+          const dd = x[q] - ((y || {})[q] || 0);
+          if (dd) {
+            d.qs[q] = dd;
+            any = 1;
+          }
+        }
+        continue;
+      }
+      if (Array.isArray(x)) {
+        const n = Array.isArray(y) ? y.length : 0;
+        if (x.length > n) {
+          d.push[k] = x.slice(n);
+          any = 1;
+        }
+        continue;
+      }
+      if (typeof x === "number") {
+        if (x === y) continue;
+        any = 1;
+        if (/^(best|hi)/.test(k)) d.max[k] = x;
+        else if (/^r(01|cr)$/.test(k) || y == null && !/^(games|wins|t\d+|x|c|d)/.test(k)) d.set[k] = x;
+        else d.add[k] = x - (y || 0);
+        continue;
+      }
+      if (x !== y && (typeof x !== "object" || x === null)) {
+        d.set[k] = x;
+        any = 1;
+      }
+    }
+    return any ? d : null;
+  }, confirmTok2 = function(e) {
+    const c = (P.confirms || {})[e];
+    return c && c.exp > Date.now() ? c.t : null;
+  }, queueMatchSync2 = function(m, snap) {
+    if (!P.me && !Object.keys(snap).length) return;
+    const dv = devId2();
+    Object.keys(snap).forEach((e) => {
+      const tok = confirmTok2(e);
+      if (e === ME_EMAIL || !tok) return;
+      const d = statDelta2(snap[e], prof2(e));
+      if (d) outbox2("push_event", { p_device: dv, p_email: e, p_confirm: tok, p_payload: d });
+    });
+    if (cloudOK() || Object.keys(P.confirms || {}).length) {
+      const players = m.members.flatMap((mm, i) => mm.map((n, j) => ({ name: n, email: lvlOf(m, i, j) ? null : m.emails && m.emails[i][j] || null, bot: lvlOf(m, i, j) || null })));
+      outbox2("save_match", { p_device: dv, p_id: m.id || uuid42(), p_players: players, p_data: { game: m.game, kind: m.kind, winner: m.winner, acts: m.acts, cfg: m.cfg }, p_finished: (/* @__PURE__ */ new Date()).toISOString() });
+    }
+    syncSoon2(1500);
+  }, localSignOut2 = function(why) {
+    const e = ME_EMAIL;
+    if (P.shared || why === "elsewhere") {
+      delete P.profiles[e];
+      if (P.accounts[e]) delete P.accounts[e];
+      SYNCK.forEach((k) => {
+        delete P[k];
+      });
+    }
+    P.me = null;
+    P.synced = 0;
+    P.evCur = 0;
+    ME = "";
+    ME_EMAIL = "";
+    saveP02();
+    S.ob = { step: "si", email: why === "elsewhere" ? e : "", pin: "", note: why === "elsewhere" ? "You signed in on another device, so this one was signed out. Sign in again to use it here." : why === "auto" ? "Signed out after an hour without activity." : "" };
+    S.view = "welcome";
+    S.match = null;
+    render2();
   }, boot2 = function(d) {
     const sp = P.speed;
     if (d && d.S && d.S.v === 5) {
@@ -3110,8 +3274,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (S.coHint == null && P.coHint != null) S.coHint = P.coHint;
     if (!S.tsize && P.tsize) S.tsize = P.tsize;
     render2();
+    sbCfg();
+    setTimeout(() => {
+      devId2();
+      syncNow();
+    }, 800);
   };
-  var srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, boot = boot2;
+  var srank = srank2, frank = frank2, minOut = minOut2, checkout = checkout2, gauss = gauss2, boardSeg = boardSeg2, throwAt = throwAt2, ccPick = ccPick2, ccStats = ccStats2, ccWin = ccWin2, ccCard = ccCard2, vBattles = vBattles2, vCC = vCC2, ccSave = ccSave2, pzBoard = pzBoard2, vDrill = vDrill2, drillsCard = drillsCard2, pzGen = pzGen2, pzStart = pzStart2, pzVal = pzVal2, pzSim = pzSim2, pzGrade = pzGrade2, pzExplain = pzExplain2, gateStart = gateStart2, drillTurn = drillTurn2, drillPanel = drillPanel2, sitLevel = sitLevel2, drillMatch = drillMatch2, saveP = saveP2, prof = prof2, call = call2, cel = cel2, requireCall = requireCall2, freshSetup = freshSetup2, shuffle = shuffle2, newSeries = newSeries2, newMatch = newMatch2, startLeg = startLeg2, crCel = crCel2, nextTurn = nextTurn2, legCard = legCard2, legWon = legWon2, botRating = botRating2, rateMatch = rateMatch2, finish = finish2, summ = summ2, hp = hp2, addX = addX2, x01Score = x01Score2, x01Out = x01Out2, rebuild = rebuild2, rebuild_ = rebuild_2, legActs = legActs2, push = push2, flash = flash2, calc = calc2, dblTrack = dblTrack2, coDone = coDone2, x01Enter = x01Enter2, editTurn = editTurn2, crHit = crHit2, kHit = kHit2, bobsTurn = bobsTurn2, endBobs = endBobs2, applyDart = applyDart2, dart = dart2, crPlan = crPlan2, botStep = botStep2, maybeBot = maybeBot2, stopBot = stopBot2, sname = sname2, dots = dots2, mem = mem2, prev = prev2, turns = turns2, board = board2, quickSet = quickSet2, dcBoard = dcBoard2, editAsk = editAsk2, dcPad = dcPad2, slots = slots2, foot = foot2, whoText = whoText2, botPanel = botPanel2, editPanel = editPanel2, pad = pad2, speedSeg = speedSeg2, crBoard = crBoard2, coinPanel = coinPanel2, serStrip = serStrip2, endScreen = endScreen2, choosePanel = choosePanel2, pauseSheet = pauseSheet2, simpleRoutes = simpleRoutes2, simpleOut = simpleOut2, coach = coach2, pathDone = pathDone2, pathCard = pathCard2, fbText = fbText2, fbKeep = fbKeep2, vFb = vFb2, vGloss = vGloss2, rulesSheet = rulesSheet2, mTitle = mTitle2, fmtMeta = fmtMeta2, vGame = vGame2, seg = seg2, allNames = allNames2, optList = optList2, sheet = sheet2, miniBadge = miniBadge2, psSheet = psSheet2, slotStatus = slotStatus2, slotRow = slotRow2, hcSuggest = hcSuggest2, ratedWhy = ratedWhy2, vSetup = vSetup2, vPlayers = vPlayers2, ME_S = ME_S2, plan = plan2, ring = ring2, vHome = vHome2, vTrain = vTrain2, drillSheet = drillSheet2, dlog = dlog2, vDrillDetail = vDrillDetail2, vDrillStats = vDrillStats2, weekStart = weekStart2, wk = wk2, vRecap = vRecap2, pstat = pstat2, friends = friends2, vStats = vStats2, vMatch = vMatch2, vProfile = vProfile2, isLive = isLive2, flashT = flashT2, sessGo = sessGo2, dblFinish = dblFinish2, sessActive = sessActive2, fmtT = fmtT2, tickTimer = tickTimer2, sessSheet = sessSheet2, vWelcome = vWelcome2, fitVars = fitVars2, dbg = dbg2, oldFix = oldFix2, oldFill = oldFill2, oldFix1 = oldFix12, render = render2, cfgFrom = cfgFrom2, begin = begin2, botName = botName2, slotGet = slotGet2, seed = seed2, uuid4 = uuid42, devId = devId2, myBlob = myBlob2, applyBlob = applyBlob2, syncSoon = syncSoon2, outbox = outbox2, applyEvent = applyEvent2, saveP0 = saveP02, statDelta = statDelta2, confirmTok = confirmTok2, queueMatchSync = queueMatchSync2, localSignOut = localSignOut2, boot = boot2;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -3232,6 +3401,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (t && t.profiles) P = t;
   } catch (e) {
   }
+  const SB = { cfg: null, busy: false, t: null, dirty: false, last: 0, err: "" };
   (_a = P.accounts) != null ? _a : P.accounts = {};
   let ME_EMAIL = ((_b = P.me) == null ? void 0 : _b.email) || "";
   [["rosa@example.com", "Rosa", "2580"], ["dev@example.com", "Dev", "1111"]].forEach(([e, n, pin], i) => {
@@ -4198,6 +4368,31 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       saveP2();
       render2();
     },
+    shared() {
+      P.shared = !P.shared;
+      LASTACT = Date.now();
+      saveP2();
+      render2();
+    },
+    syncnow() {
+      SB.dirty = true;
+      syncNow().then(render2);
+    },
+    signout() {
+      if (S.soConf) {
+        S.soConf = 0;
+        signOutNow("manual");
+      } else {
+        S.soConf = 1;
+        render2();
+        setTimeout(() => {
+          if (S.soConf) {
+            S.soConf = 0;
+            render2();
+          }
+        }, 5e3);
+      }
+    },
     fbback() {
       fbKeep2();
       S.view = S.fbBack || "home";
@@ -4277,21 +4472,90 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         while (Object.values(P.accounts).some((a) => a.name.toLowerCase() === (taken + " " + k).toLowerCase())) k++;
         o.err = `"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65 + Math.floor(Math.random() * 26))}."`;
       } else if (!/^\d{4}$/.test(o.pin || "")) o.err = "Your PIN needs exactly 4 digits.";
-      if (o.err) {
+      if (o.err || o.busy) {
         render2();
         return;
       }
-      P.accounts[e] = { name: n, no: nextNo(), pin: o.pin, country: o.country, me: true };
-      P.me = { email: e, name: n, country: o.country, mkt: !!o.mkt, joined: Date.now() };
-      ME = n;
-      ME_EMAIL = e;
-      saveP2();
-      o.step = 4;
+      const done = (res) => {
+        o.busy = false;
+        if (res.err && !isOff(res.err)) {
+          o.err = /already a member/i.test(res.err.message) ? 'That email is already a member. Tap "Sign in" below.' : /name is taken/i.test(res.err.message) ? `"${n}" is taken in the club. Try "${n} ${2 + Math.floor(Math.random() * 8)}".` : res.err.message;
+          render2();
+          return;
+        }
+        P.accounts[e] = { name: n, no: res.no || nextNo(), pin: o.pin, country: o.country, me: true };
+        P.me = { email: e, name: n, country: o.country, mkt: !!o.mkt, joined: Date.now() };
+        ME = n;
+        ME_EMAIL = e;
+        P.synced = res.ok ? 1 : 0;
+        saveP2();
+        o.step = 4;
+        render2();
+        try {
+          scrollTo(0, 0);
+        } catch (err) {
+        }
+      };
+      o.busy = true;
       render2();
-      try {
-        scrollTo(0, 0);
-      } catch (err) {
+      sbCfg().then((c) => {
+        if (!c) {
+          done({ err: Error("offline") });
+          return;
+        }
+        rpc("sign_up", { p_device: devId2(), p_email: e, p_name: n, p_pin: o.pin, p_country: o.country, p_level: null, p_marketing: !!o.mkt, p_data: {} }).then((r) => ({ ok: 1, no: r.member_no }), (err) => ({ err })).then(done);
+      });
+    },
+    obsi() {
+      S.ob = __spreadProps(__spreadValues({}, S.ob), { step: "si", err: "", pin: "" });
+      render2();
+    },
+    objoin() {
+      S.ob = __spreadProps(__spreadValues({}, S.ob), { step: 3, err: "", pin: "" });
+      render2();
+    },
+    obsignin() {
+      const o = S.ob, e = (o.email || "").trim().toLowerCase();
+      o.err = "";
+      o.note = "";
+      if (!validEmail(e)) o.err = "Enter your email.";
+      else if (!/^\d{4}$/.test(o.pin || "")) o.err = "Enter your 4-digit PIN.";
+      if (o.err || o.busy) {
+        render2();
+        return;
       }
+      o.busy = true;
+      render2();
+      rpc("sign_in", { p_device: devId2(), p_email: e, p_pin: o.pin }).then(
+        (r) => {
+          o.busy = false;
+          P.accounts[e] = { name: r.name, no: r.member_no, country: r.country, me: true };
+          P.me = { email: e, name: r.name, country: r.country, joined: Date.parse(r.since) || Date.now(), level: r.level || "intermediate" };
+          ME = r.name;
+          ME_EMAIL = e;
+          P.evCur = 0;
+          applyBlob2(e, r.data);
+          if (!P.me.level) P.me.level = "intermediate";
+          if (r.crest) S.crest = r.crest;
+          P.synced = 1;
+          saveP2();
+          S.ob = null;
+          S.setup = freshSetup2();
+          S.view = "home";
+          render2();
+          try {
+            scrollTo(0, 0);
+          } catch (err) {
+          }
+          setTimeout(syncNow, 300);
+        },
+        (err) => {
+          o.busy = false;
+          o.pin = "";
+          o.err = isOff(err) ? "No connection. Signing in needs the internet." : err.message;
+          render2();
+        }
+      );
     },
     obl(v) {
       P.me.level = v;
@@ -4692,8 +4956,32 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         return;
       }
       ps.email = e;
-      ps.step = P.accounts[e] ? "found" : "new";
+      if (P.accounts[e] && !P.accounts[e].remote && (P.accounts[e].me || /@example\.com$/.test(e) || !SB.cfg)) {
+        ps.step = "found";
+        render2();
+        return;
+      }
+      ps.busy = true;
       render2();
+      rpc("find_player", { p_email: e }).then(
+        (r) => {
+          ps.busy = false;
+          if (r) {
+            P.accounts[e] = __spreadProps(__spreadValues({}, P.accounts[e] || {}), { name: r.name, no: r.member_no, remote: 1 });
+            const pr = prof2(e);
+            if (r.r01 != null) pr.r01 = r.r01;
+            if (r.rcr != null) pr.rcr = r.rcr;
+            ps.step = "found";
+          } else ps.step = P.accounts[e] && P.accounts[e].pending ? "found" : "new";
+          render2();
+        },
+        (err) => {
+          ps.busy = false;
+          ps.step = P.accounts[e] ? "found" : "new";
+          ps.off = isOff(err);
+          render2();
+        }
+      );
     },
     pssend() {
       const ps = S.psheet;
@@ -4723,6 +5011,26 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         render2();
         return;
       }
+      if (ps.step === "pin" && P.accounts[ps.email].remote) {
+        const pin = ps.pin;
+        ps.busy = true;
+        render2();
+        rpc("confirm_player", { p_device: devId2(), p_email: ps.email, p_pin: pin }).then(
+          (r) => {
+            var _a2;
+            ps.busy = false;
+            ((_a2 = P.confirms) != null ? _a2 : P.confirms = {})[ps.email] = { t: r.confirm, exp: Date.now() + 12 * 36e5 };
+            H.psdone();
+          },
+          (err) => {
+            ps.busy = false;
+            ps.pin = "";
+            ps.err = isOff(err) ? "No connection, so this PIN can't be checked. Add them as a guest for now." : err.message;
+            render2();
+          }
+        );
+        return;
+      }
       if (ps.step === "pin") {
         if (ps.pin === P.accounts[ps.email].pin) {
           H.psdone();
@@ -4739,6 +5047,32 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         ps.pin = "";
         ps.step = "pin2";
         render2();
+        return;
+      }
+      if (ps.step === "pin2" && ps.pin === ps.pin1 && SB.cfg && navigator.onLine !== false) {
+        ps.busy = true;
+        render2();
+        rpc("create_player", { p_device: devId2(), p_email: ps.email, p_name: ps.name.trim(), p_pin: ps.pin1 }).then(
+          (r) => {
+            var _a2;
+            ps.busy = false;
+            P.accounts[ps.email] = { name: r.name, no: r.member_no, remote: 1 };
+            ((_a2 = P.confirms) != null ? _a2 : P.confirms = {})[ps.email] = { t: r.confirm, exp: Date.now() + 12 * 36e5 };
+            H.psdone();
+          },
+          (err) => {
+            ps.busy = false;
+            if (isOff(err)) {
+              H.psdone();
+              return;
+            }
+            ps.pin = "";
+            ps.pin1 = "";
+            ps.step = /name is taken/i.test(err.message) ? "new" : "pin1";
+            ps.err = /name is taken/i.test(err.message) ? "That name is taken in the club. Pick another." : err.message;
+            render2();
+          }
+        );
         return;
       }
       if (ps.step === "pin2") {
@@ -4932,6 +5266,174 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       e.preventDefault();
       H.key("ent");
     }
+  });
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint"];
+  async function sbCfg() {
+    if (!SB.cfg) {
+      try {
+        SB.cfg = JSON.parse(localStorage.getItem("tps.cfg") || "null");
+      } catch (e) {
+      }
+    }
+    if (!SB.cfgTried) {
+      SB.cfgTried = 1;
+      try {
+        const r = await fetch("/api/config", { cache: "no-store" });
+        if (r.ok) {
+          const c = await r.json();
+          if (c && c.url && c.key) {
+            SB.cfg = c;
+            localStorage.setItem("tps.cfg", JSON.stringify(c));
+          }
+        }
+      } catch (e) {
+      }
+    }
+    return SB.cfg;
+  }
+  async function rpc(fn, args) {
+    const c = await sbCfg();
+    if (!c) throw Error("offline");
+    let r;
+    try {
+      r = await fetch(c.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    } catch (e) {
+      throw Error("offline");
+    }
+    const t = await r.text();
+    let j = null;
+    try {
+      j = t ? JSON.parse(t) : null;
+    } catch (e) {
+    }
+    if (!r.ok) throw Error(j && (j.message || j.hint) || "Server error " + r.status);
+    if (j && j.error) throw Error(j.error);
+    return j;
+  }
+  const isOff = (e) => e && e.message === "offline";
+  const cloudOK = () => !!(P.me && P.synced && !/@example\.com$/.test(ME_EMAIL));
+  async function flushOutbox() {
+    const q = P.outbox || [];
+    while (q.length) {
+      const it = q[0];
+      try {
+        await rpc(it.fn, it.args);
+      } catch (e) {
+        if (isOff(e)) return false;
+        console.warn("outbox drop", it.fn, e.message);
+      }
+      q.shift();
+      saveP2();
+    }
+    return true;
+  }
+  async function migrate() {
+    const e = ME_EMAIL, a = P.accounts[e] || {};
+    let name = P.me.name;
+    for (let k = 0; k < 6; k++) {
+      try {
+        const r = await rpc("sign_up", { p_device: devId2(), p_email: e, p_name: name, p_pin: a.pin || "0000", p_country: P.me.country || "US", p_level: P.me.level || null, p_marketing: !!P.me.mkt, p_data: myBlob2() });
+        if (name !== P.me.name) {
+          P.me.name = name;
+          a.name = name;
+          ME = name;
+          SB.note = `Your name was taken on the club list, so you're "${name}" now. Change it any time in Profile.`;
+        }
+        P.accounts[e] = __spreadProps(__spreadValues({}, a), { no: r.member_no || a.no });
+        P.synced = 1;
+        saveP2();
+        return true;
+      } catch (err) {
+        if (isOff(err)) return false;
+        if (/name is taken/i.test(err.message)) {
+          name = P.me.name.replace(/ \d+$/, "") + " " + (k + 2);
+          continue;
+        }
+        if (/already a member/i.test(err.message)) {
+          try {
+            const r = await rpc("sign_in", { p_device: devId2(), p_email: e, p_pin: a.pin || "" });
+            const sg = r.data && r.data.prof ? r.data.prof.games || 0 : 0;
+            if ((prof2(e).games || 0) > sg) P.synced = 1, SB.dirty = true;
+            else applyBlob2(e, r.data);
+            P.synced = 1;
+            saveP2();
+            return true;
+          } catch (e2) {
+            SB.err = "This email already has a club account with a different PIN. Sign out and sign in with that PIN.";
+            return false;
+          }
+        }
+        SB.err = err.message;
+        return false;
+      }
+    }
+    return false;
+  }
+  async function syncNow() {
+    var _a2, _b2;
+    if (SB.busy || !P.me || /@example\.com$/.test(ME_EMAIL)) return;
+    SB.busy = true;
+    SB.err = "";
+    try {
+      if (!P.synced) {
+        if (!await migrate()) return;
+      }
+      const dv = devId2(), me = await rpc("me", { p_device: dv });
+      if (!me) {
+        localSignOut2("elsewhere");
+        return;
+      }
+      const ev = await rpc("pull_events", { p_device: dv, p_after: P.evCur || 0 });
+      if (ev && ev.length) {
+        const pr = prof2(ME_EMAIL);
+        ev.forEach((x) => {
+          applyEvent2(pr, x.payload);
+          P.evCur = Math.max(P.evCur || 0, x.id);
+        });
+        SB.dirty = true;
+        saveP02();
+      }
+      if (SB.dirty) {
+        const pr = prof2(ME_EMAIL);
+        await rpc("save_me", { p_device: dv, p_data: myBlob2(), p_r01: (_a2 = pr.r01) != null ? _a2 : null, p_rcr: (_b2 = pr.rcr) != null ? _b2 : null, p_crest: S.crest || null, p_public: null });
+        SB.dirty = false;
+      }
+      await flushOutbox();
+      SB.last = Date.now();
+      P.lastSync = SB.last;
+      saveP02();
+      if (ev && ev.length && S.view !== "game") render2();
+    } catch (e) {
+      SB.err = isOff(e) ? "" : e.message;
+    } finally {
+      SB.busy = false;
+      if (S && S.view === "profile") render2();
+    }
+  }
+  async function signOutNow(why) {
+    if (cloudOK()) {
+      try {
+        SB.dirty = true;
+        await syncNow();
+        await rpc("sign_out", { p_device: devId2() });
+      } catch (e) {
+      }
+    }
+    localSignOut2(why);
+  }
+  let LASTACT = Date.now();
+  ["pointerdown", "touchstart", "keydown"].forEach((t) => addEventListener(t, () => {
+    LASTACT = Date.now();
+  }, { passive: true }));
+  setInterval(() => {
+    if (P && P.shared && P.me && Date.now() - LASTACT > 36e5) signOutNow("auto");
+  }, 6e4);
+  setInterval(() => {
+    if (P && P.me && navigator.onLine !== false) syncNow();
+  }, 18e4);
+  addEventListener("online", () => syncNow());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncNow();
   });
   (_e = (_d = window.claude) == null ? void 0 : _d.hot) == null ? void 0 : _e.snapshot(() => ({ S, U: U.slice(-30) }));
   ((_g = (_f = window.claude) == null ? void 0 : _f.hot) == null ? void 0 : _g.ready) ? window.claude.hot.ready(boot2) : boot2((_j = (_i = (_h = window.claude) == null ? void 0 : _h.hot) == null ? void 0 : _i.data) != null ? _j : {});
