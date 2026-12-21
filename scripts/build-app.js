@@ -5,15 +5,35 @@ const esbuild=require(process.env.ESBUILD_PATH||'esbuild');
 const root=path.join(__dirname,'..');
 let h=fs.readFileSync(process.argv[2]||path.join(root,'src/app.html'),'utf8');
 const poly=`if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return this.reduce(function(a,v){return a.concat(Array.isArray(v)&&d>0?v.flat(d-1):v)},[])};if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){return this.map(f,t).flat()};if(!Object.fromEntries)Object.fromEntries=function(e){var o={};Array.from(e).forEach(function(p){o[p[0]]=p[1]});return o};`;
-// clamp(a,b,c) -> max(a,min(b,c)) (Safari 11.1+); container units -> viewport guesses.
-function splitTop(s){const out=[];let d=0,cur='';for(const ch of s){if(ch==='('){d++}else if(ch===')'){d--}if(ch===','&&d===0){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out}
-function noClamp(v){let i;while((i=v.indexOf('clamp('))>=0){let d=0,j=i+5;for(;j<v.length;j++){if(v[j]==='(')d++;else if(v[j]===')'){d--;if(d===0)break}}const [a,b,c]=splitTop(v.slice(i+6,j));v=v.slice(0,i)+`max(${a.trim()},min(${b.trim()},${c.trim()}))`+v.slice(j+1)}return v}
-function fallback(v){let f=noClamp(v);f=f.replace(/(\d*\.?\d+)cqh/g,(x,n)=>(+n*0.45).toFixed(2)+'vh').replace(/(\d*\.?\d+)cqw/g,(x,n)=>(+n*0.8).toFixed(2)+'vw').replace(/(\d*\.?\d+)cqi/g,(x,n)=>(+n*0.8).toFixed(2)+'vw');return f.replace(/dvh\b/g,'vh')}
+// Old Safari (iOS 10) has no min()/max()/clamp()/env(), container or dvh units.
+// For every declaration using them we emit a static px copy first, computed for
+// a reference iPad viewport (768x960). Modern browsers override it with the real
+// value on the next declaration.
+const VW=7.68,VH=9.6;
+function num(t){const m=/^(-?\d*\.?\d+)(px|vh|vw|rem|em|cqh|cqw|cqi|dvh|svh|lvh)?$/.exec(t.trim());if(!m)return null;const n=+m[1],u=m[2]||'';
+  return {'':n,px:n,vh:n*VH,dvh:n*VH,svh:n*VH,lvh:n*VH,vw:n*VW,rem:n*16,em:n*16,cqh:n*VH*0.45,cqw:n*VW*0.8,cqi:n*VW*0.8}[u]}
+function expr(e){e=e.trim();const v=num(e);if(v!=null)return v;const js=e.replace(/-?\d*\.?\d+(px|vh|vw|rem|em|cqh|cqw|cqi|dvh|svh|lvh)?/g,x=>String(num(x)));if(/[a-z%]/i.test(js))return null;try{const r=Function('return ('+js+')')();return isFinite(r)?r:null}catch(e){return null}}
+function splitTop(s){const out=[];let d=0,cur='';for(const ch of s){if(ch==='(')d++;else if(ch===')')d--;if(ch===','&&d===0){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out}
+const FN=/(^|[^a-z-])(min|max|clamp|env|calc)\(([^()]*)\)/i;
+function staticVal(v){let s=v,guard=0;
+  while(FN.test(s)&&guard++<200){s=s.replace(FN,(m,pre,f,args)=>{f=f.toLowerCase();const parts=splitTop(args);let r=null;
+    if(f==='env')r=parts[1]!=null?expr(parts[1]):0;
+    else if(f==='calc')r=expr(args);
+    else{const vals=parts.map(expr);if(vals.every(x=>x!=null))r=f==='min'?Math.min(...vals):f==='max'?Math.max(...vals):Math.max(vals[0],Math.min(vals[1],vals[2]));else{const ok=vals.find(x=>x!=null);r=ok==null?null:ok}}
+    return pre+(r==null?'__X__':(+r.toFixed(2))+'px')})}
+  s=s.split(' ').map(t=>/^-?\d*\.?\d+(vh|vw|cqh|cqw|cqi|dvh)$/.test(t)?(+num(t).toFixed(2))+'px':t).join(' ');
+  return /__X__/.test(s)?null:s}
+const NEEDS=/(^|[^a-z-])(min|max|clamp|env)\(|\d(cq[hwi]|dvh)\b/i;
+function fallback(v){const s=staticVal(v);return s==null?v:s}
 // CSS fallbacks for old Safari: a safe copy of each modern value goes first.
 h=h.replace(/<style>([\s\S]*?)<\/style>/g,(m,css)=>'<style>'+css
-  .replace(/([{;]\s*)([a-z-]+):([^;{}]*(?:clamp\(|cq[hwi]\b)[^;{}]*)/g,(x,a,prop,v)=>`${a}${prop}:${fallback(v)};${prop}:${v}`)
+  .replace(/([{;]\s*)([a-z-]+):([^;{}]*)/g,(x,a,prop,v)=>{if(!NEEDS.test(v))return x;const f=staticVal(v);return f&&f!==v?`${a}${prop}:${f};${prop}:${v}`:x})
   .replace(/([{;]\s*)([a-z-]+):([^;{}]*dvh\b[^;{}]*)/g,(x,a,prop,v)=>`${a}${prop}:${v.replace(/dvh/g,'vh')};${prop}:${v}`)
-  .replace(/([{;]\s*)inset:\s*0(?=[;}])/g,'$1top:0;right:0;bottom:0;left:0;inset:0')+'</style>');
+  .replace(/([{;]\s*)inset:\s*0(?=[;}])/g,'$1top:0;right:0;bottom:0;left:0;inset:0')
+  .replace(/([{;]\s*)place-items:\s*center(?=[;}])/g,'$1align-items:center;justify-items:center;place-items:center')
+  .replace(/([{;]\s*)place-content:\s*center(?=[;}])/g,'$1align-content:center;justify-content:center;place-content:center')
+  .replace(/([{;]\s*)position:\s*sticky(?=[;}])/g,'$1position:-webkit-sticky;position:sticky')
+  .replace(/([{;]\s*)overflow-x:\s*clip(?=[;}])/g,'$1overflow-x:hidden;overflow-x:clip')+'</style>');
 // Collect every gap declaration (with its @media) so old Safari, which drops
 // `gap`, can have it re-applied at runtime as margins / grid-gap.
 const GAPS=[];
