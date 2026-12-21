@@ -302,6 +302,14 @@ details.dgroup .dlist{margin-top:10px}
 header{position:relative}.hlabs{position:absolute;right:max(16px,4vw);bottom:-1px;display:flex;gap:10px;pointer-events:none}.hlabs i{font-style:normal;font-size:10px;color:var(--mute);width:44px;text-align:center}
 body.fit .hlabs{display:none}
 @media (max-width:560px){.dcx{flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:13px!important;max-width:100%}.dcx small{font-size:.8em}.dcp .dcs{overflow:hidden}.pdsw{position:static;transform:none;flex:none}.dcdisp span{font-size:11px}}
+
+.card h2,.greet,.coach,.pn2,.top h1,.ser span b,.coinpad h2,.res h2,.end .eg,.tile b,.sheet h2,.legc h2,.game.pre .vsline,.mranks b,.lg,.mini .mn{font-family:'Barlow',system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0!important}
+.act b{font-family:'Barlow Condensed',system-ui,sans-serif!important;font-weight:700!important;letter-spacing:.01em!important}
+.greet{font-size:18px!important}
+.acts.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.acts.three{grid-template-columns:1fr 1fr}.acts.three .act.play{grid-column:1/-1}}
+.act.play{background:linear-gradient(180deg,#2e8a52,#1f6b3d);border-color:#3fa56a;color:#fff}.act.play .k1,.act.play span{color:#e6f3ea}
+.wn{border-color:var(--brass)!important}.wnlist{margin:0;padding-left:18px}.wnlist li{margin:6px 0}.wnv{margin:18px 0 6px;color:var(--brass2);font-weight:600}
 </style>
 <script>window.onerror=function(m,s,l,c){try{var a=JSON.parse(localStorage.getItem('tps.err')||'[]');a.unshift(new Date().toISOString().slice(11,19)+' '+m+' @'+l+':'+c);localStorage.setItem('tps.err',JSON.stringify(a.slice(0,6)))}catch(e){}};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1484,11 +1492,24 @@ const DORDER=['gate','treble','nine','dbl','atd','bobs','cc','ladder','pz','sit'
 function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';const up=DMETA[k][2],u=DMETA[k][1],last=L[L.length-1].v,vals=L.map(x=>x.v),best=up?Math.max(...vals):Math.min(...vals),l5=vals.slice(-6,-1);
   const avg5=l5.length?(l5.reduce((a,b)=>a+b,0)/l5.length):null,trend=avg5==null?'':(up?last>avg5:last<avg5)?'▲ better than your last 5':(last===avg5?'level with your last 5':'▼ below your last 5');
   return `<div class="dcmp"><div><b>${last}</b><span>this time</span></div><div><b>${best}</b><span>your best${last===best&&L.length>1?' 🎉':''}</span></div><div><b>${avg5==null?'–':(+avg5.toFixed(1))}</b><span>last 5 avg</span></div></div><p class="sub" style="text-align:center">${esc(u)} · ${trend||'first time logged'}</p>`}
+function lastGameLabel(){const s=S.setup||{};const g=s.series?'Chicago':(GAMES[s.game]||{}).name||'501';return `${g} · ${(s.players||[]).length||2} players`}
 function legsOf(m){const L=[];let cur={acts:[]};m.acts.forEach(a=>{if(a.t==='st')return;cur.acts.push(a);if(a.t==='o'){L.push(cur);cur={acts:[]}}});return L}
 function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{const per=m.players.map((_,p)=>{let pts=0,d=0,t100=0,t140=0,t180=0;lg.acts.forEach(a=>{if(a.p!==p)return;if(a.t==='s'){d+=3;if(typeof a.res==='number'){pts+=a.v;if(a.v===180)t180++;else if(a.v>=140)t140++;else if(a.v>=100)t100++}}else if(a.t==='o'){d+=a.k||3;pts+=a.v;if(a.v>=100)t100++}});return {pts,d,avg:d?pts/d*3:0,t100,t140,t180}});const o=lg.acts.find(a=>a.t==='o');return {n:i+1,w:o?o.p:null,out:o?o.v:null,per}})}
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
-const VERSION_TAG='tps-app';
+const CHANGELOG=[
+ {v:'1.4',d:'Dec 21',t:'Cleaner Home and safer PINs',items:['Home puts Play, a bot game and training first; stats sit lower down','Simpler fonts: the fancy serif is only on titles now','PINs are no longer stored readable on devices','Wrong PIN lockouts only affect the device being guessed on','"What\'s new" (this page) after each update','Every update now runs 160+ automatic checks before it goes live']},
+ {v:'1.3',d:'Dec 21',t:'Stats, routes and battles',items:['Leg-by-leg table on the end screen, Rematch front and center','New stats: darts per leg won, best leg, highest leg average, 100+ and 140+ turns','Stats opens with your trend ("up 2.1 this month")','Intermediate and Expert can tap a checkout route to set their own','Battles: Easy (40 and under), Medium, Hard','Drills grouped, and results compare to your best and last 5','Invite a friend; feedback saves straight to the club']},
+ {v:'1.2',d:'Dec 21',t:'Faster at the bar',items:['Pick the game first; players row on the same screen','Recent players: last 8, no PIN again for 2 hours','Between legs: tap who throws first or flip a coin','01 board shows leg average, match average and darts thrown','Caller: big moments on by default, Bar mode, volume','Cricket can move to the next player after 3 darts (Settings)','Win by two for the deciding leg or set']},
+ {v:'1.1',d:'Dec 21',t:'Friendlier for new players',items:['New level: Beginner','Trainee bot, easier than the Intern','Dart-by-dart entry (tap each dart; on for New to darts)','First-game walkthrough, "Aim for" line and bust explained','Cricket banner shows who is ahead and what to aim at','Just score a game as a guest, then claim it','Welcome card with first steps']},
+ {v:'1.0',d:'Dec 21',t:'Club accounts',items:['Sign up and sign in with email + PIN','Your stats back up and follow you to any device','Bar iPad results land on your own phone','Shared-device mode signs out after an hour']}];
+const APPV=CHANGELOG[0].v;
+const VERSION_TAG='tps-'+APPV;
+function whatsNewRow(){const fresh=P.me&&!P.me.guest&&P.seenVer!==APPV&&P.seenVer!==undefined;const c=CHANGELOG[0];
+  return fresh?`<section class="card wn"><div class="ch"><h2>New in this update</h2><button class="k q" data-a="wnx" style="min-height:36px">Got it</button></div><ul class="wnlist">${c.items.slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')}</ul><button class="k q" data-a="view" data-v="whatsnew" style="min-height:40px;width:100%;margin-top:6px">See everything new</button></section>`:`<button class="rowlink" data-a="view" data-v="whatsnew"><span>What's new</span><em>v${APPV}</em></button>`}
+function vWhatsNew(){if(P.seenVer!==APPV){P.seenVer=APPV;saveP()}return `<div class="hub"><div class="top"><button class="k q" data-a="tab" data-v="home" style="min-height:44px">‹ Back</button><h1 style="margin:0">What's new</h1><span></span></div>
+  ${CHANGELOG.map(c=>`<section class="card"><div class="ch"><h2>${esc(c.t)}</h2><span class="pill2">v${c.v} · ${esc(c.d)}</span></div><ul class="wnlist">${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join('')}
+  <p class="note" style="text-align:center">Ton+ Society v${APPV}</p></div>`}
 const BOGEY=[169,168,166,165,163,162,159];
 function aimNote(m){const r=m.rem[m.turn],who=`${whoText(m)} to throw`;if(!isNew()||botTurn(m))return who;
   if(!m.opened[m.turn])return 'Aim: any double to start';
@@ -1898,6 +1919,14 @@ function vHome(){
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
   const monday=new Date().getDay()===1;
   return `<div class="hub home">
+  ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
+  <section class="acts three">
+    <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel())}</span><em>Set up</em></button>
+    <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
+    ${(()=>{const q=prof(ME_EMAIL).r01==null?(startBot[LVL()]||4):lv;return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${BT[q]} · L${LV(q)}</b><span>About ${AVG[q]} avg · ${isNew()?'301':'501'}</span><em>Play</em></button>`})()}
+  </section>
+  ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
+  ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark warm-up.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="hero">
     <div class="htop"><p class="greet">${greet}, ${esc(ME)}</p><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 · ${rk} ${s.rating.toLocaleString()}`:`01 rank: play 5 games · ${pp.r01pl?.g||0}/5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}`:`Cricket rank: play 5 games · ${pp.rcrpl?.g||0}/5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
     <div class="avgs2">
@@ -1907,18 +1936,12 @@ function vHome(){
     </div>
     <p class="win30">Last 30 days of matches${nx?` · 01: ${nx[0]-s.rating} to ${nx[1]}`:''}</p>
   </section>
-  ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
-  ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
-  ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark warm-up.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
-  <section class="acts">
-    <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
-    ${(()=>{const q=prof(ME_EMAIL).r01==null?(startBot[LVL()]||4):lv;return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${BT[q]} · L${LV(q)}</b><span>About ${AVG[q]} avg · ${isNew()?'301':'501'}</span><em>Play</em></button>`})()}
-  </section>
   <section class="today" aria-label="Today">
     ${(()=>{const T=[['Finish a 10-min session','train'],['Play one Checkout Battle','battles'],['Beat the bot at your level','play'],['Win 3 Cricket puzzles','train'],['Finish the Three-mark warm-up','train'],['Finish a 10-min session','train'],['Play one rated match','play']],d=Math.floor(Date.now()/864e5),tk=T[d%T.length],done=!!P.taskDone&&P.taskDone===d;return `<button data-a="tab" data-v="${tk[1]}"><b class="n">${done?'✓':'○'}</b><span>${tk[0]}<br><small>${done?'Done · streak safe':"Today's task"}</small></span></button>`})()}
     <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
     <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut||'–'}</b><span>Best checkout<br><small>Your record</small></span></button>
   </section>
+  ${whatsNewRow()}
   <button class="rowlink" data-a="invite"><span>Invite a friend to Ton+</span><em>Share</em></button>
   <button class="rowlink fbl" data-a="fbopen"><span>Testing Ton+? Send feedback</span><em>Report</em></button>
   <button class="rowlink" data-a="view" data-v="recap"><span>${monday?'Your weekly recap is ready':'Weekly recap'}</span><em>${monday?'Open':'Mondays'}</em></button>
@@ -2182,8 +2205,8 @@ function oldFix1(){
           if(wrap&&rg!=null&&(k.__gb||!parseFloat(s.marginBottom))){k.style.marginBottom=rg+'px';k.__gb=1}}})})})}
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
-  const V={fb:vFb,gloss:vGloss,recap:vRecap,welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&((S.sess.up&&sessActive())||S.sessMenu)?sessSheet():'');tickTimer();
-  const tab={fb:'home',gloss:'home',recap:'home',dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
+  const V={whatsnew:vWhatsNew,fb:vFb,gloss:vGloss,recap:vRecap,welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)()+(S.sess&&((S.sess.up&&sessActive())||S.sessMenu)?sessSheet():'');tickTimer();
+  const tab={whatsnew:'home',fb:'home',gloss:'home',recap:'home',dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===tab)));
   const sh=(S.sess&&((S.sess.up&&sessActive())||S.sessMenu))||(S.view==='setup'&&(S.sheet||S.psheet))||(S.view==='game'&&(S.pause||S.rules))||(S.view==='train'&&S.dsheet)||(S.view==='battles'&&(S.bsheet||S.bhow));document.body.style.overflow=sh?'hidden':'';if(sh){const f=document.querySelector('#sheet input');(f||$('#sheet'))?.focus({preventScroll:true});if(f&&f.value)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
   const ov=!!(S.view==='game'&&S.match&&S.match.over&&!S.review);if(ov&&!render.ov){try{scrollTo(0,0)}catch(e){}}render.ov=ov;
@@ -2381,6 +2404,7 @@ const H={
   drnext(v){const i=DORDER.indexOf(v),n=DORDER[(i+1)%DORDER.length];S.dr=null;S.view='train';S.dsheet=n;render()},
   drshare(v){const L=(P.dlog&&P.dlog[v])||[],x=L[L.length-1];if(!x)return;const txt=`${DMETA[v][0]}: ${x.v} (${DMETA[v][1]})${x.lab?' · '+x.lab:''} on Ton+ Society`;try{navigator.share?navigator.share({text:txt,url:location.origin}):navigator.clipboard.writeText(txt+' '+location.origin)}catch(e){}},
   invite(){const txt=`Join me on Ton+ Society, a free darts scorer and trainer: ${location.origin}`;try{navigator.share?navigator.share({title:'Ton+ Society',text:txt,url:location.origin}):navigator.clipboard.writeText(txt).then(()=>alert('Link copied. Paste it in a text.'))}catch(e){}},
+  wnx(){P.seenVer=APPV;saveP();render()},
   crauto(v){P.crAuto=v==='on';saveP();render()},
   autoalt(v){P.autoAlt=v==='on';saveP();render()},
   pdset(v){P.pdMode=v==='on';saveP();render()},
@@ -2604,8 +2628,9 @@ let LASTACT=Date.now();['pointerdown','touchstart','keydown'].forEach(t=>addEven
 setInterval(()=>{if(P&&P.shared&&P.me&&Date.now()-LASTACT>3600e3)signOutNow('auto')},60e3);
 setInterval(()=>{if(P&&P.me&&navigator.onLine!==false)syncNow()},180e3);
 addEventListener('online',()=>syncNow());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+function seenInit(){if(P.me&&!P.me.guest&&P.seenVer===undefined)P.seenVer='0'}
 function boot(d){
-  const sp=P.speed;
+  seenInit();const sp=P.speed;
   if(d&&d.S&&d.S.v===5){S=d.S;U=d.U||[];if(S.coin&&S.coin.st==='flip')S.coin.st='done';if(S.match)S.match.bt=null}
   else seed();
   if(!P.me){S.view='welcome';S.match=null}
