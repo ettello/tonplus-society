@@ -18,8 +18,8 @@ const SYM=['','/','✕','⊗'];
    same model the bots throw with: taller vertical spread, darts in a visit grouped together,
    and level-appropriate targets (weaker players aim at the fat 20 and set up easy doubles). */
 const CAL01=[[12, 56.34], [16, 43.78], [20, 37], [24, 31.63], [28, 27.09], [32, 23.35], [36, 20.93], [40, 18.98], [44, 16.81], [48, 15.41], [52, 13.95], [56, 12.83], [60, 11.89], [64, 10.98], [68, 10.17], [72, 9.32], [76, 8.68], [80, 8], [84, 7.51], [88, 6.82], [92, 6.41], [96, 5.82], [100, 5.4]];
-const CALCR=[[12,55.17],[16,47.02],[20,39.73],[24,35.94],[28,32.02],[32,28.75],[36,25.04],[40,23.11],[44,20.82],[48,19.37],[52,17.84],[56,16.69],[60,15.8],[64,14.67],[68,13.74],[72,12.94],[76,12.28],[80,11.57],[84,11.05],[88,10.45],[92,10.03],[96,9.47],[100,9.09]]; // Cricket spread so MPR = average / 25 (to be re-tuned with league data)
-const LVA=[0,18,24,30,36,42,48,55,63,73,85]; // average at each whole level
+const CALCR=[[12,55.17],[16,47.02],[20,39.73],[24,35.94],[28,32.02],[32,28.75],[36,25.04],[40,23.11],[44,20.82],[48,19.37],[52,17.84],[56,16.69],[60,15.8],[64,14.67],[68,13.74],[72,12.94],[76,12.28],[80,11.57],[84,11.05],[88,10.45],[92,10.03],[96,9.47],[100,9.09]]; // Cricket spread so MPR = average / 25. Same league's MPR board fits this within ~0.15 MPR at every rank (top 3.26, 10th 2.83, ~200th 1.60)
+const LVA=[0,18,24,30,36,42,48,55,63,73,85]; // average at each whole level. Checked against the Worcester Dart League Fall 2026 board (~300 players): median ≈ 43 (L5.2), 10th best ≈ 66 (L8.4), top ≈ 85 (L10)
 const lin=(t,x)=>{if(x<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(x<=t[i][0]){const[a,b]=t[i-1],[c,d]=t[i];return b+(d-b)*(x-a)/(c-a)}return t[t.length-1][1]};
 const avgOf=l=>{if(l===11||l==null)return 12;l=Math.max(1,Math.min(10,+l));const i=Math.floor(l),f=l-i;return Math.round((i>=10?LVA[10]:LVA[i]+(LVA[i+1]-LVA[i])*f)*10)/10};
 const lvOfAvg=a=>{if(a<15)return 11;if(a<=LVA[1])return 1;for(let i=1;i<10;i++)if(a<=LVA[i+1])return Math.round((i+(a-LVA[i])/(LVA[i+1]-LVA[i]))*10)/10;return 10};
