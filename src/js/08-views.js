@@ -307,7 +307,8 @@ function vStats(){
   </div>`;
 }
 function mdelCard(x){if(!x.mid||!P.mdel||!P.mdel[x.mid]||Date.now()-x.at>864e5)return '';const opp=(x.emails||[]).filter(e=>e&&e!==ME_EMAIL),A=S.mdelAsk;
-  if(A&&A.mid===x.mid)return `<section class="card mdel"><h2>Delete this match?</h2><p class="sub">${opp.length?`${esc((P.accounts[A.e]||{}).name||A.e)} confirms with their PIN. Stats and ratings from this match are taken back for both of you.`:'Stats and ratings from this match are taken back.'}</p>
+  if(A&&A.mid===x.mid&&A.notMine)return `<section class="card mdel"><h2>Delete this match?</h2><p class="sub">You're not signed in as one of this match's players, so it can't be deleted from this account. Sign in as a player from the match to delete it.</p><button class="btn alt" data-a="mdelx">OK</button></section>`;
+  if(A&&A.mid===x.mid)return `<section class="card mdel"><h2>Delete this match?</h2><p class="sub">${opp.length?`${esc((P.accounts[A.e]||{}).name||'The other player')} confirms with their PIN. Stats and ratings from this match are taken back for both of you.`:'Stats and ratings from this match are taken back.'}</p>
     ${opp.length?`<input type="password" inputmode="numeric" maxlength="4" data-mdpin="1" value="${esc(A.pin||'')}" placeholder="Their 4-digit PIN" class="fbt" style="max-width:220px">`:''}${A.err?`<p class="err">${esc(A.err)}</p>`:''}
     <div class="pzb"><button class="btn" data-a="mdelgo" ${A.busy?'disabled':''}>${A.busy?'Checking…':'Delete match'}</button><button class="btn alt" data-a="mdelx">Cancel</button></div></section>`;
   return `<section class="card"><h2>Scored wrong?</h2><p class="sub">Within 24 hours you can delete a mis-scored match. ${opp.length?'The other player confirms with their PIN.':''}</p><button class="btn alt" data-a="mdel" data-v="${x.id}">Delete this match</button></section>`}

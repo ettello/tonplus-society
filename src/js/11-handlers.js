@@ -304,7 +304,7 @@ const H={
   sets(v){S.setup.sets=+v;render()},
   cs(v){S.setup.cstart=v==='c'?701:null;render()},
   hc(v){const s=S.setup;s.hc=v==='true';if(s.hc)s.hcv=hcSuggest(s);render()},
-  mdel(v){const x=(P.matches||[]).find(y=>y.id===+v);if(!x)return;const opp=(x.emails||[]).filter(e=>e&&e!==ME_EMAIL);S.mdelAsk={mid:x.mid,id:x.id,e:opp[0]||null,pin:''};render()},
+  mdel(v){const x=(P.matches||[]).find(y=>y.id===+v);if(!x)return;const em=(x.emails||[]).filter(Boolean),opp=em.filter(e=>e!==ME_EMAIL);S.mdelAsk={mid:x.mid,id:x.id,e:opp[0]||null,pin:'',notMine:em.length>0&&em.indexOf(ME_EMAIL)<0};render()},
   mdelx(){S.mdelAsk=null;render()},
   mdelgo(){const A=S.mdelAsk;if(!A||A.busy)return;const pe=document.querySelector('[data-mdpin]');if(pe)A.pin=pe.value;A.err='';
     const done=()=>{const rec=P.mdel[A.mid];if(!rec){A.err='This match can no longer be deleted.';render();return}const dv=devId();
