@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-app.js && node tests/run.js && next build",
     "start": "next start",
-    "app": "node scripts/build-app.js"
+    "app": "node scripts/build-app.js",
+    "test": "node tests/run.js"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -14,6 +15,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "jsdom": "^26.1.0"
   }
 }

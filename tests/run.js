@@ -1,0 +1,20 @@
+// Ton+ Society test gate. Builds a test copy of the app (with a small hook so tests can
+// look inside) and runs every suite in tests/suites. Any FAIL, crash or JS error exits 1,
+// which fails the Vercel build, so a broken update never goes live.
+const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
+const root=path.join(__dirname,'..'),out=path.join(__dirname,'.build');fs.mkdirSync(out,{recursive:true});
+let h=fs.readFileSync(path.join(root,'src/app.html'),'utf8');
+const hook="window.__T={get S(){return S},get P(){return P},H,checkout,minOut,x01Score,newMatch,calc,pzGrade,sessActive,simpleOut,get U(){return U},mode,get SB(){return SB},syncNow,get ME(){return ME_EMAIL}};\n";
+if(!h.includes('window.claude?.hot?.snapshot('))throw Error('hook anchor missing');
+h=h.replace('window.claude?.hot?.snapshot(',hook+'window.claude?.hot?.snapshot(').replace('<script>if("serviceWorker"','<script>if(0&&"serviceWorker"');
+fs.writeFileSync(path.join(out,'src.html'),h);
+const b=spawnSync(process.execPath,[path.join(root,'scripts/build-app.js'),path.join(out,'src.html'),path.join(out,'app.html')],{encoding:'utf8'});
+if(b.status!==0){console.error(b.stdout,b.stderr);process.exit(1)}
+const only=process.argv.slice(2),suites=fs.readdirSync(path.join(__dirname,'suites')).filter(f=>f.endsWith('.js')&&(!only.length||only.includes(f.replace('.js',''))));
+let bad=0,total=0;const t0=Date.now();
+for(const f of suites){const r=spawnSync(process.execPath,['--max-old-space-size=1500',path.join(__dirname,'suites',f)],{encoding:'utf8',timeout:300000,env:{...process.env,TPS_APP:path.join(out,'app.html')}});
+  const o=(r.stdout||'')+(r.stderr||''),pass=(o.match(/^PASS /gm)||[]).length,fails=o.split('\n').filter(l=>/^(FAIL |CRASH|JSERR)/.test(l));total+=pass;
+  const broke=fails.length||r.status!==0&&r.status!==null||r.signal||!pass;
+  console.log(`${broke?'✗':'✓'} ${f.padEnd(10)} ${pass} passed${fails.length?' · '+fails.slice(0,3).join(' | '):''}${r.signal?' · timed out':''}`);
+  if(broke){bad++;if(!fails.length)console.log(o.split('\n').slice(-8).join('\n'))}}
+console.log(`\n${total} checks, ${bad} suite(s) failing · ${Math.round((Date.now()-t0)/1000)}s`);process.exit(bad?1:0);

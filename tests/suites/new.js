@@ -1,0 +1,23 @@
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.TPS_APP,'utf8');const timers=[];
+const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
+const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.v3',JSON.stringify({profiles:{},log:[],accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234'}},me:{email:'t@x.com',name:'Tester',level:'intermediate'}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setTimeout=f=>{timers.push(f);return 1};w.setInterval=()=>0}});
+const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no '+a+' '+v);b.click()};
+const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const t=()=>doc.querySelector('#app').textContent.replace(/\s+/g,' ');const pump=()=>{let n=0;while(timers.length&&n<50000){const f=timers.shift();typeof f==='function'&&f();n++}};
+// play a quick 501 vs Dev to create data
+c('tab','play');(T.S.pstep===1||c('pstep',1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const k of '1111')c('pinkey',k);
+c('pstep',2);c('pgame','501');c('start');c('coinskip');c('first',0);const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
+sc(180);sc(100);sc(180);sc(100);sc(141);c('co',3);c('dd',1);pump();
+ok(T.S.match.over,'Match vs Dev finished');
+c('tab','home');c('view','recap');ok(t().includes('Weekly recap')&&t().includes('1–0'),'Recap shows 1–0 this week');ok(t().includes('180s'),'Recap highlights');
+c('tab','stats');ok(t().includes('You vs')&&t().includes('Head to head 1–0'),'Stats: you vs Dev with H2H 1–0');c('lbk','mpr');ok(t().includes('Leaderboard'),'Leaderboard switches stat');
+c('tab','battles');ok(!t().includes('Checkout Battle: you and'),'How-to hidden');c('bhow');ok(doc.body.textContent.includes('How battles work'),'(i) opens how-to');c('bhowx');ok(t().includes('Medium')&&t().includes('Mix'),'Ratings per mode');
+// doubles drill
+c('tab','train');c('dopen','dbl');c('dbm','one');c('dbt',16);c('dbp',5);c('dstart');ok(t().includes('D16'),'Doubles drill on D16');c('dbin',1);c('dbin',0);c('dbin',1);ok(t().includes('2 of 3'),'Counts 2 of 3');c('drend');ok(t().includes('67%'),'Result 67%');c('drx');
+// situational cricket
+c('dopen','sit');c('dstart');ok(t().includes('Situational Cricket')&&t().includes('Win the game'),'Situational Cricket starts mid-game');
+let n=0;while(!T.S.match.over&&n<3000){if(T.S.match.turn===0&&!T.S.match.over){try{const b=[...doc.querySelectorAll('[data-a=crd]')].filter(b=>!b.disabled);if(b.length){b[b.length-1].click();c('crent')}else c('crmiss')}catch(e){try{c('crmiss')}catch(_){}}}pump();n++}ok(T.S.match.over,'Situational game plays to the end vs bot ('+(T.S.match.winner===0?'won':'lost')+')');
+// puzzle grading
+const pz={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[0,10]};const after={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[20,10]};const g1=T.pzGrade(pz,after);
+const after2={mk:[[3,0,3,0,3,0,0],[0,0,3,0,3,0,0]],cp:[20,10]};const g2=T.pzGrade(pz,after2);ok(g2.stars>g1.stars,'Lead + covering 18,16 grades higher ('+g2.stars+'★) than lead alone ('+g1.stars+'★); best: '+g1.best);
+// session timer pauses outside the drill
+c('tab','train');c('trainstart');ok(T.sessActive(),'Session drill active');c('tab','battles');ok(!T.sessActive(),'Timer inactive while in Battles');
