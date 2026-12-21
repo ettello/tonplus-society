@@ -1,0 +1,37 @@
+// Sends duel and leaderboard notifications after a member's own action. The device token proves who is asking.
+import { pushReady, sb, sendCapped, DRILL } from '../../lib-push';
+export const dynamic = 'force-dynamic';
+const uuid = /^[0-9a-f-]{36}$/i;
+export async function POST(req) {
+  if (!pushReady()) return Response.json({ ok: false, reason: 'push not set up' });
+  let b; try { b = await req.json() } catch { return Response.json({ error: 'bad request' }, { status: 400 }) }
+  if (!uuid.test(b.device || '')) return Response.json({ error: 'bad request' }, { status: 400 });
+  const me = (await sb(`profiles?select=id,name&device_token=eq.${b.device}`))?.[0];
+  if (!me) return Response.json({ error: 'not allowed' }, { status: 403 });
+  if ((b.event === 'duel_new' || b.event === 'duel_done') && uuid.test(b.id || '')) {
+    const d = (await sb(`duels?select=*&id=eq.${b.id}`))?.[0];
+    if (!d || (d.from_id !== me.id && d.to_id !== me.id)) return Response.json({ error: 'not allowed' }, { status: 403 });
+    const other = d.from_id === me.id ? d.to_id : d.from_id;
+    if (b.event === 'duel_new' && d.from_id === me.id && d.status === 'open')
+      await sendCapped(other, 'duel_new', { title: `${me.name} challenged you`, body: `${DRILL[d.drill]} duel. You have 3 days to play.`, tag: 'duel-' + d.id, url: '/' });
+    if (b.event === 'duel_done' && d.status === 'done')
+      await sendCapped(other, 'duel_done', { title: d.winner === other ? `You beat ${me.name}` : `${me.name} won your duel`, body: `${DRILL[d.drill]}. Open Battles to see the scores.`, tag: 'duel-' + d.id, url: '/' });
+    if (b.event === 'duel_done' && d.status === 'tiebreak')
+      await sendCapped(other, 'duel_tie', { title: `Tied with ${me.name}`, body: 'One checkout decides it. Fewest darts wins.', tag: 'duel-' + d.id, url: '/' });
+    return Response.json({ ok: true });
+  }
+  if (b.event === 'board' && (b.drill === 'bobs' || b.drill === 'cc')) {
+    const wk = (await sb('rpc/_week', { method: 'POST', body: '{}' }).catch(() => null)) || null;
+    const week = typeof wk === 'string' ? wk : null;
+    if (!week) return Response.json({ ok: true });
+    const order = b.drill === 'bobs' ? 'best.desc' : 'best.asc';
+    const top = ((await sb(`weekly_scores?select=profile_id,best&week=eq.${week}&drill=eq.${b.drill}&best=not.is.null&order=${order}&limit=3`)) || []).map(r => r.profile_id);
+    const st = (await sb(`board_state?select=top3&week=eq.${week}&drill=eq.${b.drill}`))?.[0];
+    const before = (st && st.top3) || [];
+    for (const id of before) if (!top.includes(id) && id !== me.id)
+      await sendCapped(id, 'board_out', { title: 'Knocked out of the top 3', body: `${me.name} passed you on this week's ${DRILL[b.drill]} board. You have tries left to take it back.`, tag: 'board-' + b.drill, url: '/' });
+    await sb('board_state', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ week, drill: b.drill, top3: top }) });
+    return Response.json({ ok: true });
+  }
+  return Response.json({ error: 'bad request' }, { status: 400 });
+}

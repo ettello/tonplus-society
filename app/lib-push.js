@@ -22,3 +22,16 @@ export async function sendTo(subs, payload) {
   }
   return sent;
 }
+
+// Social pushes (duels, leaderboard) are capped at 5 per member per week; match-landed alerts aren't counted.
+export async function sendCapped(profileId, kind, payload) {
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const n = await sb(`push_log?select=id&profile_id=eq.${profileId}&at=gte.${encodeURIComponent(since)}`);
+  if ((n || []).length >= 5) return 0;
+  const subs = await sb(`push_subs?select=device,sub&profile_id=eq.${profileId}`);
+  if (!subs || !subs.length) return 0;
+  const sent = await sendTo(subs, payload);
+  if (sent) await sb('push_log', { method: 'POST', body: JSON.stringify({ profile_id: profileId, kind }) });
+  return sent;
+}
+export const DRILL = { bobs: "Bob's 27", cc: 'Checkout Challenge' };

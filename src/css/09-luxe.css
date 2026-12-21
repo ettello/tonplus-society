@@ -111,3 +111,13 @@ body:not(.fit) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))
 .dprog span{font-size:13px;color:var(--mute);text-align:right}
 .drecent{display:flex;gap:6px;justify-content:center;margin:8px 0}.drecent span{min-width:48px;text-align:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;font:600 15px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.drecent span.hit{color:var(--brass2);border-color:rgba(201,161,74,.5)}
 .fpl{background:none;border:0;color:var(--brass2);text-decoration:underline;font-size:15px;min-height:44px;margin-top:4px}
+
+/* duels + weekly board */
+.duels{display:grid;gap:8px;margin-top:6px}.duel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.duel b{display:block}.duel small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.duel .btn{min-height:44px;padding:0 18px;flex:none}
+.duel.won{border-color:rgba(201,161,74,.55)}.duel.lost{opacity:.8}
+.cnote{margin:6px 0;padding:10px 12px;border-radius:12px;background:rgba(201,161,74,.12);border:1px solid rgba(201,161,74,.35);color:var(--brass2);font-size:14px}
+.lb2{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.lb2 li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+.lb2 .pos{width:24px;font:700 18px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.lb2 li.top .pos{color:var(--brass2)}.lb2 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb2 .lvb{font-style:normal;font-size:11px;letter-spacing:1px;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--mute)}
+.lb2 .sc{font:700 18px/1 'Barlow Condensed',system-ui,sans-serif}.lb2 li.me{border-color:var(--brass);background:rgba(201,161,74,.08)}
