@@ -26,6 +26,101 @@ h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* ===== FIT MODE: live game screens fill the viewport exactly, never scroll ===== */
+body.fit{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body.fit header{flex:none;padding-top:max(6px,env(safe-area-inset-top,0px));padding-bottom:6px}
+body.fit .tabs{display:none}
+body.fit #app{flex:1;min-height:0;width:100%;padding:8px max(8px,2.5vw) calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+body.fit #app>*{flex:1;min-height:0}
+body.fit .game{display:flex;flex-direction:column;gap:6px;max-width:none;margin:0;min-height:0}
+body.fit .game>*{flex:none}
+body.fit .game .top{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-height:0}
+body.fit .game .top h1{font-size:clamp(18px,3.2vh,30px);margin:0;white-space:nowrap}
+body.fit .game .top .meta{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+body.fit .game .top .pausebtn{margin:0;min-height:36px;padding:4px 12px}
+body.fit .game .top .sample{display:none}
+body.fit .msg{padding:6px 10px;font-size:14px}
+/* x01 */
+body.fit .gbd{flex:none}
+body.fit .game .card{padding:clamp(6px,1.2vh,14px) 12px}
+body.fit .game .cards{gap:6px}
+body.fit .game .cards .big{font-size:clamp(34px,min(9vh,16vw),96px);line-height:1}
+body.fit .game .cards .nm{font-size:clamp(14px,2vh,18px)}
+body.fit .game .cards .sub{font-size:13px}
+body.fit .turns{margin-top:4px}
+body.fit .turns span{font-size:15px;min-height:22px;line-height:1.5}
+body.fit .hint{margin-top:4px;padding:2px 8px;font-size:clamp(15px,2.2vh,22px)}
+body.fit .grt{flex:1;min-height:0;display:flex}
+body.fit .grt>.pad{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px}
+body.fit .pad>*{flex:none}
+body.fit .pad .disp{padding:4px 12px}
+body.fit .pad .disp b{font-size:clamp(30px,6vh,60px)}
+body.fit .pad .disp .sub{font-size:13px}
+body.fit .pad .kp3,body.fit .pad>.grid{flex:1;min-height:0}
+body.fit .kp3 .grid,body.fit .pad>.grid{grid-auto-rows:minmax(0,1fr);height:100%}
+body.fit .qcol{height:100%}body.fit .kp3{grid-template-rows:minmax(0,1fr)}
+body.fit .pad .k,body.fit .crw .k{min-height:0}
+body.fit .pad .grid .k{font-size:clamp(20px,4.2vh,34px)}
+body.fit .pad .row .k,body.fit .pad .foot .k{min-height:clamp(36px,5.5vh,52px);font-size:clamp(15px,2.2vh,20px)}
+body.fit .pad p{margin:0;font-size:14px}
+/* many players */
+body.fit .gbd.many .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.fit .gbd.many .cards .big{font-size:clamp(26px,5vh,56px)}
+body.fit .gbd.many .turns{display:none}
+@media (min-width:700px){body.fit .gbd.many .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* cricket */
+body.fit .crw{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;max-width:900px}
+body.fit .crw>*{flex:none}
+body.fit .crh .side{padding:6px 10px}
+body.fit .crh .pts{font-size:clamp(28px,5.5vh,64px);margin:2px 0}
+body.fit .crh .nm2{font-size:clamp(14px,2vh,18px)}
+body.fit .crh .prev,body.fit .crh .mem{font-size:12px}
+body.fit .crh .mid{font-size:12px}
+body.fit .crrows{flex:1;min-height:0;grid-template-rows:repeat(7,minmax(0,1fr));gap:clamp(3px,.6vh,6px)}
+body.fit .crr{height:100%;min-height:0;gap:6px}
+body.fit .crr .mk,body.fit .crr .num,body.fit .crr .dt{height:100%;min-height:0}
+body.fit .crr .num{font-size:clamp(20px,4.4vh,42px)}
+body.fit .crr .dt{font-size:clamp(16px,3vh,28px)}
+body.fit .crr .mk{font-size:clamp(22px,4.6vh,50px)}
+body.fit .crb .k,body.fit .crb .line{min-height:clamp(38px,5.8vh,58px)}
+body.fit .crb .line{font-size:clamp(18px,3vh,28px)}
+body.fit .crw .row .k{min-height:clamp(34px,5vh,50px);font-size:clamp(15px,2.2vh,20px)}
+body.fit .crw .spd{display:none}
+body.fit .solohead{padding:6px 10px}
+body.fit .g9row{gap:4px}.body.fit .g9row span{padding:3px 8px}
+body.fit .crw~.pzno,body.fit .pzno{padding:10px}
+/* drill play screens (treble, ATD, ladder, nine, checkout challenge) */
+body.fit .hub.cc{display:flex;flex-direction:column;gap:8px;max-width:760px;margin:0 auto;width:100%}
+body.fit .hub.cc>*{flex:none}
+body.fit .hub.cc .ccnum{flex:1;min-height:0;justify-content:center;align-content:center}
+body.fit .hub.cc .ccnum b{font-size:clamp(60px,16vh,150px)}
+body.fit .hub.cc .ccbtn .k,body.fit .hub.cc .ladpad .k{min-height:clamp(48px,8vh,72px)}
+body.fit .hub.cc h1.h{font-size:clamp(22px,3.4vh,34px);margin:0}
+@media (orientation:landscape) and (min-width:900px){
+  body.fit .game:has(.gbd){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-items:stretch}
+  body.fit .game:has(.gbd)>.gbd{grid-row:3;overflow:hidden}
+  body.fit .game:has(.gbd)>.grt{grid-row:3;position:static}
+  body.fit .game:has(.gbd)>:not(.gbd):not(.grt){grid-column:1/-1}
+  body.fit .crw{max-width:1100px}
+}
+@media (max-height:720px){
+  body.fit header{padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px}
+  body.fit header .avbtn,body.fit header .hgear{width:34px;height:34px}
+  body.fit .game .cards .big{font-size:clamp(30px,7vh,60px)}
+  body.fit .game .card{padding:5px 10px}
+  body.fit .pad .disp b{font-size:clamp(26px,5vh,44px)}
+  body.fit .pad .row .k,body.fit .pad .foot .k{min-height:34px}
+  body.fit .gbd.many .cards .big{font-size:clamp(22px,4.2vh,40px)}
+  body.fit .gbd.many .card .sub,body.fit .gbd.many .hint{display:none}
+  body.fit .game{gap:4px}
+}
+body.fit .kp3 .grid .go{font-size:clamp(14px,min(3.4vh,4.6vw),26px)}
+@media (orientation:landscape) and (min-width:900px){
+  body.fit .game:has(.gbd)>.gbd .cards{height:100%;grid-auto-rows:minmax(0,1fr)}
+  body.fit .game:has(.gbd)>.gbd .cards .big{font-size:clamp(48px,14vh,150px)}
+  body.fit .game:has(.gbd.many)>.gbd .cards .big{font-size:clamp(34px,8vh,90px)}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -1263,7 +1358,7 @@ function vGame(){
   return `<div class="game"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
   ${m.msg?`<div class="msg" role="status">${esc(m.msg)}</div>`:''}
-  ${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}`;
+  ${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':''}">${crBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many":""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${S.rules?rulesSheet(m):''}`;
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
@@ -1559,7 +1654,7 @@ function vProfile(){
 function render(){
   document.body.classList.toggle('lg',S.tsize==='l');
   const V={dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile};$('#app').innerHTML=(V[S.view]||vGame)();
-  const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;
+  const tab={dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;document.body.classList.toggle('fit',(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)));
   document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===tab)));
   const sh=(S.view==='setup'&&(S.sheet||S.psheet))||(S.view==='game'&&(S.pause||S.rules))||(S.view==='train'&&S.dsheet)||(S.view==='battles'&&S.bsheet);document.body.style.overflow=sh?'hidden':'';if(sh){const f=document.querySelector('#sheet input');(f||$('#sheet'))?.focus({preventScroll:true});if(f&&f.value)try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
   const ov=!!(S.view==='game'&&S.match&&S.match.over&&!S.review);if(ov&&!render.ov){try{scrollTo(0,0)}catch(e){}}render.ov=ov;
