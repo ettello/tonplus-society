@@ -191,6 +191,7 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .fbl{border-color:var(--brass)!important}.fbt{width:100%;box-sizing:border-box;background:var(--bg2,#0f1a14);color:var(--ink);border:1px solid var(--line,#2c3b33);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
 html:not(.oldsafari) .hub.home{display:flex;flex-direction:column;gap:14px;min-height:var(--avail,auto)}html:not(.oldsafari) .hub.home>*{flex:none}html:not(.oldsafari) .hub.home>.acts{flex:1 1 auto}html:not(.oldsafari) .hub.home>.today{flex:.35 1 auto}.oldsafari .rowlink .bw{display:block!important}.oldsafari .rowlink .bw>:last-child{float:right}.oldsafari .rowlink .bw:after{content:'';display:block;clear:both}
 </style>
+<script>window.onerror=function(m,s,l,c){try{var a=JSON.parse(localStorage.getItem('tps.err')||'[]');a.unshift(new Date().toISOString().slice(11,19)+' '+m+' @'+l+':'+c);localStorage.setItem('tps.err',JSON.stringify(a.slice(0,6)))}catch(e){}};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#050f0b">
@@ -744,7 +745,7 @@ function ccCard(bat){const s0=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};c
   ${s.mode==='battle'?`<p class="lbl">Opponent</p><input data-cc="opp" value="${esc(s.opp)}" placeholder="Name, email, or Bot" aria-label="Opponent" style="width:100%;min-height:48px;margin-bottom:10px">`:''}
   <button class="btn" data-a="ccgo">Start</button>
 </section>`}
-function vBattles(){const b=(P.cc||{}),r=b.rating||1000,bt=b.battle||{w:0,l:0},ch=S.chal??[{who:'Rosa',dir:'out',mine:'7 of 10 out · 2.6 avg darts',st:'Waiting on Rosa · closes in 31h'},{who:'Dev',dir:'in',st:'10 numbers · closes in 44h'}];S.chal=ch;
+function vBattles(){const b=(P.cc||{}),r=b.rating||1000,bt=b.battle||{w:0,l:0},ch=S.chal??[];S.chal=ch;
   return `<div class="hub"><h1 class="h">Battles</h1>
   <section class="card"><div class="ch"><h2>Battle rating <button class="ibtn" data-a="bhow" aria-label="How battles work">i</button></h2><span class="sub">Record ${bt.w}–${bt.l}</span></div><div class="tiles2">${[['2','2-dart'],['3','3-dart'],['mix','Mix']].map(([k,l])=>{const v=(P.cc?.ratings||{})[k]||1000;return `<div><b>${v}</b><span>${l} · ${rankOf(v)}</span></div>`}).join('')}</div></section>
   <div class="bigbtns"><button class="btn" data-a="bsheet">Start a battle</button><button class="btn alt" data-a="chalnew">${S.chalSent?'Link copied · send it by text':'Challenge a friend'}</button></div>
@@ -943,7 +944,7 @@ function saveP(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 P.accounts??={};
 let ME_EMAIL=P.me?.email||'';
 [['rosa@example.com','Rosa','2580'],['dev@example.com','Dev','1111']].forEach(([e,n,pin],i)=>{P.accounts[e]??={name:n};P.accounts[e].no??=i+1;P.accounts[e].pin??=pin});
-if(!P.fseed){Object.assign(prof('rosa@example.com'),{games:24,wins:14,xPts:58200,xDarts:3000,bestAvg:71.3,hiOut:121,t180:3,t140:18,t100:66,cMarks:1300,cDarts:1500,dAt:400,dHit:128,r01:1240,rcr:1310,sample:true});
+if(0){Object.assign(prof('rosa@example.com'),{games:24,wins:14,xPts:58200,xDarts:3000,bestAvg:71.3,hiOut:121,t180:3,t140:18,t100:66,cMarks:1300,cDarts:1500,dAt:400,dHit:128,r01:1240,rcr:1310,sample:true});
   Object.assign(prof('dev@example.com'),{games:19,wins:8,xPts:47500,xDarts:3000,bestAvg:60.8,hiOut:84,t180:1,t140:9,t100:41,cMarks:950,cDarts:1500,dAt:380,dHit:95,r01:1080,rcr:1010,sample:true});P.fseed=1}
 const nextNo=()=>Math.max(0,...Object.values(P.accounts).map(a=>a.no||0))+1;
 const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||'');
@@ -1680,7 +1681,7 @@ function vHome(){
     </div>
     <p class="win30">Last 30 days of matches${nx?` · 01: ${nx[0]-s.rating} to ${nx[1]}`:''}</p>
   </section>
-  ${(S.chal??[{who:'Rosa',dir:'out',mine:'7 of 10 out · 2.6 avg darts',st:'Waiting on Rosa · closes in 31h'},{who:'Dev',dir:'in',st:'10 numbers · closes in 44h'}]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
+  ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
   ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
   ${P.me?.level==='new'?pathCard():''}${P.newTips?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark warm-up.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="acts">
@@ -1690,11 +1691,10 @@ function vHome(){
   <section class="today" aria-label="Today">
     ${(()=>{const T=[['Finish a 10-min session','train'],['Play one Checkout Battle','battles'],['Beat the bot at your level','play'],['Win 3 Cricket puzzles','train'],['Finish the Three-mark warm-up','train'],['Finish a 10-min session','train'],['Play one rated match','play']],d=Math.floor(Date.now()/864e5),tk=T[d%T.length],done=!!P.taskDone&&P.taskDone===d;return `<button data-a="tab" data-v="${tk[1]}"><b class="n">${done?'✓':'○'}</b><span>${tk[0]}<br><small>${done?'Done · streak safe':"Today's task"}</small></span></button>`})()}
     <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
-    <button data-a="view" data-v="train"><b class="n">12<small>/20</small></b><span>D16s this week<br><small>Weekly challenge</small></span></button>
+    <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut||'–'}</b><span>Best checkout<br><small>Your record</small></span></button>
   </section>
   <button class="rowlink fbl" data-a="fbopen"><span>Testing Ton+? Send feedback</span><em>Report</em></button>
   <button class="rowlink" data-a="view" data-v="recap"><span>${monday?'Your weekly recap is ready':'Weekly recap'}</span><em>${monday?'Open':'Mondays'}</em></button>
-  ${sampleNote}
   </div>`;
 }
 function vTrain(){

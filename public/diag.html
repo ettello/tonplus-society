@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ton+ check</title>
+<style>@font-face{font-family:Barlow;src:url(/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+body{background:#fff;color:#000;font:20px/1.35 -apple-system,Helvetica,Arial,sans-serif;margin:16px}
+h1{font-size:26px;margin:0 0 8px}.r{display:block;padding:3px 0;border-bottom:1px solid #ddd}.ok{color:#080}.no{color:#c00;font-weight:bold}
+#t{position:absolute;left:-999px;top:0}</style></head><body><h1>Ton+ device check</h1><div id="o">Running…</div><div id="t"></div>
+<script>
+var o=document.getElementById('o'),t=document.getElementById('t'),R=[];
+function add(n,v,txt){R.push('<span class="r">'+n+': <b class="'+(v?'ok':'no')+'">'+(txt||(v?'yes':'NO'))+'</b></span>')}
+function sup(p,v){return !!(window.CSS&&CSS.supports&&CSS.supports(p,v))}
+function el(html){t.innerHTML=html;return t.firstChild}
+var ua=navigator.userAgent,m=ua.match(/OS (\d+)_(\d+)/);
+add('iOS',1,m?m[1]+'.'+m[2]:'not iOS');
+add('Screen',1,innerWidth+' × '+innerHeight+' (dpr '+(window.devicePixelRatio||1)+')');
+var js=function(s){try{new Function(s);return true}catch(e){return false}};
+add('JS ?. and ??',js('var a={};a?.b??1'));add('JS async',js('async function f(){await 1}'));
+add('CSS min()/max()',sup('width','max(1px,min(2px,3px))'));add('CSS clamp()',sup('width','clamp(1px,2px,3px)'));
+add('CSS variables',sup('--a','1'));add('CSS grid',sup('display','grid'));
+var g=el('<div style="display:flex;flex-direction:column;gap:5px"><i style="display:block;height:5px"></i><i style="display:block;height:5px"></i></div>');add('Flex gap',g.offsetHeight===15,g.offsetHeight+'px (15 = yes)');
+var b=el('<button style="display:flex;padding:0;border:0"><i style="display:block;width:5px;height:5px"></i><i style="display:block;width:5px;height:5px"></i></button>');add('Button flex',b.children[1].offsetTop===0);
+var bg=el('<button style="display:grid;grid-template-columns:5px 5px;padding:0;border:0"><i style="display:block;height:5px"></i><i style="display:block;height:5px"></i></button>');add('Button grid',bg.children[1].offsetTop===0);
+var a=el('<div style="width:40px;aspect-ratio:2"></div>');add('aspect-ratio',a.offsetHeight===20);
+add('dvh units',sup('height','1dvh'));add(':has()',(function(){try{document.querySelector(':has(*)');return true}catch(e){return false}})());
+add('Service worker',!!navigator.serviceWorker);
+var errs=[];try{errs=JSON.parse(localStorage.getItem('tps.err')||'[]')}catch(e){}
+add('App errors',!errs.length,errs.length?errs.join('<br>'):'none');
+function done(f){add('Barlow font',f);o.innerHTML=R.join('');}
+if(document.fonts&&document.fonts.load){document.fonts.load('20px Barlow').then(function(l){done(l.length>0)},function(){done(false)});setTimeout(function(){if(o.textContent==='Running…')done(false)},3000)}else done(false);
+</script></body></html>
