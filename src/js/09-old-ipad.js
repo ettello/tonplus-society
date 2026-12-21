@@ -18,6 +18,11 @@ let oldT=0;function oldFix(again){setTimeout(layReport,50);if(!OLD)return;if(!ag
 // bottom). There the game screens use the plain layout (every box its natural size) and the
 // whole screen is scaled as one piece to fit exactly between the header and the bottom edge.
 let pinned=[];
+// iOS 10 grid bug: row heights are measured as if columns were ~0px wide (text wraps a letter
+// per line), so boxes come out hundreds of px too tall. Lock each grid's real column widths in px.
+function freezeGrids(root){Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(e.__gf){e.style.gridTemplateColumns='';e.__gf=0}});
+  Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(getComputedStyle(e).display.indexOf('grid')<0)return;const t=getComputedStyle(e).gridTemplateColumns||'';
+    if(/px/.test(t)&&t.trim().split(/\s+/).length>1){e.style.gridTemplateColumns=t;e.__gf=1}})}
 function oldFill(){const app=document.getElementById('app');if(!app)return;
   pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
   app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';
@@ -27,8 +32,8 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const avail=innerHeight-(hd?hd.offsetHeight:0)-th-4,W=document.documentElement.clientWidth;
   app.style.maxWidth='none';let s=1;
-  for(let k=0;k<4;k++){app.style.width=(W/s)+'px';const L=app.scrollHeight;if(!L)return;const n=Math.min(1.3,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
-  app.style.width=(W/s)+'px';const L=app.offsetHeight;
+  for(let k=0;k<4;k++){app.style.width=(W/s)+'px';freezeGrids(app);const L=app.scrollHeight;if(!L)return;const n=Math.min(1.3,avail/L);if(Math.abs(n-s)<0.004){s=n;break}s=n}
+  app.style.width=(W/s)+'px';freezeGrids(app);const L=app.offsetHeight;
   app.style.transformOrigin='0 0';app.style.transform='scale('+s+')';app.style.marginBottom=(L*s-L)+'px'}
 function oldFix1(){
   document.querySelectorAll('button').forEach(b=>{if(b.__w||!b.firstChild)return;const cs=getComputedStyle(b),d=cs.display;if(!((/flex/.test(d)&&OLD.bflex)||(/grid/.test(d)&&OLD.bgrid)))return;const w=document.createElement('span');w.className='bw';w.style.display=d.replace('inline-','');FLEXP.forEach(k=>{w.style[k]=cs[k]});w.style.width='100%';w.style.boxSizing='border-box';while(b.firstChild)w.appendChild(b.firstChild);b.appendChild(w);b.__w=1;if(OLD.sim)b.style.display=d.startsWith('inline')?'inline-block':'block'});
