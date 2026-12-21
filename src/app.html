@@ -235,6 +235,12 @@ body.fit .dck{grid-template-rows:repeat(4,clamp(44px,7.2vh,92px))}
 .dck .k.max{background:#7a2323;color:#fff;border-color:#a33}
 .dcp .hint{background:none!important;border:0!important;box-shadow:none!important}
 @media (max-width:560px){.dchead,.dcrow{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}.dcs{flex-direction:column!important;gap:0;padding-top:2px}.dcx{flex-direction:row;gap:10px;order:2}.dcp.r .dcx{align-items:center}.dcx{align-items:center}.dcs b{font-size:clamp(48px,8vh,80px)}.dcm b{min-width:46px;font-size:20px}.dcrow button,.dcrow>span:not(.n){padding:0 10px}.dcdisp span{font-size:12px}}
+.dcs b.live{color:var(--brass2)!important}.dcs b.bustv{color:#e58a8a!important}
+.dcrow .pend{color:var(--brass2)!important}
+.dck .k.q:disabled{opacity:.35}
+.dck .k.opk{font-size:clamp(26px,4.5vh,44px);background:#0b1d15}
+.dcdisp.ty{justify-content:center}.dcdisp.ty span{position:absolute;right:12px}.dcdisp{position:relative}
+.dcrow>span.r,.dcrow>button.r{text-align:left}
 </style>
 <script>window.onerror=function(m,s,l,c){try{var a=JSON.parse(localStorage.getItem('tps.err')||'[]');a.unshift(new Date().toISOString().slice(11,19)+' '+m+' @'+l+':'+c);localStorage.setItem('tps.err',JSON.stringify(a.slice(0,6)))}catch(e){}};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1373,9 +1379,11 @@ function dcBoard(m){
   const acts=legActs(m).filter(a=>a.t==='s'),col=[[],[]];acts.forEach((a,k)=>{a.n=k+1;col[a.p].push(a)});
   const rows=Math.max(col[0].length,col[1].length+(m.turn===1?1:0),col[0].length+(m.turn===0?1:0),1);
   const cell=(a,i)=>a?`<button class="${i?'r':''}${a.res==='Bust'||a.res==='No double'?' bust':''}" data-a="editpick" data-v="${a.i}" data-n="${a.n}" aria-label="Edit turn ${a.n}">${a.res==='Bust'?'Bust':a.res==='No double'?'–':a.v}</button>`:`<span class="${i?'r':''}"></span>`;
-  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;return `<div class="dcrow">${cell(col[0][k],0)}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${cell(col[1][k],1)}</div>`}).join('');
+  const typing=!botTurn(m)&&!S.edit&&!S.ask&&S.entry!=='',ev=typing?calc(S.entry):NaN,okv=typing&&!isNaN(ev)&&ev<=180,lft=okv?m.rem[m.turn]-ev:null;
+  const pend=i=>`<span class="${i?'r ':''}pend">${okv?ev:''}</span>`;
+  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;const L=cur&&m.turn===0&&typing?pend(0):cell(col[0][k],0),R=cur&&m.turn===1&&typing?pend(1):cell(col[1][k],1);return `<div class="dcrow">${L}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${R}</div>`}).join('');
   const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const lt=m.lastT[i];
-    return `<div class="dcp${on(m,i)?' on':''}${i?' r':''}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx"><em title="Average">${avg(m.st[i])}</em><i title="Last turn">${lt==null?'–':esc(lt)}</i></span><b>${r}</b></div><div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?co.map(d=>d.l).join(' '):'&nbsp;'}</div></div>`};
+    return `<div class="dcp${on(m,i)?' on':''}${i?' r':''}"><div class="dcn">${sname(m,i)}</div>${mem(m,i)}<div class="dcs"><span class="dcx"><em title="Average">${avg(m.st[i])}</em><i title="Last turn">${lt==null?'–':esc(lt)}</i></span><b class="${i===m.turn&&lft!=null?(lft<0||lft===1?'bustv':'live'):''}">${i===m.turn&&lft!=null?(lft<0||lft===1?'Bust':lft):r}</b></div><div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?co.map(d=>d.l).join(' '):'&nbsp;'}</div></div>`};
   const sc=m.fmt==='sets'?`${m.setsWon[0]}-${m.setsWon[1]}`:`${m.won[0]}-${m.won[1]}`;
   const mid=`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets · L${m.legSet[0]}-${m.legSet[1]}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
   const area=botTurn(m)||S.edit||S.ask?pad(m):dcPad(m);
@@ -1383,15 +1391,15 @@ function dcBoard(m){
 }
 function dcPad(m){
   const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',lft=rem-(isNaN(ev)?0:ev),op=m.opened[m.turn];
-  const note=!typing?`${whoText(m)} to throw`:isNaN(ev)?'':ev>180?'Max 180':!op?'':(lft<0||lft===1)?'Bust':lft===0?'Checkout':`leaves ${lft}`;
+  const note=!typing?`${whoText(m)} to throw`:isNaN(ev)?'':ev>180?'Max 180':'';
   const shown=typing?`${esc(S.entry)}${/[×+−]/.test(S.entry)&&!isNaN(ev)?' = '+ev:''}`:'';
   const [L,R]=quickSet(m),q=v=>`<button class="k q" data-a="quick" data-v="${v}">${v}</button>`,o=v=>`<button class="k q op" data-a="op" data-v="${v}">${v}</button>`;
-  const lc=typing?['×3','×2','+','−'].map(o):L.map(q),rc=typing?['+25','+50','×','C'].map(o):R.map(q);
+  const qd=v=>`<button class="k q" data-a="quick" data-v="${v}" ${typing?'disabled':''}>${v}</button>`;const lc=L.map(qd),rc=R.map(qd);
   const d=v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`;
-  const r4=typing?`<button class="k" data-a="key" data-v="del" aria-label="Delete digit">Del</button>${d(0)}<button class="k go" data-a="key" data-v="ent">Enter</button>`:`<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;
+  const r4=typing?`<button class="k opk" data-a="op" data-v="×" aria-label="Times">×</button>${d(0)}<button class="k opk" data-a="op" data-v="+" aria-label="Plus">+</button>`:`<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;
   const right=typing?`<button class="k go" data-a="key" data-v="ent">Enter</button>`:op&&rem<=170?`<button class="k miss" data-a="bustk">Bust</button>`:`<button class="k miss" data-a="quick" data-v="0">Miss</button>`;
-  const back=typing?`<button class="k q" data-a="op" data-v="C">Clear</button>`:`<button class="k back" data-a="undo" ${U.length?'':'disabled'}>Back</button>`;
-  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span></div>${right}</div>
+  const back=typing?`<button class="k back" data-a="key" data-v="del" aria-label="Delete last digit">Back</button>`:`<button class="k back" data-a="undo" ${U.length?'':'disabled'}>Back</button>`;
+  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp${typing?' ty':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span></div>${right}</div>
   <div class="dck">${lc[0]}${d(1)}${d(2)}${d(3)}${rc[0]}${lc[1]}${d(4)}${d(5)}${d(6)}${rc[1]}${lc[2]}${d(7)}${d(8)}${d(9)}${rc[2]}${lc[3]}${r4}${rc[3]}</div></div>`;
 }
 function slots(m){return `<div class="slots" aria-label="Darts this turn">${[0,1,2].map(k=>`<span>${esc(m.td[k]?.l??'')}</span>`).join('')}</div>`}
