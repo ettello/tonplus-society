@@ -31,7 +31,7 @@ const out=(m,t)=>(m.kind==='killer'&&m.lives[t]<=0)||(m.kind==='bobs'&&m.bs[t]<=
 function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;const fe=f=>{if(!m.drill)for(const st of both(m,m.turn))st[f]=(st[f]||0)+1};if(k>=9)fe('c9');
   if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('3B','Three bulls')}
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
-  else if(k)call(k+(k===1?' mark':' marks'))}
+  else if(k)call(k+(k===1?' mark':' marks'),'score')}
 function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
   const n=m.players.length;crCel(m);
   if(m.td.length)m.lastT[m.turn]=m.td.map(x=>x.l).join(' ');
@@ -159,8 +159,8 @@ function x01Score(m,v,dd){
     m.opened[p]=true;
   }
   if(left<=1){for(const st of both(m,p))st.darts+=3;m.lastT[p]='Bust';hp(m,p,'Bust');a.res='Bust';m.msg=`Bust. ${m.players[p]} stays on ${r}`}
-  else{m.rem[p]=left;addX(m,p,v,3);m.lastT[p]=v;hp(m,p,v);a.res=v;if(v>=100)cel(String(v),v===180?'Maximum':'Ton+');else call(v===0?'No score':numWords(v))}
-  if(a.res==='Bust')call('No score');
+  else{m.rem[p]=left;addX(m,p,v,3);m.lastT[p]=v;hp(m,p,v);a.res=v;if(v>=100)cel(String(v),v===180?'Maximum':'Ton+');call(v===0?'No score':numWords(v),'score')}
+  if(a.res==='Bust')call('No score','score');
   if(a.res==='Bust'&&!QUIET&&isNew()&&!P.seenBust&&!lvlOf(m,p,m.mi[p])){P.seenBust=1;saveP();setTimeout(()=>{if(S.match===m){m.coachMsg='Bust! You went below zero, left 1, or finished without a double, so your score stays where it was.';render()}},0)}
   a.after=m.rem[p];
   nextTurn(m);requireCall(m);
@@ -168,7 +168,7 @@ function x01Score(m,v,dd){
 function x01Out(m,v,k,dd){
   const p=m.turn;dd=dd??1;m.acts.push({t:'o',v,k,p,who:thrower(m),dd});addX(m,p,v,k);for(const st of both(m,p)){st.dAt=(st.dAt||0)+dd;st.dHit=(st.dHit||0)+1}
   for(const st of both(m,p))st.out=Math.max(st.out,v);
-  m.rem[p]=0;m.lastT[p]=v+' out';m.td=[];if(v>=100){for(const st of both(m,p))st.xTon=(st.xTon||0)+1;cel(String(v),'Ton+ checkout')}else call('Game shot');legWon(m,p);requireCall(m);
+  m.rem[p]=0;m.lastT[p]=v+' out';m.td=[];if(v>=100){for(const st of both(m,p))st.xTon=(st.xTon||0)+1;cel(String(v),'Ton+ checkout')}call('Game shot','shot');legWon(m,p);requireCall(m);
 }
 function rebuild(m){
   QUIET=true;try{return rebuild_(m)}finally{QUIET=false}

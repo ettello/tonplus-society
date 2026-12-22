@@ -1828,7 +1828,10 @@ var __async = (__this, __arguments, generator) => {
     return (_b2 = (_a2 = P.profiles)[n]) != null ? _b2 : _a2[n] = { games: 0, wins: 0, xPts: 0, xDarts: 0, bestAvg: 0, hiOut: 0, t180: 0, cMarks: 0, cDarts: 0, bob27: null };
   }
   let S = null, U = [], botT = null, QUIET = false, CEL = null, SAY = [];
-  const mode = () => S && (S.sound || P.sound) || "off";
+  const mode = () => {
+    const m = S && (S.sound || P.sound) || "off";
+    return m === "big" || m === "bar" ? "fin" : m;
+  };
   const W1 = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], W10 = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
   function numWords(n) {
     n = +n;
@@ -1837,23 +1840,20 @@ var __async = (__this, __arguments, generator) => {
     const h = Math.floor(n / 100), r = n % 100;
     return W1[h] + " hundred" + (r ? " and " + numWords(r) : "");
   }
-  function call(t, big) {
+  function call(t, kind) {
     if (QUIET) return;
     const md = mode();
-    if (md === "all" || md === "big" && big || md === "bar" && /hundred and eighty|require|game shot/i.test(t)) SAY.push(t);
+    if (md === "off" || kind === "score" && md !== "all") return;
+    SAY.push(t);
   }
   function cel(big, sub) {
     if (QUIET) return;
     CEL = { big, sub };
-    if (sub === "Maximum") call("One hundred and eighty", true);
-    else if (sub === "Ton+") call(numWords(big), true);
-    else if (sub === "Ton+ checkout") call("Game shot", true);
-    else call(big, false);
   }
   function requireCall(m) {
     if (QUIET || m.over || m.kind !== "x01") return;
     const p = m.turn, r = m.rem[p];
-    if (m.opened[p] && r <= 170 && checkout(r)) call(`You require ${numWords(r)}`, true);
+    if (m.opened[p] && r <= 170 && checkout(r)) call(`You require ${numWords(r)}`, "req");
   }
   function callerVoice() {
     try {
@@ -1878,8 +1878,8 @@ var __async = (__this, __arguments, generator) => {
         u.voice = v;
         u.lang = v.lang;
       }
-      u.rate = /hundred and eighty/i.test(t) ? 0.8 : mode() === "bar" ? 0.85 : 0.92;
-      u.pitch = 0.95;
+      u.rate = 0.95;
+      u.pitch = 1;
       u.volume = P.vol == null ? 1 : P.vol;
       speechSynthesis.speak(u);
     } catch (e) {
@@ -2002,7 +2002,7 @@ var __async = (__this, __arguments, generator) => {
       fe("cHt");
       cel("3B", "Three bulls");
     } else if (k >= 5) cel(k + " marks", k >= 9 ? "Nine-mark round" : "Big round");
-    else if (k) call(k + (k === 1 ? " mark" : " marks"));
+    else if (k) call(k + (k === 1 ? " mark" : " marks"), "score");
   }
   function nextTurn(m) {
     var _a2, _b2;
@@ -2361,9 +2361,9 @@ var __async = (__this, __arguments, generator) => {
       hp(m, p, v);
       a.res = v;
       if (v >= 100) cel(String(v), v === 180 ? "Maximum" : "Ton+");
-      else call(v === 0 ? "No score" : numWords(v));
+      call(v === 0 ? "No score" : numWords(v), "score");
     }
-    if (a.res === "Bust") call("No score");
+    if (a.res === "Bust") call("No score", "score");
     if (a.res === "Bust" && !QUIET && isNew() && !P.seenBust && !lvlOf(m, p, m.mi[p])) {
       P.seenBust = 1;
       saveP();
@@ -2394,7 +2394,8 @@ var __async = (__this, __arguments, generator) => {
     if (v >= 100) {
       for (const st of both(m, p)) st.xTon = (st.xTon || 0) + 1;
       cel(String(v), "Ton+ checkout");
-    } else call("Game shot");
+    }
+    call("Game shot", "shot");
     legWon(m, p);
     requireCall(m);
   }
@@ -3038,7 +3039,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "The caller is now off by default. Turn it on any time in Settings \u2192 Caller", "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account and member number", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4021,7 +4022,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (k === "matches") return `<p class="lbl">Who starts each new leg</p>${seg("autoalt", P.autoAlt ? "on" : "off", [["off", "Ask every leg"], ["on", "Always alternate"]], "segf")}<p class="lbl">Against bots</p>${seg("botaltset", P.botAlt ? "on" : "off", [["off", "Coin toss"], ["on", "Take turns, I start"]], "segf")}
     <p class="lbl">Bot speed</p>${seg("speed", S.speed || "med", [["slow", "Slow"], ["med", "Medium"], ["fast", "Fast"]], "segf")}
     <p class="lbl">Cricket: next player after 3 darts</p>${seg("crauto", P.crAuto ? "on" : "off", [["off", "Tap Enter"], ["on", "Automatic"]], "segf")}`;
-    if (k === "caller") return `<p class="lbl">Caller</p>${seg("sound", mode(), [["off", "Silent"], ["big", "Big moments"], ["bar", "Bar mode"], ["all", "Every score"]], "segf")}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol == null ? 1 : P.vol) * 100)}" onchange="setVol(this.value)"></label><p class="note">Bar mode is slower and only calls 180s, ton+ checkouts and what's required.</p><p class="note">Big moments: 100+ turns, Ton+ checkouts, 5+ mark Cricket rounds, and "you require" when someone's on a finish. Every score: all of that plus each score as it's entered.</p>
+    if (k === "caller") return `<p class="lbl">Caller</p>${seg("sound", mode(), [["off", "Off"], ["fin", "Finishes only"], ["all", "Every score"]], "segf")}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol == null ? 1 : P.vol) * 100)}" onchange="setVol(this.value)"></label><p class="note">Finishes only: "You require 81" when a player is on a finish, and "Game shot" on a checkout. Every score: that plus each turn's score, read plainly.</p>
     <p class="lbl">Caller voice</p>${(() => {
       let vs = [];
       try {
@@ -4043,7 +4044,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared ? "checked" : ""}></label>
     <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf ? "Tap again to sign out" : "Sign out"}</button></div>`;
     })()}
-    <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, name and member number.</small></span><em>Reset</em></button>
+    <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
     if (k === "testing") return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button>`;
     return "";
@@ -7815,7 +7816,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       render();
     },
     vtest() {
-      sayNow("One hundred and eighty");
+      sayNow("You require eighty-one");
     },
     rankhelp(v) {
       S.rkh = v;
@@ -8151,18 +8152,23 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function resetSheet() {
     const d = S.rst;
     return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
-  <p class="sub">Clears your averages, ranks and ratings, match history, drill results, badges, streak and your matched bot, so you start like a new member. Your account, name, member number, PIN and settings stay. This can't be undone.</p>
+  <p class="sub">Clears your averages, match history, drill results, badges, streak and your matched bot. Your ranks and ratings stay, so a reset can't be used to dodge a bad run. Your account, name, member number, PIN and settings stay too. This can't be undone.</p>
   <label class="obf"><span>Your 4-digit PIN</span><input data-rst="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin || "")}" placeholder="\u2022\u2022\u2022\u2022"></label>
   ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}
   <button class="btn danger" data-a="rstgo" ${d.busy ? "disabled" : ""}>${d.busy ? "Resetting\u2026" : d.sure ? "Tap again to reset" : "Reset my stats"}</button></div>`;
   }
   function wipeMyStats() {
-    const e = ME_EMAIL, nm2 = ME;
+    const e = ME_EMAIL, nm2 = ME, old = P.profiles[e] || {}, keepR = {};
+    ["r01", "rcr", "r01pl", "rcrpl"].forEach((k) => {
+      if (old[k] != null) keepR[k] = old[k];
+    });
     delete P.profiles[e];
-    prof(e);
-    ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "rh", "streak", "freezes", "taskDone", "ladStart"].forEach((k) => {
+    Object.assign(prof(e), keepR);
+    const ccB = P.cc && P.cc.battle;
+    ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "streak", "freezes", "taskDone", "ladStart"].forEach((k) => {
       delete P[k];
     });
+    if (ccB) P.cc = { battle: ccB };
     P.myBot = null;
     P.badges = null;
     P.champs = null;

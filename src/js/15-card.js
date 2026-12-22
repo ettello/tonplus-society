@@ -71,7 +71,7 @@ Object.assign(H,{
   sharepc(){shareMyCard()},
   bdopen(){S.bdsheet=1;render()},bdclose(){S.bdsheet=0;render()},
   bdpick(k){const cur=myBadges(ME_EMAIL).slice();const i=cur.indexOf(k);if(i>=0)cur.splice(i,1);else{if(cur.length>=3)cur.shift();cur.push(k)}P.badges=cur;saveP();render()},
-  vtest(){sayNow('One hundred and eighty')},
+  vtest(){sayNow('You require eighty-one')},
   rankhelp(v){S.rkh=v;render()},rkhx(){S.rkh=null;render()},
   advstats(){S.adv=!S.adv;render()},
   pcx(){S.pcUrl=null;render()},

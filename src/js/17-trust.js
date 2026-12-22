@@ -24,12 +24,13 @@ function deleteSheet(){const d=S.del;return `<div class="scrim" data-a="delx"></
 // Reset my stats: wipes this member's stats, ratings, drill results, streak and personal bot, keeps the account.
 // The stats copy on the server is written only by the member's own signed-in device, so the next sync clears it there too.
 function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
-  <p class="sub">Clears your averages, ranks and ratings, match history, drill results, badges, streak and your matched bot, so you start like a new member. Your account, name, member number, PIN and settings stay. This can't be undone.</p>
+  <p class="sub">Clears your averages, match history, drill results, badges, streak and your matched bot. Your ranks and ratings stay, so a reset can't be used to dodge a bad run. Your account, name, member number, PIN and settings stay too. This can't be undone.</p>
   <label class="obf"><span>Your 4-digit PIN</span><input data-rst="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}
   <button class="btn danger" data-a="rstgo" ${d.busy?'disabled':''}>${d.busy?'Resetting…':d.sure?'Tap again to reset':'Reset my stats'}</button></div>`}
-function wipeMyStats(){const e=ME_EMAIL,nm=ME;delete P.profiles[e];prof(e);
-  ['dlog','cc','pzr','g9','tb','gate','atd','rh','streak','freezes','taskDone','ladStart'].forEach(k=>{delete P[k]});
+function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r01','rcr','r01pl','rcrpl'].forEach(k=>{if(old[k]!=null)keepR[k]=old[k]});delete P.profiles[e];Object.assign(prof(e),keepR);
+  const ccB=P.cc&&P.cc.battle;
+  ['dlog','cc','pzr','g9','tb','gate','atd','streak','freezes','taskDone','ladStart'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
   P.myBot=null;P.badges=null;P.champs=null;
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}
