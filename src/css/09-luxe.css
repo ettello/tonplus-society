@@ -182,3 +182,5 @@ body section.pzno.pzno{position:fixed;left:50%;top:50%;right:auto;bottom:auto;wi
 body section.pzno.pzno .btn{margin-top:10px}
 /* Guided tour: room to scroll the highlighted item above the tab bar */
 body.touring #app{padding-bottom:70vh!important}
+/* Home: security word nudge */
+.wordc .row2{display:flex;gap:10px;margin-top:10px}.wordc .row2 .btn{flex:1}

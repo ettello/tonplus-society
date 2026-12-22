@@ -3,7 +3,7 @@ const BETA={duels:1,board:1};               // new features carry a Beta tag for
 const FEAT={};                              // {key:{testers:1}} = testers only until it's opened to everyone
 const feat=k=>!FEAT[k]||!FEAT[k].testers||!!P.tester;
 const betaTag=k=>BETA[k]?'<span class="beta">Beta</span>':'';
-async function flagsLoad(){if(!cloudOK())return;try{const f=await rpc('my_flags',{p_device:devId()});if(!!P.tester!==!!f.tester){P.tester=!!f.tester;saveP();render()}}catch(e){}}
+async function flagsLoad(){if(!cloudOK())return;try{const f=await rpc('my_flags',{p_device:devId()});let ch=false;if(!!P.tester!==!!f.tester){P.tester=!!f.tester;ch=true}if('word' in f&&P.hasWord!==!!f.word){P.hasWord=!!f.word;ch=true}if(ch){saveP();render()}}catch(e){}}
 setTimeout(flagsLoad,4000);
 
 // survey: once, after your 3rd finished match
@@ -21,6 +21,13 @@ function deleteSheet(){const d=S.del;return `<div class="scrim" data-a="delx"></
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}
   <button class="btn danger" data-a="delgo" ${d.busy?'disabled':''}>${d.busy?'Deleting…':d.sure?'Tap again to delete forever':'Delete my account'}</button></div>`}
 
+// Security word (PIN recovery): set/change from Settings, nudged from Home until it's set
+function wordCard(){if(!cloudOK()||P.hasWord!==false||!ME_EMAIL||P.wordHide)return '';return `<section class="card wordc"><b>Set a security word</b><p class="sub">So you can reset a forgotten PIN yourself, even at the bar.</p><div class="row2"><button class="btn" data-a="wdopen">Set it now</button><button class="btn alt" data-a="wdhide">Later</button></div></section>`}
+function wordSheet(){const d=S.wd;return `<div class="scrim" data-a="wdx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="wd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="wd-t">Security word</h2><button class="k q done" data-a="wdx">Cancel</button></div>
+  <p class="sub">If you forget your PIN, enter this word on the sign-in screen to choose a new one. Capitals and spaces don't matter.</p>
+  <label class="obf"><span>Your 4-digit PIN</span><input data-wd="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
+  <label class="obf"><span>Security word</span><input data-wd="word" autocomplete="off" maxlength="40" value="${esc(d.word||'')}" placeholder="A word only you'd know"></label>
+  ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}<button class="btn" data-a="wdgo" ${d.busy?'disabled':''}>${d.busy?'Saving…':'Save security word'}</button></div>`}
 // Reset my stats: wipes this member's stats, ratings, drill results, streak and personal bot, keeps the account.
 // The stats copy on the server is written only by the member's own signed-in device, so the next sync clears it there too.
 function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
@@ -39,6 +46,10 @@ Object.assign(H,{
   svsend(){const v=S.sv;P.survey='sent';saveP();count('feature:survey');S.sv=null;CEL={big:'Thanks!',sub:'Survey sent'};render();rpc('send_feedback',{p_body:`Survey · scoring ease ${v.ease}/5\nConfusing: ${v.conf||'–'}\nWould add: ${v.add||'–'}`,p_meta:{kind:'survey',ease:v.ease,email:ME_EMAIL||null,level:LVL(),v:VERSION_TAG}}).catch(()=>{})},
   delopen(){if(!cloudOK()){S.del={err:'Only club accounts can be deleted here. On this device, use Testing → Reset and start over.'}}else S.del={};render()},
   delx(){S.del=null;render()},
+  wdopen(){S.wd={};if(S.view!=='settings'){S.view='settings';S.sp='account'}render()},wdx(){S.wd=null;render()},wdhide(){P.wordHide=Date.now();saveP();render()},
+  async wdgo(){const d=S.wd;d.err='';if(!/^\d{4}$/.test(d.pin||''))d.err='Enter your 4-digit PIN.';else if((d.word||'').trim().length<3)d.err='Use at least 3 letters.';if(d.err){render();return}d.busy=1;render();
+    try{const r=await rpc('set_word',{p_device:devId(),p_pin:d.pin,p_word:d.word});d.busy=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not save. Try again.';render();return}P.hasWord=true;saveP();S.wd=null;count('feature:word-set');CEL={big:'Saved',sub:'Security word set'};render()}
+    catch(x){d.busy=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Security words aren't switched on yet.";render()}},
   rstopen(){S.rst={};render()},rstx(){S.rst=null;render()},
   async rstgo(){const d=S.rst;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{if(cloudOK())await rpc('sign_in',{p_device:devId(),p_email:ME_EMAIL,p_pin:d.pin});
@@ -48,7 +59,7 @@ Object.assign(H,{
     try{await rpc('delete_me',{p_device:devId(),p_pin:d.pin});const e=ME_EMAIL;delete P.profiles[e];delete P.accounts[e];P.myBot=null;P.badges=null;P.champs=null;P.survey=null;S.del=null;count('feature:account-deleted');localSignOut('deleted')}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}}
 });
-document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value;if(t.matches('[data-rst]')&&S.rst)S.rst[t.dataset.rst]=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value;if(t.matches('[data-rst]')&&S.rst)S.rst[t.dataset.rst]=t.value;if(t.matches('[data-wd]')&&S.wd)S.wd[t.dataset.wd]=t.value});
 
 // feedback screenshots: shrink to 1000px JPEG so they upload quickly, up to 3
 function shrinkImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}

@@ -26,3 +26,6 @@ c('tab','train');c('trainstart');ok(T.sessActive(),'Session drill active');c('ta
  c('gear');c('sp','account');c('rstopen');ok(t().includes('Reset my stats'),'Reset sheet opens');
  const pin=doc.querySelector('[data-rst=pin]');pin.value='1234';pin.dispatchEvent(new w.Event('input',{bubbles:true}));c('rstgo');c('rstgo');
  setTimeout(()=>{const p=T.P.profiles[e];ok(p&&p.games===0&&p.t180===0&&!T.P.streak&&!T.P.myBot&&!!T.P.me,'Stats reset, still signed in');ok(p&&p.r01===880,'Rating kept through a reset')},50)}
+// forgot PIN uses the security word
+setTimeout(()=>{T.S.view='welcome';T.S.ob={step:'si',email:'x@y.com'};T.render();c('fpgo');ok(t().includes('Security word')&&t().includes('Forgot your PIN'),'Forgot PIN asks for the security word');
+ c('fpword');ok(t().includes('Enter your security word'),'Forgot PIN needs the word')},80)

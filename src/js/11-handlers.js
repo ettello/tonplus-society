@@ -167,6 +167,7 @@ const H={
     if(!validEmail(e))o.err='Enter a valid email.';else if(P.accounts[e])o.err='That email is already a member.';
     else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>a.name.toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>a.name.toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
     else if(!/^\d{4}$/.test(o.pin||''))o.err='Your PIN needs exactly 4 digits.';
+    else if(cloudOK()&&(o.word||'').trim().length<3)o.err='Add a security word (at least 3 letters). It lets you reset a forgotten PIN.';
     if(o.err||o.busy){render();return}
     const done=res=>{o.busy=false;
       if(res.err&&!isOff(res.err)){o.err=/already a member/i.test(res.err.message)?'That email is already a member. Tap "Sign in" below.':/name is taken/i.test(res.err.message)?`"${n}" is taken in the club. Try "${n} ${2+Math.floor(Math.random()*8)}".`:res.err.message;render();return}
@@ -174,7 +175,7 @@ const H={
       P.accounts[e]={name:n,no:res.no||nextNo(),...(res.ok?{}:{pin:o.pin}),ph:pinHash(e,o.pin),country:o.country,me:true};P.me={email:e,name:n,country:o.country,mkt:!!o.mkt,joined:Date.now()};if(wasGuest)SB.dirty=true;ME=n;ME_EMAIL=e;P.synced=res.ok?1:0;saveP();o.step=4;render();try{scrollTo(0,0)}catch(err){}};
     o.busy=true;render();
     sbCfg().then(c=>{if(!c){done({err:Error('offline')});return}
-    rpc('sign_up',{p_device:devId(),p_email:e,p_name:n,p_pin:o.pin,p_country:o.country,p_level:null,p_marketing:!!o.mkt,p_data:{}}).then(r=>({ok:1,no:r.member_no}),err=>({err}))
+    rpc('sign_up',{p_device:devId(),p_email:e,p_name:n,p_pin:o.pin,p_country:o.country,p_level:null,p_marketing:!!o.mkt,p_data:{}}).then(r=>{rpc('set_word',{p_device:devId(),p_pin:o.pin,p_word:o.word||''}).then(w=>{if(w&&w.ok){P.hasWord=true;saveP()}},()=>{});return {ok:1,no:r.member_no}},err=>({err}))
     .then(done)})},
   wb2(v){S.setup.wb2=v==='on';render()},
   myroute(v){const r=+v,cur=(P.myRoutes||{})[r]||'';const t=prompt(`Your route for ${r}? e.g. T20 S16 D20 or Bull. Leave empty to use the suggested one.`,cur);if(t==null)return;P.myRoutes??={};const s=t.trim().toUpperCase().replace(/\s+/g,' ');if(s){P.myRoutes[r]=s;count('feature:my-route')}else delete P.myRoutes[r];saveP();render()},
@@ -196,7 +197,9 @@ const H={
   obskip(){S.ob.step=3;render()},
   obguest(){count('feature:guest-game');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
   objoinguest(){S.ob={step:3,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,fromGuest:1};S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
-  fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:''};render()},
+  fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:'',word:''};render()},
+  fpword(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e))o.err='Enter your email.';else if((o.word||'').trim().length<3)o.err='Enter your security word.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}
+    o.busy=true;render();rpc('reset_pin_word',{p_device:devId(),p_email:e,p_word:o.word,p_new:o.pin}).then(j=>{o.busy=false;if(!j||!j.ok){o.err=(j&&j.error)||'Could not reset. Try again.';render();return}count('feature:pin-word');o.step='si';o.word='';o.note='New PIN saved. Signing you in…';H.obsignin()},x=>{o.busy=false;o.err=isOff(x)?"You're offline. Try again when you're connected.":"PIN reset isn't switched on yet. Ask the club admin to reset your PIN.";render()})},
   fpsend(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e)){o.err='Enter your email.';render();return}o.busy=true;render();
     fetch('/api/pin-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step:'send',email:e})}).then(r=>r.json()).then(j=>{o.busy=false;if(j.off)o.err="PIN emails aren't switched on yet. Ask the club admin to reset your PIN.";else if(!j.ok)o.err=j.error||'Could not send. Try again.';else{o.sent=true;count('feature:pin-email')}render()},()=>{o.busy=false;o.err="You're offline. Try again when you're connected.";render()})},
   fpset(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!/^\d{6}$/.test(o.code||''))o.err='Enter the 6-digit code from the email.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}o.busy=true;render();

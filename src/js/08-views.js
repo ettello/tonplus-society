@@ -178,7 +178,7 @@ function vHome(){
   const monday=new Date().getDay()===1;
   return `<div class="hub home">
   ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
-  ${surveyCard()}
+  ${surveyCard()}${wordCard()}
   <section class="acts three">
     <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel())}</span><em>Set up</em></button>
     <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
@@ -364,12 +364,13 @@ function sPage(k){
     return `<p class="sub">${esc(ME_EMAIL)} · Member #${String((P.accounts[ME_EMAIL]||{}).no||'').padStart(4,'0')}</p><p class="note">${st}</p>${SB.note?`<p class="note">${esc(SB.note)}</p>`:''}
     <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared?'checked':''}></label>
     <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf?'Tap again to sign out':'Sign out'}</button></div>`})()}
+    ${cloudOK()?`<button class="rowlink" data-a="wdopen"><span>Security word<br><small class="sub">${P.hasWord?'Set. Lets you reset a forgotten PIN.':'Not set yet. Lets you reset a forgotten PIN.'}</small></span><em>${P.hasWord?'Change':'Set'}</em></button>`:''}
     <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
   if(k==='testing')return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button>`;
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
-  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}`;
+  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}`;
   return `<div class="hub"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button></div>`}
 
@@ -419,17 +420,19 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
     <button class="btn alt" data-a="objoin">New here? Join the Society</button>
     <button class="lnk fpl" data-a="fpgo">Forgot your PIN?</button>
     <p class="note">Signing in here signs you out of any other device.</p></div>`;
-  if(st==='fp')return `<div class="ob"><h1 class="h">Forgot your PIN?</h1><p class="sub">${o.sent?`If ${esc(o.email)} is a member, a 6-digit code is on its way. Check spam too.`:"We'll email you a 6-digit code to set a new one."}</p>
+  if(st==='fp')return `<div class="ob"><h1 class="h">Forgot your PIN?</h1><p class="sub">Enter the security word you chose when you joined, then pick a new PIN.</p>
     <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email||'')}" placeholder="you@email.com"></label>
-    ${o.sent?`<label class="obf"><span>Code from the email</span><input data-ob="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(o.code||'')}" placeholder="123456"></label>
-    <label class="obf"><span>New 4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin||'')}" placeholder="••••"></label>`:''}
+    <label class="obf"><span>Security word</span><input data-ob="word" autocomplete="off" maxlength="40" value="${esc(o.word||'')}" placeholder="Your security word"></label>
+    <label class="obf"><span>New 4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin||'')}" placeholder="••••"></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
-    ${o.sent?`<button class="btn" data-a="fpset" ${o.busy?'disabled':''}>${o.busy?'Saving…':'Set new PIN and sign in'}</button><button class="btn alt" data-a="fpsend">Send a new code</button>`:`<button class="btn" data-a="fpsend" ${o.busy?'disabled':''}>${o.busy?'Sending…':'Email me a code'}</button>`}
+    <button class="btn" data-a="fpword" ${o.busy?'disabled':''}>${o.busy?'Saving…':'Set new PIN and sign in'}</button>
+    <p class="note">No security word yet, or can't remember it? Ask the club admin to reset your PIN.</p>
     <button class="btn alt" data-a="obsi">Back to sign in</button></div>`;
   if(st===3)return `<div class="ob">${dots}<h1 class="h">Join the Society</h1>
     <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
     <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>
     <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${esc(o.pin)}" placeholder="••••"></label>
+    <label class="obf"><span>Security word</span><input data-ob="word" autocomplete="off" maxlength="40" value="${esc(o.word||'')}" placeholder="A word only you'd know"></label><p class="note obhint">If you forget your PIN, this word lets you set a new one. Example: your first darts' brand.</p>
     <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c,n])=>`<option value="${c}" ${o.country===c?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me Ton+ news</span></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
