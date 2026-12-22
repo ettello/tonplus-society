@@ -110,3 +110,18 @@ body.barkl .grt .pad>.row>.k{-webkit-flex:1;flex:1;margin:0 3px!important;min-he
 /* ---- Practice button grids on old Safari: fixed rows, no grid ---- */
 body.ofit .ladpad{display:block!important;overflow:hidden;margin-left:-4px!important;margin-right:-4px!important}
 body.ofit .ladpad>.k{float:left;width:calc(33.33% - 8px)!important;margin:4px!important;box-sizing:border-box}
+/* solo 501 + history rows for 1 or 3-4 players */
+body.barx .dchead.one>.dcp{width:auto!important;-webkit-flex:1;flex:1}
+body.barx .dchead.one>.dcm{width:20%!important}
+body.barx .dcrow.one>*{width:50%}
+body.barx .dcrow.one>.n{width:50%;text-align:right;padding-right:18px!important}
+body.barx .dcrow.many>*{width:auto;-webkit-flex:1 1 0;flex:1 1 0;text-align:center;padding:0 4px!important;min-width:0}
+body.barx .dcrow.many>.n{-webkit-flex:none;flex:none;width:44px}
+/* solo cricket */
+body.barcr .crw.solo .crr>.dt{width:calc(15% - 6px)!important}
+body.barcr .crw.solo .crr>.num{width:calc(24% - 6px)!important}
+body.barcr .crw.solo .crr>.mk{width:calc(46% - 6px)!important}
+body.barcr .crw.solo .crr>span:not(.mk){width:calc(15% - 6px)!important}
+/* killer, 3 players */
+body.barkl .gbd.many.n3 .card{width:calc(33.33% - 6px)!important;height:140px}
+body.barx .dchead>.dcm.lo{display:none!important}

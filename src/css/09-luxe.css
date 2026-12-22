@@ -197,3 +197,36 @@ body.touring #app{padding-bottom:70vh!important}
 .dchist{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px);mask-image:linear-gradient(to bottom,transparent 0,#000 22px)}
 .dcdisp em.tt{font-style:normal}
 @media (max-width:430px){.dcdisp em.tt{display:none}}
+/* ---- Solo 501: same board as 2-player, one card ---- */
+.dchead.one{grid-template-columns:minmax(0,1fr) 96px}
+.dchead.one .dcs{flex-direction:row!important;justify-content:center;gap:22px}
+.dchead.one .dcx{flex-direction:column!important;align-items:flex-end!important;text-align:right}
+.dcrow.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.dcrow.one .n{text-align:right;padding-right:18px}
+.dcrow.one>:last-child{text-align:left;padding-left:18px}
+/* ---- 3-4 players: tidy headers ---- */
+.gbd.many.n3 .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (max-width:430px){
+ .gbd.many .cards{gap:6px!important}
+ .gbd.many.n3 .cards .big,.gbd.many.n4 .cards .big{font-size:30px!important}
+ .gbd.many.n4 .cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .gbd.many .card{padding:8px!important}
+ .gbd.many .card .nm{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .gbd.many .card .sub,.gbd.many .card .prev{font-size:11px!important}
+ .crh4 .side .nm2{font-size:13px!important;padding:5px 4px!important}
+ .crh4 .side .nm2::before{width:7px!important;height:7px!important;margin-right:3px!important}
+ .crh4 .side .who2{display:none!important}
+ .crh4 .side .prev{font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px 5px!important}
+}
+.dchead.one:has(.dcm.lo){grid-template-columns:minmax(0,1fr)}
+.dchead.one .dcm.lo{display:none}
+.dchead.many .dcx{flex-direction:column!important;gap:0!important;line-height:1.15!important;align-items:center!important}
+.dchead.many .dcx>*{white-space:nowrap}
+.dchead.many .dcs b{font-size:clamp(40px,7vh,72px)!important}
+@media (max-width:430px){
+ .dchead.many .dcs b{font-size:40px!important;letter-spacing:-.02em}
+ .dchead.many .dcx{font-size:11px!important}
+ .dchead.many .dcn{font-size:14px!important;padding:5px 4px!important}
+ .crh4 .side .nm2{font-size:12px!important;padding:5px 2px!important}
+ .crh4 .side .nm2::before{display:none!important}
+}

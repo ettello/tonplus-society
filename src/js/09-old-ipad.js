@@ -94,7 +94,7 @@ function layReport(){if(!/[?&]lay=1/.test(location.search))return;let d=document
 // The bar iPad's 501 screen: one plain fixed layout (10-bar.css). Only the heights are worked out here.
 function barLay(app){const g=app.querySelector('.game'),w=g&&g.querySelector('.dcw');if(!w)return barLay2(g);
   const head=w.querySelector('.dchead'),hist=w.querySelector('.dchist'),pad=w.querySelector('.dcpad');
-  if(!head||!hist||!pad||(!head.classList.contains('many')&&head.children.length!==3)||!(pad.querySelector('.dck')||pad.querySelector('.pdgrid')))return false;
+  if(!head||!hist||!pad||(!head.classList.contains('many')&&!head.classList.contains('one')&&head.children.length!==3)||!(pad.querySelector('.dck')||pad.querySelector('.pdgrid')))return false;
   document.body.classList.add('barx');
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs'),th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const H=innerHeight-(hd?hd.offsetHeight:0)-th-10;g.style.height=H+'px';
@@ -118,7 +118,8 @@ function barFit(g,cls,grow){document.body.classList.add(cls);
 function barLay2(g){if(!g)return false;
   const cr=g.querySelector('.crw'),gb=g.querySelector('.gbd');
   if(cr){const h=cr.querySelector('.crh'),rows=cr.querySelector('.crrows');
-    if(cr.classList.contains('solo')||!h||!rows||h.children.length!==3||Array.prototype.some.call(rows.children,r=>r.children.length!==5))return false;
+    if(cr.classList.contains('solo')){if(!rows||Array.prototype.some.call(rows.children,r=>r.children.length!==4))return false;return barFit(g,'barcr',rows)}
+    if(!h||!rows||h.children.length!==3||Array.prototype.some.call(rows.children,r=>r.children.length!==5))return false;
     return barFit(g,'barcr',rows)}
   if(gb){const pad=g.querySelector('.grt .pad'),two=pad&&pad.querySelector('.grid.two');if(!two)return false;
     barFit(g,'barkl',g.querySelector('.grt'));
