@@ -230,3 +230,51 @@ body.touring #app{padding-bottom:70vh!important}
  .crh4 .side .nm2{font-size:12px!important;padding:5px 2px!important}
  .crh4 .side .nm2::before{display:none!important}
 }
+/* ---- 3-4 player cricket: numbers left, each player's card sits over their own marks column ---- */
+.crw.wide.n3{--crc:44px 64px 44px repeat(3,minmax(0,1fr))}
+.crw.wide.n4{--crc:44px 64px 44px repeat(4,minmax(0,1fr))}
+.crh4.al,.crr.wide.al{display:grid;grid-template-columns:var(--crc)!important;gap:6px}
+.crh4.al .crst{grid-column:1/4;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;line-height:1.15;color:var(--mute);font-size:13px}
+.crh4.al .crst b{color:var(--ink);font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.crh4.al .crst small{font-size:12px}
+.crh4.al .side{border-top:4px solid #e9e1cc!important;text-align:center}
+.crh4.al .side.c1{border-top-color:#ff9b8f!important}
+.crh4.al .side.c2{border-top-color:#9ec9ff!important}
+.crh4.al .side.c3{border-top-color:#d9b8ff!important}
+.crh4.al .side .nm2::before{display:none!important}
+.crh4.al .side .pts{font-size:clamp(30px,5vh,46px)!important}
+.crr.wide.al .mk{border-radius:10px;background:rgba(255,255,255,.03)}
+.crr.wide.al .mk.on{background:rgba(201,162,74,.16)!important;box-shadow:inset 0 0 0 1px rgba(201,162,74,.55)!important}
+.crr.wide.al>span:not(.mk){display:block}
+@media (max-width:430px){
+ .crw.wide.n3{--crc:34px 46px 34px repeat(3,minmax(0,1fr))}
+ .crw.wide.n4{--crc:30px 42px 30px repeat(4,minmax(0,1fr))}
+ .crh4.al,.crr.wide.al{gap:4px}
+ .crh4.al .crst b{font-size:15px}
+ .crh4.al .crst{font-size:11px}
+ .crr.wide.al .num{font-size:22px!important}
+ .crr.wide.al .dt{font-size:15px!important}
+ .crr.wide.al .mk{font-size:26px!important}
+ .crh4.al .side .pts{font-size:26px!important}
+}
+/* ---- 3-4 player killer: each target sits under that player's card ---- */
+.grid.kgrid{display:grid;gap:8px}
+.grid.kgrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.kgrid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.kgrid .kmiss{grid-column:1/-1}
+.grid.kgrid .k{border-top:4px solid #e9e1cc}
+.grid.kgrid .k.c1{border-top-color:#ff9b8f}
+.grid.kgrid .k.c2{border-top-color:#9ec9ff}
+.grid.kgrid .k.c3{border-top-color:#d9b8ff}
+.grid.kgrid .k.kmiss{border-top-color:transparent}
+.grid.kgrid .k.out{opacity:.35}
+.gbd.many .card{border-top:4px solid #e9e1cc!important}
+.gbd.many .card:nth-child(2){border-top-color:#ff9b8f!important}
+.gbd.many .card:nth-child(3){border-top-color:#9ec9ff!important}
+.gbd.many .card:nth-child(4){border-top-color:#d9b8ff!important}
+.grid.kgrid{grid-template-rows:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:430px){
+ .crw.wide.n4 .crh4.al .side .nm2{font-size:11px!important;padding:4px 1px!important;text-overflow:clip!important}
+ .crw.wide .crh4.al .side .prev{display:none!important}
+ .crw.wide .crh4.al .side{padding-bottom:6px!important}
+}

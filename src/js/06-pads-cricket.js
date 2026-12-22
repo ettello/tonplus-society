@@ -17,7 +17,7 @@ function pad(m){
   if(m.kind==='cricket')return `<div class="pad"><div class="sub">${who} · dart ${m.td.length+1} of 3</div>${slots(m)}
     <div class="row"><button class="k q${S.mod===2?' sel':''}" data-a="mod" data-v="2" aria-pressed="${S.mod===2}">Double</button><button class="k q${S.mod===3?' sel':''}" data-a="mod" data-v="3" aria-pressed="${S.mod===3}">Treble</button></div>
     <div class="grid">${CR.map((v,ti)=>`<button class="k" data-a="cr" data-v="${ti}">${v===25?'Bull':v}</button>`).join('')}<button class="k w2" data-a="miss">Miss</button></div>${foot(m,true)}</div>`;
-  if(m.kind==='killer')return `<div class="pad"><div class="sub">${who}${m.kil[m.turn]?' is a Killer':` needs D${m.num[m.turn]} to become a Killer`} · dart ${m.td.length+1} of 3</div>${slots(m)}<div class="grid two">${m.players.map((n,i)=>m.lives[i]>0?`<button class="k" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>`:'').join('')}<button class="k" data-a="miss">Miss</button></div>${foot(m,true)}</div>`;
+  if(m.kind==='killer')return `<div class="pad"><div class="sub">${who}${m.kil[m.turn]?' is a Killer':` needs D${m.num[m.turn]} to become a Killer`} · dart ${m.td.length+1} of 3</div>${slots(m)}${m.players.length>2?`<div class="grid kgrid n${m.players.length}">${m.players.map((n,i)=>m.lives[i]>0?`<button class="k c${i}" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>`:`<button class="k c${i} out" disabled>Out<small>${esc(n)}</small></button>`).join('')}<button class="k kmiss" data-a="miss">Miss</button></div>`:`<div class="grid two">${m.players.map((n,i)=>m.lives[i]>0?`<button class="k" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>`:'').join('')}<button class="k" data-a="miss">Miss</button></div>`}${foot(m,true)}</div>`;
   const t=bobTarget(m),val=bobVal(m);
   return `<div class="pad"><div class="disp"><span class="sub">${who} · round ${m.round} of 21<br>Three darts at</span><b>${t===25?'DB':'D'+t}</b></div><p class="lbl" style="margin:0">How many hit?</p><div class="grid two">${[1,2,3].map(k=>`<button class="k" data-a="bob" data-v="${k}">${k} hit${k>1?'s':''}<small>+${k*val}</small></button>`).join('')}<button class="k miss" data-a="bob" data-v="0">Missed all 3<small>−${val}</small></button></div>${foot(m,false)}</div>`;
 }
@@ -31,6 +31,7 @@ function crBoard(m){
     const b=(mult,cls,l)=>`<button class="${cls}" data-a="crd" data-v="${ti}" data-m="${mult}" ${dis} aria-label="${['','Single','Double','Treble'][mult]} ${v===25?'bull':v}">${l}</button>`;
     const mk=i=>`<span class="mk c${i}${on(m,i)?' on':''}">${SYM[Math.min(3,m.mk[i][ti])]}</span>`;
     const mid=`${b(2,'dt d','D')}${b(1,'num',v===25?'B':v)}${v===25?'<span></span>':b(3,'dt t','T')}`;
+    if(wide)return `<div class="crr wide al${dead?' dead':''}">${mid}${m.players.map((_,i)=>mk(i)).join('')}</div>`;
     return `<div class="crr${dead?' dead':''}${wide?' wide':''}" ${cols}>${solo?mid+mk(0):left.map(mk).join('')+mid+right.map(mk).join('')}</div>`}).join('');
   const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:fn(m,m.players[i])),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
     return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'&nbsp;')}</span>`}${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`};
@@ -38,8 +39,8 @@ function crBoard(m){
   let head;
   if(solo)head=`<div class="solohead"><div class="sname">${sname(m,0)}${m.need>1?` · Leg ${m.legNo} ${dots(m,0)}`:''}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</p>`;
   else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${bt?`<b>${esc(m.players[m.turn])}</b><br>is throwing`:`<b>${esc(String(thrower(m)).split(' ')[0])}</b><br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;
-  else head=`<div class="crh4" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${[...left,...right].map(i=>side(i,i>=L)).join('')}</div><p class="mid4">${m.need>1?`Leg ${m.legNo} · `:''}${status}</p>`;
-  return `${head}<div class="crrows">${rows}</div>
+  else head=`<div class="crh4 al"><div class="crst">${m.need>1?`<small>Leg ${m.legNo}</small>`:''}<b>${esc(String(thrower(m)).split(' ')[0])}</b><span>${bt?'is throwing':`dart ${Math.min(3,m.td.length+1)} of 3`}</span></div>${m.players.map((_,i)=>side(i)).join('')}</div>`;
+  return `${head}<div class="crrows"${wide?` style="--crn:${n}"`:''}>${rows}</div>
   <div class="crb"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo</button><div class="line" aria-live="polite">${m.td.length?m.td.map(x=>esc(x.l)).join(', '):`<span class="sub">${bt?'Bot is throwing':'Tap each dart'}</span>`}</div><button class="k go" data-a="crent" ${bt?'disabled':''}>Enter</button></div>
   <div class="row"><button class="k q" data-a="crclr" ${m.td.length&&!bt?'':'disabled'}>Clear turn</button><button class="k q miss" data-a="crmiss" ${m.td.length||bt?'disabled':''}>Miss</button></div>
   ${hasBot(m)?speedSeg():''}`;
