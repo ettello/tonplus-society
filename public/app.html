@@ -986,6 +986,8 @@ body.ofit #app{padding-bottom:12px!important}
 body section.pzno.pzno{position:fixed;left:50%;top:50%;right:auto;bottom:auto;width:92%;max-width:560px;height:auto;max-height:80vh;overflow:auto;margin:0;z-index:30;
   -webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#121916;border:1px solid #c0473f;border-radius:16px;padding:18px 20px;box-shadow:0 24px 70px rgba(0,0,0,.7);display:block;text-align:left}
 body section.pzno.pzno .btn{margin-top:10px}
+/* Guided tour: room to scroll the highlighted item above the tab bar */
+body.touring #app{padding-bottom:70vh!important}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3036,7 +3038,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "The caller is now off by default. Turn it on any time in Settings \u2192 Caller", "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account and member number", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", "The caller is now off by default. Turn it on any time in Settings \u2192 Caller", "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account and member number", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -7500,6 +7502,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function tourDraw() {
     let o = document.getElementById("tour");
+    document.body.classList.toggle("touring", S.tour != null && !!TOUR[S.tour]);
     if (S.tour == null || !TOUR[S.tour]) {
       if (o) o.remove();
       return;
@@ -7516,7 +7519,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     let hole = "", r = null;
     if (el) {
       r = el.getBoundingClientRect();
-      if (tourDraw.done !== S.tour && (r.bottom > innerHeight - 90 || r.top < 70)) {
+      if (tourDraw.done !== S.tour && (r.bottom > innerHeight - 110 || r.top < 70)) {
         tourDraw.done = S.tour;
         tourDraw.moved = 1;
         scrollBy(0, r.top - Math.max(80, (innerHeight - r.height) / 3));

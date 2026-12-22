@@ -18,11 +18,13 @@ function tourGo(i,dir){dir=dir||1;if(i<0)i=0;if(i>=TOUR.length)return tourEnd();
 function tourEnd(){S.tour=null;count('feature:tour-done');const o=document.getElementById('tour');if(o)o.remove();S.view='home';render()}
 function tourDraw(){
   let o=document.getElementById('tour');
+  // extra room at the bottom while touring, so any target can scroll clear of the tab bar
+  document.body.classList.toggle('touring',S.tour!=null&&!!TOUR[S.tour]);
   if(S.tour==null||!TOUR[S.tour]){if(o)o.remove();return}
   const s=TOUR[S.tour],last=S.tour===TOUR.length-1;
   if(!o){o=document.createElement('div');o.id='tour';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
   const el=s.q&&document.querySelector(s.q);let hole='',r=null;
-  if(el){r=el.getBoundingClientRect();if(tourDraw.done!==S.tour&&(r.bottom>innerHeight-90||r.top<70)){tourDraw.done=S.tour;tourDraw.moved=1;scrollBy(0,r.top-Math.max(80,(innerHeight-r.height)/3));requestAnimationFrame(()=>{tourDraw.moved=0;tourDraw()})}r=el.getBoundingClientRect()
+  if(el){r=el.getBoundingClientRect();if(tourDraw.done!==S.tour&&(r.bottom>innerHeight-110||r.top<70)){tourDraw.done=S.tour;tourDraw.moved=1;scrollBy(0,r.top-Math.max(80,(innerHeight-r.height)/3));requestAnimationFrame(()=>{tourDraw.moved=0;tourDraw()})}r=el.getBoundingClientRect()
     const p=6;hole=`<div class="thole" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px"></div>`}
   // tip card goes on the side of the spotlight with more room
   const below=!r||r.top+r.height/2<innerHeight/2,pos=!r?'top:50%;transform:translateY(-50%)':below?`top:${Math.min(r.bottom+18,innerHeight-230)}px`:`bottom:${Math.min(innerHeight-r.top+18,innerHeight-230)}px`;
