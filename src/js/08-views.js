@@ -365,12 +365,13 @@ function sPage(k){
     <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared?'checked':''}></label>
     <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf?'Tap again to sign out':'Sign out'}</button></div>`})()}
     ${cloudOK()?`<button class="rowlink" data-a="wdopen"><span>Security word<br><small class="sub">${P.hasWord?'Set. Lets you reset a forgotten PIN.':'Not set yet. Lets you reset a forgotten PIN.'}</small></span><em>${P.hasWord?'Change':'Set'}</em></button>`:''}
+    ${cloudOK()?`<button class="rowlink" data-a="mgopen"><span>Move an old account here<br><small class="sub">Made another account before? Bring its games and stats into this one.</small></span><em>Move</em></button>`:''}
     <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
   if(k==='testing')return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button>`;
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
-  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}`;
+  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;
   return `<div class="hub"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button></div>`}
 

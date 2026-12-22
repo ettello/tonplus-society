@@ -3041,7 +3041,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4047,6 +4047,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf ? "Tap again to sign out" : "Sign out"}</button></div>`;
     })()}
     ${cloudOK() ? `<button class="rowlink" data-a="wdopen"><span>Security word<br><small class="sub">${P.hasWord ? "Set. Lets you reset a forgotten PIN." : "Not set yet. Lets you reset a forgotten PIN."}</small></span><em>${P.hasWord ? "Change" : "Set"}</em></button>` : ""}
+    ${cloudOK() ? `<button class="rowlink" data-a="mgopen"><span>Move an old account here<br><small class="sub">Made another account before? Bring its games and stats into this one.</small></span><em>Move</em></button>` : ""}
     <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
     if (k === "testing") return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button>`;
@@ -4054,7 +4055,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function vSettings() {
     const k = S.sp, g = SGROUPS.find((x) => x[0] === k);
-    if (g) return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">\u2039 Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del ? deleteSheet() : ""}${S.rst ? resetSheet() : ""}${S.wd ? wordSheet() : ""}`;
+    if (g) return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">\u2039 Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del ? deleteSheet() : ""}${S.rst ? resetSheet() : ""}${S.wd ? wordSheet() : ""}${S.mg ? mergeSheet() : ""}`;
     return `<div class="hub"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k2, t, d]) => `<button class="srow" data-a="sp" data-v="${k2}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">\u203A</i></button>`).join("")}</section>
   <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button></div>`;
   }
@@ -8214,6 +8215,43 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   <label class="obf"><span>Security word</span><input data-wd="word" autocomplete="off" maxlength="40" value="${esc(d.word || "")}" placeholder="A word only you'd know"></label>
   ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}<button class="btn" data-a="wdgo" ${d.busy ? "disabled" : ""}>${d.busy ? "Saving\u2026" : "Save security word"}</button></div>`;
   }
+  function mergeProf(cur, old) {
+    if (!old) return cur;
+    for (const k in old) {
+      const x = old[k], y = cur[k];
+      if (/^r(01|cr)(pl)?$/.test(k)) {
+        if (y == null) cur[k] = x;
+        continue;
+      }
+      if (Array.isArray(x)) {
+        cur[k] = (Array.isArray(y) ? y : []).concat(x);
+        if (cur[k].length && cur[k][0] && cur[k][0].t != null) cur[k].sort((a, b) => (a.t || 0) - (b.t || 0));
+        if (cur[k].length > 400) cur[k] = cur[k].slice(-400);
+        continue;
+      }
+      if (typeof x === "number") {
+        if (k === "bestLeg") cur[k] = y && x ? Math.min(y, x) : y || x;
+        else if (/^(best|hi)/.test(k)) cur[k] = Math.max(y || 0, x);
+        else cur[k] = (y || 0) + x;
+        continue;
+      }
+      if (k === "qs" && x && typeof x === "object") {
+        cur.qs = cur.qs || {};
+        for (const q in x) cur.qs[q] = (cur.qs[q] || 0) + x[q];
+        continue;
+      }
+      if (y == null) cur[k] = x;
+    }
+    return cur;
+  }
+  function mergeSheet() {
+    const d = S.mg;
+    return `<div class="scrim" data-a="mgx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mg-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="mg-t">Move an old account here</h2><button class="k q done" data-a="mgx">Cancel</button></div>
+  <p class="sub">Made another account before? Its games, stats and drill results move into this one. Your current ranks and ratings stay as they are. The old account is then closed.</p>
+  <label class="obf"><span>Old account's email</span><input data-mg="email" type="email" inputmode="email" autocomplete="off" value="${esc(d.email || "")}" placeholder="old@email.com"></label>
+  <label class="obf"><span>Old account's PIN</span><input data-mg="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin || "")}" placeholder="\u2022\u2022\u2022\u2022"></label>
+  ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}<button class="btn" data-a="mggo" ${d.busy ? "disabled" : ""}>${d.busy ? "Moving\u2026" : d.sure ? "Tap again to move and close it" : "Move it here"}</button></div>`;
+  }
   function resetSheet() {
     const d = S.rst;
     return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
@@ -8327,6 +8365,68 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
         }
       });
     },
+    mgopen() {
+      S.mg = {};
+      render();
+    },
+    mgx() {
+      S.mg = null;
+      render();
+    },
+    mggo() {
+      return __async(this, null, function* () {
+        const d = S.mg;
+        d.err = "";
+        const oe = (d.email || "").trim().toLowerCase();
+        if (!validEmail(oe)) d.err = "Enter the old account's email.";
+        else if (oe === ME_EMAIL) d.err = "That is the account you are signed in with.";
+        else if (!/^\d{4}$/.test(d.pin || "")) d.err = "Enter the old account's 4-digit PIN.";
+        if (d.err) {
+          render();
+          return;
+        }
+        if (!d.sure) {
+          d.sure = 1;
+          render();
+          return;
+        }
+        d.busy = 1;
+        render();
+        try {
+          const r = yield rpc("merge_account", { p_device: devId(), p_old_email: oe, p_old_pin: d.pin });
+          d.busy = 0;
+          d.sure = 0;
+          if (!r || !r.ok) {
+            d.err = r && r.error || "Could not move it. Try again.";
+            render();
+            return;
+          }
+          const od = r.data || {};
+          mergeProf(prof(ME_EMAIL), od.prof);
+          if (od.dev && Array.isArray(od.dev.dlog)) P.dlog = (P.dlog || []).concat(od.dev.dlog).sort((a, b) => (a.t || 0) - (b.t || 0));
+          (P.matches || []).forEach((x) => {
+            if (x.emails) x.emails = x.emails.map((e) => e === oe ? ME_EMAIL : e);
+          });
+          delete P.profiles[oe];
+          delete P.accounts[oe];
+          SB.dirty = true;
+          saveP();
+          S.mg = null;
+          count("feature:account-merge");
+          CEL = { big: "Moved", sub: (r.name || "Old account") + "'s games are now yours" };
+          render();
+          try {
+            yield syncNow();
+          } catch (x) {
+          }
+        } catch (x) {
+          d.busy = 0;
+          d.sure = 0;
+          d.err = isOff(x) ? "You're offline. Try again when connected." : "Account moves aren't switched on yet.";
+          render();
+        }
+      });
+    },
     rstopen() {
       S.rst = {};
       render();
@@ -8415,6 +8515,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     if (t.matches("[data-del]") && S.del) S.del[t.dataset.del] = t.value;
     if (t.matches("[data-rst]") && S.rst) S.rst[t.dataset.rst] = t.value;
     if (t.matches("[data-wd]") && S.wd) S.wd[t.dataset.wd] = t.value;
+    if (t.matches("[data-mg]") && S.mg) S.mg[t.dataset.mg] = t.value;
   });
   function shrinkImg(file) {
     return new Promise((res) => {

@@ -1,4 +1,4 @@
--- v10: security word for PIN recovery (run once in the Supabase SQL editor; safe to run again)
+-- v10: security word for PIN recovery + account merge (run once in the Supabase SQL editor; safe to run again)
 -- The word is stored hashed (like PINs), compared case- and space-insensitively.
 -- 5 wrong words lock that account's word reset for 30 minutes.
 
@@ -54,6 +54,26 @@ $$ select jsonb_build_object(
      'tester', coalesce((select tester from profiles where device_token = p_device), false),
      'word', coalesce((select word_hash is not null from profiles where device_token = p_device), false)) $$;
 
+-- Account merge: move an old account into the signed-in one. Needs the old account's PIN.
+-- Returns the old account's stats so the app can combine them, relabels its archived matches,
+-- then closes the old account (its row is deleted; others see it as "Former member").
+create or replace function public.merge_account(p_device uuid, p_old_email text, p_old_pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare me public.profiles; old public.profiles;
+begin
+  select * into me from profiles where device_token = p_device;
+  if me.id is null then return jsonb_build_object('error','Sign in first.'); end if;
+  if _norm(p_old_email) = me.email then return jsonb_build_object('error','That is the account you are signed in with.'); end if;
+  old := _pin_check2(p_old_email, p_old_pin, p_device);
+  if old.id is null then return jsonb_build_object('error','That email and PIN don''t match an account.'); end if;
+  update matches set players = (
+      select jsonb_agg(case when e->>'email' = old.email then jsonb_set(e, '{email}', to_jsonb(me.email)) || jsonb_build_object('name', me.name) else e end)
+      from jsonb_array_elements(players) e)
+    where players @> jsonb_build_array(jsonb_build_object('email', old.email));
+  delete from profiles where id = old.id;
+  return jsonb_build_object('ok', true, 'data', old.data, 'name', old.name, 'member_no', old.member_no);
+end $$;
+
 revoke all on function public._wnorm(text) from public, anon, authenticated;
-grant execute on function public.set_word(uuid,text,text), public.reset_pin_word(uuid,text,text,text), public.my_flags(uuid) to anon, authenticated;
+grant execute on function public.set_word(uuid,text,text), public.reset_pin_word(uuid,text,text,text), public.my_flags(uuid), public.merge_account(uuid,text,text) to anon, authenticated;
 notify pgrst, 'reload schema';

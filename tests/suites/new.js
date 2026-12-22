@@ -29,3 +29,6 @@ c('tab','train');c('trainstart');ok(T.sessActive(),'Session drill active');c('ta
 // forgot PIN uses the security word
 setTimeout(()=>{T.S.view='welcome';T.S.ob={step:'si',email:'x@y.com'};T.render();c('fpgo');ok(t().includes('Security word')&&t().includes('Forgot your PIN'),'Forgot PIN asks for the security word');
  c('fpword');ok(t().includes('Enter your security word'),'Forgot PIN needs the word')},80)
+// account merge combines stats: totals add, bests keep the better, lists combine, ratings stay
+{const cur={games:2,bestAvg:50,r01:1200,bestLeg:18,mlog:[{t:2}]},old={games:4,bestAvg:61.5,r01:900,bestLeg:15,mlog:[{t:1}],qs:{60:3},hiOut:121};T.mergeProf(cur,old);
+ ok(cur.games===6&&cur.bestAvg===61.5&&cur.r01===1200&&cur.bestLeg===15&&cur.mlog.length===2&&cur.mlog[0].t===1&&cur.qs[60]===3&&cur.hiOut===121,'Merge adds totals, keeps bests and your rating')}

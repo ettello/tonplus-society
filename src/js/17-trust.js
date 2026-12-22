@@ -28,6 +28,19 @@ function wordSheet(){const d=S.wd;return `<div class="scrim" data-a="wdx"></div>
   <label class="obf"><span>Your 4-digit PIN</span><input data-wd="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
   <label class="obf"><span>Security word</span><input data-wd="word" autocomplete="off" maxlength="40" value="${esc(d.word||'')}" placeholder="A word only you'd know"></label>
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}<button class="btn" data-a="wdgo" ${d.busy?'disabled':''}>${d.busy?'Saving…':'Save security word'}</button></div>`}
+// Account merge: bring an old account's stats and match history into this one (old account is closed)
+function mergeProf(cur,old){if(!old)return cur;for(const k in old){const x=old[k],y=cur[k];
+    if(/^r(01|cr)(pl)?$/.test(k)){if(y==null)cur[k]=x;continue}                       // ratings: keep this account's
+    if(Array.isArray(x)){cur[k]=(Array.isArray(y)?y:[]).concat(x);if(cur[k].length&&cur[k][0]&&cur[k][0].t!=null)cur[k].sort((a,b)=>(a.t||0)-(b.t||0));if(cur[k].length>400)cur[k]=cur[k].slice(-400);continue}
+    if(typeof x==='number'){if(k==='bestLeg')cur[k]=y&&x?Math.min(y,x):(y||x);else if(/^(best|hi)/.test(k))cur[k]=Math.max(y||0,x);else cur[k]=(y||0)+x;continue}
+    if(k==='qs'&&x&&typeof x==='object'){cur.qs=cur.qs||{};for(const q in x)cur.qs[q]=(cur.qs[q]||0)+x[q];continue}
+    if(y==null)cur[k]=x}
+  return cur}
+function mergeSheet(){const d=S.mg;return `<div class="scrim" data-a="mgx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mg-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="mg-t">Move an old account here</h2><button class="k q done" data-a="mgx">Cancel</button></div>
+  <p class="sub">Made another account before? Its games, stats and drill results move into this one. Your current ranks and ratings stay as they are. The old account is then closed.</p>
+  <label class="obf"><span>Old account's email</span><input data-mg="email" type="email" inputmode="email" autocomplete="off" value="${esc(d.email||'')}" placeholder="old@email.com"></label>
+  <label class="obf"><span>Old account's PIN</span><input data-mg="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
+  ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}<button class="btn" data-a="mggo" ${d.busy?'disabled':''}>${d.busy?'Moving…':d.sure?'Tap again to move and close it':'Move it here'}</button></div>`}
 // Reset my stats: wipes this member's stats, ratings, drill results, streak and personal bot, keeps the account.
 // The stats copy on the server is written only by the member's own signed-in device, so the next sync clears it there too.
 function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
@@ -50,6 +63,14 @@ Object.assign(H,{
   async wdgo(){const d=S.wd;d.err='';if(!/^\d{4}$/.test(d.pin||''))d.err='Enter your 4-digit PIN.';else if((d.word||'').trim().length<3)d.err='Use at least 3 letters.';if(d.err){render();return}d.busy=1;render();
     try{const r=await rpc('set_word',{p_device:devId(),p_pin:d.pin,p_word:d.word});d.busy=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not save. Try again.';render();return}P.hasWord=true;saveP();S.wd=null;count('feature:word-set');CEL={big:'Saved',sub:'Security word set'};render()}
     catch(x){d.busy=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Security words aren't switched on yet.";render()}},
+  mgopen(){S.mg={};render()},mgx(){S.mg=null;render()},
+  async mggo(){const d=S.mg;d.err='';const oe=(d.email||'').trim().toLowerCase();if(!validEmail(oe))d.err="Enter the old account's email.";else if(oe===ME_EMAIL)d.err='That is the account you are signed in with.';else if(!/^\d{4}$/.test(d.pin||''))d.err="Enter the old account's 4-digit PIN.";if(d.err){render();return}
+    if(!d.sure){d.sure=1;render();return}d.busy=1;render();
+    try{const r=await rpc('merge_account',{p_device:devId(),p_old_email:oe,p_old_pin:d.pin});d.busy=0;d.sure=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not move it. Try again.';render();return}
+      const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&Array.isArray(od.dev.dlog))P.dlog=(P.dlog||[]).concat(od.dev.dlog).sort((a,b)=>(a.t||0)-(b.t||0));
+      (P.matches||[]).forEach(x=>{if(x.emails)x.emails=x.emails.map(e=>e===oe?ME_EMAIL:e)});delete P.profiles[oe];delete P.accounts[oe];
+      SB.dirty=true;saveP();S.mg=null;count('feature:account-merge');CEL={big:'Moved',sub:(r.name||'Old account')+"'s games are now yours"};render();try{await syncNow()}catch(x){}}
+    catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Account moves aren't switched on yet.";render()}},
   rstopen(){S.rst={};render()},rstx(){S.rst=null;render()},
   async rstgo(){const d=S.rst;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{if(cloudOK())await rpc('sign_in',{p_device:devId(),p_email:ME_EMAIL,p_pin:d.pin});
@@ -59,7 +80,7 @@ Object.assign(H,{
     try{await rpc('delete_me',{p_device:devId(),p_pin:d.pin});const e=ME_EMAIL;delete P.profiles[e];delete P.accounts[e];P.myBot=null;P.badges=null;P.champs=null;P.survey=null;S.del=null;count('feature:account-deleted');localSignOut('deleted')}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}}
 });
-document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value;if(t.matches('[data-rst]')&&S.rst)S.rst[t.dataset.rst]=t.value;if(t.matches('[data-wd]')&&S.wd)S.wd[t.dataset.wd]=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value;if(t.matches('[data-rst]')&&S.rst)S.rst[t.dataset.rst]=t.value;if(t.matches('[data-wd]')&&S.wd)S.wd[t.dataset.wd]=t.value;if(t.matches('[data-mg]')&&S.mg)S.mg[t.dataset.mg]=t.value});
 
 // feedback screenshots: shrink to 1000px JPEG so they upload quickly, up to 3
 function shrinkImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
