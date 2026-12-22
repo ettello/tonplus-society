@@ -990,6 +990,19 @@ body section.pzno.pzno .btn{margin-top:10px}
 body.touring #app{padding-bottom:70vh!important}
 /* Home: security word nudge */
 .wordc .row2{display:flex;gap:10px;margin-top:10px}.wordc .row2 .btn{flex:1}
+/* ---- Tighter 501 screen (all devices) ---- */
+.game .msg.empty{display:none}
+.dctop{align-items:stretch}
+.dctop>.k{width:100%;min-width:0;margin:0}
+.dcdisp:not(.ty){justify-content:flex-start;padding:0 10px 0 14px}
+.dcdisp:not(.ty) b{display:none}
+.dcdisp:not(.ty) span{flex:1;min-width:0;text-align:left;font:600 20px/1.2 'Barlow',system-ui,sans-serif;font:600 clamp(15px,2.2vh,20px)/1.2 'Barlow',system-ui,sans-serif;color:var(--brass);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcdisp .pdsw{position:static!important;transform:none!important;flex:none;order:2;font-size:12px;padding:4px 9px;margin-left:8px}
+.dcp.on .dcn{font-size:26.88px;font-size:clamp(17px,2.8vh,28px)}
+@media (max-width:430px){.dcp.on .dcn{font-size:19px}.dcp .dcn{font-size:16px}.dcdisp:not(.ty) span{font-size:13.5px}.dcdisp .pdsw{font-size:11px;padding:3px 7px;margin-left:6px}.dcdisp:not(.ty){padding:0 6px 0 10px}}
+.dchist{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px);mask-image:linear-gradient(to bottom,transparent 0,#000 22px)}
+.dcdisp em.tt{font-style:normal}
+@media (max-width:430px){.dcdisp em.tt{display:none}}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3041,7 +3054,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", 'Tidier 501 screen: no empty strip under the title, Back and Miss line up, a cleaner "to throw" bar, and names no longer cut off on phones', "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -3062,7 +3075,7 @@ var __async = (__this, __arguments, generator) => {
   }
   const BOGEY = [169, 168, 166, 165, 163, 162, 159];
   function aimNote(m) {
-    const r = m.rem[m.turn], who = `${whoText(m)} to throw`;
+    const r = m.rem[m.turn], who = `${whoText(m)}<em class="tt"> to throw</em>`;
     if (!isNew() || botTurn(m)) return who;
     if (!m.opened[m.turn]) return "Aim: any double to start";
     if (r <= 170 && r > 1) {
