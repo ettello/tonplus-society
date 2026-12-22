@@ -1047,6 +1047,75 @@ body.barx .pdmods>.k{width:calc(25% - 6px)!important;height:50px!important;font-
 body.barx .pdgrid>.k{width:calc(20% - 6px)!important;height:calc(20% - 6px)!important;font-size:30px!important}
 body.barx .pdgrid>.bull{width:calc(40% - 6px)!important}
 body.barx .pdgrid>.miss{width:calc(60% - 6px)!important}
+/* 501 with 3-4 players */
+body.barx .dchead.many{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+body.barx .dchead.many>.dcp{width:auto!important;-webkit-flex:1 1 0;flex:1 1 0;margin:0 3px!important;min-width:0}
+body.barx .dchead.many>.dcm{width:100%!important;-webkit-order:9;order:9;height:22px;-webkit-flex-direction:row;flex-direction:row}
+body.barx .dchead.many>.dcm b{font-size:16px!important;margin:0 8px 0 0}
+body.barx .dchead.many .dcn{font-size:18px!important;padding:5px 6px!important}
+body.barx .dchead.many .dcs{-webkit-flex-direction:column!important;flex-direction:column!important}
+body.barx .dchead.many .dcs b{font-size:58px!important;margin:4px 0 0}
+body.barx .dchead.many .dcx{text-align:center;font-size:14px!important}
+body.barx .dchead.many .dcx>*{display:inline;margin:0 3px}
+
+/* ---- Cricket (2 players) ---- */
+body.barcr .game{display:block!important;overflow:hidden;padding:0 12px!important;box-sizing:border-box!important;margin:0!important}
+body.barcr .game>*,body.barcr .crw>*{margin:0 0 6px!important}
+body.barcr .game .top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:44px;padding:0!important}
+body.barcr .game .top h1{font-size:28px!important;margin:0 10px 0 0!important}
+body.barcr .game .top .meta{-webkit-flex:1;flex:1;min-width:0;font-size:15px!important}
+body.barcr .game .top .ibtn{margin:0 10px!important}
+body.barcr .crw{display:block!important;margin:0!important;padding:0!important}
+body.barcr .crh{display:-webkit-flex!important;display:flex!important;height:150px}
+body.barcr .crh>.side{width:40%!important;-webkit-flex:none;flex:none;margin:0!important;display:block!important;text-align:center!important}
+body.barcr .crh>.mid{width:20%!important;-webkit-flex:none;flex:none;max-width:none!important;display:-webkit-flex!important;display:flex!important;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;text-align:center;font-size:15px!important}
+body.barcr .crh>.mid br{display:none}
+body.barcr .crh .nm2{font-size:21px!important;padding:7px 10px!important}
+body.barcr .crh .who2{font-size:14px!important;padding:4px 8px 0!important}
+body.barcr .crh .pts{font-size:64px!important;line-height:1!important;margin:2px 0!important}
+body.barcr .crh .prev{font-size:14px!important}
+body.barcr .crrows{display:block!important;overflow:hidden;padding:0!important}
+body.barcr .crr{display:-webkit-flex!important;display:flex!important;-webkit-align-items:stretch;align-items:stretch;height:calc(14.28% - 6px)!important;margin:0 0 6px!important}
+body.barcr .crr>*{-webkit-flex:none;flex:none;height:auto!important;min-height:0!important;margin:0 3px!important;padding:0!important;display:block!important;box-sizing:border-box}
+body.barcr .crr>.mk{width:calc(31% - 6px)!important;font-size:44px!important}
+body.barcr .crr>.dt{width:calc(11% - 6px)!important;font-size:26px!important}
+body.barcr .crr>.num{width:calc(16% - 6px)!important;font-size:40px!important}
+body.barcr .crr>span:not(.mk){width:calc(11% - 6px)!important}
+body.barcr .crr>.mk,body.barcr .crr>.dt,body.barcr .crr>.num{display:-webkit-flex!important;display:flex!important;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+body.barcr .crb,body.barcr .crw>.row,body.barcr .spd{display:-webkit-flex!important;display:flex!important;-webkit-align-items:stretch;align-items:stretch;height:52px}
+body.barcr .crb>.k{width:22%!important;-webkit-flex:none;flex:none;margin:0!important;font-size:21px!important;min-height:0!important}
+body.barcr .crb>.line{-webkit-flex:1;flex:1;min-width:0;display:-webkit-flex!important;display:flex!important;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:16px!important}
+body.barcr .crw>.row>.k{-webkit-flex:1;flex:1;margin:0 3px!important;font-size:20px!important;min-height:0!important}
+body.barcr .spd{height:40px;-webkit-align-items:center;align-items:center}
+body.barcr .spd>span{margin-right:12px;font-size:14px}
+body.barcr .spd .segf{-webkit-flex:1;flex:1;display:-webkit-flex!important;display:flex!important;height:100%}
+body.barcr .spd .segf>button{-webkit-flex:1;flex:1;min-height:0!important}
+
+/* ---- Killer ---- */
+body.barkl .game{display:block!important;overflow:hidden;padding:0 12px!important;box-sizing:border-box!important;margin:0!important;max-width:none!important}
+body.barkl .game>*{margin:0 0 6px!important}
+body.barkl .game .top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:44px;padding:0!important}
+body.barkl .game .top h1{font-size:28px!important;margin:0 10px 0 0!important}
+body.barkl .game .top .meta{-webkit-flex:1;flex:1;min-width:0;font-size:15px!important}
+body.barkl .game .top .ibtn{margin:0 10px!important}
+body.barkl .gbd,body.barkl .grt{display:block!important;position:static!important;overflow:hidden}
+body.barkl .gbd .cards{display:block!important;overflow:hidden;margin:0 -3px!important}
+body.barkl .gbd .card{float:left;width:calc(50% - 6px)!important;margin:3px!important;box-sizing:border-box;height:150px;overflow:hidden}
+body.barkl .gbd.many .card{width:calc(25% - 6px)!important;height:120px}
+body.barkl .gbd .cards .big{font-size:60px!important;line-height:1.05!important}
+body.barkl .gbd.many .cards .big{font-size:40px!important}
+body.barkl .grt .pad{display:block!important;height:100%;padding:8px!important;box-sizing:border-box!important}
+body.barkl .grt .pad>.sub{font-size:16px!important;margin:0 0 6px!important}
+body.barkl .grt .slots{display:-webkit-flex!important;display:flex!important;height:40px;margin:0 0 6px!important}
+body.barkl .grt .slots>*{-webkit-flex:1;flex:1;margin:0 3px!important}
+body.barkl .grt .grid.two{display:block!important;overflow:hidden;margin:0 -3px 6px!important}
+body.barkl .grt .grid.two>.k{float:left;width:calc(50% - 6px)!important;margin:3px!important;min-height:0!important;box-sizing:border-box;font-size:30px!important}
+body.barkl .grt .pad>.row{display:-webkit-flex!important;display:flex!important;height:52px;margin:0!important}
+body.barkl .grt .pad>.row>.k{-webkit-flex:1;flex:1;margin:0 3px!important;min-height:0!important;font-size:20px!important}
+
+/* ---- Practice button grids on old Safari: fixed rows, no grid ---- */
+body.ofit .ladpad{display:block!important;overflow:hidden;margin-left:-4px!important;margin-right:-4px!important}
+body.ofit .ladpad>.k{float:left;width:calc(33.33% - 8px)!important;margin:4px!important;box-sizing:border-box}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3098,7 +3167,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "Bar iPad: the 501 screen now has its own fixed layout, with big keys and the last 3 turns always showing", 'Tidier 501 screen: no empty strip under the title, Back and Miss line up, a cleaner "to throw" bar, and names no longer cut off on phones', "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "Bar iPad: cricket, killer and 3\u20134 player 501 get fixed layouts too, and the ladder and checkout buttons stay in neat rows", "Bar iPad: the 501 screen now has its own fixed layout, with big keys and the last 3 turns always showing", 'Tidier 501 screen: no empty strip under the title, Back and Miss line up, a cleaner "to throw" bar, and names no longer cut off on phones', "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4406,7 +4475,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function gridToFlex(root) {
     const gs = [];
     Array.prototype.forEach.call(root.querySelectorAll("*"), (e) => {
-      if (e.closest(".coin")) return;
+      if (e.closest(".coin") || e.closest(".ladpad")) return;
       if (getComputedStyle(e).display.indexOf("grid") >= 0) gs.push(e);
     });
     const plan2 = gs.map((g) => {
@@ -4505,7 +4574,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     app.style.height = "";
     app.style.marginLeft = "";
     app.style.marginRight = "";
-    document.body.classList.remove("barx");
+    document.body.classList.remove("barx", "barcr", "barkl");
     if (!document.body.classList.contains("ofit")) return;
     if (barLay(app)) return;
     Array.prototype.forEach.call(app.querySelectorAll("*"), (e) => {
@@ -4703,9 +4772,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function barLay(app) {
     const g = app.querySelector(".game"), w = g && g.querySelector(".dcw");
-    if (!w) return false;
+    if (!w) return barLay2(g);
     const head = w.querySelector(".dchead"), hist = w.querySelector(".dchist"), pad2 = w.querySelector(".dcpad");
-    if (!head || !hist || !pad2 || head.classList.contains("many") || head.children.length !== 3 || !(pad2.querySelector(".dck") || pad2.querySelector(".pdgrid"))) return false;
+    if (!head || !hist || !pad2 || !head.classList.contains("many") && head.children.length !== 3 || !(pad2.querySelector(".dck") || pad2.querySelector(".pdgrid"))) return false;
     document.body.classList.add("barx");
     const hd = document.querySelector("header"), tb = document.querySelector(".tabs"), th = tb && getComputedStyle(tb).display !== "none" ? tb.offsetHeight : 0;
     const H2 = innerHeight - (hd ? hd.offsetHeight : 0) - th - 10;
@@ -4726,6 +4795,41 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const keys = pad2.querySelector(".dck") || pad2.querySelector(".pdgrid"), mods = pad2.querySelector(".pdmods");
     keys.style.height = ph - 16 - 62 - (mods ? 59 : 0) + "px";
     return true;
+  }
+  function barFit(g, cls, grow) {
+    document.body.classList.add(cls);
+    const hd = document.querySelector("header"), tb = document.querySelector(".tabs"), th = tb && getComputedStyle(tb).display !== "none" ? tb.offsetHeight : 0;
+    const H2 = innerHeight - (hd ? hd.offsetHeight : 0) - th - 10;
+    g.style.height = H2 + "px";
+    grow.style.height = "0px";
+    let last = null;
+    Array.prototype.forEach.call(g.children, (k) => {
+      if (getComputedStyle(k).display !== "none") last = k;
+    });
+    const used = last ? last.getBoundingClientRect().bottom - g.getBoundingClientRect().top : 0;
+    grow.style.height = Math.max(120, H2 - used - 4) + "px";
+    return true;
+  }
+  function barLay2(g) {
+    if (!g) return false;
+    const cr = g.querySelector(".crw"), gb = g.querySelector(".gbd");
+    if (cr) {
+      const h = cr.querySelector(".crh"), rows = cr.querySelector(".crrows");
+      if (cr.classList.contains("solo") || !h || !rows || h.children.length !== 3 || Array.prototype.some.call(rows.children, (r) => r.children.length !== 5)) return false;
+      return barFit(g, "barcr", rows);
+    }
+    if (gb) {
+      const pad2 = g.querySelector(".grt .pad"), two = pad2 && pad2.querySelector(".grid.two");
+      if (!two) return false;
+      barFit(g, "barkl", g.querySelector(".grt"));
+      const n = two.children.length, rows = Math.ceil(n / 2), other = Array.prototype.reduce.call(pad2.children, (t, k) => k === two || getComputedStyle(k).display === "none" ? t : t + k.offsetHeight + 6, 0);
+      const kh = Math.max(44, Math.floor((pad2.clientHeight - other - 16) / rows) - 6);
+      Array.prototype.forEach.call(two.children, (k) => {
+        k.style.height = kh + "px";
+      });
+      return true;
+    }
+    return false;
   }
   function render() {
     var _a2;

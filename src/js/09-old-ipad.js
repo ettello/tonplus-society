@@ -24,7 +24,7 @@ let pinned=[];
 let conv=[],brks=[];
 function unGrid(){brks.forEach(b=>b.parentNode&&b.parentNode.removeChild(b));brks=[];for(let n=conv.length-1;n>=0;n--){const e=conv[n][0],st=conv[n][1];e.__sv=0;if(st==null)e.removeAttribute('style');else e.setAttribute('style',st)}conv=[]}
 function keep(e){if(e.__sv)return;e.__sv=1;conv.push([e,e.getAttribute('style')])}
-function gridToFlex(root){const gs=[];Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(e.closest('.coin'))return;if(getComputedStyle(e).display.indexOf('grid')>=0)gs.push(e)});
+function gridToFlex(root){const gs=[];Array.prototype.forEach.call(root.querySelectorAll('*'),e=>{if(e.closest('.coin')||e.closest('.ladpad'))return;if(getComputedStyle(e).display.indexOf('grid')>=0)gs.push(e)});
   const plan=gs.map(g=>{const cs=getComputedStyle(g),r=g.getBoundingClientRect(),pl=parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth),cw=Math.max(1,r.width-pl-parseFloat(cs.paddingRight)-parseFloat(cs.borderRightWidth));
     const kids=Array.prototype.filter.call(g.children,k=>{const q=getComputedStyle(k);return q.display!=='none'&&q.position!=='absolute'&&q.position!=='fixed'}).map(k=>{const b=k.getBoundingClientRect();return {k,w:b.width,h:b.height,l:b.left-r.left-pl,t:b.top}});
     // rows: a box that starts left of where the previous one ended begins a new row
@@ -46,7 +46,7 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   unGrid();
   pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
   app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';app.style.marginLeft='';app.style.marginRight='';
-  document.body.classList.remove('barx');
+  document.body.classList.remove('barx','barcr','barkl');
   if(!document.body.classList.contains('ofit'))return;
   if(barLay(app))return;
   Array.prototype.forEach.call(app.querySelectorAll('*'),e=>{const p=e.parentElement;if(p&&p!==document.body){const ps=getComputedStyle(p);if(/flex/.test(ps.display)&&ps.flexDirection.indexOf('column')===0){e.style.flexShrink='0';pinned.push(e)}}});
@@ -92,9 +92,9 @@ function layReport(){if(!/[?&]lay=1/.test(location.search))return;let d=document
   walk(app,0);d.textContent='W'+innerWidth+' H'+innerHeight+' app.tf '+app.style.transform+' cls '+document.body.className+'\n'+rows.join('\n')}
 
 // The bar iPad's 501 screen: one plain fixed layout (10-bar.css). Only the heights are worked out here.
-function barLay(app){const g=app.querySelector('.game'),w=g&&g.querySelector('.dcw');if(!w)return false;
+function barLay(app){const g=app.querySelector('.game'),w=g&&g.querySelector('.dcw');if(!w)return barLay2(g);
   const head=w.querySelector('.dchead'),hist=w.querySelector('.dchist'),pad=w.querySelector('.dcpad');
-  if(!head||!hist||!pad||head.classList.contains('many')||head.children.length!==3||!(pad.querySelector('.dck')||pad.querySelector('.pdgrid')))return false;
+  if(!head||!hist||!pad||(!head.classList.contains('many')&&head.children.length!==3)||!(pad.querySelector('.dck')||pad.querySelector('.pdgrid')))return false;
   document.body.classList.add('barx');
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs'),th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
   const H=innerHeight-(hd?hd.offsetHeight:0)-th-10;g.style.height=H+'px';
@@ -106,3 +106,22 @@ function barLay(app){const g=app.querySelector('.game'),w=g&&g.querySelector('.d
   const keys=pad.querySelector('.dck')||pad.querySelector('.pdgrid'),mods=pad.querySelector('.pdmods');
   keys.style.height=(ph-16-62-(mods?59:0))+'px';
   return true}
+
+// Cricket and Killer: fixed layouts too. The one box that should fill the screen ("grow") gets the
+// height that's left once everything else has its natural size.
+function barFit(g,cls,grow){document.body.classList.add(cls);
+  const hd=document.querySelector('header'),tb=document.querySelector('.tabs'),th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
+  const H=innerHeight-(hd?hd.offsetHeight:0)-th-10;g.style.height=H+'px';grow.style.height='0px';
+  let last=null;Array.prototype.forEach.call(g.children,k=>{if(getComputedStyle(k).display!=='none')last=k});
+  const used=last?last.getBoundingClientRect().bottom-g.getBoundingClientRect().top:0;
+  grow.style.height=Math.max(120,H-used-4)+'px';return true}
+function barLay2(g){if(!g)return false;
+  const cr=g.querySelector('.crw'),gb=g.querySelector('.gbd');
+  if(cr){const h=cr.querySelector('.crh'),rows=cr.querySelector('.crrows');
+    if(cr.classList.contains('solo')||!h||!rows||h.children.length!==3||Array.prototype.some.call(rows.children,r=>r.children.length!==5))return false;
+    return barFit(g,'barcr',rows)}
+  if(gb){const pad=g.querySelector('.grt .pad'),two=pad&&pad.querySelector('.grid.two');if(!two)return false;
+    barFit(g,'barkl',g.querySelector('.grt'));
+    const n=two.children.length,rows=Math.ceil(n/2),other=Array.prototype.reduce.call(pad.children,(t,k)=>k===two||getComputedStyle(k).display==='none'?t:t+k.offsetHeight+6,0);
+    const kh=Math.max(44,Math.floor((pad.clientHeight-other-16)/rows)-6);Array.prototype.forEach.call(two.children,k=>{k.style.height=kh+'px'});return true}
+  return false}

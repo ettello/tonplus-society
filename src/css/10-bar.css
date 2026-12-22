@@ -41,3 +41,72 @@ body.barx .pdmods>.k{width:calc(25% - 6px)!important;height:50px!important;font-
 body.barx .pdgrid>.k{width:calc(20% - 6px)!important;height:calc(20% - 6px)!important;font-size:30px!important}
 body.barx .pdgrid>.bull{width:calc(40% - 6px)!important}
 body.barx .pdgrid>.miss{width:calc(60% - 6px)!important}
+/* 501 with 3-4 players */
+body.barx .dchead.many{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+body.barx .dchead.many>.dcp{width:auto!important;-webkit-flex:1 1 0;flex:1 1 0;margin:0 3px!important;min-width:0}
+body.barx .dchead.many>.dcm{width:100%!important;-webkit-order:9;order:9;height:22px;-webkit-flex-direction:row;flex-direction:row}
+body.barx .dchead.many>.dcm b{font-size:16px!important;margin:0 8px 0 0}
+body.barx .dchead.many .dcn{font-size:18px!important;padding:5px 6px!important}
+body.barx .dchead.many .dcs{-webkit-flex-direction:column!important;flex-direction:column!important}
+body.barx .dchead.many .dcs b{font-size:58px!important;margin:4px 0 0}
+body.barx .dchead.many .dcx{text-align:center;font-size:14px!important}
+body.barx .dchead.many .dcx>*{display:inline;margin:0 3px}
+
+/* ---- Cricket (2 players) ---- */
+body.barcr .game{display:block!important;overflow:hidden;padding:0 12px!important;box-sizing:border-box!important;margin:0!important}
+body.barcr .game>*,body.barcr .crw>*{margin:0 0 6px!important}
+body.barcr .game .top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:44px;padding:0!important}
+body.barcr .game .top h1{font-size:28px!important;margin:0 10px 0 0!important}
+body.barcr .game .top .meta{-webkit-flex:1;flex:1;min-width:0;font-size:15px!important}
+body.barcr .game .top .ibtn{margin:0 10px!important}
+body.barcr .crw{display:block!important;margin:0!important;padding:0!important}
+body.barcr .crh{display:-webkit-flex!important;display:flex!important;height:150px}
+body.barcr .crh>.side{width:40%!important;-webkit-flex:none;flex:none;margin:0!important;display:block!important;text-align:center!important}
+body.barcr .crh>.mid{width:20%!important;-webkit-flex:none;flex:none;max-width:none!important;display:-webkit-flex!important;display:flex!important;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;text-align:center;font-size:15px!important}
+body.barcr .crh>.mid br{display:none}
+body.barcr .crh .nm2{font-size:21px!important;padding:7px 10px!important}
+body.barcr .crh .who2{font-size:14px!important;padding:4px 8px 0!important}
+body.barcr .crh .pts{font-size:64px!important;line-height:1!important;margin:2px 0!important}
+body.barcr .crh .prev{font-size:14px!important}
+body.barcr .crrows{display:block!important;overflow:hidden;padding:0!important}
+body.barcr .crr{display:-webkit-flex!important;display:flex!important;-webkit-align-items:stretch;align-items:stretch;height:calc(14.28% - 6px)!important;margin:0 0 6px!important}
+body.barcr .crr>*{-webkit-flex:none;flex:none;height:auto!important;min-height:0!important;margin:0 3px!important;padding:0!important;display:block!important;box-sizing:border-box}
+body.barcr .crr>.mk{width:calc(31% - 6px)!important;font-size:44px!important}
+body.barcr .crr>.dt{width:calc(11% - 6px)!important;font-size:26px!important}
+body.barcr .crr>.num{width:calc(16% - 6px)!important;font-size:40px!important}
+body.barcr .crr>span:not(.mk){width:calc(11% - 6px)!important}
+body.barcr .crr>.mk,body.barcr .crr>.dt,body.barcr .crr>.num{display:-webkit-flex!important;display:flex!important;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+body.barcr .crb,body.barcr .crw>.row,body.barcr .spd{display:-webkit-flex!important;display:flex!important;-webkit-align-items:stretch;align-items:stretch;height:52px}
+body.barcr .crb>.k{width:22%!important;-webkit-flex:none;flex:none;margin:0!important;font-size:21px!important;min-height:0!important}
+body.barcr .crb>.line{-webkit-flex:1;flex:1;min-width:0;display:-webkit-flex!important;display:flex!important;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:16px!important}
+body.barcr .crw>.row>.k{-webkit-flex:1;flex:1;margin:0 3px!important;font-size:20px!important;min-height:0!important}
+body.barcr .spd{height:40px;-webkit-align-items:center;align-items:center}
+body.barcr .spd>span{margin-right:12px;font-size:14px}
+body.barcr .spd .segf{-webkit-flex:1;flex:1;display:-webkit-flex!important;display:flex!important;height:100%}
+body.barcr .spd .segf>button{-webkit-flex:1;flex:1;min-height:0!important}
+
+/* ---- Killer ---- */
+body.barkl .game{display:block!important;overflow:hidden;padding:0 12px!important;box-sizing:border-box!important;margin:0!important;max-width:none!important}
+body.barkl .game>*{margin:0 0 6px!important}
+body.barkl .game .top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:44px;padding:0!important}
+body.barkl .game .top h1{font-size:28px!important;margin:0 10px 0 0!important}
+body.barkl .game .top .meta{-webkit-flex:1;flex:1;min-width:0;font-size:15px!important}
+body.barkl .game .top .ibtn{margin:0 10px!important}
+body.barkl .gbd,body.barkl .grt{display:block!important;position:static!important;overflow:hidden}
+body.barkl .gbd .cards{display:block!important;overflow:hidden;margin:0 -3px!important}
+body.barkl .gbd .card{float:left;width:calc(50% - 6px)!important;margin:3px!important;box-sizing:border-box;height:150px;overflow:hidden}
+body.barkl .gbd.many .card{width:calc(25% - 6px)!important;height:120px}
+body.barkl .gbd .cards .big{font-size:60px!important;line-height:1.05!important}
+body.barkl .gbd.many .cards .big{font-size:40px!important}
+body.barkl .grt .pad{display:block!important;height:100%;padding:8px!important;box-sizing:border-box!important}
+body.barkl .grt .pad>.sub{font-size:16px!important;margin:0 0 6px!important}
+body.barkl .grt .slots{display:-webkit-flex!important;display:flex!important;height:40px;margin:0 0 6px!important}
+body.barkl .grt .slots>*{-webkit-flex:1;flex:1;margin:0 3px!important}
+body.barkl .grt .grid.two{display:block!important;overflow:hidden;margin:0 -3px 6px!important}
+body.barkl .grt .grid.two>.k{float:left;width:calc(50% - 6px)!important;margin:3px!important;min-height:0!important;box-sizing:border-box;font-size:30px!important}
+body.barkl .grt .pad>.row{display:-webkit-flex!important;display:flex!important;height:52px;margin:0!important}
+body.barkl .grt .pad>.row>.k{-webkit-flex:1;flex:1;margin:0 3px!important;min-height:0!important;font-size:20px!important}
+
+/* ---- Practice button grids on old Safari: fixed rows, no grid ---- */
+body.ofit .ladpad{display:block!important;overflow:hidden;margin-left:-4px!important;margin-right:-4px!important}
+body.ofit .ladpad>.k{float:left;width:calc(33.33% - 8px)!important;margin:4px!important;box-sizing:border-box}
