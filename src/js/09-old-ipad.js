@@ -46,7 +46,9 @@ function oldFill(){const app=document.getElementById('app');if(!app)return;
   unGrid();
   pinned.forEach(e=>{e.style.flexShrink=''});pinned=[];
   app.style.transform='';app.style.marginBottom='';app.style.width='';app.style.maxWidth='';app.style.height='';app.style.marginLeft='';app.style.marginRight='';
+  document.body.classList.remove('barx');
   if(!document.body.classList.contains('ofit'))return;
+  if(barLay(app))return;
   Array.prototype.forEach.call(app.querySelectorAll('*'),e=>{const p=e.parentElement;if(p&&p!==document.body){const ps=getComputedStyle(p);if(/flex/.test(ps.display)&&ps.flexDirection.indexOf('column')===0){e.style.flexShrink='0';pinned.push(e)}}});
   const hd=document.querySelector('header'),tb=document.querySelector('.tabs');
   const th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
@@ -88,3 +90,19 @@ function layReport(){if(!/[?&]lay=1/.test(location.search))return;let d=document
     rows.push('  '.repeat(dep)+nm.slice(0,16).padEnd(16-2*dep>4?16:4)+' y'+Math.round(r.top)+' h'+Math.round(r.height)+' in'+k.scrollHeight+' '+cs.display.replace('inline-','i').slice(0,4)+(/flex/.test(cs.display)?cs.flexDirection[0]:'')+' f'+cs.flexGrow+cs.flexShrink+' '+(k.style.height||''));
     if(r.height>40)walk(k,dep+1)})};
   walk(app,0);d.textContent='W'+innerWidth+' H'+innerHeight+' app.tf '+app.style.transform+' cls '+document.body.className+'\n'+rows.join('\n')}
+
+// The bar iPad's 501 screen: one plain fixed layout (10-bar.css). Only the heights are worked out here.
+function barLay(app){const g=app.querySelector('.game'),w=g&&g.querySelector('.dcw');if(!w)return false;
+  const head=w.querySelector('.dchead'),hist=w.querySelector('.dchist'),pad=w.querySelector('.dcpad');
+  if(!head||!hist||!pad||head.classList.contains('many')||head.children.length!==3||!(pad.querySelector('.dck')||pad.querySelector('.pdgrid')))return false;
+  document.body.classList.add('barx');
+  const hd=document.querySelector('header'),tb=document.querySelector('.tabs'),th=tb&&getComputedStyle(tb).display!=='none'?tb.offsetHeight:0;
+  const H=innerHeight-(hd?hd.offsetHeight:0)-th-10;g.style.height=H+'px';
+  let other=0;Array.prototype.forEach.call(g.children,k=>{if(k!==w&&getComputedStyle(k).display!=='none')other+=k.offsetHeight+6});
+  Array.prototype.forEach.call(w.children,k=>{if(k!==head&&k!==hist&&k!==pad&&getComputedStyle(k).display!=='none')other+=k.offsetHeight+6});
+  const hh=Math.round(Math.max(150,Math.min(200,H*.22)));head.style.height=hh+'px';
+  hist.style.height='102px';hist.scrollTop=hist.scrollHeight;
+  const ph=H-other-hh-102-18;pad.style.height=ph+'px';
+  const keys=pad.querySelector('.dck')||pad.querySelector('.pdgrid'),mods=pad.querySelector('.pdmods');
+  keys.style.height=(ph-16-62-(mods?59:0))+'px';
+  return true}
