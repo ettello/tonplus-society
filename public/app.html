@@ -187,7 +187,7 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .plc{font-size:22px}
 .pathl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pathl li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--pan);border:1px solid var(--line)}.pathl li>span{width:28px;height:28px;border-radius:50%;display:grid;align-items:center;justify-items:center;place-items:center;border:1px solid var(--line);font-weight:700}.pathl li div{display:grid}.pathl small{color:var(--mute);font-size:13px}.pathl li.done span{background:var(--brass);color:#1a1206;border-color:var(--brass)}.pathl li.now{border-color:var(--brass)}.pathl li.lock{opacity:.55}.pathl .k{min-height:40px;padding:0 14px}
 .gloss{margin:0;display:grid;gap:4px}.gloss dt{font-weight:700;color:var(--brass2);margin-top:8px}.gloss dd{margin:0;color:var(--ink);line-height:1.45}
-.coachtip{position:fixed;left:50%;transform:translateX(-50%);top:70px;top:calc(70px + env(safe-area-inset-top,0px));z-index:25;width:560px;width:min(92vw,560px);text-align:left;background:#1d3a2b;border:1px solid var(--brass);border-radius:14px;padding:10px 14px;color:var(--ink);font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5)}.coachtip b{color:var(--brass2);margin-right:6px}.coachtip small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.coachtip{position:fixed;left:12px;right:12px;margin:0 auto;top:70px;top:calc(70px + env(safe-area-inset-top,0px));z-index:25;width:auto;max-width:560px;text-align:left;background:#1d3a2b;border:1px solid var(--brass);border-radius:14px;padding:10px 14px;color:var(--ink);font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5)}.coachtip b{color:var(--brass2);margin-right:6px}.coachtip small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .fbl{border-color:var(--brass)!important}.fbt{width:100%;box-sizing:border-box;background:var(--bg2,#0f1a14);color:var(--ink);border:1px solid var(--line,#2c3b33);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
 html:not(.oldsafari) .hub.home{display:flex;flex-direction:column;gap:14px;min-height:var(--avail,auto)}html:not(.oldsafari) .hub.home>*{flex:none}html:not(.oldsafari) .hub.home>.acts{flex:1 1 auto}html:not(.oldsafari) .hub.home>.today{flex:.35 1 auto}.oldsafari .rowlink .bw{display:block!important;text-align:left!important}.oldsafari .rowlink .bw>:last-child{float:right}.oldsafari .rowlink .bw:after{content:'';display:block;clear:both}
 .oldsafari .tabs .homec .hc{margin-top:0;width:46px;height:46px}.oldsafari .tabs .homec svg{width:24px;height:24px}
@@ -1792,7 +1792,7 @@ var __async = (__this, __arguments, generator) => {
   const startBot = { new: 11, beginner: 2, intermediate: 4, expert: 7 };
   const LVL = () => {
     var _a2;
-    return ((_a2 = P.me) == null ? void 0 : _a2.level) || "intermediate";
+    return ((_a2 = P.me) == null ? void 0 : _a2.level) || P.guestLv || "intermediate";
   };
   const isNew = () => LVL() === "new", isBeg = () => LVL() === "beginner";
   function lvStep(l, d) {
@@ -1987,7 +1987,7 @@ var __async = (__this, __arguments, generator) => {
     if (fin) {
       const t = N.map((_, i) => ccStats(c, i));
       const w = c.battle ? t[0].won === t[1].won ? "Tied battle" : `${esc(N[t[0].won > t[1].won ? 0 : 1])} wins` : "Session complete";
-      return `<div class="hub"><h1 class="h">${w}</h1><p class="sub">Checkout Challenge \xB7 ${c.res[0].length} rounds \xB7 ${{ 2: "2-dart", 3: "3-dart", mix: "Mixed" }[c.type]} finishes${c.rd ? ` \xB7 ${{ 2: "2-dart", 3: "3-dart", mix: "Mix" }[c.type]} battle rating ${c.rd[0]} \u2192 <b>${c.rd[1]}</b> (${c.rd[1] >= c.rd[0] ? "+" : ""}${c.rd[1] - c.rd[0]})` : ""}</p>${sb}
+      return `<div class="hub"><h1 class="h">${w}</h1><p class="sub">Checkout Challenge \xB7 ${c.res[0].length} round${c.res[0].length === 1 ? "" : "s"} \xB7 ${{ easy: "Easy", 2: "2-dart", 3: "3-dart", mix: "Mixed" }[c.type]} finishes${c.rd ? ` \xB7 ${{ easy: "Easy", 2: "2-dart", 3: "3-dart", mix: "Mix" }[c.type]} battle rating ${c.rd[0]} \u2192 <b>${c.rd[1]}</b> (${c.rd[1] >= c.rd[0] ? "+" : ""}${c.rd[1] - c.rd[0]})` : ""}</p>${sb}
     <section class="card"><h2>Rounds</h2><div class="ccl">${c.nums.slice(0, c.res[0].length).map((n2, k) => `<div><b>${chLab(n2)}</b>${N.map((_, i) => {
         const x = c.res[i][k], cw = c.cw && c.cw[k];
         if (cw) return `<span class="${cw.p && cw.w === i ? "ok" : ""}">${cw.p && cw.w === i ? "+" + cw.p : "\u2013"}</span>`;
@@ -3639,6 +3639,10 @@ var __async = (__this, __arguments, generator) => {
     return `${head}${m.koth ? kothLine(m) : ""}<div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}`;
   }
   function editAsk(m) {
+    if (!m.acts[S.eask.i]) {
+      S.eask = null;
+      return dcPad(m);
+    }
     const a = m.acts[S.eask.i];
     return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res === "Bust" ? "Bust" : a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`;
   }
@@ -3844,6 +3848,10 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.11", d: "Dec 23", t: "Deep check", big: [
+      ["Steadier all round", "We played through every corner of the app thousands of times and fixed what broke, like odd screens after leaving a match or a session early."],
+      ["Copy and share always answer", "If your browser blocks sharing, you now get the text copied, or a message saying it could not."]
+    ], small: ["You can set your experience level without an account", "Moving an old account now brings its drill history", "Checkout Challenge on Easy shows the right label"] },
     { v: "1.10", d: "Dec 23", t: "Achievements, and your own training session", big: [
       ["Achievements", "A new tab on Stats: 34 to chase, each with medals from Bronze to Black. See what you're closest to, and find the hidden ones. Games you've already played count."],
       ["Edit Today's session", "On Train, tap Change. Add, swap, move or remove drills and set the minutes for each. It stays yours until you go back to Picked for you."]
@@ -4476,7 +4484,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="scrim" data-a="sheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="sh-t">${s.series ? "Chicago series" : GAMES[gid].name} settings</h2><button class="k q done" data-a="sheetx">Done</button></div>${o}</div>`;
   }
   function miniBadge(e) {
-    const ac = P.accounts[e], pr = P.profiles[e] || {};
+    const ac = P.accounts[e] || { name: frName(e) }, pr = P.profiles[e] || {};
     const r1 = pr.r01 != null ? `${rkOf(pr.r01)} \xB7 ${pr.r01}` : pr.r01pl ? `Placement ${pr.r01pl.g}/5` : "Unrated", r2 = pr.rcr != null ? `${rkOf(pr.rcr)} \xB7 ${pr.rcr}` : pr.rcrpl ? `Placement ${pr.rcrpl.g}/5` : "Unrated";
     return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest || "shield")}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no || 0).padStart(4, "0")}${(ac.no || 999) <= 100 ? " \xB7 Founding Member" : ""}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`;
   }
@@ -4928,7 +4936,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ${cloudOK() ? `<button class="rowlink" data-a="mgopen"><span>Move an old account here<br><small class="sub">Made another account before? Bring its games and stats into this one.</small></span><em>Move</em></button>` : ""}
     <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
-    if (k === "testing") return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button>`;
+    if (k === "testing") return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="startover">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button>`;
     return "";
   }
   function vSettings() {
@@ -5594,6 +5602,12 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     var _a2;
     saveSSoon();
     document.body.classList.toggle("lg", S.tsize === "l");
+    if (S.view === "dr" && !S.dr || S.view === "cc" && !S.cc) S.view = S.view === "cc" && S.ccFrom === "battles" ? "battles" : "train";
+    if (S.view === "game" && !S.match) {
+      S.view = "setup";
+      S.pstep = 2;
+    }
+    if (S.psheet && (S.view !== "setup" || !spotKeys().includes(S.psheet.key))) S.psheet = null;
     try {
       acTick();
     } catch (e) {
@@ -5705,6 +5719,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     var _a2, _b2;
     stopBot();
     S.match = match;
+    S.eask = null;
+    S.edit = null;
+    S.ask = null;
+    S.entry = "";
+    S.choose = null;
+    S.review = false;
+    S.bc = null;
     if (P.botAlt && match.pending === "coin" && !match.drill && match.players.length === 2 && hasBot(match) && !match.bots[0].every(Boolean) && !match.bots.every((b) => b.every(Boolean))) {
       const hi = match.bots[0][0] ? 1 : 0;
       match.alt = 1;
@@ -6892,17 +6913,11 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const L = P.dlog && P.dlog[v] || [], x = L[L.length - 1];
       if (!x) return;
       const txt = v === "take" && tkShare() || `${DMETA[v][0]}: ${x.v} (${DMETA[v][1]})${x.lab ? " \xB7 " + x.lab : ""} on Ton+ Society`;
-      try {
-        navigator.share ? navigator.share({ text: txt, url: location.origin }) : navigator.clipboard.writeText(txt + " " + location.origin);
-      } catch (e) {
-      }
+      shareText({ text: txt, url: location.origin }, txt + " " + location.origin);
     },
     invite() {
       const txt = `Join me on Ton+ Society, a free darts scorer and trainer: ${location.origin}`;
-      try {
-        navigator.share ? navigator.share({ title: "Ton+ Society", text: txt, url: location.origin }) : navigator.clipboard.writeText(txt).then(() => alert("Link copied. Paste it in a text."));
-      } catch (e) {
-      }
+      shareText({ title: "Ton+ Society", text: txt, url: location.origin }, txt);
     },
     wnx() {
       P.seenVer = APPV;
@@ -6963,6 +6978,12 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       render();
     },
     lvlset(v) {
+      if (!P.me) {
+        P.guestLv = v;
+        saveP();
+        render();
+        return;
+      }
       P.me.level = v;
       if (v !== "new") P.pdMode = false;
       P.lvlNo = 0;
@@ -7233,7 +7254,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       } catch (e) {
       }
     },
-    restart() {
+    startover() {
       if (!S.rsure) {
         S.rsure = true;
         render();
@@ -7244,10 +7265,6 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       } catch (e) {
       }
       location.reload();
-    },
-    chalnew() {
-      S.chalSent = true;
-      render();
     },
     chalplay(v) {
       var _a2;
@@ -7264,7 +7281,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       S.bsheet = false;
       S.chE = "";
       const s = (_a2 = S.ccs) != null ? _a2 : S.ccs = { rounds: 5, type: "mix", mode: "solo", opp: "" }, bt = s.mode === "battle";
-      S.ccFrom = S.view === "cc" ? S.ccFrom : S.view;
+      S.ccFrom = S.view === "cc" ? S.ccFrom : S.view === "battles" ? "battles" : "train";
       S.ccHint = false;
       S.cc = { rounds: s.rounds, type: s.type, battle: bt, players: bt ? [ME, (s.opp || "").trim() || "Player 2"] : [ME], nums: [ccPick(s.type)], i: 0, turn: 0, res: bt ? [[], []] : [[]], hist: [] };
       S.view = "cc";
@@ -7649,7 +7666,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       render();
     },
     psback() {
-      const ps = S.psheet;
+      if (!S.psheet) return;
+      const ps = S.psheet = __spreadValues({}, S.psheet);
       ps.step = "email";
       ps.busy = false;
       ps.err = "";
@@ -9035,6 +9053,44 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   <ol class="ladder">${rows}</ol>
   <p class="lbl">In plain English</p><ul class="howto"><li>Everyone starts at 1,000 (Member) after 5 placement games.</li><li>Win a rated match to go up, lose to go down.</li><li>Beating someone stronger earns more; losing to someone weaker costs more.</li><li>Bot games count a quarter as much. Casual games don't count.</li><li>01 and Cricket each have their own rank.</li></ul></div>`;
   }
+  function copyText(t) {
+    const old = () => {
+      const x = document.createElement("textarea");
+      x.value = t;
+      x.setAttribute("readonly", "");
+      x.style.position = "fixed";
+      x.style.opacity = "0";
+      document.body.appendChild(x);
+      x.select();
+      try {
+        x.setSelectionRange(0, t.length);
+      } catch (e) {
+      }
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {
+      }
+      x.remove();
+      return ok;
+    };
+    const say = (ok) => {
+      CEL = ok ? { big: "\u2713", sub: "Copied. Paste it anywhere." } : { big: "!", sub: "Couldn't copy on this device" };
+      render();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => say(true), () => say(old()));
+    else say(old());
+  }
+  function shareText(o, t) {
+    if (navigator.share) try {
+      const r = navigator.share(o);
+      if (r && r.catch) r.catch(() => {
+      });
+      return;
+    } catch (e) {
+    }
+    copyText(t);
+  }
   const DNAME = { bobs: "Bob's 27", cc: "Checkout Challenge" };
   const LVLAB = { new: "New", beginner: "Beg", intermediate: "Int", expert: "Exp" };
   function rng(seed2) {
@@ -9542,7 +9598,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
           }
           const od = r.data || {};
           mergeProf(prof(ME_EMAIL), od.prof);
-          if (od.dev && Array.isArray(od.dev.dlog)) P.dlog = (P.dlog || []).concat(od.dev.dlog).sort((a, b) => (a.t || 0) - (b.t || 0));
+          if (od.dev && od.dev.dlog) P.dlog = mergeDlog(P.dlog, od.dev.dlog);
           mineMove(oe, ME_EMAIL);
           delete P.profiles[oe];
           delete P.accounts[oe];
@@ -9738,6 +9794,15 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       if (document.visibilityState === "visible") check();
     });
     setInterval(check, 18e5);
+  }
+  function mergeDlog(a, b) {
+    const o = __spreadValues({}, a || {});
+    Object.keys(b || {}).forEach((k) => {
+      if (!Array.isArray(b[k])) return;
+      const seen = new Set((o[k] || []).map((x) => x.t));
+      o[k] = (o[k] || []).concat(b[k].filter((x) => x && !seen.has(x.t))).sort((x, y) => (x.t || 0) - (y.t || 0)).slice(-200);
+    });
+    return o;
   }
   const isKoth = (m) => !!(m && m.koth);
   function kothInit(m, s) {
@@ -12842,8 +12907,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
         q.copied = 1;
         fqDraw();
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, () => {
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, () => copyText(u));
       else {
         const t = document.createElement("textarea");
         t.value = u;
@@ -13334,6 +13398,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       render();
     },
     chglast() {
+      S.psheet = null;
       S.setup = clone(P.last);
       S.pstep = 1;
       S.view = "setup";
@@ -13370,6 +13435,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     },
     restart() {
       const m = S.match;
+      if (!m) return;
       if (!mustForfeit(m)) {
         endGame("restart");
         return;

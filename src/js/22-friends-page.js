@@ -53,7 +53,7 @@ Object.assign(H,{
       S.frBusy=0;frLoad(true).then(()=>{const f=friendList().find(x=>!known.has(x.id));if(f&&S.fq===q){fqStop();S.fq={k:'done',e:f.e,n:frName(f.e),id:f.id};fqDraw()}})},5000)},
   fqlink(){fqStop();S.fq={k:'link'};render();fqGet('link')},
   fqnew(){const q=S.fq;if(!q.sure){q.sure=1;fqDraw();return}q.sure=0;q.code='';q.copied=0;fqDraw();fqGet('link',true)},
-  fqcopy(){const q=S.fq,u=codeUrl(q.code),ok=()=>{q.copied=1;fqDraw()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>{});else{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}},
+  fqcopy(){const q=S.fq,u=codeUrl(q.code),ok=()=>{q.copied=1;fqDraw()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>copyText(u));else{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}},
   fqshare(){const u=codeUrl(S.fq.code);count('feature:friend-link');if(navigator.share)navigator.share({title:'Ton+ Society',text:'Add me on Ton+ Society, our darts app:',url:u}).catch(()=>{});else location.href='sms:?&body='+encodeURIComponent('Add me on Ton+ Society, our darts app: '+u)},
   async fqscan(){fqStop();const q=S.fq={k:'scan'};render();
     try{FQCAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){q.err=e&&e.name==='NotAllowedError'?"Ton+ isn't allowed to use the camera. You can turn it on in your browser's site settings.":"Couldn't open the camera.";if(S.fq===q)fqDraw();return}

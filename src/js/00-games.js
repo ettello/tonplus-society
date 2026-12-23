@@ -36,7 +36,7 @@ const lvOfAvg=a=>lvFix(lvInv(LVT,a)),lvOfMpr=a=>lvFix(lvInv(LVM,a));
 const sigOf=l=>lin(CAL01,skOf(l)),sigcOf=l=>lin(CALCR,skOf(l));
 const LV=l=>l===11?0:Math.round(l*10)/10;
 const startBot={new:11,beginner:2,intermediate:4,expert:7};
-const LVL=()=>P.me?.level||'intermediate';
+const LVL=()=>P.me?.level||P.guestLv||'intermediate';
 const isNew=()=>LVL()==='new',isBeg=()=>LVL()==='beginner';
 function lvStep(l,d){if(l===11||l==null)return d>0?1:11;const v=Math.round((+l+d*0.5)*10)/10;return v<1?11:Math.min(10,v)}
 const MPRL=l=>mprOf(l).toFixed(2);

@@ -67,7 +67,7 @@ Object.assign(H,{
   async mggo(){const d=S.mg;d.err='';const oe=(d.email||'').trim().toLowerCase();if(!validEmail(oe))d.err="Enter the old account's email.";else if(oe===ME_EMAIL)d.err='That is the account you are signed in with.';else if(!/^\d{4}$/.test(d.pin||''))d.err="Enter the old account's 4-digit PIN.";if(d.err){render();return}
     if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{const r=await rpc('merge_account',{p_device:devId(),p_old_email:oe,p_old_pin:d.pin});d.busy=0;d.sure=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not move it. Try again.';render();return}
-      const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&Array.isArray(od.dev.dlog))P.dlog=(P.dlog||[]).concat(od.dev.dlog).sort((a,b)=>(a.t||0)-(b.t||0));
+      const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&od.dev.dlog)P.dlog=mergeDlog(P.dlog,od.dev.dlog);
       mineMove(oe,ME_EMAIL);delete P.profiles[oe];delete P.accounts[oe];
       SB.dirty=true;saveP();S.mg=null;count('feature:account-merge');CEL={big:'Moved',sub:(r.name||'Old account')+"'s games are now yours"};render();try{await syncNow()}catch(x){}}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Account moves aren't switched on yet.";render()}},
@@ -109,3 +109,5 @@ if('serviceWorker' in navigator){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
   setInterval(check,1800e3);
 }
+// Drill history is kept per drill: join both lists, oldest first, newest 200 kept
+function mergeDlog(a,b){const o={...(a||{})};Object.keys(b||{}).forEach(k=>{if(!Array.isArray(b[k]))return;const seen=new Set((o[k]||[]).map(x=>x.t));o[k]=(o[k]||[]).concat(b[k].filter(x=>x&&!seen.has(x.t))).sort((x,y)=>(x.t||0)-(y.t||0)).slice(-200)});return o}

@@ -184,8 +184,8 @@ const H={
   wb2(v){S.setup.wb2=v==='on';render()},
   myroute(v){const r=+v,cur=(P.myRoutes||{})[r]||'';const t=prompt(`Your route for ${r}? e.g. T20 S16 D20 or Bull. Leave empty to use the suggested one.`,cur);if(t==null)return;P.myRoutes??={};const s=t.trim().toUpperCase().replace(/\s+/g,' ');if(s){P.myRoutes[r]=s;count('feature:my-route')}else delete P.myRoutes[r];saveP();render()},
   drnext(v){const i=DORDER.indexOf(v),n=DORDER[(i+1)%DORDER.length];S.dr=null;S.view='train';S.dsheet=n;render()},
-  drshare(v){const L=(P.dlog&&P.dlog[v])||[],x=L[L.length-1];if(!x)return;const txt=v==='take'&&tkShare()||`${DMETA[v][0]}: ${x.v} (${DMETA[v][1]})${x.lab?' · '+x.lab:''} on Ton+ Society`;try{navigator.share?navigator.share({text:txt,url:location.origin}):navigator.clipboard.writeText(txt+' '+location.origin)}catch(e){}},
-  invite(){const txt=`Join me on Ton+ Society, a free darts scorer and trainer: ${location.origin}`;try{navigator.share?navigator.share({title:'Ton+ Society',text:txt,url:location.origin}):navigator.clipboard.writeText(txt).then(()=>alert('Link copied. Paste it in a text.'))}catch(e){}},
+  drshare(v){const L=(P.dlog&&P.dlog[v])||[],x=L[L.length-1];if(!x)return;const txt=v==='take'&&tkShare()||`${DMETA[v][0]}: ${x.v} (${DMETA[v][1]})${x.lab?' · '+x.lab:''} on Ton+ Society`;shareText({text:txt,url:location.origin},txt+' '+location.origin)},
+  invite(){const txt=`Join me on Ton+ Society, a free darts scorer and trainer: ${location.origin}`;shareText({title:'Ton+ Society',text:txt,url:location.origin},txt)},
   wnx(){P.seenVer=APPV;saveP();render()},
   sharecard(){if(S.match)shareCard(S.match)},
   cardx(){S.cardUrl=null;render()},
@@ -197,7 +197,7 @@ const H={
   pdset(v){P.pdMode=v==='on';saveP();render()},
   wchide(){P.wcHide=1;saveP();render()},
   a2hs(){P.a2hsDone=1;saveP();S.a2hsHelp=1;render()},
-  lvlset(v){P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;saveP();render()},
+  lvlset(v){if(!P.me){(P.guestLv=v);saveP();render();return}P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;saveP();render()},
   lvlno(){P.lvlNo=Date.now();saveP();render()},
   obskip(){S.ob.step=3;render()},
   obguest(){count('feature:guest-game');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
@@ -225,10 +225,9 @@ const H={
     if(a!=null)o.self=a;if(t!=null)o.gavg=t;o.step=6;render();try{scrollTo(0,0)}catch(e){}},obrank(v){S.ob.grank=v;render()},
   obdone(){const o=S.ob;o.err='';const m=numIn(o.mselfc,0.2,6),g=numIn(o.gmprc,0.2,6);if(m===false||g===false){o.err='Type an MPR between 0.2 and 6.';render();return}if(m!=null)o.mself=m;if(g!=null)o.gmpr=g;
     P.me.goal={avg:o.gavg,mpr:o.gmpr??2.5};if(o.self&&o.self!=='?')P.me.selfAvg=o.self;if(o.mself&&o.mself!=='?')P.me.selfMpr=o.mself;saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
-  restart(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
-  chalnew(){S.chalSent=true;render()},
+  startover(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
-  ccgo(){S.bsheet=false;S.chE='';const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view;S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
+  ccgo(){S.bsheet=false;S.chE='';const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
   ccin(v){const c=S.cc;ccHist(c);c.res[c.turn].push(+v);
     if(c.battle&&c.turn===0){c.turn=1;S.chE='';S.ccHint=false;render();return}
@@ -282,7 +281,7 @@ const H={
   rated(v){S.setup.rated=v==='true';render()},
   psopen(v){const g=slotGet(S.setup,v),e=(g.em[g.i]||'').trim().toLowerCase();S.psheet={key:v,step:'email',email:P.accounts[e]?'':e,name:P.accounts[e]?'':(/^Player \d$/.test(g.arr[g.i])?'':g.arr[g.i])};render();frLoad()},
   psclose(){const ps=S.psheet;if(ps&&ps.added)dropSpot(ps.key);S.psheet=null;render()},
-  psback(){const ps=S.psheet;ps.step='email';ps.busy=false;ps.err='';ps.pin='';ps.tries=ps.tries||0;psDraw()},
+  psback(){if(!S.psheet)return;const ps=S.psheet={...S.psheet};ps.step='email';ps.busy=false;ps.err='';ps.pin='';ps.tries=ps.tries||0;psDraw()},
   psrecent(v){const ps=S.psheet,e=v;frAcct(e);ps.email=e;ps.err='';ps.pin='';ps.tries=PTR[e]||0;if(pinFresh(e)){H.psdone();return}ps.step='pin';psDraw()},
   psfind(){const ps=S.psheet,e=(ps.email||'').trim().toLowerCase();ps.err='';
     if(ps.busy)return;if(e&&e===ME_EMAIL){H.psme();return}

@@ -88,3 +88,9 @@ function rankSheet(){const k=S.rkh,p=prof(ME_EMAIL),r=k==='c'?p.rcr:p.r01,pl=k==
   ${r==null?`<p class="cnote">You're in placement: ${(pl&&pl.g)||0} of 5 rated ${nm} games played. After game 5 you get your first rank.</p>`:nx?`<p class="cnote">You're a ${rankOf(r)} at ${r.toLocaleString()}. ${(nx[0]-r).toLocaleString()} more points to ${nx[1]}.</p>`:`<p class="cnote">You're a Chairman, the top rank. Keep winning to stay there.</p>`}
   <ol class="ladder">${rows}</ol>
   <p class="lbl">In plain English</p><ul class="howto"><li>Everyone starts at 1,000 (Member) after 5 placement games.</li><li>Win a rated match to go up, lose to go down.</li><li>Beating someone stronger earns more; losing to someone weaker costs more.</li><li>Bot games count a quarter as much. Casual games don't count.</li><li>01 and Cricket each have their own rank.</li></ul></div>`}
+
+// Share a line of text: the phone's share menu if it has one, otherwise copy it and say so
+function copyText(t){const old=()=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{x.setSelectionRange(0,t.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok};
+  const say=ok=>{CEL=ok?{big:'✓',sub:'Copied. Paste it anywhere.'}:{big:'!',sub:"Couldn't copy on this device"};render()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>say(true),()=>say(old()));else say(old())}
+function shareText(o,t){if(navigator.share)try{const r=navigator.share(o);if(r&&r.catch)r.catch(()=>{});return}catch(e){}copyText(t)}

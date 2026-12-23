@@ -62,7 +62,7 @@ function sheet(){
   o+=opt('Bots','','Tap Bot next to any player to make that slot a bot, then set its level. Level 1 averages about 20 (0.80 MPR) and Level 10 about 100 (4.00 MPR). Levels 1–3 close numbers in order, 4–6 never fall behind on points, and 7–10 play advanced strategy: score first, take the lead, then cover. Use one for a solo match, a partner in 2v2, or make a whole team bots.');
   return `<div class="scrim" data-a="sheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="sh-t">${s.series?'Chicago series':GAMES[gid].name} settings</h2><button class="k q done" data-a="sheetx">Done</button></div>${o}</div>`;
 }
-function miniBadge(e){const ac=P.accounts[e],pr=P.profiles[e]||{};const r1=pr.r01!=null?`${rkOf(pr.r01)} · ${pr.r01}`:pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?`${rkOf(pr.rcr)} · ${pr.rcr}`:pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
+function miniBadge(e){const ac=P.accounts[e]||{name:frName(e)},pr=P.profiles[e]||{};const r1=pr.r01!=null?`${rkOf(pr.r01)} · ${pr.r01}`:pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?`${rkOf(pr.rcr)} · ${pr.rcr}`:pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
   return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no||0).padStart(4,'0')}${(ac.no||999)<=100?' · Founding Member':''}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`}
 function slotStatus(email){const e=(email||'').trim().toLowerCase();return !e?'guest':P.accounts[e]?'found':validEmail(e)?'new':'typing'}
 function hcSuggest(s){
@@ -330,7 +330,7 @@ function sPage(k){
     ${cloudOK()?`<button class="rowlink" data-a="mgopen"><span>Move an old account here<br><small class="sub">Made another account before? Bring its games and stats into this one.</small></span><em>Move</em></button>`:''}
     <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
     <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
-  if(k==='testing')return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="restart">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button>`;
+  if(k==='testing')return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="startover">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button>`;
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
   if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;

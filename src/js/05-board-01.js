@@ -20,7 +20,7 @@ function dcBoard(m){
   const area=S.eask?editAsk(m):botTurn(m)||S.edit||S.ask?pad(m):pdOn(m)?pdPad(m):dcPad(m);
   return `${head}${m.koth?kothLine(m):''}<div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}`;
 }
-function editAsk(m){const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
+function editAsk(m){if(!m.acts[S.eask.i]){S.eask=null;return dcPad(m)}const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
 function legStat(m,i){let p=0,d=0;legActs(m).forEach(a=>{if(a.t==='s'&&a.p===i){d+=3;if(typeof a.res==='number')p+=a.v}});return {p,d}}
 function setVol(v){P.vol=Math.max(.1,Math.min(1,v/100));saveP()}
 function trendCard(){const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&x.darts),now=Date.now(),a=(f,t)=>{const s=ml.filter(x=>x.t>=f&&x.t<t),d=s.reduce((q,x)=>q+x.darts,0);return d?s.reduce((q,x)=>q+x.pts,0)/d*3:null};
@@ -68,6 +68,9 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.11',d:'Dec 23',t:'Deep check',big:[
+   ['Steadier all round','We played through every corner of the app thousands of times and fixed what broke, like odd screens after leaving a match or a session early.'],
+   ['Copy and share always answer','If your browser blocks sharing, you now get the text copied, or a message saying it could not.']],small:['You can set your experience level without an account','Moving an old account now brings its drill history','Checkout Challenge on Easy shows the right label']},
  {v:'1.10',d:'Dec 23',t:'Achievements, and your own training session',big:[
    ['Achievements','A new tab on Stats: 34 to chase, each with medals from Bronze to Black. See what you\'re closest to, and find the hidden ones. Games you\'ve already played count.'],
    ['Edit Today\'s session','On Train, tap Change. Add, swap, move or remove drills and set the minutes for each. It stays yours until you go back to Picked for you.']],small:['The timer now runs during Situational Cricket']},

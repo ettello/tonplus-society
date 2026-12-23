@@ -75,10 +75,10 @@ Object.assign(H,{
   pnew(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'email',email:'',only:1,added};render();const i=document.getElementById('ps_email');if(i)i.focus({preventScroll:true})},
   pall(){S.pall=1;render()},
   pclr(k){const g=slotGet(S.setup,k);g.bots[g.i]=null;g.em[g.i]='';g.arr[g.i]='Player '+(g.ti!=null?g.ti*2+g.i+1:g.i+1);render()},
-  chglast(){S.setup=clone(P.last);S.pstep=1;S.view='setup';S.sheet=false;frLoad();S.err='';render();try{scrollTo(0,0)}catch(e){}},
+  chglast(){S.psheet=null;S.setup=clone(P.last);S.pstep=1;S.view='setup';S.sheet=false;frLoad();S.err='';render();try{scrollTo(0,0)}catch(e){}},
   chgp(){const m=S.match;if(!m)return;count('feature:change-players');if(m.over||!mustForfeit(m)){endGame('players');return}S.pnext='players';S.pause='confirm';render()},
   endg(){const m=S.match;if(!mustForfeit(m)){endGame('end');return}S.pnext='end';S.pause='confirm';render()},
-  restart(){const m=S.match;if(!mustForfeit(m)){endGame('restart');return}S.pnext='restart';S.pause='confirm';render()},
+  restart(){const m=S.match;if(!m)return;if(!mustForfeit(m)){endGame('restart');return}S.pnext='restart';S.pause='confirm';render()},
   // Two sides, no accounts: nothing is saved anywhere
   homeaway(){const s=S.setup,g=gameId();count('feature:home-away');const c={...clone(s),mode:'single',game:g,players:['Home','Away'],pemail:['',''],pbot:[null,null],rated:false,hc:false,legs:isMatchKind(GAMES[g].kind)||s.series?s.legs:1};if(s.series)c.sr=newSeries(2,s.legs);const m=newMatch(c);m.untracked=1;m.cfg.untracked=1;S.sheet=false;S.err='';begin(m)}
 });
