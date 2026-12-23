@@ -1494,6 +1494,37 @@ body.barx .kline{height:34px;box-sizing:border-box;display:-webkit-flex;display:
 body.barx .kline .kp i{margin-left:12px}
 html body.barcr #app,html body.barkl #app{padding:0!important}
 </style>
+<style>/* ---------- Scoring keys: one set of materials for every pad, matching the Home and Train cards ----------
+   Emerald = a number or a hit · Brass = commit (Enter, start) · Oxblood = miss or bust · Dark = secondary (Undo, End).
+   Hairlines are inset shadows, not borders, so no key changes size on any device (old iPad included). */
+.k{background:linear-gradient(160deg,#1d4532 0%,#143224 55%,#0e261b 100%);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(201,161,74,.26),inset 0 1px 0 rgba(255,255,255,.07),0 3px 8px rgba(0,0,0,.28)}
+.k:active{background:linear-gradient(160deg,#28624a 0%,#1c4a35 100%)}
+.k.q{background:linear-gradient(160deg,#14291f 0%,#0c1c14 100%);color:#d9d6c4;box-shadow:inset 0 0 0 1px rgba(201,161,74,.2),inset 0 1px 0 rgba(255,255,255,.04)}
+.k.q:active{background:#1c3a2b}
+.k.go,.k.back,.k.sel,.k.q.sel,.pdpad .pdmods .k.sel{background:linear-gradient(160deg,#ecd394 0%,#d3ae5b 55%,#b98f3a 100%);color:#1a1206;box-shadow:inset 0 0 0 1px rgba(255,236,185,.45),inset 0 1px 0 rgba(255,255,255,.4),0 3px 10px rgba(0,0,0,.3)}
+.k.go:active,.k.back:active{background:#c9a14a}
+.k.miss,.k.q.miss,.k.q.bust,.k.kmiss,.ccbtn .k:not(.go):not(.q),.ladpad .k:not(.go):not(.q){background:linear-gradient(160deg,#5a2422 0%,#3c1816 55%,#2a100f 100%);color:#ffc9c1;box-shadow:inset 0 0 0 1px rgba(255,155,143,.28),inset 0 1px 0 rgba(255,255,255,.06),0 3px 8px rgba(0,0,0,.28)}
+.k.miss:active,.k.q.bust:active,.k.kmiss:active,.ccbtn .k:not(.go):not(.q):active,.ladpad .k:not(.go):not(.q):active{background:#6b2d2a}
+/* Drill results: hits are emerald with brass lettering everywhere, so gold always means "commit" */
+.ccbtn .k.go,.ladpad .k.go,.k.hitk{background:linear-gradient(160deg,#227250 0%,#155039 50%,#0d3626 100%);color:#f6e3b0;box-shadow:inset 0 0 0 1px rgba(230,201,131,.42),inset 0 1px 0 rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.32)}
+.ccbtn .k.go:active,.ladpad .k.go:active,.k.hitk:active{background:#2a8059}
+.k.hitk small{color:#cfe3d5}.k.miss small{color:#e3aaa2}
+.k.hitk small,.k.miss.hitm small{font:600 18px/1.2 'Barlow',system-ui,sans-serif;margin-top:6px}
+/* 01 board quick scores */
+.dck .k.ton{background:linear-gradient(160deg,#2a8a5e 0%,#1a603f 100%);color:#fff}
+.dck .k.max{background:linear-gradient(160deg,#a33a36 0%,#6d1f1f 100%);color:#fff}
+.dck .k.opk,.k.q.op{background:linear-gradient(160deg,#12271c 0%,#0a1911 100%);color:var(--brass2)}
+/* Cricket board */
+.crr .dt{background:linear-gradient(160deg,#1d4532 0%,#0f281c 100%);box-shadow:inset 0 0 0 1px rgba(201,161,74,.26),inset 0 1px 0 rgba(255,255,255,.06)}
+.crr .num{box-shadow:inset 0 0 0 1px rgba(143,109,36,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+/* Unavailable keys sink back instead of turning muddy gold */
+.k:disabled,.k.go:disabled,.k.back:disabled,.dck .k.q:disabled,.ccbtn .k.go:disabled,.ladpad .k.go:disabled{background:#0c1b14;color:#8b9b90;opacity:.75;box-shadow:inset 0 0 0 1px rgba(201,161,74,.14)}
+/* Active player card on Bob's 27, Killer and 3-4 player boards */
+.game .card.on{background:linear-gradient(150deg,#1f6b48 0%,#12452f 55%,#0b2f21 100%)}
+/* Ladder: Missed fills its own row; End and Show route get room around the label */
+.ladpad .k:last-child{grid-column:1/-1}
+.ch .k.q,.ccnum .k.q{padding-left:16px;padding-right:16px}
+</style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
   <button data-a="tab" data-v="battles" data-t="battles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l10 10M14 18l4-4M16 16l4 4M20 4L10 14M10 18l-4-4M8 16l-4 4"/></svg>Battles</button>
@@ -3583,7 +3614,7 @@ var __async = (__this, __arguments, generator) => {
         ["New Play and Train pages", "Everything on one screen. Games and drills are big cards grouped by type, and each drill shows your best score."],
         ["Fits every screen", "Game screens now fit small phones, fold phones and short laptops with no scrolling. Phones held sideways get a turn-upright screen."]
       ],
-      small: ["Battles starts with one Start a battle card; You and Settings get tidy grouped lists with icons", "Chicago now sits with 501, 301 and Cricket under Match play", "Rated / Casual is one clear switch", "Status messages float over the board instead of pushing it down", "The guided tour fits every screen size and points at the new Home cards", "Your player card on Stats keeps its full look", "What's new is shorter, in build order, and lives in Settings instead of Home"]
+      small: ["Every scoring button now matches the new look: emerald for hits and numbers, gold for Enter, red for a miss", "Battles starts with one Start a battle card; You and Settings get tidy grouped lists with icons", "Chicago now sits with 501, 301 and Cricket under Match play", "Rated / Casual is one clear switch", "Status messages float over the board instead of pushing it down", "The guided tour fits every screen size and points at the new Home cards", "Your player card on Stats keeps its full look", "What's new is shorter, in build order, and lives in Settings instead of Home"]
     },
     {
       v: "1.2",
@@ -3824,10 +3855,10 @@ var __async = (__this, __arguments, generator) => {
     }
     if (m.kind === "cricket") return `<div class="pad"><div class="sub">${who} \xB7 dart ${m.td.length + 1} of 3</div>${slots(m)}
     <div class="row"><button class="k q${S.mod === 2 ? " sel" : ""}" data-a="mod" data-v="2" aria-pressed="${S.mod === 2}">Double</button><button class="k q${S.mod === 3 ? " sel" : ""}" data-a="mod" data-v="3" aria-pressed="${S.mod === 3}">Treble</button></div>
-    <div class="grid">${CR.map((v, ti) => `<button class="k" data-a="cr" data-v="${ti}">${v === 25 ? "Bull" : v}</button>`).join("")}<button class="k w2" data-a="miss">Miss</button></div>${foot(m, true)}</div>`;
-    if (m.kind === "killer") return `<div class="pad"><div class="sub">${who}${m.kil[m.turn] ? " is a Killer" : ` needs D${m.num[m.turn]} to become a Killer`} \xB7 dart ${m.td.length + 1} of 3</div>${slots(m)}${m.players.length > 2 ? `<div class="grid kgrid n${m.players.length}">${m.players.map((n, i) => m.lives[i] > 0 ? `<button class="k c${i}" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>` : `<button class="k c${i} out" disabled>Out<small>${esc(n)}</small></button>`).join("")}<button class="k kmiss" data-a="miss">Miss</button></div>` : `<div class="grid two">${m.players.map((n, i) => m.lives[i] > 0 ? `<button class="k" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>` : "").join("")}<button class="k" data-a="miss">Miss</button></div>`}${foot(m, true)}</div>`;
+    <div class="grid">${CR.map((v, ti) => `<button class="k" data-a="cr" data-v="${ti}">${v === 25 ? "Bull" : v}</button>`).join("")}<button class="k w2 miss" data-a="miss">Miss</button></div>${foot(m, true)}</div>`;
+    if (m.kind === "killer") return `<div class="pad"><div class="sub">${who}${m.kil[m.turn] ? " is a Killer" : ` needs D${m.num[m.turn]} to become a Killer`} \xB7 dart ${m.td.length + 1} of 3</div>${slots(m)}${m.players.length > 2 ? `<div class="grid kgrid n${m.players.length}">${m.players.map((n, i) => m.lives[i] > 0 ? `<button class="k c${i}" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>` : `<button class="k c${i} out" disabled>Out<small>${esc(n)}</small></button>`).join("")}<button class="k kmiss" data-a="miss">Miss</button></div>` : `<div class="grid two">${m.players.map((n, i) => m.lives[i] > 0 ? `<button class="k" data-a="kil" data-v="${i}">D${m.num[i]}<small>${esc(n)}</small></button>` : "").join("")}<button class="k kmiss" data-a="miss">Miss</button></div>`}${foot(m, true)}</div>`;
     const t = bobTarget(m), val = bobVal(m);
-    return `<div class="pad"><div class="disp"><span class="sub">${who} \xB7 round ${m.round} of 21<br>Three darts at</span><b>${t === 25 ? "DB" : "D" + t}</b></div><p class="lbl" style="margin:0">How many hit?</p><div class="grid two">${[1, 2, 3].map((k) => `<button class="k" data-a="bob" data-v="${k}">${k} hit${k > 1 ? "s" : ""}<small>+${k * val}</small></button>`).join("")}<button class="k miss" data-a="bob" data-v="0">Missed all 3<small>\u2212${val}</small></button></div>${foot(m, false)}</div>`;
+    return `<div class="pad"><div class="disp"><span class="sub">${who} \xB7 round ${m.round} of 21<br>Three darts at</span><b>${t === 25 ? "DB" : "D" + t}</b></div><p class="lbl" style="margin:0">How many hit?</p><div class="grid two">${[1, 2, 3].map((k) => `<button class="k hitk" data-a="bob" data-v="${k}">${k} hit${k > 1 ? "s" : ""}<small>+${k * val}</small></button>`).join("")}<button class="k miss hitm" data-a="bob" data-v="0">Missed all 3<small>\u2212${val}</small></button></div>${foot(m, false)}</div>`;
   }
   function speedSeg() {
     return `<div class="spd"><span>Bot speed</span>${seg("speed", S.speed || "med", [["slow", "Slow"], ["med", "Medium"], ["fast", "Fast"]], "segf")}</div>`;
