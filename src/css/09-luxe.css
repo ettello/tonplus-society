@@ -413,3 +413,19 @@ body.barx .dcrow button.last{border-radius:8px}
 .crask .btn b{display:block;font-size:17px}
 .crask .btn small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:2px}
 .tiles2 .tlink{display:block;margin:4px auto 0;background:none;border:0;padding:0;color:var(--brass2);font:600 12px/1.3 "Barlow",sans-serif;text-decoration:underline;cursor:pointer}
+/* ================= Train page ================= */
+.train2{max-width:900px;margin-left:auto;margin-right:auto}
+.train2>.pagain{width:100%;box-sizing:border-box}
+.train2 .plan{margin-top:10px}
+.t-warm .gart{background:radial-gradient(120% 140% at 20% 0%,#6b5320,#2a2010 72%)}
+.t-score .gart{background:radial-gradient(120% 140% at 20% 0%,#1f6b48,#0e3523 70%)}
+.t-dbl .gart{background:radial-gradient(120% 140% at 20% 0%,#1d4f66,#0c2230 72%)}
+.t-cr .gart{background:radial-gradient(120% 140% at 20% 0%,#5a2a2a,#24110f 72%)}
+.grow.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:600px){.train2 .grow.many{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html.oldsafari .grow.many{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+html.oldsafari .grow.many>.gcard{-webkit-flex:0 0 31%;flex:0 0 31%;margin:0 2% 10px 0}
+.hub.train2{display:block!important}
+.hub.train2>*{width:auto!important;max-width:none!important;grid-column:auto!important}
+.hub.train2>.pagain{width:100%!important}
+.hub.train2>.pcard{display:block}

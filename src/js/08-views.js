@@ -211,17 +211,32 @@ function vHome(){
   <button class="rowlink" data-a="view" data-v="recap"><span>${monday?'Your weekly recap is ready':'Weekly recap'}</span><em>${monday?'Open':'Mondays'}</em></button>
   </div>`;
 }
+const TART={
+  loose:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M18 46c14-18 28-18 42 0s28 18 42 0"/><path d="M18 30c14-18 28-18 42 0s28 18 42 0" opacity=".55"/></svg>`,
+  treble:`<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:40px">T20</text></svg>`,
+  nine:`<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="56" text-anchor="middle" class="gnum">9</text></svg>`,
+  dbl:`<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:40px">D16</text></svg>`,
+  atd:`<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:36px">D1→B</text></svg>`,
+  bobs:`<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="56" text-anchor="middle" class="gnum">27</text></svg>`,
+  cc:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><circle cx="60" cy="35" r="24"/><path d="M48 36l8 8 16-17"/></svg>`,
+  ladder:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M44 62V8M76 62V8M44 18h32M44 32h32M44 46h32"/></svg>`,
+  pz:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M38 20h14a8 8 0 1 1 16 0h14v14a8 8 0 1 1 0 16v14H38V50a8 8 0 1 0 0-16z"/></svg>`,
+  gate:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 56L46 14M54 56L70 14M78 56L94 14"/></svg>`,
+  sit:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M24 54L40 16"/><path d="M50 18L74 52M74 18L50 52"/><path d="M86 35h18M98 27l8 8-8 8"/></svg>`};
+const TGROUPS=[['Warm-up','Get loose first',['loose'],'warm'],['Scoring','Hit the big numbers',['treble','nine'],'score'],['Doubles & checkouts','Finish the job',['dbl','atd','bobs','cc','ladder'],'dbl'],['Cricket','Marks and strategy',['pz','gate','sit'],'cr']];
+function dBest(k){const L=P.dlog?.[k],M=DMETA[k];if(!M||!L||!L.length)return '';const up=M[2],b=(up?Math.max:Math.min)(...L.map(x=>x.v));if(k==='sit')return `${L.filter(x=>x.v).length} won`;const pc=k==='dbl'||k==='treble'||k==='cc';return `Best ${b}${pc?'%':k==='nine'||k==='atd'?' darts':k==='gate'?' turns':''}`}
 function vTrain(){
-  const f=S.tfocus||'doubles',t=S.tmin||20,keys=['loose','gate','dbl','treble','pz','sit','nine','cc','ladder','atd','bobs'];
-  return `<div class="hub">
-  <h1 class="h">Train</h1>
+  const f=S.tfocus||'doubles',t=S.tmin||20,open=!!S.tadj,pl=plan();
+  const hero=`<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session · ${t} min</span><b>${esc(FOCUS[f])} focus</b><small>${pl.map(x=>esc(x[0])).join(' · ')}</small><i aria-hidden="true">▶</i></button>`;
+  const adj=`<section class="pcard${open?' open':''}"><div class="pch"><h2>Session</h2>${open?'<button class="btn sm" data-a="tadj">Done</button>':'<button class="btn sm alt" data-a="tadj">Change</button>'}</div>
+    ${open?`<p class="lbl">Focus</p>${seg('tfocus',f,Object.entries(FOCUS),'segf four')}<p class="lbl">Time</p>${seg('tmin',t,[[10,'10 min'],[20,'20 min'],[30,'30 min']],'segf')}<ol class="plan">${pl.map(([a,b,c])=>`<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i></li>`).join('')}</ol>`
+    :`<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
+  const card=(k,th)=>{const b=dBest(k);return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k]||''}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b?`<small>${esc(b)}</small>`:''}</span></button>`};
+  const groups=TGROUPS.map(([g,sub,ks,th])=>`<section class="ggrp"><div class="ggh"><h2>${g}</h2><span>${sub}</span></div><div class="grow n${Math.min(ks.length,3)}${ks.length>3?' many':''}">${ks.map(k=>card(k,th)).join('')}</div></section>`).join('');
+  return `<div class="hub play2 train2">
+  <div class="shead"><h1 class="h">Train</h1></div>
   ${P.me?.level==='new'||(P.path&&P.path<PATH.length)?pathCard():''}
-  <section class="card"><div class="ch"><h2>Today's session</h2><span class="pill2">${t} min</span></div>
-    <p class="lbl">Focus</p>${seg('tfocus',f,Object.entries(FOCUS),'segf four')}
-    <p class="lbl">Time</p>${seg('tmin',t,[[10,'10 min'],[20,'20 min'],[30,'30 min']],'segf')}
-    <ol class="plan">${plan().map(([a,b,c])=>`<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i></li>`).join('')}</ol>
-    <button class="btn" data-a="trainstart">Start session</button></section>
-  ${[['Warm-up',['loose']],['Scoring',['treble','nine']],['Doubles & checkouts',['dbl','atd','bobs','cc','ladder']],['Cricket',['pz','gate','sit']]].map(([g,ks])=>`<details class="card dgroup" ${S.dgOpen===g||(!S.dgOpen&&g==='Warm-up')?'open':''}><summary><h2>${g}</h2><span class="sub">${ks.length} drill${ks.length>1?'s':''}</span></summary><div class="dlist">${ks.map(k=>`<button class="drow" data-a="dopen" data-v="${k}"><span><b>${DR[k][0]}</b><small>${DR[k][1]}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div></details>`).join('')}
+  ${hero}${adj}${groups}
   </div>${S.dsheet?drillSheet(S.dsheet):''}`;
 }
 const RULES={loose:'Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you\'re warm.',sit:'You\'re dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.',dbl:'Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.',gate:'Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.',treble:'Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.',cc:'A finish you\'d often be left on. One visit (3 darts) to take it out.',ladder:'Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.',pz:'A real Cricket board with a situation filled in. Throw your turn and take the points lead.',nine:'Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.',atd:'D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.',bobs:'Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double\'s value; miss all three and you lose it.'};

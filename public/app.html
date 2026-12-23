@@ -1219,6 +1219,22 @@ body.barx .dcrow button.last{border-radius:8px}
 .crask .btn b{display:block;font-size:17px}
 .crask .btn small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:2px}
 .tiles2 .tlink{display:block;margin:4px auto 0;background:none;border:0;padding:0;color:var(--brass2);font:600 12px/1.3 "Barlow",sans-serif;text-decoration:underline;cursor:pointer}
+/* ================= Train page ================= */
+.train2{max-width:900px;margin-left:auto;margin-right:auto}
+.train2>.pagain{width:100%;box-sizing:border-box}
+.train2 .plan{margin-top:10px}
+.t-warm .gart{background:radial-gradient(120% 140% at 20% 0%,#6b5320,#2a2010 72%)}
+.t-score .gart{background:radial-gradient(120% 140% at 20% 0%,#1f6b48,#0e3523 70%)}
+.t-dbl .gart{background:radial-gradient(120% 140% at 20% 0%,#1d4f66,#0c2230 72%)}
+.t-cr .gart{background:radial-gradient(120% 140% at 20% 0%,#5a2a2a,#24110f 72%)}
+.grow.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:600px){.train2 .grow.many{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html.oldsafari .grow.many{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+html.oldsafari .grow.many>.gcard{-webkit-flex:0 0 31%;flex:0 0 31%;margin:0 2% 10px 0}
+.hub.train2{display:block!important}
+.hub.train2>*{width:auto!important;max-width:none!important;grid-column:auto!important}
+.hub.train2>.pagain{width:100%!important}
+.hub.train2>.pcard{display:block}
 </style>
 <style>/* ---- Bar iPad (old Safari, fixed screen): one plain fixed layout for the 501 screen.
    No grid, no gap, no clamp/vh: only flex, floats, px and %. Heights come from barLay(). ---- */
@@ -3429,7 +3445,7 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "Settings \u2192 Scoring: switch for tap-your-score-to-check-out (on by default)", "Stats: checkout % explains when darts-at-double tracking is off", `Coin toss: tap "Anthony starts" right on the coin screen when you've already thrown for the bull`, "First Cricket game asks how a turn should end: tap Enter, or move on after the 3rd dart", "Tap the score that's left to check it out (when it's a finish, it has a dotted gold underline)", "Darts at double is now off by default, with an On/Off switch in Settings \u2192 Scoring. Off: a checkout only asks darts used (or nothing when it had to be 3)", "01 turn history: the last turn is highlighted, and every score shows what was left after it", "Play page on phones: game cards line up in a neat two-column grid", "Updates are now seamless: nothing reloads by itself mid-game, and the new version loads next time you refresh or reopen", "A game in progress now survives a refresh", "Chicago moved into Match play, and Rated / Casual is now one clear switch", "New Play page: everything on one screen, a big Play again button, players at the top, and games grouped into Match play, Party games and Series", "New game: King of the Hill. 3 players, one King against two Challengers who share a score. Find it under Play \u2192 New game", "3\u20134 player Cricket: each player's card now sits right above their own marks column, and the thrower's column is highlighted", "3\u20134 player Killer: each target button sits under that player's card", "Solo 501 now uses the same scoreboard and keypad as 2-player games", "Tidier 3\u20134 player screens: scores no longer overlap on phones, names fit, killer cards line up", "Bar iPad: cricket, killer and 3\u20134 player 501 get fixed layouts too, and the ladder and checkout buttons stay in neat rows", "Bar iPad: the 501 screen now has its own fixed layout, with big keys and the last 3 turns always showing", 'Tidier 501 screen: no empty strip under the title, Back and Miss line up, a cleaner "to throw" bar, and names no longer cut off on phones', "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
+    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "New Train page: Today's session is one big tap-to-start card, and every drill is a card grouped by Warm-up, Scoring, Doubles & checkouts and Cricket, with your best score on it", "Settings \u2192 Scoring: switch for tap-your-score-to-check-out (on by default)", "Stats: checkout % explains when darts-at-double tracking is off", `Coin toss: tap "Anthony starts" right on the coin screen when you've already thrown for the bull`, "First Cricket game asks how a turn should end: tap Enter, or move on after the 3rd dart", "Tap the score that's left to check it out (when it's a finish, it has a dotted gold underline)", "Darts at double is now off by default, with an On/Off switch in Settings \u2192 Scoring. Off: a checkout only asks darts used (or nothing when it had to be 3)", "01 turn history: the last turn is highlighted, and every score shows what was left after it", "Play page on phones: game cards line up in a neat two-column grid", "Updates are now seamless: nothing reloads by itself mid-game, and the new version loads next time you refresh or reopen", "A game in progress now survives a refresh", "Chicago moved into Match play, and Rated / Casual is now one clear switch", "New Play page: everything on one screen, a big Play again button, players at the top, and games grouped into Match play, Party games and Series", "New game: King of the Hill. 3 players, one King against two Challengers who share a score. Find it under Play \u2192 New game", "3\u20134 player Cricket: each player's card now sits right above their own marks column, and the thrower's column is highlighted", "3\u20134 player Killer: each target button sits under that player's card", "Solo 501 now uses the same scoreboard and keypad as 2-player games", "Tidier 3\u20134 player screens: scores no longer overlap on phones, names fit, killer cards line up", "Bar iPad: cricket, killer and 3\u20134 player 501 get fixed layouts too, and the ladder and checkout buttons stay in neat rows", "Bar iPad: the 501 screen now has its own fixed layout, with big keys and the last 3 turns always showing", 'Tidier 501 screen: no empty strip under the title, Back and Miss line up, a cleaner "to throw" bar, and names no longer cut off on phones', "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
     { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
   ];
   const APPV = CHANGELOG[0].v;
@@ -4189,18 +4205,44 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   <button class="rowlink" data-a="view" data-v="recap"><span>${monday ? "Your weekly recap is ready" : "Weekly recap"}</span><em>${monday ? "Open" : "Mondays"}</em></button>
   </div>`;
   }
+  const TART = {
+    loose: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M18 46c14-18 28-18 42 0s28 18 42 0"/><path d="M18 30c14-18 28-18 42 0s28 18 42 0" opacity=".55"/></svg>`,
+    treble: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:40px">T20</text></svg>`,
+    nine: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="56" text-anchor="middle" class="gnum">9</text></svg>`,
+    dbl: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:40px">D16</text></svg>`,
+    atd: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:36px">D1\u2192B</text></svg>`,
+    bobs: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="56" text-anchor="middle" class="gnum">27</text></svg>`,
+    cc: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><circle cx="60" cy="35" r="24"/><path d="M48 36l8 8 16-17"/></svg>`,
+    ladder: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M44 62V8M76 62V8M44 18h32M44 32h32M44 46h32"/></svg>`,
+    pz: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M38 20h14a8 8 0 1 1 16 0h14v14a8 8 0 1 1 0 16v14H38V50a8 8 0 1 0 0-16z"/></svg>`,
+    gate: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 56L46 14M54 56L70 14M78 56L94 14"/></svg>`,
+    sit: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M24 54L40 16"/><path d="M50 18L74 52M74 18L50 52"/><path d="M86 35h18M98 27l8 8-8 8"/></svg>`
+  };
+  const TGROUPS = [["Warm-up", "Get loose first", ["loose"], "warm"], ["Scoring", "Hit the big numbers", ["treble", "nine"], "score"], ["Doubles & checkouts", "Finish the job", ["dbl", "atd", "bobs", "cc", "ladder"], "dbl"], ["Cricket", "Marks and strategy", ["pz", "gate", "sit"], "cr"]];
+  function dBest(k) {
+    var _a2;
+    const L = (_a2 = P.dlog) == null ? void 0 : _a2[k], M = DMETA[k];
+    if (!M || !L || !L.length) return "";
+    const up = M[2], b = (up ? Math.max : Math.min)(...L.map((x) => x.v));
+    if (k === "sit") return `${L.filter((x) => x.v).length} won`;
+    const pc = k === "dbl" || k === "treble" || k === "cc";
+    return `Best ${b}${pc ? "%" : k === "nine" || k === "atd" ? " darts" : k === "gate" ? " turns" : ""}`;
+  }
   function vTrain() {
     var _a2;
-    const f = S.tfocus || "doubles", t = S.tmin || 20, keys = ["loose", "gate", "dbl", "treble", "pz", "sit", "nine", "cc", "ladder", "atd", "bobs"];
-    return `<div class="hub">
-  <h1 class="h">Train</h1>
+    const f = S.tfocus || "doubles", t = S.tmin || 20, open = !!S.tadj, pl = plan();
+    const hero = `<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session \xB7 ${t} min</span><b>${esc(FOCUS[f])} focus</b><small>${pl.map((x) => esc(x[0])).join(" \xB7 ")}</small><i aria-hidden="true">\u25B6</i></button>`;
+    const adj = `<section class="pcard${open ? " open" : ""}"><div class="pch"><h2>Session</h2>${open ? '<button class="btn sm" data-a="tadj">Done</button>' : '<button class="btn sm alt" data-a="tadj">Change</button>'}</div>
+    ${open ? `<p class="lbl">Focus</p>${seg("tfocus", f, Object.entries(FOCUS), "segf four")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<ol class="plan">${pl.map(([a, b, c]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i></li>`).join("")}</ol>` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
+    const card = (k, th) => {
+      const b = dBest(k);
+      return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k] || ""}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b ? `<small>${esc(b)}</small>` : ""}</span></button>`;
+    };
+    const groups = TGROUPS.map(([g, sub, ks, th]) => `<section class="ggrp"><div class="ggh"><h2>${g}</h2><span>${sub}</span></div><div class="grow n${Math.min(ks.length, 3)}${ks.length > 3 ? " many" : ""}">${ks.map((k) => card(k, th)).join("")}</div></section>`).join("");
+    return `<div class="hub play2 train2">
+  <div class="shead"><h1 class="h">Train</h1></div>
   ${((_a2 = P.me) == null ? void 0 : _a2.level) === "new" || P.path && P.path < PATH.length ? pathCard() : ""}
-  <section class="card"><div class="ch"><h2>Today's session</h2><span class="pill2">${t} min</span></div>
-    <p class="lbl">Focus</p>${seg("tfocus", f, Object.entries(FOCUS), "segf four")}
-    <p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}
-    <ol class="plan">${plan().map(([a, b, c]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i></li>`).join("")}</ol>
-    <button class="btn" data-a="trainstart">Start session</button></section>
-  ${[["Warm-up", ["loose"]], ["Scoring", ["treble", "nine"]], ["Doubles & checkouts", ["dbl", "atd", "bobs", "cc", "ladder"]], ["Cricket", ["pz", "gate", "sit"]]].map(([g, ks]) => `<details class="card dgroup" ${S.dgOpen === g || !S.dgOpen && g === "Warm-up" ? "open" : ""}><summary><h2>${g}</h2><span class="sub">${ks.length} drill${ks.length > 1 ? "s" : ""}</span></summary><div class="dlist">${ks.map((k) => `<button class="drow" data-a="dopen" data-v="${k}"><span><b>${DR[k][0]}</b><small>${DR[k][1]}</small></span><i aria-hidden="true">\u203A</i></button>`).join("")}</div></details>`).join("")}
+  ${hero}${adj}${groups}
   </div>${S.dsheet ? drillSheet(S.dsheet) : ""}`;
   }
   const RULES = { loose: "Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you're warm.", sit: "You're dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.", dbl: "Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.", gate: "Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.", treble: "Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.", cc: "A finish you'd often be left on. One visit (3 darts) to take it out.", ladder: "Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.", pz: "A real Cricket board with a situation filled in. Throw your turn and take the points lead.", nine: "Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.", atd: "D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.", bobs: "Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double's value; miss all three and you lose it." };
@@ -6874,6 +6916,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     tfocus(v) {
       S.tfocus = v;
+      render();
+    },
+    tadj() {
+      S.tadj = !S.tadj;
       render();
     },
     tmin(v) {
