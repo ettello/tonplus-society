@@ -3759,6 +3759,7 @@ var __async = (__this, __arguments, generator) => {
     { v: "1.7", d: "Dec 23", t: "New drill: 9-dart takeout", big: [
       ["9 darts, one number", "Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you, or pick your own range."],
       ["Training picked for you", "Today's session, Home and the weekly recap now look at how you play and what needs work, and tell you why."],
+      ["Your day streak works now", "Finish Today's task to add a day. Seven in a row earns a freeze for a day you miss."],
       ["Your session, your settings", "On Train, tap Change on Today's session to set up each drill in it."]
     ], small: [] },
     { v: "1.6", d: "Dec 23", t: "New Play flow + friends that work", big: [
@@ -4433,8 +4434,6 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     s.mpr = p.cDarts ? (p.cMarks / p.cDarts * 3).toFixed(2) : "\u2013";
     s.avgD = 0;
     s.mprD = 0;
-    s.streak = P.streak || 0;
-    s.freezes = P.freezes || 0;
     s.today = 0;
     s.davg = "\u2013";
     s.f9 = "\u2013";
@@ -4523,7 +4522,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       return `<button class="chal" data-a="quickbot" data-v="up"><span><small>Up for a challenge?</small><b>${btOf(u)} \xB7 L${LV(u)}</b><i>About ${Math.round(avgOf(u))} avg, a little better than you</i></span><em>Play</em></button>`;
     })() : ""}
   ${((_a2 = S.chal) != null ? _a2 : []).filter((c) => c.dir === "in").map((c) => `<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join("")}
-  ${P.me && P.me.guest ? `<section class="card guestc"><h2>You're playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>` : ""}${frHome()}${lvlUpCard()}${welcomeCard()}${((_b2 = P.me) == null ? void 0 : _b2.level) === "new" ? pathCard() : ""}${P.newTips && !welcomeOn() ? `<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>` : ""}
+  ${P.me && P.me.guest ? `<section class="card guestc"><h2>You're playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>` : ""}${frHome()}${lvlUpCard()}${welcomeCard()}${((_b2 = P.me) == null ? void 0 : _b2.level) === "new" ? pathCard() : ""}${P.newTips && !welcomeOn() ? `<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> finish Today's task on Home to keep your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>` : ""}
   <section class="hero scard hnums">
     <div class="htop"><div class="pch"><h2>Your numbers</h2><button class="btn sm alt" data-a="view" data-v="stats">Stats</button></div><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(() => {
       var _a3;
@@ -4546,7 +4545,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const k = dayTask();
       return `<button data-a="tab" data-v="${k.go}"><b class="n">${k.done ? "\u2713" : "\u25CB"}</b><span>${k.t}<br><small>${k.done ? "Done for today" : "Today's task"}</small></span></button>`;
     })()}
-    <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
+    ${stCard()}
     <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut || "\u2013"}</b><span>Best checkout<br><small>Your record</small></span></button>
   </section>
   ${tryCard()}
@@ -4786,7 +4785,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="hub">
   ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what friends see when they open your profile.</p>${[["pub_card", "Membership card"], ["pub_ranks", "Ranks and ratings"], ["pub_best", "Best stats"], ["pub_form", "Recent form (30 days)"]].map(([k, l]) => `<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k) ? "checked" : ""}></label>`).join("")}</section>
-  <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
+  <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${Math.min(14, stNow().best)} of 14</i></li></ul></section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>\u203A</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>\u203A</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>
   </div>`;
   }
@@ -4962,7 +4961,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const intro = [
       ["Welcome to Ton+ Society", "A private club for steel-tip darts players. Score your matches, train with drills, and climb the ranks."],
       ["Ranks", "Everyone starts at 1000. Your first 5 rated games place you. Guest, Member, Regular, Captain, Chairman: separate ranks for 01 and Cricket."],
-      ["Train and battle", "Daily drills keep your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats."]
+      ["Train and battle", "Today's task keeps your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats."]
     ];
     if (st < 3) return `<div class="ob">${dots2}<div class="obc"><div class="obcrest">${((_b2 = document.querySelector(".brand svg")) == null ? void 0 : _b2.outerHTML) || ""}</div><h1>${intro[st][0]}</h1><p>${intro[st][1]}</p></div><button class="btn" data-a="obnext">${st < 2 ? "Next" : "Join the Society"}</button>${st === 0 ? '<button class="btn alt" data-a="obsi">Already a member? Sign in</button>' : ""}<div class="obskip"><button class="lnk" data-a="obguest">Just score a game</button>${st < 2 ? '<button class="lnk" data-a="obskip">Skip intro</button>' : ""}</div></div>`;
     if (st === "si") return `<div class="ob"><h1 class="h">Sign in</h1>${o.note ? `<p class="sub">${esc(o.note)}</p>` : ""}
@@ -5543,6 +5542,11 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       el.innerHTML = `<div class="crest"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 6l50 18v40c0 34-22 58-50 70C32 122 10 98 10 64V24z" fill="#123d29" stroke="#e6c983" stroke-width="4"/><circle cx="60" cy="66" r="26" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="12" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="4" fill="#e6c983"/></svg></div><p class="ru1">${r.placed ? `Placement complete. Your ${r.fmt} rank:` : `Ton+ Society has made you a ${r.fmt}`}</p><h2>${esc(r.rank)}</h2><p class="sub">${esc(r.name)} \xB7 ${r.rating.toLocaleString()} rating</p>${r.name === ME ? '<button class="btn" data-a="rankshare">Share my new card</button><button class="btn alt" data-a="rankok" style="margin-top:8px">Continue</button>' : '<button class="btn" data-a="rankok">Continue</button>'}`;
       document.body.appendChild(el);
       0;
+    }
+    try {
+      stTick();
+    } catch (e) {
+      window.onerror && window.onerror("stTick: " + e.message, "", 0, 0);
     }
     if (CEL) {
       const c = CEL;
@@ -7371,7 +7375,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       if (s.i >= s.keys.length) {
         S.sess = null;
         S.sessMenu = false;
-        P.taskDone = Math.floor((Date.now() - 4 * 36e5) / 864e5);
+        P.taskDone = dayNo();
         saveP();
         S.match = null;
         S.dr = null;
@@ -7987,7 +7991,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -8074,9 +8078,11 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (!d || !d.prof) return;
     P.profiles[e] = d.prof;
     P.evCur = d.evCur || 0;
+    const ls = P.stk;
     if (d.dev) SYNCK.forEach((k) => {
       if (k in d.dev) P[k] = d.dev[k];
     });
+    if (ls && ls.e === e && ls.d > ((P.stk || {}).d || 0)) P.stk = ls;
     if (d.me && P.me) Object.assign(P.me, d.me);
   }
   function count(k) {
@@ -9265,7 +9271,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     delete P.profiles[e];
     Object.assign(prof(e), keepR);
     const ccB = P.cc && P.cc.battle;
-    ["dlog", "cc", "tk", "tkr", "pzr", "g9", "tb", "gate", "atd", "streak", "freezes", "taskDone", "dtk", "ladStart"].forEach((k) => {
+    ["dlog", "cc", "tk", "tkr", "pzr", "g9", "tb", "gate", "atd", "stk", "taskDone", "dtk", "ladStart"].forEach((k) => {
       delete P[k];
     });
     if (ccB) P.cc = { battle: ccB };
@@ -10915,25 +10921,79 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const p = tryPick(), k = p.k, x = TRYG.find((z) => z[0] === k) || [k], nm2 = (x[1] || DR[k][0]) + (p.tgt ? ` \xB7 ${p.tgt === 25 ? "Bull" : "D" + p.tgt}` : ""), art = TART[k] || (k === "battle" ? TART.cc : GART[k] ? GART[k]() : "").replace(/D16/, p.tgt ? p.tgt === 25 ? "Bull" : "D" + p.tgt : "D16");
     return `<section class="scard tryc"><div class="pch"><h2>${p.t}</h2><button class="btn sm alt" data-a="trynext">Another</button></div><button class="gcard tryb t-dbl" data-a="trygo" data-v="${k}"><span class="gart">${art}</span><span class="gtx"><b>${esc(nm2)}</b><span>${esc(x[2] || DR[k][1])}</span><small class="why">${esc(p.why)}</small></span></button></section>`;
   }
+  function dayOff() {
+    return (/* @__PURE__ */ new Date()).getTimezoneOffset() * 6e4 + 4 * 36e5;
+  }
   function dayNo() {
-    return Math.floor((Date.now() - 4 * 36e5) / 864e5);
+    return Math.floor((Date.now() - dayOff()) / 864e5);
+  }
+  const DTASK = { sess: ["Finish a 10-min session", "train"], battle: ["Play one Checkout Battle", "battles"], bot: ["Beat a bot", "play"], match: ["Play one match", "play"], pz: ["Win 3 Cricket puzzles", "train"] };
+  function dtText(k) {
+    return DTASK[k] || [`Finish ${DR[k.slice(2)][0]}`, "train"];
+  }
+  function dtOk(k) {
+    return !!k && (!!DTASK[k] || k.slice(0, 2) === "d:" && !!DMETA[k.slice(2)]);
+  }
+  function dtDone(d, k) {
+    const a = d * 864e5 + dayOff(), b = a + 864e5, on2 = (x) => x.t >= a && x.t < b, M = () => (prof(ME_EMAIL).mlog || []).filter(on2), dl = (z) => ((P.dlog || {})[z] || []).filter(on2);
+    return k === "sess" ? P.taskDone === d : k === "battle" ? on2({ t: (P.cc || {}).lastB || 0 }) : k === "bot" ? M().some((x) => x.w && (x.opp || []).includes("bot")) : k === "match" ? M().length > 0 : k === "pz" ? dl("pz").filter((x) => /^Win/.test(x.lab || "")).length >= 3 : dl(k.slice(2)).length > 0;
   }
   function dayTask() {
-    const d = dayNo(), t0 = d * 864e5 + 4 * 36e5, M = (prof(ME_EMAIL).mlog || []).filter((x) => x.t >= t0), dl = (k2) => ((P.dlog || {})[k2] || []).filter((x) => x.t >= t0), c = weakSpots(), k0 = P.dtk && P.dtk.d === d ? P.dtk.k : null;
-    const T = { sess: ["Finish a 10-min session", "train", () => P.taskDone === d], battle: ["Play one Checkout Battle", "battles", () => ((P.cc || {}).lastB || 0) >= t0], bot: ["Beat a bot", "play", () => M.some((x) => x.w && (x.opp || []).includes("bot"))], match: ["Play one match", "play", () => M.length > 0], pz: ["Win 3 Cricket puzzles", "train", () => dl("pz").filter((x) => /^Win/.test(x.lab || "")).length >= 3] };
-    Object.keys(DMETA).forEach((k2) => {
-      if (k2 !== "pz") T["d:" + k2] = [`Finish ${DR[k2][0]}`, "train", () => dl(k2).length > 0];
-    });
-    let k = k0 && T[k0] ? k0 : null;
+    const d = dayNo(), o = P.dtk;
+    let k = o && o.d === d && dtOk(o.k) ? o.k : null;
     if (!k) {
-      const L = ["sess", "battle", "bot", ...c.share === 0 ? [] : ["pz", "d:gate"], "sess", "match"].filter((z) => z !== "pz" || !isNew());
+      const c = weakSpots(), L = ["sess", "battle", "bot", ...c.share === 0 ? [] : ["pz", "d:gate"], "sess", "match"].filter((z) => z !== "pz" || !isNew());
       k = c.weak.length && d % 2 ? "d:" + coDrills(c.weak[0].a)[0] : L[d % L.length];
       if (k === "d:pz") k = "pz";
-      P.dtk = { d, k };
+      P.dtk = { d, k, p: o && o.d < d ? { d: o.d, k: o.k } : null };
       saveP();
     }
-    return { t: T[k][0], go: T[k][1], done: !!T[k][2](), k };
+    const [t, go] = dtText(k);
+    return { t, go, k, done: dtDone(d, k) };
   }
+  function stAdd(d) {
+    var _a2;
+    const s = (_a2 = P.stk) != null ? _a2 : P.stk = { n: 0, d: 0, fz: 0, best: 0 };
+    if (d <= s.d) return false;
+    const miss = s.d ? d - s.d - 1 : 0;
+    if (s.n && miss <= s.fz) {
+      s.fz -= miss;
+      s.n++;
+    } else s.n = 1;
+    s.d = d;
+    s.e = ME_EMAIL;
+    s.best = Math.max(s.best || 0, s.n);
+    s.up = s.n % 7 === 0 && s.fz < 2;
+    if (s.up) s.fz++;
+    return true;
+  }
+  function stNow() {
+    const s = P.stk || { n: 0, d: 0, fz: 0, best: 0 }, miss = s.d ? Math.max(0, dayNo() - s.d - 1) : 0, alive = s.n && miss <= s.fz;
+    return { n: alive ? s.n : 0, fz: alive ? s.fz - miss : s.fz, cov: alive && miss > 0, today: s.d === dayNo(), best: s.best || 0 };
+  }
+  function stTick() {
+    if (!P.me || P.me.guest || welcomeOn() && !P.dlog && !prof(ME_EMAIL).games) return;
+    const d = dayNo();
+    if (P.stk && P.stk.d === d && P.stk.e === ME_EMAIL) return;
+    const t = dayTask(), y = P.dtk.p;
+    if (y && dtOk(y.k) && y.d > ((P.stk || {}).d || 0) && dtDone(y.d, y.k) && stAdd(y.d)) saveP();
+    if (t.done && stAdd(d)) {
+      saveP();
+      count("feature:streak-day");
+      if (!CEL) cel(String(P.stk.n), P.stk.up ? "Freeze earned" : "Day streak");
+    }
+  }
+  function stCard() {
+    const s = stNow();
+    return `<button data-a="stinfo"><b class="n">${s.n}</b><span>Day streak<br><small>${s.today ? "Safe today" : s.cov ? "Saved by a freeze" : `${s.fz} freeze${s.fz === 1 ? "" : "s"} saved`}</small></span></button>`;
+  }
+  Object.assign(H, { stinfo(_, b) {
+    H.bdinfox();
+    const s = stNow();
+    document.body.insertAdjacentHTML("beforeend", `<div class="bpsc" data-a="bdinfox"></div><div class="bpop" role="dialog" aria-modal="true" aria-labelledby="bp-t" tabindex="-1"><h2 id="bp-t">${s.n} day${s.n === 1 ? "" : "s"}</h2><p>Finish Today's task to add a day. Every 7 days in a row earns a freeze, up to 2, and a freeze covers a day you miss. Days start at 4am.</p><p class="bpct">Best: ${s.best} \xB7 Freezes: ${s.fz}</p><button class="btn" data-a="bdinfox">Got it</button></div>`);
+    BPB = b;
+    document.querySelector(".bpop").focus({ preventScroll: true });
+  } });
   var qrcode = (function() {
     var qrcode2 = function(typeNumber, errorCorrectionLevel) {
       var PAD0 = 236, PAD1 = 17, _typeNumber = typeNumber, _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel], _modules = null, _moduleCount = 0, _dataCache = null, _dataList = [], _this = {}, makeImpl = function(test, maskPattern) {

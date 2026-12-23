@@ -24,7 +24,7 @@ export async function POST(req) {
     const hour = +parts.hour, day = `${parts.year}-${parts.month}-${parts.day}`;
     if (s.recap && parts.weekday === 'Mon' && hour === 9) sent += await sendTo([s], { title: 'Your weekly recap is ready', body: champs ? `${champs} See how your week went.` : 'See how last week went and what to work on.', tag: 'recap', url: '/' });
     if (s.remind_hour != null && hour === s.remind_hour && s.last_remind !== day) {
-      sent += await sendTo([s], { title: 'Time to throw 🎯', body: "Today's training is ready. One drill keeps your streak going.", tag: 'remind', url: '/' });
+      sent += await sendTo([s], { title: 'Time to throw 🎯', body: "Today's training is ready. Finish Today's task to keep your streak going.", tag: 'remind', url: '/' });
       await sb(`push_subs?device=eq.${s.device}`, { method: 'PATCH', body: JSON.stringify({ last_remind: day }) }).catch(() => {});
     }
   }

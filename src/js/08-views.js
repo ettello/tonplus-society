@@ -101,7 +101,7 @@ function vPlayers(){
 let ME=P.me?.name||'You';
 function ME_S(){const p=prof(ME_EMAIL),s={...SAMPLE};
   s.rating=p.r01??1000;s.crating=p.rcr??1000;s.avg=p.xDarts?(p.xPts/p.xDarts*3).toFixed(2):'–';s.mpr=p.cDarts?(p.cMarks/p.cDarts*3).toFixed(2):'–';s.avgD=0;s.mprD=0;
-  s.streak=P.streak||0;s.freezes=P.freezes||0;s.today=0;s.davg='–';s.f9='–';s.co='–';s.t100=p.t100||0;s.t140=p.t140||0;s.t180=p.t180||0;s.hist=(p.r01h&&p.r01h.length>1)?p.r01h:[1000,s.rating];s.crHit=CR.map(n=>[n,0]);s.real=true;return s}
+  s.today=0;s.davg='–';s.f9='–';s.co='–';s.t100=p.t100||0;s.t140=p.t140||0;s.t180=p.t180||0;s.hist=(p.r01h&&p.r01h.length>1)?p.r01h:[1000,s.rating];s.crHit=CR.map(n=>[n,0]);s.real=true;return s}
 const SAMPLE={rating:1384,crating:1466,avg:52.4,avgD:2.1,mpr:2.31,mprD:0.12,davg:44.8,f9:58.9,co:31,t100:34,t140:9,t180:2,streak:6,today:45,freezes:2,
   hist:[1000,1032,1061,1049,1098,1140,1126,1185,1210,1236,1229,1262,1301,1288,1322,1349,1340,1371,1384],
   crHit:[[20,38],[19,34],[18,29],[17,31],[16,27],[15,30],[25,14]]};
@@ -144,7 +144,7 @@ function vHome(){
     </section>`})()}
   ${P.me&&!P.me.guest&&!isNew()?(()=>{const u=lvStep(myBotLv('x'),1);return `<button class="chal" data-a="quickbot" data-v="up"><span><small>Up for a challenge?</small><b>${btOf(u)} · L${LV(u)}</b><i>About ${Math.round(avgOf(u))} avg, a little better than you</i></span><em>Play</em></button>`})():''}
   ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
-  ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${frHome()}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
+  ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${frHome()}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> finish Today's task on Home to keep your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="hero scard hnums">
     <div class="htop"><div class="pch"><h2>Your numbers</h2><button class="btn sm alt" data-a="view" data-v="stats">Stats</button></div><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 · ${rk} ${s.rating.toLocaleString()}`:`01 rank: play 5 games · ${pp.r01pl?.g||0}/5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}`:`Cricket rank: play 5 games · ${pp.rcrpl?.g||0}/5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
     <div class="avgs2">
@@ -156,7 +156,7 @@ function vHome(){
   </section>
   <section class="today hday" aria-label="Today">
     ${(()=>{const k=dayTask();return `<button data-a="tab" data-v="${k.go}"><b class="n">${k.done?'✓':'○'}</b><span>${k.t}<br><small>${k.done?'Done for today':"Today's task"}</small></span></button>`})()}
-    <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
+    ${stCard()}
     <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut||'–'}</b><span>Best checkout<br><small>Your record</small></span></button>
   </section>
   ${tryCard()}
@@ -302,7 +302,7 @@ function vProfile(){
   return `<div class="hub">
   ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what friends see when they open your profile.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k)?'checked':''}></label>`).join('')}</section>
-  <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
+  <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${Math.min(14,stNow().best)} of 14</i></li></ul></section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>›</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>
   </div>`;
 }
@@ -374,7 +374,7 @@ function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',
   const dots=`<div class="obdots">${[0,1,2,3,4,5,6].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
   const intro=[['Welcome to Ton+ Society','A private club for steel-tip darts players. Score your matches, train with drills, and climb the ranks.'],
    ['Ranks','Everyone starts at 1000. Your first 5 rated games place you. Guest, Member, Regular, Captain, Chairman: separate ranks for 01 and Cricket.'],
-   ['Train and battle','Daily drills keep your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats.']];
+   ['Train and battle','Today\'s task keeps your streak alive. Battles pit you against friends on the same checkouts. Every match builds your stats.']];
   if(st<3)return `<div class="ob">${dots}<div class="obc"><div class="obcrest">${document.querySelector('.brand svg')?.outerHTML||''}</div><h1>${intro[st][0]}</h1><p>${intro[st][1]}</p></div><button class="btn" data-a="obnext">${st<2?'Next':'Join the Society'}</button>${st===0?'<button class="btn alt" data-a="obsi">Already a member? Sign in</button>':''}<div class="obskip"><button class="lnk" data-a="obguest">Just score a game</button>${st<2?'<button class="lnk" data-a="obskip">Skip intro</button>':''}</div></div>`;
   if(st==='si')return `<div class="ob"><h1 class="h">Sign in</h1>${o.note?`<p class="sub">${esc(o.note)}</p>`:''}
     <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email||'')}" placeholder="you@email.com"></label>

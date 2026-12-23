@@ -260,7 +260,7 @@ const H={
   sessback(){const s=S.sess;S.sessMenu=false;const k=s.keys[s.i];if(k==='cc'&&S.cc&&!S.cc.over){S.view='cc'}else if(['treble','atd','ladder','take','nine','dbl'].includes(k)&&S.dr&&S.dr.k===k){S.view='dr'}else if(S.match&&!S.match.over&&((S.match.drill&&S.match.drill.k===k)||(k==='bobs'&&S.match.kind==='bobs'))){S.view='game'}else{const left=s.end-(s.pausedAt||Date.now());sessGo();s.end=Date.now()+left}render()},
   sessmenu(){if(S.sess){S.sessMenu=true;render()}},sessclose(){S.sessMenu=false;render()},
   sessadd(v){const s=S.sess;s.end=Math.max(Date.now(),s.end)+(+v)*60000;s.up=false;S.sessMenu=false;render()},
-  sessnext(){if(S.dr&&S.dr.k==='take')tkSave(S.dr);const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;P.taskDone=Math.floor((Date.now()-4*3600e3)/864e5);saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';render();flashT('Session complete');return}sessGo()},
+  sessnext(){if(S.dr&&S.dr.k==='take')tkSave(S.dr);const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;P.taskDone=dayNo();saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';render();flashT('Session complete');return}sessGo()},
   sessend(){S.sess=null;S.sessMenu=false;render()},
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
   quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},

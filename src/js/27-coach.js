@@ -51,10 +51,26 @@ function tryCard(){if(!P.me||P.me.guest||welcomeOn()&&!P.dlog)return '';const p=
   return `<section class="scard tryc"><div class="pch"><h2>${p.t}</h2><button class="btn sm alt" data-a="trynext">Another</button></div><button class="gcard tryb t-dbl" data-a="trygo" data-v="${k}"><span class="gart">${art}</span><span class="gtx"><b>${esc(nm)}</b><span>${esc(x[2]||DR[k][1])}</span><small class="why">${esc(p.why)}</small></span></button></section>`}
 
 /* ---------- Home: Today's task ---------- fits what you play, and ticks itself off */
-function dayNo(){return Math.floor((Date.now()-4*3600e3)/864e5)}
-function dayTask(){const d=dayNo(),t0=d*864e5+4*3600e3,M=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>=t0),dl=k=>((P.dlog||{})[k]||[]).filter(x=>x.t>=t0),c=weakSpots(),k0=P.dtk&&P.dtk.d===d?P.dtk.k:null;
-  const T={sess:['Finish a 10-min session','train',()=>P.taskDone===d],battle:['Play one Checkout Battle','battles',()=>((P.cc||{}).lastB||0)>=t0],bot:['Beat a bot','play',()=>M.some(x=>x.w&&(x.opp||[]).includes('bot'))],match:['Play one match','play',()=>M.length>0],pz:['Win 3 Cricket puzzles','train',()=>dl('pz').filter(x=>/^Win/.test(x.lab||'')).length>=3]};
-  Object.keys(DMETA).forEach(k=>{if(k!=='pz')T['d:'+k]=[`Finish ${DR[k][0]}`,'train',()=>dl(k).length>0]});
-  // picked once a day, so finishing it doesn't swap it for another
-  let k=k0&&T[k0]?k0:null;if(!k){const L=['sess','battle','bot',...(c.share===0?[]:['pz','d:gate']),'sess','match'].filter(z=>z!=='pz'||!isNew());k=c.weak.length&&d%2?'d:'+coDrills(c.weak[0].a)[0]:L[d%L.length];if(k==='d:pz')k='pz';P.dtk={d,k};saveP()}
-  return {t:T[k][0],go:T[k][1],done:!!T[k][2](),k}}
+// a day runs from 4am to 4am, local time
+function dayOff(){return new Date().getTimezoneOffset()*6e4+4*3600e3}
+function dayNo(){return Math.floor((Date.now()-dayOff())/864e5)}
+const DTASK={sess:['Finish a 10-min session','train'],battle:['Play one Checkout Battle','battles'],bot:['Beat a bot','play'],match:['Play one match','play'],pz:['Win 3 Cricket puzzles','train']};
+function dtText(k){return DTASK[k]||[`Finish ${DR[k.slice(2)][0]}`,'train']}
+function dtOk(k){return !!k&&(!!DTASK[k]||k.slice(0,2)==='d:'&&!!DMETA[k.slice(2)])}
+function dtDone(d,k){const a=d*864e5+dayOff(),b=a+864e5,on=x=>x.t>=a&&x.t<b,M=()=>(prof(ME_EMAIL).mlog||[]).filter(on),dl=z=>((P.dlog||{})[z]||[]).filter(on);
+  return k==='sess'?P.taskDone===d:k==='battle'?on({t:(P.cc||{}).lastB||0}):k==='bot'?M().some(x=>x.w&&(x.opp||[]).includes('bot')):k==='match'?M().length>0:k==='pz'?dl('pz').filter(x=>/^Win/.test(x.lab||'')).length>=3:dl(k.slice(2)).length>0}
+function dayTask(){const d=dayNo(),o=P.dtk;let k=o&&o.d===d&&dtOk(o.k)?o.k:null;
+  // picked once a day, so finishing it doesn't swap it for another. Yesterday's is kept for a match that lands late from another device
+  if(!k){const c=weakSpots(),L=['sess','battle','bot',...(c.share===0?[]:['pz','d:gate']),'sess','match'].filter(z=>z!=='pz'||!isNew());k=c.weak.length&&d%2?'d:'+coDrills(c.weak[0].a)[0]:L[d%L.length];if(k==='d:pz')k='pz';P.dtk={d,k,p:o&&o.d<d?{d:o.d,k:o.k}:null};saveP()}
+  const [t,go]=dtText(k);return {t,go,k,done:dtDone(d,k)}}
+
+/* ---------- Day streak ---------- finishing Today's task adds a day. Every 7th day earns a freeze (2 at most), and a freeze
+   covers a day you missed. P.stk = {n: days, d: last day finished, fz: freezes, best} */
+function stAdd(d){const s=P.stk??={n:0,d:0,fz:0,best:0};if(d<=s.d)return false;const miss=s.d?d-s.d-1:0;if(s.n&&miss<=s.fz){s.fz-=miss;s.n++}else s.n=1;s.d=d;s.e=ME_EMAIL;s.best=Math.max(s.best||0,s.n);s.up=s.n%7===0&&s.fz<2;if(s.up)s.fz++;return true}
+function stNow(){const s=P.stk||{n:0,d:0,fz:0,best:0},miss=s.d?Math.max(0,dayNo()-s.d-1):0,alive=s.n&&miss<=s.fz;return {n:alive?s.n:0,fz:alive?s.fz-miss:s.fz,cov:alive&&miss>0,today:s.d===dayNo(),best:s.best||0}}
+// runs on every draw, so it counts wherever the task gets finished
+function stTick(){if(!P.me||P.me.guest||welcomeOn()&&!P.dlog&&!(prof(ME_EMAIL).games))return;const d=dayNo();if(P.stk&&P.stk.d===d&&P.stk.e===ME_EMAIL)return;const t=dayTask(),y=P.dtk.p;
+  if(y&&dtOk(y.k)&&y.d>((P.stk||{}).d||0)&&dtDone(y.d,y.k)&&stAdd(y.d))saveP();
+  if(t.done&&stAdd(d)){saveP();count('feature:streak-day');if(!CEL)cel(String(P.stk.n),P.stk.up?'Freeze earned':'Day streak')}}
+function stCard(){const s=stNow();return `<button data-a="stinfo"><b class="n">${s.n}</b><span>Day streak<br><small>${s.today?'Safe today':s.cov?'Saved by a freeze':`${s.fz} freeze${s.fz===1?'':'s'} saved`}</small></span></button>`}
+Object.assign(H,{stinfo(_,b){H.bdinfox();const s=stNow();document.body.insertAdjacentHTML('beforeend',`<div class="bpsc" data-a="bdinfox"></div><div class="bpop" role="dialog" aria-modal="true" aria-labelledby="bp-t" tabindex="-1"><h2 id="bp-t">${s.n} day${s.n===1?'':'s'}</h2><p>Finish Today's task to add a day. Every 7 days in a row earns a freeze, up to 2, and a freeze covers a day you miss. Days start at 4am.</p><p class="bpct">Best: ${s.best} · Freezes: ${s.fz}</p><button class="btn" data-a="bdinfox">Got it</button></div>`);BPB=b;document.querySelector('.bpop').focus({preventScroll:true})}});
