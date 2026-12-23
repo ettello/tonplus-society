@@ -1,7 +1,7 @@
 // a typed number: null if empty, false if out of range
 const numIn=(v,lo,hi)=>{v=String(v||'').trim().replace(',','.');if(!v)return null;const n=Math.round(parseFloat(v)*100)/100;return isFinite(n)&&n>=lo&&n<=hi?n:false};
 const H={
-  view(v){S.psheet=null;S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
+  view(v){S.psheet=null;if(v==='profile')frRefresh();S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   sheet(){S.sheet=true;render()},
   sheetx(){S.sheet=false;render();$('.gear')?.focus()},
   game(v){const s=S.setup;s.game=v;if(v==='koth'){s.mode='single';while(s.players.length<3)H.addp(true)}render()},
@@ -278,39 +278,40 @@ const H={
   rankok(){S.rankup=null;document.querySelector('.rankup')?.remove();render()},
   crest(v){S.crest=v;render()},
   rated(v){S.setup.rated=v==='true';render()},
-  psopen(v){const g=slotGet(S.setup,v),e=(g.em[g.i]||'').trim().toLowerCase();S.psheet={key:v,step:'email',email:e,name:P.accounts[e]?'':(/^Player \d$/.test(g.arr[g.i])?'':g.arr[g.i])};render()},
+  psopen(v){const g=slotGet(S.setup,v),e=(g.em[g.i]||'').trim().toLowerCase();S.psheet={key:v,step:'email',email:P.accounts[e]?'':e,name:P.accounts[e]?'':(/^Player \d$/.test(g.arr[g.i])?'':g.arr[g.i])};render();frRefresh()},
   psclose(){S.psheet=null;render()},
-  psback(){const ps=S.psheet;ps.step='email';ps.err='';ps.pin='';ps.tries=ps.tries||0;render()},
-  psrecent(v){const ps=S.psheet,e=v;ps.email=e;ps.err='';ps.pin='';const fresh=Date.now()-((P.pinOk||{})[e]||0)<72e5&&(!P.accounts[e].remote||confirmTok(e));if(fresh){H.psdone();return}ps.step='pin';render()},
+  psback(){const ps=S.psheet;ps.step='email';ps.busy=false;ps.err='';ps.pin='';ps.tries=ps.tries||0;psDraw()},
+  psrecent(v){const ps=S.psheet,e=v;frAcct(e);ps.email=e;ps.err='';ps.pin='';ps.tries=PTR[e]||0;if(pinFresh(e)){H.psdone();return}ps.step='pin';psDraw()},
   psfind(){const ps=S.psheet,e=(ps.email||'').trim().toLowerCase();ps.err='';
-    if(!validEmail(e)){ps.err='That email doesn\'t look right.';render();return}
+    if(ps.busy)return;if(e&&e===ME_EMAIL){H.psme();return}
+    if(!validEmail(e)){ps.err='That email doesn\'t look right.';psDraw();return}
     const s=S.setup,used=(s.mode==='teams'?s.teams.flatMap((t,ti)=>(t.emails||[]).map((x,j)=>[`t:${ti}:${j}`,x])):(s.pemail||[]).map((x,i)=>[`s:${i}`,x])).some(([k,x])=>k!==ps.key&&(x||'').toLowerCase()===e);
-    if(used){ps.err='That player is already in this game.';render();return}
-    ps.email=e;if(P.accounts[e]&&!P.accounts[e].remote&&(P.accounts[e].me||/@example\.com$/.test(e)||!SB.cfg)){ps.step='found';render();return}
-    ps.busy=true;render();
-    rpc('find_player',{p_email:e}).then(r=>{ps.busy=false;if(r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;ps.step='found'}else ps.step=P.accounts[e]&&P.accounts[e].pending?'found':'new';render()},
-      err=>{ps.busy=false;ps.step=P.accounts[e]?'found':'new';ps.off=isOff(err);render()})},
-  pssend(){const ps=S.psheet;if(ps.step==='new'&&!(ps.name||'').trim()){ps.err='Add a name first.';render();return}ps.err='';ps.pin='';ps.step=ps.step==='new'?'pin1':'pin';render()},
-  pinkey(v){const ps=S.psheet;if(!ps)return;ps.err='';ps.pin=ps.pin||'';
-    if(v==='del'){ps.pin=ps.pin.slice(0,-1);render();return}
+    if(used){ps.err='That player is already in this game.';psDraw();return}
+    ps.email=e;if(P.accounts[e]&&!P.accounts[e].remote&&(P.accounts[e].me||/@example\.com$/.test(e)||!SB.cfg)){ps.step='found';psDraw();return}
+    ps.busy=true;psDraw();
+    rpc('find_player',{p_email:e}).then(r=>{if(S.psheet!==ps)return;ps.busy=false;if(r){memberIn(e,r);ps.step='found'}else ps.step=P.accounts[e]&&P.accounts[e].pending?'found':'new';psDraw()},
+      err=>{if(S.psheet!==ps)return;ps.busy=false;ps.step=P.accounts[e]?'found':'new';ps.off=isOff(err);psDraw()})},
+  pssend(){const ps=S.psheet;if(ps.step==='new'&&!(ps.name||'').trim()){ps.err='Add a name first.';psDraw();return}ps.err='';ps.pin='';ps.step=ps.step==='new'?'pin1':'pin';ps.tries=PTR[ps.email]||0;psDraw()},
+  pinkey(v){const ps=S.psheet;if(!ps||ps.busy)return;ps.err='';ps.pin=ps.pin||'';
+    if(v==='del'){ps.pin=ps.pin.slice(0,-1);psDraw();return}
     if(ps.pin.length>=4)return;ps.pin+=v;
-    if(ps.pin.length<4){render();return}
-    if(ps.step==='pin'&&P.accounts[ps.email].remote){const pin=ps.pin;ps.busy=true;render();
-      rpc('confirm_player',{p_device:devId(),p_email:ps.email,p_pin:pin}).then(r=>{ps.busy=false;(P.confirms??={})[ps.email]={t:r.confirm,exp:Date.now()+12*3600e3};H.psdone()},
-        err=>{ps.busy=false;ps.pin='';ps.err=isOff(err)?"No connection, so this PIN can't be checked. Add them as a guest for now.":err.message;render()});return}
-    if(ps.step==='pin'){if(pinOk(ps.email,ps.pin)){H.psdone();return}ps.tries=(ps.tries||0)+1;ps.pin='';ps.err=ps.tries>=5?'':`Wrong PIN. ${5-ps.tries} ${5-ps.tries===1?'try':'tries'} left.`;render();return}
-    if(ps.step==='pin1'){ps.pin1=ps.pin;ps.pin='';ps.step='pin2';render();return}
-    if(ps.step==='pin2'&&ps.pin===ps.pin1&&SB.cfg&&navigator.onLine!==false){ps.busy=true;render();
-      rpc('create_player',{p_device:devId(),p_email:ps.email,p_name:ps.name.trim(),p_pin:ps.pin1}).then(r=>{ps.busy=false;P.accounts[ps.email]={name:r.name,no:r.member_no,remote:1};(P.confirms??={})[ps.email]={t:r.confirm,exp:Date.now()+12*3600e3};H.psdone()},
-        err=>{ps.busy=false;if(isOff(err)){H.psdone();return}ps.pin='';ps.pin1='';ps.step=/name is taken/i.test(err.message)?'new':'pin1';ps.err=/name is taken/i.test(err.message)?'That name is taken in the club. Pick another.':err.message;render()});return}
-    if(ps.step==='pin2'){if(ps.pin===ps.pin1){H.psdone();return}ps.pin='';ps.pin1='';ps.step='pin1';ps.err="PINs didn't match. Start again.";render()}},
+    if(ps.pin.length<4){psDraw();return}
+    if(ps.step==='pin'&&P.accounts[ps.email].remote){const pin=ps.pin;ps.busy=true;psDraw();
+      rpc('confirm_player',{p_device:devId(),p_email:ps.email,p_pin:pin}).then(r=>{if(S.psheet!==ps)return;ps.busy=false;(P.confirms??={})[ps.email]={t:r.confirm,exp:Date.now()+12*3600e3};H.psdone()},
+        err=>{if(S.psheet!==ps)return;ps.busy=false;ps.pin='';ps.err=isOff(err)?"No connection, so this PIN can't be checked. Add them as a guest for now.":err.message;psDraw()});return}
+    if(ps.step==='pin'){if(pinOk(ps.email,ps.pin)){H.psdone();return}ps.tries=PTR[ps.email]=(ps.tries||0)+1;ps.pin='';ps.err=ps.tries>=5?'':`Wrong PIN. ${5-ps.tries} ${5-ps.tries===1?'try':'tries'} left.`;psDraw();return}
+    if(ps.step==='pin1'){ps.pin1=ps.pin;ps.pin='';ps.step='pin2';psDraw();return}
+    if(ps.step==='pin2'&&ps.pin===ps.pin1&&SB.cfg&&navigator.onLine!==false){ps.busy=true;psDraw();
+      rpc('create_player',{p_device:devId(),p_email:ps.email,p_name:ps.name.trim(),p_pin:ps.pin1}).then(r=>{if(S.psheet!==ps)return;ps.busy=false;P.accounts[ps.email]={name:r.name,no:r.member_no,remote:1};(P.confirms??={})[ps.email]={t:r.confirm,exp:Date.now()+12*3600e3};H.psdone()},
+        err=>{if(S.psheet!==ps)return;ps.busy=false;if(isOff(err)){H.psdone();return}ps.pin='';ps.pin1='';ps.step=/name is taken/i.test(err.message)?'new':'pin1';ps.err=/name is taken/i.test(err.message)?'That name is taken in the club. Pick another.':err.message;psDraw()});return}
+    if(ps.step==='pin2'){if(ps.pin===ps.pin1){H.psdone();return}ps.pin='';ps.pin1='';ps.step='pin1';ps.err="PINs didn't match. Start again.";psDraw()}},
   psdone(){const ps=S.psheet,s=S.setup,g=slotGet(s,ps.key);P.recent=[ps.email,...(P.recent||[]).filter(e=>e!==ps.email)].slice(0,8);(P.pinOk??={})[ps.email]=Date.now();if(!P.accounts[ps.email])P.accounts[ps.email]={name:ps.name.trim(),no:nextNo(),ph:pinHash(ps.email,ps.pin1),pending:Date.now()};saveP();
     g.em[g.i]=ps.email;g.arr[g.i]=P.accounts[ps.email].name;S.psheet=null;S.err='';render()},
-  psforgot(){const ps=S.psheet;ps.err='';ps.pin='';ps.step='forgot';render()},
-  psconfirm(){const ps=S.psheet;if((ps.codeIn||'').trim()!==ps.code){ps.err='That code doesn\'t match. Check the email and try again.';render();return}
+  psforgot(){const ps=S.psheet;ps.err='';ps.pin='';ps.step='forgot';psDraw()},
+  psconfirm(){const ps=S.psheet;if((ps.codeIn||'').trim()!==ps.code){ps.err='That code doesn\'t match. Check the email and try again.';psDraw();return}
     const s=S.setup,g=slotGet(s,ps.key);if(!P.accounts[ps.email]){P.accounts[ps.email]={name:ps.name.trim(),no:nextNo()};saveP()}
     g.em[g.i]=ps.email;g.arr[g.i]=P.accounts[ps.email].name;S.psheet=null;S.err='';render()},
-  psguest(){S.psheet.step='guest';render()},
+  psguest(){S.psheet.step='guest';psDraw()},
   psguestok(){const ps=S.psheet,g=slotGet(S.setup,ps.key);g.em[g.i]='';g.arr[g.i]=(ps.name||'').trim()||(g.ti!=null?'Player '+(g.ti*2+g.i+1):'Player '+(g.i+1));S.psheet=null;render()},
   fmt(v){const s=S.setup;s.fmt=v;if(v==='bo'&&![1,3,5,7].includes(s.legs))s.legs=3;if(v==='sets'&&![3,5].includes(s.legs))s.legs=3;render()},
   sets(v){S.setup.sets=+v;render()},

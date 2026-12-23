@@ -49,11 +49,11 @@ function boardCard(){if(!cloudOK())return '';const dr=S.bdrill||'bobs';boardLoad
   <button class="btn" data-a="boardplay" ${tries>0?'':'disabled'}>${tries>0?`Play · ${tries} ${tries===1?'try':'tries'} left`:'No tries left this week'}</button>
   <label class="tg"><span>Hide me from the board<br><small class="sub">Your scores still count for you.</small></span><input type="checkbox" data-a="bhide" ${B&&B.hidden?'checked':''}></label></section>`}
 
-function duelSheet(){const ds=S.dsh;const rec=(P.recent||[]).filter(e=>e!==ME_EMAIL&&!/@(example\.com|tonplus\.local)$/.test(e)).slice(0,6);
+function duelSheet(){const ds=S.dsh;const rec=[...new Set([...friendList().map(f=>f.e),...(P.recent||[])])].filter(e=>e!==ME_EMAIL&&!/@(example\.com|tonplus\.local)$/.test(e)).slice(0,12);
   return `<div class="scrim" data-a="duelx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="du-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="du-t">Challenge a friend</h2><button class="k q done" data-a="duelx">Close</button></div>
   <p class="lbl">Drill</p>${seg('dudrill',ds.drill,[['bobs',"Bob's 27"],['cc','Checkout Challenge']],'segf')}
   <p class="note">${ds.drill==='bobs'?'Doubles 1 to the bull. Highest score wins.':'The same 10 finishes for both of you. Fewest darts wins.'} They get 3 days. Ties: one checkout, fewest darts.</p>
-  <p class="lbl">Who</p>${rec.length?`<div class="chips">${rec.map(e=>`<button class="chip ${ds.email===e?'on':''}" data-a="dupick" data-v="${esc(e)}">${esc((P.accounts[e]||{}).name||e)}</button>`).join('')}</div>`:''}
+  <p class="lbl">Who</p>${rec.length?`<div class="chips">${rec.map(e=>`<button class="chip ${ds.email===e?'on':''}" data-a="dupick" data-v="${esc(e)}">${esc(frName(e))}</button>`).join('')}</div>`:''}
   <input data-du="email" type="email" inputmode="email" value="${esc(ds.email||'')}" placeholder="Their email" aria-label="Friend's email" style="width:100%;min-height:48px;margin:8px 0">
   ${ds.err?`<p class="err" role="alert">${esc(ds.err)}</p>`:''}
   <button class="btn" data-a="duelsend" ${ds.busy?'disabled':''}>${ds.busy?'Sending…':'Send and play my turn'}</button></div>`}

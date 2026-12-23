@@ -64,25 +64,6 @@ function sheet(){
 }
 function miniBadge(e){const ac=P.accounts[e],pr=P.profiles[e]||{};const r1=pr.r01!=null?`${rkOf(pr.r01)} · ${pr.r01}`:pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?`${rkOf(pr.rcr)} · ${pr.rcr}`:pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
   return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no||0).padStart(4,'0')}${(ac.no||999)<=100?' · Founding Member':''}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`}
-function psSheet(){
-  const ps=S.psheet;let body;
-  if(ps.step==='email')body=`<h2 id="ps-t">Find a player</h2><p class="sub">Type their email and press Enter.</p>${(()=>{const s=S.setup,inG=new Set((s.mode==='teams'?s.teams.flatMap(t=>t.emails||[]):(s.pemail||[])).filter(Boolean));const R=(P.recent||[]).filter(e=>P.accounts[e]&&e!==ME_EMAIL&&!inG.has(e)).slice(0,8);return R.length?`<p class="lbl" style="margin:0 0 6px">Recent players</p><div class="chips rec">${R.map(e=>`<button class="chip" data-a="psrecent" data-v="${esc(e)}">${esc(P.accounts[e].name)}${Date.now()-((P.pinOk||{})[e]||0)<72e5?' ✓':''}</button>`).join('')}</div><p class="lbl" style="margin:12px 0 6px">Or find by email</p>`:''})()}<input type="email" id="ps_email" data-ps="email" value="${esc(ps.email||'')}" placeholder="name@email.com" autocomplete="off" inputmode="email" enterkeyhint="search">${ps.err?`<p class="err">${esc(ps.err)}</p>`:''}<div class="pzb"><button class="btn" data-a="psfind">Find player</button><button class="btn alt" data-a="psguest">Play as a guest (no stats)</button></div>`;
-  else if(ps.step==='found')body=`<h2 id="ps-t">Is this you?</h2>${miniBadge(ps.email)}<div class="pzb"><button class="btn" data-a="pssend">Yes, that's me</button><button class="btn alt" data-a="psback">No, use a different email</button></div><p class="note">Next, they enter their 4-digit PIN.</p>`;
-  else if(ps.step==='new')body=`<h2 id="ps-t">New to Ton+ Society</h2><p class="sub">No member uses ${esc(ps.email)} yet. Add a name to create their profile.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name||'')}" maxlength="16" placeholder="Name">${ps.err?`<p class="err">${esc(ps.err)}</p>`:''}<div class="pzb"><button class="btn" data-a="pssend">Next: create a PIN</button><button class="btn alt" data-a="psback">Use a different email</button></div>`;
-  else if(ps.step==='pin'||ps.step==='pin1'||ps.step==='pin2'){
-    const ttl=ps.step==='pin'?`Enter ${esc(P.accounts[ps.email].name)}'s PIN`:ps.step==='pin1'?'Create a 4-digit PIN':'Enter it again';
-    const sub=ps.step==='pin'?'Only they should know it.':ps.step==='pin1'?`${esc(ps.name)} uses this PIN to confirm it's them, on any device.`:'Just to be sure.';
-    const locked=ps.step==='pin'&&(ps.tries||0)>=5;
-    body=`<h2 id="ps-t">${ttl}</h2><p class="sub">${sub}</p><div class="pdots" aria-label="${(ps.pin||'').length} of 4 digits entered">${[0,1,2,3].map(i=>`<i class="${i<(ps.pin||'').length?'f':''}"></i>`).join('')}</div>${ps.err?`<p class="err" role="alert">${esc(ps.err)}</p>`:''}
-    ${locked?`<p class="sub">Too many wrong tries. They can reset their PIN by email, or play as a guest for now.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Use a different email</button></div>`
-    :`<div class="ppad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k?`<button class="k" data-a="pinkey" data-v="${k}" ${k==='del'?'aria-label="Delete digit"':''}>${k==='del'?'Del':k}</button>`:'<span></span>').join('')}</div>
-    <div class="row">${ps.step==='pin'?'<button class="k q" data-a="psforgot">Forgot PIN</button>':''}<button class="k q" data-a="psback">Back</button></div>`}
-    ${ps.step==='pin'?`<p class="snote">Sample members: Rosa 2580 · Dev 1111. Your own PIN is the one you created.</p>`:''}`;
-  }
-  else if(ps.step==='forgot')body=`<h2 id="ps-t">Reset PIN</h2><p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?". A code is emailed to ${esc(ps.email)}.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
-  else body=`<h2 id="ps-t">Guest player</h2><p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name||'')}" maxlength="16" placeholder="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button><button class="btn alt" data-a="psback">Add an email instead</button></div>`;
-  return `<div class="scrim" data-a="psclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ps-t" tabindex="-1"><div class="grab"></div>${body}</div>`;
-}
 function slotStatus(email){const e=(email||'').trim().toLowerCase();return !e?'guest':P.accounts[e]?'found':validEmail(e)?'new':'typing'}
 function slotRow(key,label,name,lvl,removable,num,email){
   const id=key.replace(/:/g,'_');
@@ -92,7 +73,7 @@ function slotRow(key,label,name,lvl,removable,num,email){
     const e=(email||'').trim().toLowerCase(),ac=P.accounts[e],pr=P.profiles[e];
     const rk=pr&&pr.r01!=null?`01 ${rkOf(pr.r01)} · ${pr.r01}`:pr&&pr.r01pl?`Placement ${pr.r01pl.g} of 5`:'Not rated yet';
     field=ac?`<button class="pslot ok" data-a="psopen" data-v="${key}"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><span><b>${esc(ac.name)}</b><small>✓ Confirmed · ${ac.pending?'email link sent · ':''}${esc(rk)}</small></span></button>`
-      :`<button class="pslot" data-a="psopen" data-v="${key}"><span class="pcrest guest">?</span><span><b>${esc(name)}</b><small>Guest · tap to add an email for stats</small></span></button>`;
+      :`<button class="pslot" data-a="psopen" data-v="${key}"><span class="pcrest guest">?</span><span><b>${esc(name)}</b><small>Guest · tap to choose a player</small></span></button>`;
   }
   return `<div class="prow">${num?`<span class="pn">${num}</span>`:''}${field}<button class="pill" data-a="tbot" data-v="${key}" aria-pressed="${!!lvl}">Bot</button>${removable?`<button class="x" data-a="rmp" data-v="${key.split(':')[1]}" aria-label="Remove ${label}">✕</button>`:''}</div>`;
 }
@@ -129,7 +110,7 @@ function vSetup(){
     :`<div class="plist">${s.players.map((n,i)=>slotRow(`s:${i}`,`Player ${i+1}`,n,(s.pbot||[])[i],s.players.length>1,i+1,(s.pemail||[])[i])).join('')}</div>${s.players.length<4?'<button class="addp" data-a="addp">Add player or guest</button>':''}`;
   const chips=names.map((n,i)=>{const bot=s.mode==='teams'?null:(s.pbot||[])[i];return `<span class="pchip">${esc(n)}${bot?' <small>Bot</small>':''}</span>`}).join(s.mode==='teams'?'':'<i>vs</i>');
   const pcard=`<section class="scard${open?' open':''}"><div class="pch"><h2>Players</h2>${open?'<button class="btn sm" data-a="pstep" data-v="2">Done</button>':'<button class="btn sm alt" data-a="pstep" data-v="1">Change</button>'}</div>
-    ${open?`${seg('mode',s.mode,[['single','Singles'],['teams','Teams 2v2']],'segf')}${people}<p class="note">Tap a player to add them by email.</p>`:`<button class="pchips" data-a="pstep" data-v="1" aria-label="Change players">${s.mode==='teams'?s.teams.map(t=>`<span class="pchip">${esc(t.name)}</span>`).join('<i>vs</i>'):chips}</button>`}</section>`;
+    ${open?`${seg('mode',s.mode,[['single','Singles'],['teams','Teams 2v2']],'segf')}${people}<p class="note">Tap a spot to pick yourself, a friend or someone new.</p>`:`<button class="pchips" data-a="pstep" data-v="1" aria-label="Change players">${s.mode==='teams'?s.teams.map(t=>`<span class="pchip">${esc(t.name)}</span>`).join('<i>vs</i>'):chips}</button>`}</section>`;
   const card=(id,art,tag)=>{const on=id==='chicago'?!!s.series:!s.series&&s.game===id,g=id==='chicago'?{name:'Chicago',blurb:'501, then Cricket, then your pick'}:GAMES[id];
     const warn=id==='koth'&&on&&(s.mode==='teams'||s.players.length!==3)?'<em class="gwarn">Needs exactly 3 players</em>':'';
     return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}" aria-pressed="${on}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small>${warn}</span>${on?'<i class="gok" aria-hidden="true">✓</i>':''}</button>`};
@@ -358,7 +339,7 @@ const crestSvg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${(CRESTS[k]||CRE
 function vProfile(){
   const s=ME_S();
   return `<div class="hub">
-  ${playerCard(ME_EMAIL)}${pcExtras()}
+  ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${(S.pub||{})[k]??(k!=='pub_form')?'checked':''}></label>`).join('')}</section>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>›</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>

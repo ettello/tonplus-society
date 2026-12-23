@@ -1,0 +1,17 @@
+/* ---------- Player picker, PIN pad, friends ---------- */
+.pssh .lbl{margin:14px 0 6px}.pssh .btn{width:100%}.pssh .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.flist>*{margin-bottom:8px}.frow{display:flex;align-items:stretch}
+.fpick{flex:1;min-width:0;width:100%;display:flex;align-items:center;min-height:60px;padding:8px 14px;border-radius:14px;border:1px solid rgba(201,161,74,.22);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:left;font:inherit}
+.fpick .pcrest{flex:none;width:36px;height:40px;margin-right:12px}.fpick .pcrest svg{width:100%;height:100%}
+.ftx{flex:1;min-width:0}.ftx b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ftx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.fpick em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--brass2);margin-left:10px}.fpick:disabled{opacity:.5}
+.fme{background:linear-gradient(150deg,#1f6b48,#0f3a29);border-color:rgba(230,201,131,.6)}.fme .ftx small{color:#cfe3d5}
+.fadd{flex:none;margin-left:8px;min-width:84px;min-height:44px;border-radius:14px;border:1px solid rgba(201,161,74,.35);background:none;color:var(--brass2);font:600 14px/1 'Barlow',system-ui,sans-serif;padding:0 10px}
+.ffind{display:flex;margin-bottom:10px}.ffind input{flex:1;min-width:0;min-height:50px;margin:0;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);font:500 17px/1.2 'Barlow',system-ui,sans-serif;padding:0 14px}
+.ffind .btn,.pssh .ffind .btn{flex:none;width:auto;min-width:88px;min-height:50px;margin-left:8px}
+.pwho{text-align:center;margin-top:4px}.pwho .pcrest{display:block;width:48px;height:54px;margin:0 auto 6px}.pwho .pcrest svg{width:100%;height:100%}.pwho b{display:block;font:700 28px/1.1 'Cormorant Garamond',Georgia,serif}.pwho .sub{display:block;margin-top:4px}
+.pssh .pdots i{width:18px;height:18px}.psst{min-height:22px;margin:4px 0 8px;text-align:center;font-size:15px;line-height:22px;color:var(--mute)}.psst.bad{color:#ffb3aa}
+.pssh .ppad{max-width:340px}.pssh .ppad .k{min-height:64px;border-radius:16px;font-size:30px}.pssh .ppad .k.q{font-size:19px}
+.pfg{display:block;margin:0 auto}
+@media (max-height:640px){.pssh .ppad .k{min-height:52px}.pwho .pcrest{display:none}}
+.pdots.shake{animation:pshake .3s}@keyframes pshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}

@@ -1525,6 +1525,24 @@ html body.barcr #app,html body.barkl #app{padding:0!important}
 .ladpad .k:last-child{grid-column:1/-1}
 .ch .k.q,.ccnum .k.q{padding-left:16px;padding-right:16px}
 </style>
+<style>/* ---------- Player picker, PIN pad, friends ---------- */
+.pssh .lbl{margin:14px 0 6px}.pssh .btn{width:100%}.pssh .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.flist>*{margin-bottom:8px}.frow{display:flex;align-items:stretch}
+.fpick{flex:1;min-width:0;width:100%;display:flex;align-items:center;min-height:60px;padding:8px 14px;border-radius:14px;border:1px solid rgba(201,161,74,.22);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:left;font:inherit}
+.fpick .pcrest{flex:none;width:36px;height:40px;margin-right:12px}.fpick .pcrest svg{width:100%;height:100%}
+.ftx{flex:1;min-width:0}.ftx b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ftx small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.fpick em{flex:none;font-style:normal;font-weight:600;font-size:14px;color:var(--brass2);margin-left:10px}.fpick:disabled{opacity:.5}
+.fme{background:linear-gradient(150deg,#1f6b48,#0f3a29);border-color:rgba(230,201,131,.6)}.fme .ftx small{color:#cfe3d5}
+.fadd{flex:none;margin-left:8px;min-width:84px;min-height:44px;border-radius:14px;border:1px solid rgba(201,161,74,.35);background:none;color:var(--brass2);font:600 14px/1 'Barlow',system-ui,sans-serif;padding:0 10px}
+.ffind{display:flex;margin-bottom:10px}.ffind input{flex:1;min-width:0;min-height:50px;margin:0;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);font:500 17px/1.2 'Barlow',system-ui,sans-serif;padding:0 14px}
+.ffind .btn,.pssh .ffind .btn{flex:none;width:auto;min-width:88px;min-height:50px;margin-left:8px}
+.pwho{text-align:center;margin-top:4px}.pwho .pcrest{display:block;width:48px;height:54px;margin:0 auto 6px}.pwho .pcrest svg{width:100%;height:100%}.pwho b{display:block;font:700 28px/1.1 'Cormorant Garamond',Georgia,serif}.pwho .sub{display:block;margin-top:4px}
+.pssh .pdots i{width:18px;height:18px}.psst{min-height:22px;margin:4px 0 8px;text-align:center;font-size:15px;line-height:22px;color:var(--mute)}.psst.bad{color:#ffb3aa}
+.pssh .ppad{max-width:340px}.pssh .ppad .k{min-height:64px;border-radius:16px;font-size:30px}.pssh .ppad .k.q{font-size:19px}
+.pfg{display:block;margin:0 auto}
+@media (max-height:640px){.pssh .ppad .k{min-height:52px}.pwho .pcrest{display:none}}
+.pdots.shake{animation:pshake .3s}@keyframes pshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
   <button data-a="tab" data-v="battles" data-t="battles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l10 10M14 18l4-4M16 16l4 4M20 4L10 14M10 18l-4-4M8 16l-4 4"/></svg>Battles</button>
@@ -3605,6 +3623,11 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.4", d: "Dec 23", t: "Friends + faster player picking", big: [
+      ["Pick yourself in one tap", "You're signed in, so you go straight into any spot with no PIN."],
+      ["Friends list", "Add friends from the You page or while picking players. They show up first when you set up a game or send a duel."],
+      ["Smoother PIN screen", "Bigger keys, and the page no longer jumps with every digit."]
+    ], small: [] },
     {
       v: "1.3",
       d: "Dec 22",
@@ -4196,28 +4219,6 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const r1 = pr.r01 != null ? `${rkOf(pr.r01)} \xB7 ${pr.r01}` : pr.r01pl ? `Placement ${pr.r01pl.g}/5` : "Unrated", r2 = pr.rcr != null ? `${rkOf(pr.rcr)} \xB7 ${pr.rcr}` : pr.rcrpl ? `Placement ${pr.rcrpl.g}/5` : "Unrated";
     return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest || "shield")}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no || 0).padStart(4, "0")}${(ac.no || 999) <= 100 ? " \xB7 Founding Member" : ""}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`;
   }
-  function psSheet() {
-    const ps = S.psheet;
-    let body;
-    if (ps.step === "email") body = `<h2 id="ps-t">Find a player</h2><p class="sub">Type their email and press Enter.</p>${(() => {
-      const s = S.setup, inG = new Set((s.mode === "teams" ? s.teams.flatMap((t) => t.emails || []) : s.pemail || []).filter(Boolean));
-      const R = (P.recent || []).filter((e) => P.accounts[e] && e !== ME_EMAIL && !inG.has(e)).slice(0, 8);
-      return R.length ? `<p class="lbl" style="margin:0 0 6px">Recent players</p><div class="chips rec">${R.map((e) => `<button class="chip" data-a="psrecent" data-v="${esc(e)}">${esc(P.accounts[e].name)}${Date.now() - ((P.pinOk || {})[e] || 0) < 72e5 ? " \u2713" : ""}</button>`).join("")}</div><p class="lbl" style="margin:12px 0 6px">Or find by email</p>` : "";
-    })()}<input type="email" id="ps_email" data-ps="email" value="${esc(ps.email || "")}" placeholder="name@email.com" autocomplete="off" inputmode="email" enterkeyhint="search">${ps.err ? `<p class="err">${esc(ps.err)}</p>` : ""}<div class="pzb"><button class="btn" data-a="psfind">Find player</button><button class="btn alt" data-a="psguest">Play as a guest (no stats)</button></div>`;
-    else if (ps.step === "found") body = `<h2 id="ps-t">Is this you?</h2>${miniBadge(ps.email)}<div class="pzb"><button class="btn" data-a="pssend">Yes, that's me</button><button class="btn alt" data-a="psback">No, use a different email</button></div><p class="note">Next, they enter their 4-digit PIN.</p>`;
-    else if (ps.step === "new") body = `<h2 id="ps-t">New to Ton+ Society</h2><p class="sub">No member uses ${esc(ps.email)} yet. Add a name to create their profile.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Name">${ps.err ? `<p class="err">${esc(ps.err)}</p>` : ""}<div class="pzb"><button class="btn" data-a="pssend">Next: create a PIN</button><button class="btn alt" data-a="psback">Use a different email</button></div>`;
-    else if (ps.step === "pin" || ps.step === "pin1" || ps.step === "pin2") {
-      const ttl = ps.step === "pin" ? `Enter ${esc(P.accounts[ps.email].name)}'s PIN` : ps.step === "pin1" ? "Create a 4-digit PIN" : "Enter it again";
-      const sub = ps.step === "pin" ? "Only they should know it." : ps.step === "pin1" ? `${esc(ps.name)} uses this PIN to confirm it's them, on any device.` : "Just to be sure.";
-      const locked = ps.step === "pin" && (ps.tries || 0) >= 5;
-      body = `<h2 id="ps-t">${ttl}</h2><p class="sub">${sub}</p><div class="pdots" aria-label="${(ps.pin || "").length} of 4 digits entered">${[0, 1, 2, 3].map((i) => `<i class="${i < (ps.pin || "").length ? "f" : ""}"></i>`).join("")}</div>${ps.err ? `<p class="err" role="alert">${esc(ps.err)}</p>` : ""}
-    ${locked ? `<p class="sub">Too many wrong tries. They can reset their PIN by email, or play as a guest for now.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Use a different email</button></div>` : `<div class="ppad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"].map((k) => k ? `<button class="k" data-a="pinkey" data-v="${k}" ${k === "del" ? 'aria-label="Delete digit"' : ""}>${k === "del" ? "Del" : k}</button>` : "<span></span>").join("")}</div>
-    <div class="row">${ps.step === "pin" ? '<button class="k q" data-a="psforgot">Forgot PIN</button>' : ""}<button class="k q" data-a="psback">Back</button></div>`}
-    ${ps.step === "pin" ? `<p class="snote">Sample members: Rosa 2580 \xB7 Dev 1111. Your own PIN is the one you created.</p>` : ""}`;
-    } else if (ps.step === "forgot") body = `<h2 id="ps-t">Reset PIN</h2><p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?". A code is emailed to ${esc(ps.email)}.</p><div class="pzb"><button class="btn alt" data-a="psguest">Play as a guest for now</button><button class="btn alt" data-a="psback">Back</button></div>`;
-    else body = `<h2 id="ps-t">Guest player</h2><p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button><button class="btn alt" data-a="psback">Add an email instead</button></div>`;
-    return `<div class="scrim" data-a="psclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ps-t" tabindex="-1"><div class="grab"></div>${body}</div>`;
-  }
   function slotStatus(email) {
     const e = (email || "").trim().toLowerCase();
     return !e ? "guest" : P.accounts[e] ? "found" : validEmail(e) ? "new" : "typing";
@@ -4229,7 +4230,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     else {
       const e = (email || "").trim().toLowerCase(), ac = P.accounts[e], pr = P.profiles[e];
       const rk = pr && pr.r01 != null ? `01 ${rkOf(pr.r01)} \xB7 ${pr.r01}` : pr && pr.r01pl ? `Placement ${pr.r01pl.g} of 5` : "Not rated yet";
-      field = ac ? `<button class="pslot ok" data-a="psopen" data-v="${key}"><span class="pcrest">${crestSvg(ac.crest || "shield")}</span><span><b>${esc(ac.name)}</b><small>\u2713 Confirmed \xB7 ${ac.pending ? "email link sent \xB7 " : ""}${esc(rk)}</small></span></button>` : `<button class="pslot" data-a="psopen" data-v="${key}"><span class="pcrest guest">?</span><span><b>${esc(name)}</b><small>Guest \xB7 tap to add an email for stats</small></span></button>`;
+      field = ac ? `<button class="pslot ok" data-a="psopen" data-v="${key}"><span class="pcrest">${crestSvg(ac.crest || "shield")}</span><span><b>${esc(ac.name)}</b><small>\u2713 Confirmed \xB7 ${ac.pending ? "email link sent \xB7 " : ""}${esc(rk)}</small></span></button>` : `<button class="pslot" data-a="psopen" data-v="${key}"><span class="pcrest guest">?</span><span><b>${esc(name)}</b><small>Guest \xB7 tap to choose a player</small></span></button>`;
     }
     return `<div class="prow">${num ? `<span class="pn">${num}</span>` : ""}${field}<button class="pill" data-a="tbot" data-v="${key}" aria-pressed="${!!lvl}">Bot</button>${removable ? `<button class="x" data-a="rmp" data-v="${key.split(":")[1]}" aria-label="Remove ${label}">\u2715</button>` : ""}</div>`;
   }
@@ -4274,7 +4275,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       return `<span class="pchip">${esc(n)}${bot ? " <small>Bot</small>" : ""}</span>`;
     }).join(s.mode === "teams" ? "" : "<i>vs</i>");
     const pcard = `<section class="scard${open ? " open" : ""}"><div class="pch"><h2>Players</h2>${open ? '<button class="btn sm" data-a="pstep" data-v="2">Done</button>' : '<button class="btn sm alt" data-a="pstep" data-v="1">Change</button>'}</div>
-    ${open ? `${seg("mode", s.mode, [["single", "Singles"], ["teams", "Teams 2v2"]], "segf")}${people}<p class="note">Tap a player to add them by email.</p>` : `<button class="pchips" data-a="pstep" data-v="1" aria-label="Change players">${s.mode === "teams" ? s.teams.map((t) => `<span class="pchip">${esc(t.name)}</span>`).join("<i>vs</i>") : chips}</button>`}</section>`;
+    ${open ? `${seg("mode", s.mode, [["single", "Singles"], ["teams", "Teams 2v2"]], "segf")}${people}<p class="note">Tap a spot to pick yourself, a friend or someone new.</p>` : `<button class="pchips" data-a="pstep" data-v="1" aria-label="Change players">${s.mode === "teams" ? s.teams.map((t) => `<span class="pchip">${esc(t.name)}</span>`).join("<i>vs</i>") : chips}</button>`}</section>`;
     const card = (id, art, tag) => {
       const on2 = id === "chicago" ? !!s.series : !s.series && s.game === id, g = id === "chicago" ? { name: "Chicago", blurb: "501, then Cricket, then your pick" } : GAMES[id];
       const warn = id === "koth" && on2 && (s.mode === "teams" || s.players.length !== 3) ? '<em class="gwarn">Needs exactly 3 players</em>' : "";
@@ -4671,7 +4672,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function vProfile() {
     const s = ME_S();
     return `<div class="hub">
-  ${playerCard(ME_EMAIL)}${pcExtras()}
+  ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[["pub_card", "Membership card"], ["pub_ranks", "Ranks and ratings"], ["pub_best", "Best stats"], ["pub_form", "Recent form (30 days)"]].map(([k, l]) => {
       var _a2;
       return `<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${((_a2 = (S.pub || {})[k]) != null ? _a2 : k !== "pub_form") ? "checked" : ""}></label>`;
@@ -5380,7 +5381,15 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     saveSSoon();
     document.body.classList.toggle("lg", S.tsize === "l");
     const V = { whatsnew: vWhatsNew, fb: vFb, gloss: vGloss, recap: vRecap, welcome: vWelcome, dr: vDrill, battles: vBattles, cc: vCC, match: vMatch, setup: vSetup, players: vPlayers, home: vHome, train: vTrain, stats: vStats, profile: vProfile, settings: vSettings };
+    const os = document.getElementById("sheet"), osl = os && os.getAttribute("aria-labelledby"), ost = os ? os.scrollTop : 0;
     $("#app").innerHTML = (V[S.view] || vGame)() + (S.view === "stats" && S.stab !== "drills" || S.view === "profile" ? pcOverlays() : "") + (S.sess && (S.sess.up && sessActive() || S.sessMenu) ? sessSheet() : "");
+    if (os) {
+      const ns = document.getElementById("sheet");
+      if (ns && ns.getAttribute("aria-labelledby") === osl) {
+        ns.style.animation = "none";
+        ns.scrollTop = ost;
+      }
+    }
     tickTimer();
     const tab = { whatsnew: "home", fb: "home", gloss: "home", recap: "home", dr: "train", battles: "battles", cc: S.ccFrom || "train", home: "home", setup: "play", game: "play", train: "train", stats: "stats", players: "stats", match: "stats" }[S.view];
     document.body.dataset.view = S.view;
@@ -5392,7 +5401,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const sh = S.sess && (S.sess.up && sessActive() || S.sessMenu) || S.view === "setup" && (S.sheet || S.psheet) || S.view === "game" && (S.pause || S.rules) || S.view === "train" && S.dsheet || S.view === "battles" && (S.bsheet || S.bhow || S.dsh) || (S.view === "stats" || S.view === "profile" || S.view === "settings") && (S.bdsheet || S.pcUrl || S.del || S.rkh);
     document.body.style.overflow = sh ? "hidden" : "";
     if (sh) {
-      const f = document.querySelector("#sheet input");
+      const f = S.psheet && S.psheet.step === "email" ? null : document.querySelector("#sheet input");
       (_a2 = f || $("#sheet")) == null ? void 0 : _a2.focus({ preventScroll: true });
       if (f && f.value) try {
         f.setSelectionRange(f.value.length, f.value.length);
@@ -5525,6 +5534,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const H = {
     view(v) {
       S.psheet = null;
+      if (v === "profile") frRefresh();
       S.view = v;
       S.err = "";
       S.sheet = false;
@@ -7355,8 +7365,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     psopen(v) {
       const g = slotGet(S.setup, v), e = (g.em[g.i] || "").trim().toLowerCase();
-      S.psheet = { key: v, step: "email", email: e, name: P.accounts[e] ? "" : /^Player \d$/.test(g.arr[g.i]) ? "" : g.arr[g.i] };
+      S.psheet = { key: v, step: "email", email: P.accounts[e] ? "" : e, name: P.accounts[e] ? "" : /^Player \d$/.test(g.arr[g.i]) ? "" : g.arr[g.i] };
       render();
+      frRefresh();
     },
     psclose() {
       S.psheet = null;
@@ -7365,63 +7376,69 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     psback() {
       const ps = S.psheet;
       ps.step = "email";
+      ps.busy = false;
       ps.err = "";
       ps.pin = "";
       ps.tries = ps.tries || 0;
-      render();
+      psDraw();
     },
     psrecent(v) {
       const ps = S.psheet, e = v;
+      frAcct(e);
       ps.email = e;
       ps.err = "";
       ps.pin = "";
-      const fresh = Date.now() - ((P.pinOk || {})[e] || 0) < 72e5 && (!P.accounts[e].remote || confirmTok(e));
-      if (fresh) {
+      ps.tries = PTR[e] || 0;
+      if (pinFresh(e)) {
         H.psdone();
         return;
       }
       ps.step = "pin";
-      render();
+      psDraw();
     },
     psfind() {
       const ps = S.psheet, e = (ps.email || "").trim().toLowerCase();
       ps.err = "";
+      if (ps.busy) return;
+      if (e && e === ME_EMAIL) {
+        H.psme();
+        return;
+      }
       if (!validEmail(e)) {
         ps.err = "That email doesn't look right.";
-        render();
+        psDraw();
         return;
       }
       const s = S.setup, used = (s.mode === "teams" ? s.teams.flatMap((t, ti) => (t.emails || []).map((x, j) => [`t:${ti}:${j}`, x])) : (s.pemail || []).map((x, i) => [`s:${i}`, x])).some(([k, x]) => k !== ps.key && (x || "").toLowerCase() === e);
       if (used) {
         ps.err = "That player is already in this game.";
-        render();
+        psDraw();
         return;
       }
       ps.email = e;
       if (P.accounts[e] && !P.accounts[e].remote && (P.accounts[e].me || /@example\.com$/.test(e) || !SB.cfg)) {
         ps.step = "found";
-        render();
+        psDraw();
         return;
       }
       ps.busy = true;
-      render();
+      psDraw();
       rpc("find_player", { p_email: e }).then(
         (r) => {
+          if (S.psheet !== ps) return;
           ps.busy = false;
           if (r) {
-            P.accounts[e] = __spreadProps(__spreadValues({}, P.accounts[e] || {}), { name: r.name, no: r.member_no, remote: 1 });
-            const pr = prof(e);
-            if (r.r01 != null) pr.r01 = r.r01;
-            if (r.rcr != null) pr.rcr = r.rcr;
+            memberIn(e, r);
             ps.step = "found";
           } else ps.step = P.accounts[e] && P.accounts[e].pending ? "found" : "new";
-          render();
+          psDraw();
         },
         (err) => {
+          if (S.psheet !== ps) return;
           ps.busy = false;
           ps.step = P.accounts[e] ? "found" : "new";
           ps.off = isOff(err);
-          render();
+          psDraw();
         }
       );
     },
@@ -7429,46 +7446,49 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const ps = S.psheet;
       if (ps.step === "new" && !(ps.name || "").trim()) {
         ps.err = "Add a name first.";
-        render();
+        psDraw();
         return;
       }
       ps.err = "";
       ps.pin = "";
       ps.step = ps.step === "new" ? "pin1" : "pin";
-      render();
+      ps.tries = PTR[ps.email] || 0;
+      psDraw();
     },
     pinkey(v) {
       const ps = S.psheet;
-      if (!ps) return;
+      if (!ps || ps.busy) return;
       ps.err = "";
       ps.pin = ps.pin || "";
       if (v === "del") {
         ps.pin = ps.pin.slice(0, -1);
-        render();
+        psDraw();
         return;
       }
       if (ps.pin.length >= 4) return;
       ps.pin += v;
       if (ps.pin.length < 4) {
-        render();
+        psDraw();
         return;
       }
       if (ps.step === "pin" && P.accounts[ps.email].remote) {
         const pin = ps.pin;
         ps.busy = true;
-        render();
+        psDraw();
         rpc("confirm_player", { p_device: devId(), p_email: ps.email, p_pin: pin }).then(
           (r) => {
             var _a2;
+            if (S.psheet !== ps) return;
             ps.busy = false;
             ((_a2 = P.confirms) != null ? _a2 : P.confirms = {})[ps.email] = { t: r.confirm, exp: Date.now() + 12 * 36e5 };
             H.psdone();
           },
           (err) => {
+            if (S.psheet !== ps) return;
             ps.busy = false;
             ps.pin = "";
             ps.err = isOff(err) ? "No connection, so this PIN can't be checked. Add them as a guest for now." : err.message;
-            render();
+            psDraw();
           }
         );
         return;
@@ -7478,31 +7498,33 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
           H.psdone();
           return;
         }
-        ps.tries = (ps.tries || 0) + 1;
+        ps.tries = PTR[ps.email] = (ps.tries || 0) + 1;
         ps.pin = "";
         ps.err = ps.tries >= 5 ? "" : `Wrong PIN. ${5 - ps.tries} ${5 - ps.tries === 1 ? "try" : "tries"} left.`;
-        render();
+        psDraw();
         return;
       }
       if (ps.step === "pin1") {
         ps.pin1 = ps.pin;
         ps.pin = "";
         ps.step = "pin2";
-        render();
+        psDraw();
         return;
       }
       if (ps.step === "pin2" && ps.pin === ps.pin1 && SB.cfg && navigator.onLine !== false) {
         ps.busy = true;
-        render();
+        psDraw();
         rpc("create_player", { p_device: devId(), p_email: ps.email, p_name: ps.name.trim(), p_pin: ps.pin1 }).then(
           (r) => {
             var _a2;
+            if (S.psheet !== ps) return;
             ps.busy = false;
             P.accounts[ps.email] = { name: r.name, no: r.member_no, remote: 1 };
             ((_a2 = P.confirms) != null ? _a2 : P.confirms = {})[ps.email] = { t: r.confirm, exp: Date.now() + 12 * 36e5 };
             H.psdone();
           },
           (err) => {
+            if (S.psheet !== ps) return;
             ps.busy = false;
             if (isOff(err)) {
               H.psdone();
@@ -7512,7 +7534,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
             ps.pin1 = "";
             ps.step = /name is taken/i.test(err.message) ? "new" : "pin1";
             ps.err = /name is taken/i.test(err.message) ? "That name is taken in the club. Pick another." : err.message;
-            render();
+            psDraw();
           }
         );
         return;
@@ -7526,7 +7548,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         ps.pin1 = "";
         ps.step = "pin1";
         ps.err = "PINs didn't match. Start again.";
-        render();
+        psDraw();
       }
     },
     psdone() {
@@ -7547,13 +7569,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       ps.err = "";
       ps.pin = "";
       ps.step = "forgot";
-      render();
+      psDraw();
     },
     psconfirm() {
       const ps = S.psheet;
       if ((ps.codeIn || "").trim() !== ps.code) {
         ps.err = "That code doesn't match. Check the email and try again.";
-        render();
+        psDraw();
         return;
       }
       const s = S.setup, g = slotGet(s, ps.key);
@@ -7569,7 +7591,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     psguest() {
       S.psheet.step = "guest";
-      render();
+      psDraw();
     },
     psguestok() {
       const ps = S.psheet, g = slotGet(S.setup, ps.key);
@@ -7819,7 +7841,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "friends"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -7892,6 +7914,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     SYNCK.forEach((k) => {
       if (P[k] !== void 0) dev[k] = P[k];
     });
+    if (P.frOf !== ME_EMAIL) delete dev.friends;
     return {
       v: 1,
       evCur: P.evCur || 0,
@@ -7908,6 +7931,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (d.dev) SYNCK.forEach((k) => {
       if (k in d.dev) P[k] = d.dev[k];
     });
+    if (d.dev && d.dev.friends) P.frOf = e;
     if (d.me && P.me) Object.assign(P.me, d.me);
   }
   function count(k) {
@@ -8876,11 +8900,11 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function duelSheet() {
     const ds = S.dsh;
-    const rec = (P.recent || []).filter((e) => e !== ME_EMAIL && !/@(example\.com|tonplus\.local)$/.test(e)).slice(0, 6);
+    const rec = [.../* @__PURE__ */ new Set([...friendList().map((f) => f.e), ...P.recent || []])].filter((e) => e !== ME_EMAIL && !/@(example\.com|tonplus\.local)$/.test(e)).slice(0, 12);
     return `<div class="scrim" data-a="duelx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="du-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="du-t">Challenge a friend</h2><button class="k q done" data-a="duelx">Close</button></div>
   <p class="lbl">Drill</p>${seg("dudrill", ds.drill, [["bobs", "Bob's 27"], ["cc", "Checkout Challenge"]], "segf")}
   <p class="note">${ds.drill === "bobs" ? "Doubles 1 to the bull. Highest score wins." : "The same 10 finishes for both of you. Fewest darts wins."} They get 3 days. Ties: one checkout, fewest darts.</p>
-  <p class="lbl">Who</p>${rec.length ? `<div class="chips">${rec.map((e) => `<button class="chip ${ds.email === e ? "on" : ""}" data-a="dupick" data-v="${esc(e)}">${esc((P.accounts[e] || {}).name || e)}</button>`).join("")}</div>` : ""}
+  <p class="lbl">Who</p>${rec.length ? `<div class="chips">${rec.map((e) => `<button class="chip ${ds.email === e ? "on" : ""}" data-a="dupick" data-v="${esc(e)}">${esc(frName(e))}</button>`).join("")}</div>` : ""}
   <input data-du="email" type="email" inputmode="email" value="${esc(ds.email || "")}" placeholder="Their email" aria-label="Friend's email" style="width:100%;min-height:48px;margin:8px 0">
   ${ds.err ? `<p class="err" role="alert">${esc(ds.err)}</p>` : ""}
   <button class="btn" data-a="duelsend" ${ds.busy ? "disabled" : ""}>${ds.busy ? "Sending\u2026" : "Send and play my turn"}</button></div>`;
@@ -9496,6 +9520,225 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       S.pdD = [];
       render();
       maybeBot && maybeBot();
+    }
+  });
+  var PTR = {};
+  function friendList() {
+    return P.friends && P.frOf === ME_EMAIL ? P.friends : [];
+  }
+  function isFriend(e) {
+    return friendList().some((f) => f.e === e);
+  }
+  function canFriend() {
+    return !!(P.me && !P.me.guest);
+  }
+  function frName(e) {
+    const a = P.accounts[e], f = friendList().find((x) => x.e === e);
+    return a && a.name || f && f.n || e;
+  }
+  function frSave(list) {
+    P.friends = list;
+    P.frOf = ME_EMAIL;
+    saveP();
+    syncSoon(1500);
+  }
+  function frPut(e) {
+    if (!canFriend() || !e || e === ME_EMAIL || isFriend(e)) return;
+    frSave([...friendList(), { e, n: frName(e), no: (P.accounts[e] || {}).no || 0 }]);
+    count("feature:friend-add");
+  }
+  function frAcct(e) {
+    const f = friendList().find((x) => x.e === e);
+    if (!P.accounts[e] && f) P.accounts[e] = { name: f.n, no: f.no, remote: 1 };
+  }
+  function frRank(e) {
+    const p = P.profiles[e] || {};
+    return p.r01 != null ? `${rkOf(p.r01)} \xB7 ${p.r01}` : p.rcr != null ? `Cricket ${rkOf(p.rcr)} \xB7 ${p.rcr}` : "Not rated yet";
+  }
+  function memberIn(e, r) {
+    P.accounts[e] = __spreadProps(__spreadValues({}, P.accounts[e] || {}), { name: r.name, no: r.member_no, remote: 1 });
+    const pr = prof(e);
+    if (r.r01 != null) pr.r01 = r.r01;
+    if (r.rcr != null) pr.rcr = r.rcr;
+  }
+  function frRefresh() {
+    return __async(this, null, function* () {
+      if (!cloudOK() || Date.now() - (S.frAt || 0) < 36e5) return;
+      S.frAt = Date.now();
+      for (const f of friendList().slice(0, 30)) {
+        try {
+          const r = yield rpc("find_player", { p_email: f.e });
+          if (r) {
+            memberIn(f.e, r);
+            f.n = r.name;
+            f.no = r.member_no;
+          }
+        } catch (x) {
+          if (isOff(x)) return;
+        }
+      }
+      saveP();
+    });
+  }
+  function pinFresh(e) {
+    const a = P.accounts[e];
+    return !!a && Date.now() - ((P.pinOk || {})[e] || 0) < 72e5 && (!a.remote || !!confirmTok(e));
+  }
+  function crestOf(e) {
+    return crestSvg((P.accounts[e] || {}).crest || "shield");
+  }
+  function psSlots() {
+    const s = S.setup;
+    return s.mode === "teams" ? s.teams.flatMap((t, ti) => (t.emails || []).map((x, j) => [`t:${ti}:${j}`, (x || "").toLowerCase()])) : (s.pemail || []).map((x, i) => [`s:${i}`, (x || "").toLowerCase()]);
+  }
+  function psWho() {
+    const ps = S.psheet, sl = psSlots(), inG = new Set(sl.filter(([k, e]) => e && k !== ps.key).map((x) => x[1])), here = (sl.find(([k]) => k === ps.key) || [])[1];
+    const row = (e) => {
+      const used = inG.has(e), rec2 = !isFriend(e) && canFriend();
+      return `<div class="frow"><button class="fpick" data-a="psrecent" data-v="${esc(e)}" ${used ? "disabled" : ""}><span class="pcrest">${crestOf(e)}</span><span class="ftx"><b>${esc(frName(e))}</b><small>${esc(frRank(e))}</small></span><em>${used ? "In this game" : pinFresh(e) ? "Ready \u2713" : "PIN"}</em></button>${rec2 ? `<button class="fadd" data-a="psfriend" data-v="${esc(e)}" aria-label="Add ${esc(frName(e))} to friends">+ Friend</button>` : ""}</div>`;
+    };
+    const fr = friendList().map((f) => f.e), rec = (P.recent || []).filter((e) => P.accounts[e] && e !== ME_EMAIL && !isFriend(e)).slice(0, 8);
+    const me = ME_EMAIL && P.me ? `<button class="fpick fme" data-a="psme"><span class="pcrest">${crestSvg(S.crest || "shield")}</span><span class="ftx"><b>${esc(ME)}</b><small>${here === ME_EMAIL ? "You \xB7 already in this spot" : inG.has(ME_EMAIL) ? "You \xB7 swap into this spot" : "You \xB7 signed in, no PIN needed"}</small></span><em>${here === ME_EMAIL ? "\u2713" : "Pick me"}</em></button>` : "";
+    return `${me}${fr.length ? `<p class="lbl">Friends</p><div class="flist">${fr.map(row).join("")}</div>` : ""}${rec.length ? `<p class="lbl">Recent players</p><div class="flist">${rec.map(row).join("")}</div>` : ""}
+  <p class="lbl">Someone else</p><div class="ffind"><input type="email" id="ps_email" data-ps="email" value="${esc(ps.email || "")}" placeholder="Their email" aria-label="Their email" autocomplete="off" inputmode="email" enterkeyhint="search"><button class="btn" data-a="psfind" ${ps.busy ? "disabled" : ""}>${ps.busy ? "Finding\u2026" : "Find"}</button></div>${ps.err ? `<p class="err" role="alert">${esc(ps.err)}</p>` : ""}
+  <button class="btn alt" data-a="psguest">Play as a guest (no stats)</button>`;
+  }
+  function psBody() {
+    const ps = S.psheet, hd = (t, b) => `<div class="shead"><h2 id="ps-t">${t}</h2><button class="k q done" data-a="${b || "psclose"}">${b ? "Back" : "Close"}</button></div>`;
+    if (ps.step === "email") return hd("Who's playing?") + psWho();
+    if (ps.step === "found") return hd("Is this you?", "psback") + miniBadge(ps.email) + `<div class="pzb"><button class="btn" data-a="pssend">Yes, enter PIN</button>${canFriend() ? isFriend(ps.email) ? '<p class="note" style="text-align:center">On your friends list \u2713</p>' : `<button class="btn alt" data-a="psfriend" data-v="${esc(ps.email)}">Add to my friends</button>` : ""}</div>`;
+    if (ps.step === "new") return hd("New to Ton+ Society", "psback") + `<p class="sub">No member uses ${esc(ps.email)} yet. Add a name to create their profile.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Name" aria-label="Name">${ps.err ? `<p class="err" role="alert">${esc(ps.err)}</p>` : ""}<div class="pzb"><button class="btn" data-a="pssend">Next: create a PIN</button></div>`;
+    if (/^pin/.test(ps.step)) {
+      const own = ps.step === "pin", nm2 = own ? frName(ps.email) : ps.name;
+      const top = `<div class="pwho"><span class="pcrest">${crestOf(ps.email)}</span><b id="ps-t">${esc(nm2)}</b><span class="sub">${own ? "Enter your 4-digit PIN" : ps.step === "pin1" ? "Create a 4-digit PIN" : "Enter it once more"}</span></div>`;
+      if (own && (ps.tries || 0) >= 5) return top + `<p class="sub" style="text-align:center">Too many wrong tries. Play as a guest for now, or reset the PIN.</p><div class="pzb"><button class="btn" data-a="psforgot">Reset PIN</button><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Pick someone else</button></div>`;
+      return top + `<div class="pdots" role="img" aria-label="${(ps.pin || "").length} of 4 digits entered">${[0, 1, 2, 3].map((i) => `<i class="${i < (ps.pin || "").length ? "f" : ""}"></i>`).join("")}</div><p class="psst${ps.err ? " bad" : ""}" role="status">${psStatus()}</p>
+    <div class="ppad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "del"].map((k) => k === "back" ? '<button class="k q" data-a="psback">Back</button>' : `<button class="k${k === "del" ? " q" : ""}" data-a="pinkey" data-v="${k}" ${k === "del" ? 'aria-label="Delete digit"' : ""}>${k === "del" ? "Del" : k}</button>`).join("")}</div>${own ? '<button class="fpl pfg" data-a="psforgot">Forgot PIN?</button>' : ""}`;
+    }
+    if (ps.step === "forgot") return hd("Reset a PIN", "psback") + `<p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?" and enter their security word. No word set? The club admin can reset it.</p><div class="pzb"><button class="btn" data-a="psguest">Play as a guest for now</button></div>`;
+    return hd("Guest player", "psback") + `<p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Guest name" aria-label="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button></div>`;
+  }
+  function psStatus() {
+    const ps = S.psheet;
+    return ps.err ? esc(ps.err) : ps.busy ? "Checking\u2026" : "&nbsp;";
+  }
+  function psKey() {
+    const ps = S.psheet;
+    return ps.step + ((ps.tries || 0) >= 5 ? "x" : "");
+  }
+  function psSheet() {
+    return `<div class="scrim" data-a="psclose"></div><div class="sheet pssh" id="sheet" data-step="${psKey()}" role="dialog" aria-modal="true" aria-labelledby="ps-t" tabindex="-1"><div class="grab"></div><div id="psb">${psBody()}</div></div>`;
+  }
+  function psDraw() {
+    const sh = document.querySelector(".pssh"), ps = S.psheet;
+    if (!sh || !ps) {
+      render();
+      return;
+    }
+    const key = psKey(), same = sh.dataset.step === key;
+    if (same && /^pin\d?$/.test(key)) {
+      const n = (ps.pin || "").length, d = sh.querySelector(".pdots"), st = sh.querySelector(".psst");
+      [...d.children].forEach((x, i) => {
+        x.className = i < n ? "f" : "";
+      });
+      d.setAttribute("aria-label", n + " of 4 digits entered");
+      st.innerHTML = psStatus();
+      st.className = "psst" + (ps.err ? " bad" : "");
+      if (ps.err) {
+        d.classList.remove("shake");
+        void d.offsetWidth;
+        d.classList.add("shake");
+      }
+      return;
+    }
+    const typing = document.activeElement && document.activeElement.id === "ps_email";
+    sh.querySelector("#psb").innerHTML = psBody();
+    sh.dataset.step = key;
+    if (!same) sh.scrollTop = 0;
+    const f = ps.step === "new" || ps.step === "guest" ? sh.querySelector("#ps_name") : same && typing ? sh.querySelector("#ps_email") : null;
+    (f || sh).focus({ preventScroll: true });
+    oldFix();
+  }
+  function friendsCard() {
+    if (!canFriend()) return "";
+    const F = S.fr || (S.fr = { email: "" }), L = friendList();
+    return `<section class="card" id="friends"><div class="ch"><h2>Friends</h2><span class="sub">${L.length || ""}</span></div>
+  ${L.length ? `<div class="flist">${L.map((f) => `<div class="frow"><div class="fpick"><span class="pcrest">${crestOf(f.e)}</span><span class="ftx"><b>${esc(frName(f.e))}</b><small>${esc(frRank(f.e))}</small></span></div><button class="fadd" data-a="frdel" data-v="${esc(f.e)}">${F.rm === f.e ? "Sure?" : "Remove"}</button></div>`).join("")}</div>` : '<p class="sub">Add the people you play with. They show up first when you pick players or send a duel.</p>'}
+  <div class="ffind"><input type="email" data-fr="email" value="${esc(F.email || "")}" placeholder="Friend's email" aria-label="Friend's email" autocomplete="off" inputmode="email" enterkeyhint="done"><button class="btn" data-a="fradd" ${F.busy ? "disabled" : ""}>${F.busy ? "Adding\u2026" : "Add"}</button></div>
+  ${F.err ? `<p class="err" role="alert">${esc(F.err)}</p>` : ""}${F.inv ? '<button class="btn alt" data-a="invite">Send them an invite</button>' : ""}</section>`;
+  }
+  Object.assign(H, {
+    // You're signed in here, so you never need a PIN. Already in another spot? The two spots swap.
+    psme() {
+      var _a2, _b2;
+      const ps = S.psheet;
+      if (!ps || !ME_EMAIL) return;
+      const s = S.setup, g = slotGet(s, ps.key), o = psSlots().find(([k, e]) => k !== ps.key && e === ME_EMAIL);
+      (_b2 = (_a2 = P.accounts)[ME_EMAIL]) != null ? _b2 : _a2[ME_EMAIL] = { name: ME, me: true };
+      if (o) {
+        const h = slotGet(s, o[0]), guest = !g.em[g.i] && /^Player \d$/.test(g.arr[g.i]);
+        h.em[h.i] = g.em[g.i];
+        h.arr[h.i] = guest ? "Player " + (h.ti != null ? h.ti * 2 + h.i + 1 : h.i + 1) : g.arr[g.i];
+      }
+      g.em[g.i] = ME_EMAIL;
+      g.arr[g.i] = ME;
+      S.psheet = null;
+      S.err = "";
+      render();
+    },
+    psfriend(v) {
+      frPut(v);
+      psDraw();
+    },
+    frdel(v) {
+      const F = S.fr || (S.fr = { email: "" });
+      if (F.rm !== v) {
+        F.rm = v;
+        render();
+        return;
+      }
+      F.rm = null;
+      frSave(friendList().filter((f) => f.e !== v));
+      render();
+    },
+    fradd() {
+      const F = S.fr, e = (F.email || "").trim().toLowerCase();
+      if (F.busy) return;
+      F.err = "";
+      F.inv = 0;
+      F.err = !validEmail(e) ? "That email doesn't look right." : e === ME_EMAIL ? "That's you." : isFriend(e) ? "Already on your list." : "";
+      if (F.err) {
+        render();
+        return;
+      }
+      F.busy = 1;
+      render();
+      rpc("find_player", { p_email: e }).then((r) => {
+        F.busy = 0;
+        if (r) {
+          memberIn(e, r);
+          frPut(e);
+          F.email = "";
+        } else {
+          F.err = "No member uses that email yet.";
+          F.inv = 1;
+        }
+        render();
+      }, (x) => {
+        F.busy = 0;
+        F.err = isOff(x) ? "You're offline. Try again when you're connected." : x.message;
+        render();
+      });
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.matches && t.matches("[data-fr]") && S.fr) S.fr[t.dataset.fr] = t.value;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches && e.target.matches("[data-fr]")) {
+      e.preventDefault();
+      H.fradd();
     }
   });
   const LSS = "tps.s", SKEEP = ["view", "setup", "match", "entry", "coin", "choose", "speed", "coHint", "tsize", "pstep", "cc", "ccFrom", "dr", "drs", "dbs", "pdD", "pdMod", "sess", "tmin", "tfocus"];
