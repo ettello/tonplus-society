@@ -79,7 +79,7 @@ addEventListener('keydown',e=>{const c=S&&S.cc;if(!c||c.over||S.view!=='cc'||c.b
 /* ---------- Home: "Try something new" ---------- a different minigame each day, ones you haven't played first */
 const TRYG=[...['take','cc','bobs','ladder','atd','dbl','treble','nine','gate','pz','sit'].map(k=>[k]),['battle','Checkout Battle','Same finish, fewest darts wins'],['killer','Killer','Hit your double, then take everyone\'s lives'],['koth','King of the Hill','One King against two Challengers']];
 function tried(k){(P.tried??={})[k]=1}
-function tryPick(){const done=k=>((P.dlog||{})[k]||[]).length||(P.tried||{})[k],fresh=TRYG.filter(x=>!done(x[0])),L=fresh.length>=2?fresh:TRYG,d=Math.floor((Date.now()-4*3600e3)/864e5);return L[(d+(S.tryN||0))%L.length]}
+function tryPick(){const done=k=>((P.dlog||{})[k]||[]).length||(P.tried||{})[k],G=TRYG.filter(x=>x[0]!=='take'||!isNew()),fresh=G.filter(x=>!done(x[0])),L=fresh.length>=2?fresh:G,d=Math.floor((Date.now()-4*3600e3)/864e5);return L[(d+(S.tryN||0))%L.length]}
 function tryCard(){if(!P.me||P.me.guest||welcomeOn()&&!P.dlog)return '';const [k,n,b]=tryPick(),nm=n||DR[k][0],tx=b||DR[k][1],art=TART[k]||(k==='battle'?TART.cc:GART[k]?GART[k]():''),nw=!((P.dlog||{})[k]||[]).length&&!(P.tried||{})[k];
   return `<section class="scard tryc"><div class="pch"><h2>Try something new</h2><button class="btn sm alt" data-a="trynext">Another</button></div><button class="gcard tryb t-dbl" data-a="trygo" data-v="${k}"><span class="gart">${art}</span><span class="gtx"><b>${esc(nm)}</b><span>${esc(tx)}</span><small>${nw?"You haven't played this yet":'Been a while?'}</small></span></button></section>`}
 Object.assign(H,{

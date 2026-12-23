@@ -56,3 +56,12 @@ body.kb #app{padding-bottom:calc(var(--kb,0px) + 140px)!important}
 @media (max-height:600px){body.fit .game.pre .coin{width:80px;height:80px}.coin .face b{font-size:28px!important}.coin .face{font-size:11px!important}}
 /* 9-dart takeout */
 .tkq{text-align:center;margin:0}.tkv .chpad .k{font-size:28px}
+.tkp{display:flex}.tkp i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1)}.tkp i+i{margin-left:4px}.tkp .ok{background:#2f9b68}.tkp .no{background:#9c3a3a}.tkp .on{background:var(--brass2)}
+.chnum .tkr{min-height:44px;padding:0 18px;margin:8px 0 2px;font-size:17px}.tkv .chnum em{margin:10px 0 6px;font-size:24px}.tkv .chnum span{font-size:17px}
+@media (min-height:601px){.tkv .chnum b{font-size:18vh}}@media (min-height:801px){.tkv .chnum b{font-size:22vh}}@media (min-height:801px) and (min-width:700px){.tkv .chnum b{font-size:26vh}.tkv .chnum span,.tkv .chnum p{font-size:22px}}
+@media (max-height:600px){.tkv .chnum .tkr{min-height:36px;margin:2px 0;font-size:15px}.tkv .chnum em{margin:2px 0;font-size:17px}.tkp i{height:5px}}
+.tkend .h{margin-bottom:2px}.tkline{margin:0 0 12px;color:var(--brass2);font-size:17px}.tkend .nh b{color:#f6dc92}.tkend .nh{border:1px solid rgba(230,201,131,.7)}
+.hub .card.tklog{display:flex;flex-direction:row;flex-wrap:wrap;gap:0;padding-top:10px;padding-bottom:10px}.tklog div{display:flex;align-items:baseline;width:50%;padding:4px 0}.tklog b{width:52px;font:700 22px/1.1 'Barlow Condensed',system-ui,sans-serif}.tklog .ok span{color:var(--brass2)}.tklog .no span{color:var(--mute)}
+.tkbs{display:flex;margin-top:8px}.tkbs .btn{flex:1;margin:0;padding-left:8px;padding-right:8px}.tkbs .btn+.btn{margin-left:8px}.tkres{margin-bottom:12px}
+@media (max-height:450px){.tkv .chnum{flex-direction:row}.tkv .chnum span{display:none}.tkv .chnum b{font-size:44px}.tkv .chnum .tkr,.tkv .chnum em{margin:0 0 0 24px}}
+body .segf.four.tkd{grid-template-columns:repeat(4,minmax(0,1fr))}.tkd button{padding-left:2px;padding-right:2px}
