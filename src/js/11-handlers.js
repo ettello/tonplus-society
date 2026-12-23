@@ -238,7 +238,7 @@ const H={
   ccx(){S.cc=null;S.view=S.ccFrom||'train';render()},
   dstat(v){S.dstat=v||null;render();try{scrollTo(0,0)}catch(e){}},
   vsf(v){S.vsF=v;render()},lbk(v){S.lbK=v;render()},
-  stab(v){S.dstat=null;S.stab=v;render()},
+  stab(v){S.dstat=null;S.achd=null;if(S.stab==='ach'&&v!=='ach')S.achNew=[];S.stab=v;if(v==='ach'&&P.ach&&P.ach.n){P.ach.n=0;saveP()}render()},
   trend(v){S.trend=v;render()},
   speed(v){S.speed=v;P.speed=v;saveP();render()},
   tapout(){const m=S.match;if(P.tapOut===false||!m||m.over||m.pending||m.legcard||botTurn(m)||S.entry!==''||m.kind!=='x01')return;const r=m.rem[m.turn];if(r>170||!minOut(r))return;x01Enter(r)},
@@ -324,7 +324,7 @@ const H={
   mdelgo(){const A=S.mdelAsk;if(!A||A.busy)return;const pe=document.querySelector('[data-mdpin]');if(pe)A.pin=pe.value;A.err='';
     const done=()=>{const rec=P.mdel[A.mid];if(!rec){A.err='This match can no longer be deleted.';render();return}const dv=devId();
       Object.entries(rec.d).forEach(([e,d])=>{const n=negate(d);n.undo=A.mid;if(e===ME_EMAIL||!P.accounts[e]?.remote){applyEvent(prof(e),n);return}const tok=confirmTok(e);if(tok)outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:n})});
-      delete P.mdel[A.mid];P.matches=(P.matches||[]).filter(y=>y.id!==A.id);if(cloudOK()||P.confirms)outbox('delete_match',{p_device:dv,p_id:A.mid});count('feature:match-deleted');SB.dirty=true;S.mdelAsk=null;saveP();S.view='stats';render()};
+      delete P.mdel[A.mid];P.matches=(P.matches||[]).filter(y=>y.id!==A.id);if(cloudOK()||P.confirms)outbox('delete_match',{p_device:dv,p_id:A.mid});count('feature:match-deleted');SB.dirty=true;S.mdelAsk=null;saveP();acTrim();S.view='stats';render()};
     if(!A.e){done();return}
     if(!/^\d{4}$/.test(A.pin||'')){A.err='Enter their 4-digit PIN.';render();return}
     if(P.accounts[A.e]&&P.accounts[A.e].remote){A.busy=true;render();rpc('confirm_player',{p_device:devId(),p_email:A.e,p_pin:A.pin}).then(r=>{A.busy=false;(P.confirms??={})[A.e]={t:r.confirm,exp:Date.now()+12*3600e3};done()},err=>{A.busy=false;A.pin='';A.err=isOff(err)?'No connection, so the PIN can\'t be checked right now.':err.message;render()});return}

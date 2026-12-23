@@ -135,6 +135,8 @@ function finish(m,p,note){
     const pr=prof(em2),st=m.ms[i][j];pr.games++;if(p===i)pr.wins++;
     if(m.kind==='x01'){pr.xPts+=st.pts;pr.xDarts+=st.darts;if(st.darts)pr.bestAvg=Math.max(pr.bestAvg,+(st.pts/st.darts*3).toFixed(1));pr.hiOut=Math.max(pr.hiOut,st.out);pr.t180+=st.t180}
     if(m.kind==='x01'){pr.dAt=(pr.dAt||0)+(st.dAt||0);pr.dHit=(pr.dHit||0)+(st.dHit||0);pr.t140=(pr.t140||0)+st.t140;pr.t100=(pr.t100||0)+st.t100}
+    if(p===i&&m.players.length===2&&!team(m,0)&&!team(m,1)&&(m.kind==='x01'||m.kind==='cricket')&&!m.hc&&!m.custom){const bl=lvlOf(m,1-i,0);if(bl&&bl!==11&&!fbHas(m))pr.hiBot=Math.max(pr.hiBot||0,BT.indexOf(btOf(bl)))}
+    if(m.kind==='cricket'&&st.cd>=30&&m.players.length>1)pr.hiMpr=Math.max(pr.hiMpr||0,+(st.marks/st.cd*3).toFixed(2));
     if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cHt','c9'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
     if(m.kind==='x01'&&st.xTon)pr.xTon=(pr.xTon||0)+st.xTon;
     if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d}})}

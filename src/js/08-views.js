@@ -215,7 +215,7 @@ function vDrillDetail(k){if(k==='take')return tkDetail();const [name,unit,up]=DM
   <section class="card"><h2>Last 10 sessions</h2>${last.length?`<div class="mh">${last.map(x=>`<div class="chal"><span><b>${x.v}${['treble','cc','take','dbl'].includes(k)?'%':''}</b><small>${esc(x.lab||'')}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</i></div>`).join('')}</div>`:'<p class="sub">No sessions yet.</p>'}</section></div>`}
 function vDrillStats(){if(S.dstat)return vDrillDetail(S.dstat);const c=(t,rows,k)=>`<section class="card dcard" data-a="dstat" data-v="${k}" role="button" tabindex="0"><div class="ch"><h2>${t}</h2><span class="sub">${(P.dlog?.[k]||[]).length} session${(P.dlog?.[k]||[]).length===1?'':'s'} ›</span></div><div class="tiles2">${rows.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>`,x=v=>v==null?'–':v;
   const pb=P.profiles[ME_EMAIL]?.bob27,tb=P.tb||{},g9=P.g9||{};
-  return `<div class="hub"><h1 class="h">Stats</h1>${seg('stab','drills',[['m','Matches'],['drills','Drills']],'segf')}<p class="note">Each drill keeps its own stats. They also help pick Today's training.</p>
+  return `<div class="hub"><h1 class="h">Stats</h1>${stabSeg('drills')}<p class="note">Each drill keeps its own stats. They also help pick Today's training.</p>
   ${c('Treble scoring',[[x(tb['20-33'])+(tb['20-33']!=null?'%':''),'T20 · 33 darts'],[x(tb['20-66'])+(tb['20-66']!=null?'%':''),'T20 · 66 darts'],[x(tb['20-99'])+(tb['20-99']!=null?'%':''),'T20 · 99 darts'],[x(tb['19-33'])+(tb['19-33']!=null?'%':''),'T19 · 33 darts'],[x(tb['19-66'])+(tb['19-66']!=null?'%':''),'T19 · 66 darts'],[x(tb['19-99'])+(tb['19-99']!=null?'%':''),'T19 · 99 darts']],'treble')}
   ${c('Checkout Challenge',[[P.cc?.solo?P.cc.solo.pct+'%':'–','Best checkout %'],[P.cc?.solo?P.cc.solo.avg:'–','Avg darts per checkout'],[P.cc?.ch?.n?`${P.cc.ch.hit}/${P.cc.ch.n}`:'–','Challenge rounds hit']],'cc')}
   ${c('9-dart takeout',[],'take').replace('<div class="tiles2"></div>',`<div class="tiles2">${tkTiles(P.tk||{})}</div>`)}
@@ -255,14 +255,14 @@ function vRecap(){const W=wk(0),L=wk(1),f=(v,d=2)=>v==null?'–':(+v).toFixed(d)
 function pstat(e){const p=prof(e);return{avg:p.xDarts?p.xPts/p.xDarts*3:null,mpr:p.cDarts?p.cMarks/p.cDarts*3:null,co:p.dAt?100*p.dHit/p.dAt:null,r01:p.r01??null,rcr:p.rcr??null,t180:p.t180||0,hiOut:p.hiOut||0,bestAvg:p.bestAvg||0,t140:p.t140||0,games:p.games||0,sample:!!p.sample}}
 const SK=[['avg','01 average',2],['mpr','Cricket MPR',2],['co','Checkout %',0],['r01','01 rating',0],['rcr','Cricket rating',0],['t180','180s',0],['hiOut','Best checkout',0],['bestAvg','Best match avg',1]];
 function vStats(){
-  if(S.stab==='drills')return vDrillStats();
+  if(S.stab==='drills')return vDrillStats();if(S.stab==='ach')return vAch();
   const me=pstat(ME_EMAIL),fmt=skFmt;
   const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2">${[[fmt('avg',me.avg,2),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],(!dblTrack()&&!me.co?['Off','Checkout % <button class="tlink" data-a="cotrack">Turn on darts at double to track it</button>']:[fmt('co',me.co,0),'Checkout %']),[me.hiOut||'–','Best checkout'],[me.t180,'180s'],[me.bestAvg||'–','Best match avg'],[(()=>{const p=prof(ME_EMAIL);return p.legsWon?(p.legDarts/p.legsWon).toFixed(1):'–'})(),'Darts per leg won'],[prof(ME_EMAIL).bestLeg||'–','Best leg (darts)'],[prof(ME_EMAIL).hiLegAvg||'–','Highest leg avg'],[(prof(ME_EMAIL).t140||0),'140+ turns'],[(prof(ME_EMAIL).t100||0),'100+ turns']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
   ${vsPplCard()}
   ${lbCard2()}
 `;
   return `<div class="hub">
-  <h1 class="h">Stats</h1>${seg('stab',S.stab||'m',[['m','Matches'],['drills','Drills']],'segf')}
+  <h1 class="h">Stats</h1>${stabSeg('m')}
   ${playerCard(ME_EMAIL)}${pcExtras()}
   ${trendCard()}${vsCard()}
   <button class="advbtn" data-a="advstats" aria-expanded="${!!S.adv}">${S.adv?'Hide advanced stats':'Show advanced stats'}</button>
@@ -301,9 +301,8 @@ const crestSvg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${(CRESTS[k]||CRE
 function vProfile(){
   const s=ME_S();
   return `<div class="hub">
-  ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}${myBotCard()}
+  ${playerCard(ME_EMAIL)}${pcExtras()}${achCard()}${friendsCard()}${myBotCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what friends see when they open your profile.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k)?'checked':''}></label>`).join('')}</section>
-  <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${Math.min(14,stNow().best)} of 14</i></li></ul></section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>›</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>
   </div>`;
 }

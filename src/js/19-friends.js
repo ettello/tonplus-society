@@ -100,6 +100,7 @@ function pubBlob(){const p=prof(ME_EMAIL),sh={card:pubShow('pub_card'),ranks:pub
   const d=cardData(ME_EMAIL,1),L=humLog(ME_EMAIL),v=vsSum(L),n=(x,k)=>x==null?null:+x.toFixed(k);
   Object.assign(o,{pl:[(p.r01pl&&p.r01pl.g)||0,(p.rcrpl&&p.rcrpl.g)||0],games:v.n,wins:v.w,bd:myBadges(ME_EMAIL),ct:{t180:p.t180||0,xTon:p.xTon||0,hiOut:p.hiOut||0,cHt:p.cHt||0,c9:p.c9||0,champs:P.champs||0}});
   if(sh.best)Object.assign(o,{avg:n(v.avg,2),mpr:n(v.mpr,2),co:n(v.co,0),hiOut:p.hiOut||0,t180:p.t180||0,leg:p.bestLeg||0,m30:[d.avg,d.mpr,d.co]});
+  o.an=acTot();
   if(sh.form)o.form=L.slice(-10).map(x=>x.w?1:0);
   return o}
 function fpData(e){const a=P.accounts[e]||{},p=P.profiles[e]||{},u=(P.pubs||{})[e]||{},st=u.stats||{},sh=st.sh||{card:!!u.stats,ranks:true,best:true,form:false},ct=st.ct||{t180:st.t180||0,hiOut:st.hiOut||0,champs:0},m=st.m30,rk=sh.card&&sh.ranks,top=rk?Math.max(p.r01??1000,p.rcr??1000):1000,tn=rankOf(top),f2=v=>v==null?'–':(+v).toFixed(2);
@@ -115,7 +116,7 @@ function fpBody(){const F=S.fp,e=F.e,d=fpData(e),known=!!(P.pubs||{})[e],h=(prof
   ${fbCard(e)}
   <section class="fps"><p class="lbl">You vs ${nm}</p>${h.length?`<div class="h2h"><div><b>${w}</b><span>You</span></div><i>${w===l?'All square':w>l?'You lead':nm+' leads'}<small>${h.length} ${h.length===1?'match':'matches'}</small></i><div><b>${l}</b><span>${nm}</span></div></div>`:'<p class="sub">No matches against each other yet.</p>'}</section>
   ${known&&st.sh&&d.sh.card&&st.games?`<section class="fps"><p class="lbl">Record against people</p><p class="frec"><b>${st.wins||0}–${st.games-(st.wins||0)}</b> · ${Math.round(100*(st.wins||0)/st.games)}% wins</p>${st.form&&st.form.length?`<div class="fform" aria-label="Last ${st.form.length} matches">${st.form.map(x=>`<i class="${x?'w':''}">${x?'W':'L'}</i>`).join('')}</div>`:''}</section>`:''}
-  ${known&&d.sh.card?`<section class="fps"><p class="lbl">Badges</p><div class="bdl">${Object.keys(BADGES).map(k=>{const has=d.all.includes(k);return `<button class="bdrow${has?'':' off'}" data-a="bdinfo" data-v="${k}" data-c="${has?esc(BADGES[k].cap(d.ct)):''}"><i>${BADGES[k].lab}</i><span><b>${BADGES[k].name}</b><small>${has?esc(BADGES[k].cap(d.ct)):'Not earned yet'}</small></span></button>`}).join('')}</div></section>`:''}
+  ${known&&d.sh.card?`<section class="fps"><p class="lbl">Badges${st.an?` <span class="sub">· ${st.an[0]} of ${st.an[1]} medals</span>`:''}</p><div class="bdl">${Object.keys(BADGES).map(k=>{const has=d.all.includes(k);return `<button class="bdrow${has?'':' off'}" data-a="bdinfo" data-v="${k}" data-c="${has?esc(BADGES[k].cap(d.ct)):''}"><i>${BADGES[k].lab}</i><span><b>${BADGES[k].name}</b><small>${has?esc(BADGES[k].cap(d.ct)):'Not earned yet'}</small></span></button>`}).join('')}</div></section>`:''}
   <button class="fpl pfg" data-a="frdel">${F.rm?`Tap again to remove ${nm}`:'Remove friend'}</button>`}
 function fpSheet(){return `<div class="scrim fpsc" data-a="fpx"></div><div class="sheet pssh fpsh" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fp-t" tabindex="-1"><div class="grab"></div><div id="fpb">${fpBody()}</div></div>`}
 function fpDraw(){const b=document.getElementById('fpb');if(b&&S.fp){b.innerHTML=fpBody();oldFix()}}
