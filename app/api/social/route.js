@@ -32,6 +32,16 @@ export async function POST(req) {
       await sendCapped(b.id, 'friend_link', { title: `${me.name} added you`, body: 'You\'re friends now. See their card under You.', tag: 'friend-' + me.id, url: '/' });
     return Response.json({ ok: true });
   }
+  // friend bot cards and answers: only sent if the row really exists and was just made
+  if ((b.event === 'bot_card' || b.event === 'bot_reply') && uuid.test(b.id || '')) {
+    const c = (await sb(`bot_cards?select=from_id,to_id,reply,created_at,replied_at&id=eq.${b.id}`))?.[0], g = c && (await sb(`bot_games?select=bot_won&id=eq.${b.id}`))?.[0];
+    const fresh = t => t && Date.now() - Date.parse(t) < 10 * 60e3;
+    if (b.event === 'bot_card' && g && c.from_id === me.id && fresh(c.created_at))
+      await sendCapped(c.to_id, 'bot_card', { title: g.bot_won ? `Your bot beat ${me.name}` : `${me.name} beat your bot`, body: g.bot_won ? 'They tipped their cap. Open Ton+ to rub it in.' : 'They left you a message. Open Ton+ to answer.', tag: 'bot-' + b.id, url: '/' });
+    if (b.event === 'bot_reply' && g && c.to_id === me.id && c.reply != null && fresh(c.replied_at))
+      await sendCapped(c.from_id, 'bot_reply', { title: `${me.name} answered`, body: 'About that match with their bot. Open Ton+ to see it.', tag: 'bot-' + b.id, url: '/' });
+    return Response.json({ ok: true });
+  }
   if (b.event === 'board' && (b.drill === 'bobs' || b.drill === 'cc')) {
     const wk = (await sb('rpc/_week', { method: 'POST', body: '{}' }).catch(() => null)) || null;
     const week = typeof wk === 'string' ? wk : null;

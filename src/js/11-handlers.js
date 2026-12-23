@@ -39,6 +39,7 @@ const H={
     const game=s.series?'501':s.game;
     if(game==='koth'&&(s.mode==='teams'||s.players.length!==3)){S.err='King of the Hill is for exactly 3 players.';render();return}
     if((game==='killer'||s.series)&&sides<2){S.err=(s.series?'A series':'Killer')+' needs at least 2 sides.';render();return}
+    {const er=fbReady(s);if(er){S.err=er;render();return}P.last=clone(s);saveP()}
     S.err='';S.sheet=false;
     const cfg={...clone(s),game,legs:isMatchKind(GAMES[game].kind)||s.series?s.legs:1};
     if(s.series)cfg.sr=newSeries(sides,s.legs);

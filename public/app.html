@@ -1649,6 +1649,17 @@ body .segf.four.tkd{grid-template-columns:repeat(5,minmax(0,1fr))}.tkd button{pa
 .thero small{white-space:normal!important;overflow:visible!important;line-height:1.35}
 body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
 </style>
+<style>/* friend bots */
+.fbr{display:flex;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.fbc .lbl+.fbr,.fbc .sub+.fbr{border-top:0}.fbr .ftx{flex:1;min-width:0}.fbr .ftx b{display:block;font-size:17px}.fbr .ftx small{display:block;color:var(--mute);font-size:14px;line-height:1.35}.fbr .btn.sm{margin:0 0 0 12px;flex:none;width:auto}.fbr em{font-style:normal;font-weight:600;color:var(--brass2);margin-left:12px}
+.fbm{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}.fbm i{display:block;height:100%;background:linear-gradient(90deg,#c9a14a,#ecd394);border-radius:3px}
+.fbrec{font:700 28px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.fbg{display:flex;justify-content:space-between;margin:0;padding:7px 0;border-top:1px solid var(--line)}.lbl+.fbg{border-top:0}.fbg small{color:var(--mute);margin-left:6px}.fbg b{font-variant-numeric:tabular-nums}
+.fbw{position:relative;display:block;width:-webkit-fit-content;width:fit-content;margin:0 auto}.fbw>i{position:absolute;right:-4px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#0b1d15;border:1px solid var(--brass);display:flex;align-items:center;justify-content:center;color:var(--brass2)}.fbw>i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.bcard{border:1px solid var(--brass);border-radius:18px;padding:18px 16px 12px;text-align:center;background:linear-gradient(150deg,#1d6a49,#0a2a1d 70%)}.bcard.lost{background:linear-gradient(150deg,#6b2226,#24090c 70%)}
+.bcq{margin:0 0 14px;font:700 27px/1.15 'Cormorant Garamond',Georgia,serif;color:#fff6df}.bcq.big{margin:6px 0 0}.bcs{display:flex;align-items:center;padding:10px;border-radius:12px;background:rgba(0,0,0,.3)}.bcs>div{flex:1;min-width:0}.bcs span{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bcs small{color:#cfdccf;font-size:13px}.bcs b{flex:none;margin:0 8px;font:700 40px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.bcf{margin:10px 0 0;font-size:13px;color:#cfdccf}
+.bcl button{display:block;width:100%;min-height:46px;margin-bottom:6px;padding:9px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#0b1d15;color:var(--ink);font:500 16px/1.3 'Barlow',system-ui,sans-serif}.bcl button.on{border-color:var(--brass);background:#1c3a2b;color:#fff}
+.bch .bcard{margin-bottom:12px}.bch .pch .k{min-height:44px;min-width:44px;padding:0}.bcy{margin:0;color:var(--mute)}
+#mybot .pch,.bch .pch{display:flex;align-items:center;justify-content:space-between}#mybot .pch h2,.bch .pch h2{margin:0}#mybot .sub{margin:0}#mybot .fbg{margin:0}
+</style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
   <button data-a="tab" data-v="battles" data-t="battles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l10 10M14 18l4-4M16 16l4 4M20 4L10 14M10 18l-4-4M8 16l-4 4"/></svg>Battles</button>
@@ -1698,7 +1709,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 (function() {
-  var _a, _b, _c, _i, _j, _k, _l, _m, _n, _o;
+  var _a, _b, _c, _j, _k, _l, _m, _n, _o, _p;
   const LS = "tps.v3";
   const IMPOSSIBLE = /* @__PURE__ */ new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
   const GAMES = {
@@ -2779,7 +2790,7 @@ var __async = (__this, __arguments, generator) => {
     return n >= 5 ? 0.5 : 1;
   }
   function rateMatch(m, loser) {
-    if (m.rated === false || m.custom || m.hc || m.sample || !(m.kind === "x01" || m.kind === "cricket") || m.players.length !== 2 || !m.members.every((x) => x.length === 1)) return;
+    if (fbHas(m) || m.rated === false || m.custom || m.hc || m.sample || !(m.kind === "x01" || m.kind === "cricket") || m.players.length !== 2 || !m.members.every((x) => x.length === 1)) return;
     const key = m.kind === "cricket" ? "rcr" : "r01", nk = key + "n", res = {};
     if ([0, 1].some((i) => !lvlOf(m, i, 0) && !m.emails[i][0])) return;
     const rOf = (i) => {
@@ -2868,6 +2879,8 @@ var __async = (__this, __arguments, generator) => {
   const BSTY = { x01: { score: { n: "Heavy scorer", a: 0.94, d: 1.14 }, all: { n: "All-rounder", a: 1, d: 1 }, fin: { n: "Strong finisher", a: 1.06, d: 0.86 } }, cricket: { top: { n: "Strong on 20s", a: 0.93, d: 1.055 }, all: { n: "All-rounder", a: 1, d: 1 }, low: { n: "Strong closer", a: 1.06, d: 0.95 } } };
   function styOf(m, i, j) {
     var _a2, _b2;
+    const f = fbOf(m, i, j);
+    if (f) return { n: "Plays like " + f.n, a: 1, d: 1 };
     const T = BSTY[m.kind];
     if (!T || !m.cfg) return null;
     const ks = Object.keys(T), c = (_b2 = (_a2 = m.cfg).sty) != null ? _b2 : _a2.sty = {}, id = i + ":" + j;
@@ -2980,7 +2993,11 @@ var __async = (__this, __arguments, generator) => {
       }
       if (m.kind === "x01" || m.kind === "cricket") {
         const opp = m.members.flatMap((mm, ii) => ii === i ? [] : mm.map((nn, jj) => lvlOf(m, ii, jj) ? "bot" : m.emails && m.emails[ii][jj] || nn));
-        ((_c3 = pr.mlog) != null ? _c3 : pr.mlog = []).push(__spreadProps(__spreadValues({}, m.din ? { di: 1 } : {}), { t: Date.now(), k: m.kind, w: p === i, pts: st.pts, darts: st.darts, marks: st.marks, cd: st.cd, hi: st.hi, out: st.out, t180: st.t180, dAt: st.dAt || 0, dHit: st.dHit || 0, opp }));
+        const fr = fbRec(m, i);
+        if (fr) (pr.mlog || []).slice(-90, -80).forEach((x) => {
+          delete x.f;
+        });
+        ((_c3 = pr.mlog) != null ? _c3 : pr.mlog = []).push(__spreadProps(__spreadValues(__spreadValues({}, m.din ? { di: 1 } : {}), fr ? { f: fr } : {}), { t: Date.now(), k: m.kind, w: p === i, pts: st.pts, darts: st.darts, marks: st.marks, cd: st.cd, hi: st.hi, out: st.out, t180: st.t180, dAt: st.dAt || 0, dHit: st.dHit || 0, opp }));
         if (pr.mlog.length > 300) pr.mlog.shift();
       }
       if (m.kind === "bobs" && !team(m, i) && (pr.bob27 == null || m.bs[i] > pr.bob27)) {
@@ -2999,6 +3016,7 @@ var __async = (__this, __arguments, generator) => {
     saveP();
     rateMatch(m);
     myBotAdjust(m, p);
+    fbFinish(m, p);
     {
       const pm = prof(ME_EMAIL);
       ((_c2 = P.rh) != null ? _c2 : P.rh = []).push({ t: Date.now(), r01: (_d2 = pm.r01) != null ? _d2 : null, rcr: (_e2 = pm.rcr) != null ? _e2 : null });
@@ -3328,8 +3346,9 @@ var __async = (__this, __arguments, generator) => {
     if (r !== "end" && !m.over && (r === "next" || !manual && m.td.length >= 3)) nextTurn(m);
     render();
   }
-  function crPlan(m, p, lv) {
+  function crPlan(m, p, lv, tr, fst) {
     if (lv === 11) lv = 1;
+    tr = tr || (lv <= 3 ? 1 : lv <= 6 ? 2 : 3);
     const n = m.players.length, ids = [...Array(n).keys()], opp = ids.filter((i) => i !== p), T = CR.map((_, ti) => ti);
     const mine = (ti) => m.mk[p][ti], closed = (ti) => mine(ti) >= 3, dead = (ti) => ids.every((i) => m.mk[i][ti] >= 3);
     const oppOpen = (ti) => opp.some((i) => m.mk[i][ti] < 3), oppOwns = (ti) => opp.some((i) => m.mk[i][ti] >= 3);
@@ -3347,8 +3366,9 @@ var __async = (__this, __arguments, generator) => {
     };
     if (!open.length) return aim(myScore.length ? byVal(myScore)[0] : 0);
     if (open.length === 1 && lead >= 0) return aim(open[0]);
-    if (lv <= 3) return aim(open.slice().sort((x, y) => x - y)[0]);
-    if (lv <= 6) {
+    if (fst && !T.some(closed) && oppOpen(fst)) return aim(fst);
+    if (tr === 1) return aim(open.slice().sort((x, y) => x - y)[0]);
+    if (tr === 2) {
       if (lead < 0 && myScore.length) return aim(byVal(myScore)[0]);
       return aim(noBull(open).sort((x, y) => x - y)[0]);
     }
@@ -3375,12 +3395,13 @@ var __async = (__this, __arguments, generator) => {
       }
       const b = m.bt, rem = m.rem[p] - b.t;
       if (!m.td.length) {
-        const s0 = sigOf(lv);
+        const f0 = fbOf(m, p, m.mi[p]);
+        const s0 = sigOf(f0 ? fbX(m, f0, m.rem[p]) : lv);
         m.bpr = botPress(m, p, lv);
         m.bw = { x: gauss() * s0 * 0.3, y: gauss() * s0 * 0.3 };
       }
-      const aim = b.o ? humanAim(rem, skOf(lv)) : { n: 20, m: 2 }, sy = styOf(m, p, m.mi[p]) || { a: 1, d: 1 };
-      const h = throwAt(aim.n, aim.m, lv, sigOf(lv) * (aim.m === 2 ? 1 + (sy.d - 1) * Math.min(1, 0.5 + 0.07 * lvN(lv)) : sy.a) * (m.bpr || 1), { x: m.bw.x, y: m.bw.y, rr: aim.rr });
+      const fb = fbOf(m, p, m.mi[p]), bl = fb ? fbX(m, fb, rem) : lv, aim = b.o ? humanAim(rem, skOf(bl)) : { n: 20, m: 2 }, sy = styOf(m, p, m.mi[p]) || { a: 1, d: 1 };
+      const h = throwAt(aim.n, aim.m, bl, sigOf(bl) * (aim.m === 2 ? 1 + (sy.d - 1) * Math.min(1, 0.5 + 0.07 * lvN(lv)) : sy.a) * (m.bpr || 1), { x: m.bw.x, y: m.bw.y, rr: aim.rr });
       m.td.push({ l: h.l, m: h.m });
       if (!b.o) {
         if (h.m === 2) {
@@ -3406,7 +3427,7 @@ var __async = (__this, __arguments, generator) => {
         m.bpr = botPress(m, p, lv);
         m.bw = { x: gauss() * s0 * 0.3, y: gauss() * s0 * 0.3 };
       }
-      const pl = crPlan(m, p, lv), sy = styOf(m, p, m.mi[p]) || { a: 1, d: 1 }, h = throwAt(CR[pl.ti], pl.m, lv, sigcOf(lv) * (pl.ti < 3 ? sy.a : sy.d) * (m.bpr || 1), m.bw), hi = CR.indexOf(h.n), mult = hi >= 0 ? h.m : 0;
+      const fb = fbOf(m, p, m.mi[p]), fc = fb && fb.p.c, pl = crPlan(m, p, lv, fc && fc.ti, fc && fc.fst), bl = fb ? fbC(fb, pl.ti) : lv, sy = styOf(m, p, m.mi[p]) || { a: 1, d: 1 }, h = throwAt(CR[pl.ti], fb && pl.ti < 6 ? skOf(bl) < 35 ? 1 : 3 : pl.m, bl, sigcOf(bl) * (pl.ti < 3 ? sy.a : sy.d) * (m.bpr || 1), m.bw), hi = CR.indexOf(h.n), mult = hi >= 0 ? h.m : 0;
       const r = applyDart(m, hi >= 0 ? (mm) => crHit(mm, hi, mult) : null, hi >= 0 ? crLabel(hi, mult) : "Miss", mult);
       if (r !== "end" && !m.over && m.td.length >= 3) nextTurn(m);
     } else if (m.kind === "killer") {
@@ -3470,6 +3491,7 @@ var __async = (__this, __arguments, generator) => {
   const btOf = (l) => l === 11 ? "Trainee" : BT[Math.max(1, Math.min(10, Math.round(+l || 5)))];
   const lvTag = (l) => l ? `<span class="lv">L${LV(l)}</span>` : "";
   function fn(m, n) {
+    if (m && m.cfg && m.cfg.fbn && m.cfg.fbn[n]) return n;
     n = String(n);
     if (/^Player \d+$/.test(n) || !n.includes(" ") || BT.some((t) => t && n.startsWith(t))) return n;
     const f = n.split(" ")[0];
@@ -3785,6 +3807,10 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.9", d: "Dec 23", t: "Play your friends' bots", big: [
+      ["A bot that throws like your friend", "Open a friend's profile to play their bot. It scores, finishes and plays Cricket the way they do. Each game unlocks after 20 legs."],
+      ["Send them a card", "Beat it or lose to it, then let them know. They get to answer back."]
+    ], small: ["Your own bot, its record and the off switch are on the You page"] },
     { v: "1.8", d: "Dec 23", t: "Smarter bots", big: [
       ["Your bot knows your game", "It learns from every game you play, against people too. Your last 12 count for about half, so it keeps up with your form."],
       ["Bots with character", "Some score heavy, some finish well, and they all feel it a little when you're close to winning."]
@@ -4139,7 +4165,7 @@ var __async = (__this, __arguments, generator) => {
     else if (m.need > 1 && !m.koth) sub.push(`Legs ${m.won.join("\u2013")}`);
     if (w != null && m.note && !solo) sub.push(esc(m.note));
     if (m.botAdj && m.botAdj.from !== m.botAdj.to) sub.push(`Your ${m.botAdj.k === "c" ? "Cricket" : m.botAdj.k === "s" ? "Situational Cricket" : "01"} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} \u2192 ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
-    if (humanLost) sub.push(`${btOf(lvlOf(m, w, 0))} \xB7 L${LV(lvlOf(m, w, 0))}. Rematch or try a lower level.`);
+    if (humanLost && !fbHas(m)) sub.push(`${btOf(lvlOf(m, w, 0))} \xB7 L${LV(lvlOf(m, w, 0))}. Rematch or try a lower level.`);
     if (solo && m.kind === "cricket") sub.push(`All 7 closed in ${m.st[0].cd} darts`);
     const key = (i) => {
       const s = m.st[i];
@@ -4183,7 +4209,7 @@ var __async = (__this, __arguments, generator) => {
       return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} \xB7 ${m.kind === "cricket" ? "Cricket" : "01"} rating</span><span class="rank">${rkOf(r.after)}</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed ? "<em>Placed</em>" : `<em class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : ""}${d}</em>`}</p><div class="meter"><i style="width:${pct}%"></i></div><p class="sub">${nx ? `${nx[0] - r.after} to ${nx[1]}` : "Top rank"}${r.placed ? " \xB7 placed from your average over 5 rated games" : ""}</p></div>`;
     }).join("") : ""}
   <div class="etiles">${tiles}</div>
-  <div class="ebtns">${btns}</div>
+  <div class="ebtns">${fbEnd(m)}${btns}</div>${S.bc ? bcSheet() : ""}
   ${(() => {
       const R = m.players.map((n, i) => row(team(m, i) ? n : nm2(i, 0), i, m.st[i], false));
       return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r, i) => `<th class="${m.winner === i ? "w" : ""}">${esc(r[0])}</th>`).join("")}</tr></thead><tbody>${cols.slice(1).map((c, ci) => `<tr><td>${c}</td>${R.map((r) => `<td>${esc(r[ci + 1])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -4199,7 +4225,7 @@ var __async = (__this, __arguments, generator) => {
     return `<div class="pad"><h2>Deciding game</h2><p class="sub">Series tied ${c.sr.wins.join("\u2013")}. Choose how game 3 starts, then pick the game.</p>
   <p class="lbl">First throw</p>${seg("how", how, [["alt", `Alternate (${esc(m.players[c.starter])})`], ["coin", "Coin toss"], ["pick", "Closest to the bull"]])}<div class="tiles">${MATCH_GAMES.map((id) => `<button class="tile" data-a="pick3" data-v="${id}"><b>${GAMES[id].name}</b><span>${GAMES[id].blurb}</span></button>`).join("")}</div></div>`;
   }
-  const isRated = (m) => m.rated !== false && m.emails && m.emails.every((e, i) => lvlOf(m, i, 0) || e[0]) && !m.sample && !m.custom && !m.hc && (m.kind === "x01" || m.kind === "cricket") && m.players.length >= 2 && m.members.every((x) => x.length === 1);
+  const isRated = (m) => m.rated !== false && !fbHas(m) && m.emails && m.emails.every((e, i) => lvlOf(m, i, 0) || e[0]) && !m.sample && !m.custom && !m.hc && (m.kind === "x01" || m.kind === "cricket") && m.players.length >= 2 && m.members.every((x) => x.length === 1);
   const humansIn = (m) => m.members.map((x, i) => lvlOf(m, i, 0) ? null : i).filter((i) => i != null);
   const MIC = { end: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>', ppl: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.2a3.5 3.5 0 0 1 0 5.8M18 14.5c1.9.9 3 2.900 3 5.500"/></svg>', re: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></svg>' };
   function pauseSheet(m) {
@@ -4429,6 +4455,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function ratedWhy(s) {
     const gid = s.series ? "501" : s.game, k = GAMES[gid].kind;
+    if (fbUsed(s).length) return "Friend bots are just for fun";
     if (s.mode === "teams") return "2v2 games are casual";
     if (s.players.length !== 2) return "Only 1v1 games are rated";
     if (s.players.some((n, i) => !(s.pbot || [])[i] && !validEmail((s.pemail || [])[i]))) return "Players without an email play casual";
@@ -4555,7 +4582,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       return `<button class="chal" data-a="quickbot" data-v="up"><span><small>Up for a challenge?</small><b>${btOf(u)} \xB7 L${LV(u)}</b><i>About ${Math.round(avgOf(u))} avg, a little better than you</i></span><em>Play</em></button>`;
     })() : ""}
   ${((_a2 = S.chal) != null ? _a2 : []).filter((c) => c.dir === "in").map((c) => `<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join("")}
-  ${P.me && P.me.guest ? `<section class="card guestc"><h2>You're playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>` : ""}${frHome()}${lvlUpCard()}${welcomeCard()}${((_b2 = P.me) == null ? void 0 : _b2.level) === "new" ? pathCard() : ""}${P.newTips && !welcomeOn() ? `<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> finish Today's task on Home to keep your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>` : ""}
+  ${P.me && P.me.guest ? `<section class="card guestc"><h2>You're playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>` : ""}${bcHome()}${frHome()}${lvlUpCard()}${welcomeCard()}${((_b2 = P.me) == null ? void 0 : _b2.level) === "new" ? pathCard() : ""}${P.newTips && !welcomeOn() ? `<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> finish Today's task on Home to keep your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>` : ""}
   <section class="hero scard hnums">
     <div class="htop"><div class="pch"><h2>Your numbers</h2><button class="btn sm alt" data-a="view" data-v="stats">Stats</button></div><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(() => {
       var _a3;
@@ -4816,7 +4843,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function vProfile() {
     const s = ME_S();
     return `<div class="hub">
-  ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}
+  ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}${myBotCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what friends see when they open your profile.</p>${[["pub_card", "Membership card"], ["pub_ranks", "Ranks and ratings"], ["pub_best", "Best stats"], ["pub_form", "Recent form (30 days)"]].map(([k, l]) => `<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k) ? "checked" : ""}></label>`).join("")}</section>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${Math.min(14, stNow().best)} of 14</i></li></ul></section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>\u203A</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>\u203A</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>
@@ -5620,7 +5647,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function cfgFrom(m, game, sr, starter) {
     if (m.koth) return __spreadProps(__spreadValues({}, clone(m.cfg)), { sr: null, starter: void 0 });
     const legs = sr ? sr.legs : m.legsN;
-    return { rated: m.rated, game, fmt: m.fmt, sets: m.setsN, cstart: m.custom && GAMES[game].kind === "x01" ? m.startV : null, hc: !!m.hc, hcv: m.hc, mode: "teams", teams: m.players.map((n, i) => ({ name: n, members: m.members[i].slice(), bots: m.bots[i].slice(), emails: (m.emails ? m.emails[i] : []).slice() })), legs: isMatchKind(GAMES[game].kind) ? legs : 1, din: m.din, sr, starter };
+    return { fbn: fbFresh(m.cfg && m.cfg.fbn), rated: m.rated, game, fmt: m.fmt, sets: m.setsN, cstart: m.custom && GAMES[game].kind === "x01" ? m.startV : null, hc: !!m.hc, hcv: m.hc, mode: "teams", teams: m.players.map((n, i) => ({ name: n, members: m.members[i].slice(), bots: m.bots[i].slice(), emails: (m.emails ? m.emails[i] : []).slice() })), legs: isMatchKind(GAMES[game].kind) ? legs : 1, din: m.din, sr, starter };
   }
   function begin(match) {
     var _a2, _b2;
@@ -5864,6 +5891,16 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         S.err = (s.series ? "A series" : "Killer") + " needs at least 2 sides.";
         render();
         return;
+      }
+      {
+        const er = fbReady(s);
+        if (er) {
+          S.err = er;
+          render();
+          return;
+        }
+        P.last = clone(s);
+        saveP();
       }
       S.err = "";
       S.sheet = false;
@@ -8098,14 +8135,14 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     SYNCK.forEach((k) => {
       if (P[k] !== void 0) dev[k] = P[k];
     });
-    return {
+    return __spreadValues({
       v: 1,
       evCur: P.evCur || 0,
       prof: pr,
       me: { goal: P.me.goal, level: P.me.level, joined: P.me.joined, mkt: P.me.mkt, selfAvg: P.me.selfAvg, selfMpr: P.me.selfMpr, selfAt: P.me.selfAt },
       dev,
       pub: pubBlob()
-    };
+    }, pubShow("pub_bot") && canFriend() ? { bot: fbPrint(pr.mlog) } : {});
   }
   function applyBlob(e, d) {
     if (!d || !d.prof) return;
@@ -8401,6 +8438,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         if (x.length > n) {
           d.push[k] = x.slice(n);
           any = 1;
+        } else if (n && x.length === n && JSON.stringify(x[n - 1]) !== JSON.stringify(y[n - 1])) {
+          d.push[k] = x.slice(-1);
+          any = 1;
         }
         continue;
       }
@@ -8460,7 +8500,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (Object.keys(keep2).length) P.mdel[mid] = { at: now, d: keep2 };
     if (Object.keys(snap).length && (cloudOK() || Object.keys(P.confirms || {}).length)) {
       const players = m.members.flatMap((mm, i) => mm.map((n, j) => ({ name: n, email: lvlOf(m, i, j) ? null : m.emails && m.emails[i][j] || null, bot: lvlOf(m, i, j) || null })));
-      outbox("save_match", { p_device: dv, p_id: mid, p_players: players, p_data: { game: m.game, kind: m.kind, winner: m.winner, acts: m.acts, cfg: m.cfg }, p_finished: (/* @__PURE__ */ new Date()).toISOString() });
+      outbox("save_match", { p_device: dv, p_id: mid, p_players: players, p_data: { game: m.game, kind: m.kind, winner: m.winner, acts: m.acts, cfg: __spreadProps(__spreadValues({}, m.cfg), { fbn: void 0 }) }, p_finished: (/* @__PURE__ */ new Date()).toISOString() });
     }
     syncSoon(1500);
   }
@@ -8478,7 +8518,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     delete P.frOut;
     delete P.frOf;
     delete P.pubs;
+    delete P.bots;
     S.frAt = 0;
+    S.boAt = 0;
     P.me = null;
     P.synced = 0;
     P.evCur = 0;
@@ -9750,6 +9792,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   function frLoad(force) {
     return __async(this, null, function* () {
+      botLoad(force);
       if (!cloudOK() || !canFriend() || S.frBusy || !force && Date.now() - (S.frAt || 0) < 6e4) return;
       S.frBusy = 1;
       const me = ME_EMAIL;
@@ -10113,6 +10156,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     return `<div class="shead"><h2 id="fp-t">${esc(d.name)}</h2><button class="k q done" data-a="fpx">Close</button></div>
   ${F.gone ? `<p class="cnote">You're no longer friends.</p>` : !known ? `<p class="sub fpw">${F.err ? esc(F.err) : "Loading profile\u2026"}</p>` : playerCard(e, d) + (F.err ? `<p class="note" style="text-align:center">${esc(F.err)}</p>` : "")}
   <div class="pcact fpact"><button class="btn" data-a="fpplay">Play ${nm2}</button><button class="btn alt" data-a="fpduel">Duel</button></div>
+  ${fbCard(e)}
   <section class="fps"><p class="lbl">You vs ${nm2}</p>${h.length ? `<div class="h2h"><div><b>${w}</b><span>You</span></div><i>${w === l ? "All square" : w > l ? "You lead" : nm2 + " leads"}<small>${h.length} ${h.length === 1 ? "match" : "matches"}</small></i><div><b>${l}</b><span>${nm2}</span></div></div>` : '<p class="sub">No matches against each other yet.</p>'}</section>
   ${known && st.sh && d.sh.card && st.games ? `<section class="fps"><p class="lbl">Record against people</p><p class="frec"><b>${st.wins || 0}\u2013${st.games - (st.wins || 0)}</b> \xB7 ${Math.round(100 * (st.wins || 0) / st.games)}% wins</p>${st.form && st.form.length ? `<div class="fform" aria-label="Last ${st.form.length} matches">${st.form.map((x) => `<i class="${x ? "w" : ""}">${x ? "W" : "L"}</i>`).join("")}</div>` : ""}</section>` : ""}
   ${known && d.sh.card ? `<section class="fps"><p class="lbl">Badges</p><div class="bdl">${Object.keys(BADGES).map((k) => {
@@ -11031,6 +11075,484 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     BPB = b;
     document.querySelector(".bpop").focus({ preventScroll: true });
   } });
+  const FBN = 20, FBH = 15;
+  const FBT = {
+    sc: [27.1, 32.1, 36.5, 42.2, 46.9, 52.2, 58.3, 66.1, 73.9, 84.9, 96.8],
+    ck: [2.2, 4.2, 6.9, 11.1, 16.5, 22.1, 28.7, 36.6, 44.9, 55, 65.8],
+    top: [0.46, 0.62, 0.8, 1.01, 1.27, 1.47, 1.7, 1.99, 2.33, 2.71, 3.18],
+    low: [0.61, 0.76, 0.94, 1.12, 1.42, 1.61, 1.83, 2.17, 2.49, 2.93, 3.44],
+    bul: [0.36, 0.5, 0.68, 0.84, 1.16, 1.36, 1.65, 1.95, 2.2, 2.51, 2.8],
+    pm: [[0.136, 0.096, 0.074, 0.061, 0.069, 0.068, 0.067, 0.078, 0.077, 0.081, 0.08], [0.154, 0.108, 0.087, 0.072, 0.085, 0.082, 0.079, 0.172, 0.166, 0.163, 0.167], [0.195, 0.164, 0.133, 0.116, 0.23, 0.22, 0.21, 0.271, 0.276, 0.278, 0.288]]
+  };
+  function fbRec(m, i) {
+    if ((m.members[i] || []).length !== 1 || m.players.length < 2 || m.hc || m.koth) return null;
+    if (m.kind === "x01") {
+      if (m.din) return null;
+      const L = legsOf(m).map((l) => l.acts.filter((a) => a.p === i && (a.t === "s" || a.t === "o")).map((a) => a.t === "o" ? "o" + a.v + "." + a.k : a.res === "Bust" ? "b" : a.v).join(" ")).filter(Boolean);
+      return L.length ? { s: m.startV || 501, L } : null;
+    }
+    if (m.kind === "cricket") {
+      const by = {};
+      (m.tlog || []).forEach((t) => {
+        var _a2, _b2;
+        const L2 = (_b2 = by[_a2 = t.leg]) != null ? _b2 : by[_a2] = [], z = L2[L2.length - 1];
+        if (z && z.p === t.p && m.players.length > 1) return;
+        L2.push(t);
+      });
+      const L = Object.values(by).map((T) => fbCrLeg(T, i, m.players.length)).filter((x) => x && x[0] >= 12);
+      return L.length ? { L } : null;
+    }
+    return null;
+  }
+  function fbCrLeg(T, i, n) {
+    const mk2 = [...Array(n)].map(() => Array(7).fill(0)), o = [0, 0, 0, 0, 0, 0, 0, 0, 0, -1];
+    let last = 0;
+    T.forEach((t, ti0) => {
+      const D = (t.l || "").split(" ").filter(Boolean).map((x) => {
+        if (x === "SB") return [6, 1];
+        if (x === "DB") return [6, 2];
+        const q = /^([TD]?)(\d+)$/.exec(x), t2 = q ? CR.indexOf(+q[2]) : -1;
+        return t2 < 0 ? [-1, 0] : [t2, q[1] === "T" ? 3 : q[1] === "D" ? 2 : 1];
+      });
+      if (t.p === i) {
+        const h = D.find((d) => d[0] >= 0);
+        let nx = mk2[i].findIndex((x) => x < 3);
+        last = h ? h[0] : nx < 0 ? last : nx;
+      }
+      let nd = 0;
+      D.forEach(([ti, m]) => {
+        nd++;
+        if (ti < 0) return;
+        for (let q = 0; q < m; q++) {
+          const cl = mk2[t.p][ti] >= 3, op = mk2.some((x, j) => j !== t.p && x[ti] < 3);
+          if (cl && !op) break;
+          if (t.p === i) {
+            o[1]++;
+            if (cl) o[2]++;
+            const z = ti < 3 ? 3 : ti < 6 ? 5 : 7;
+            o[z]++;
+          }
+          if (!cl) {
+            mk2[t.p][ti]++;
+            if (t.p === i && mk2[i][ti] === 3 && o[9] < 0) o[9] = ti;
+          }
+        }
+      });
+      if (t.p === i) {
+        const k = ti0 === T.length - 1 ? nd : 3;
+        o[0] += k;
+        o[last < 3 ? 4 : last < 6 ? 6 : 8] += k;
+      }
+    });
+    return o;
+  }
+  function fbLegX(s, str) {
+    let r = s, sp = 0, sd = 0, cv = 0, co = 0, p = 0, d = 0;
+    const vs = [];
+    str.split(" ").forEach((x) => {
+      const o = x[0] === "o", b = x === "b", [v, k] = o ? x.slice(1).split(".").map(Number) : [b ? 0 : +x, 3];
+      if (r > 170) {
+        sp += v;
+        sd += k;
+        vs.push(v);
+      }
+      if (r <= 60) {
+        cv++;
+        if (o) co++;
+      }
+      p += v;
+      d += k;
+      r -= v;
+    });
+    return { sp, sd, cv, co, vs, p, d };
+  }
+  const fbInv = (T, v) => {
+    if (v <= T[0]) return 0;
+    for (let i = 1; i < T.length; i++) if (v <= T[i]) return i - 1 + (v - T[i - 1]) / (T[i] - T[i - 1] || 1);
+    return T.length - 1;
+  };
+  const fbR = (x, k = 1) => +x.toFixed(k);
+  function fbPrint(ml) {
+    const X = [], C = [];
+    (ml || []).forEach((e) => {
+      const f = e.f;
+      if (!f) return;
+      if (e.k === "x01") f.L.forEach((s) => X.push(fbLegX(f.s, s)));
+      else f.L.forEach((a) => C.push(a));
+    });
+    const w = (L) => L.slice(-60).reverse().map((x, i) => [x, Math.pow(0.5, i / FBH)]), out2 = { v: 1, x: { n: X.length }, c: { n: C.length } };
+    if (X.length >= FBN) {
+      const W = w(X), S2 = (f) => W.reduce((a2, [x, q]) => a2 + f(x) * q, 0), sc = 3 * S2((x) => x.sp) / S2((x) => x.sd), ck = 100 * S2((x) => x.co) / Math.max(1, S2((x) => x.cv));
+      const LM = W.filter(([x]) => x.vs.length >= 3), all = LM.flatMap(([x]) => x.vs), mu = all.reduce((a2, b) => a2 + b, 0) / all.length, vv = all.reduce((a2, b) => a2 + (b - mu) ** 2, 0) / all.length, bl = LM.reduce((a2, [x]) => a2 + (x.vs.reduce((p, q) => p + q, 0) / x.vs.length - mu) ** 2 - vv / x.vs.length, 0) / LM.length;
+      const av = 3 * S2((x) => x.p) / S2((x) => x.d), a = fbInv(FBT.sc, sc), c = fbInv(FBT.ck, ck), o = lvInv(LVT, av), cl = (x) => fbR(Math.max(0, Math.min(10, x)));
+      Object.assign(out2.x, { ls: cl(0.05 + 0.81 * a - 0.05 * c + 0.24 * o), lf: cl(0.26 - 0.57 * a + 0.33 * c + 1.2 * o), av: fbR(av), sw: fbR(Math.max(0, Math.min(6, Math.sqrt(Math.max(0, bl)) * LM.length / (LM.length + 20)))) });
+    }
+    if (C.length >= FBN) {
+      const W = w(C), S2 = (i) => W.reduce((a, [x, q]) => a + x[i] * q, 0), R = (a, b) => 3 * S2(a) / Math.max(1, S2(b)), lt = fbInv(FBT.top, R(3, 4)), ll = fbInv(FBT.low, R(5, 6)), lb = fbInv(FBT.bul, R(7, 8)), pm = S2(2) / Math.max(1, S2(1)), mid = (lt + ll) / 2, at = (T) => {
+        var _a2;
+        return T[Math.floor(mid)] + (((_a2 = T[Math.ceil(mid)]) != null ? _a2 : 0) - T[Math.floor(mid)]) * (mid % 1);
+      };
+      const tier = [0, 1, 2].map((t) => [t + 1, Math.abs(at(FBT.pm[t]) - pm)]).sort((a, b) => a[1] - b[1])[0][0], fc = {};
+      let ft = 0;
+      W.forEach(([x, q]) => {
+        if (x[9] >= 0) {
+          fc[x[9]] = (fc[x[9]] || 0) + q;
+          ft += q;
+        }
+      });
+      const fb = Object.entries(fc).sort((a, b) => b[1] - a[1])[0];
+      Object.assign(out2.c, { lt: fbR(lt), ll: fbR(ll), lb: fbR(lb), av: fbR(R(1, 0), 2), ti: tier, fst: fb && fb[0] !== "0" && fb[1] / ft >= 0.5 ? +fb[0] : 0 });
+    }
+    return out2;
+  }
+  function fbOf(m, i, j) {
+    const c = m && m.cfg && m.cfg.fbn;
+    return c ? c[(m.members[i] || [])[j || 0]] || null : null;
+  }
+  function fbHas(m) {
+    return !!(m && m.cfg && m.cfg.fbn && m.members.some((x, i) => x.some((n, j) => lvlOf(m, i, j) && fbOf(m, i, j))));
+  }
+  function fbSwing(m, b) {
+    if (b.day == null) b.day = Math.max(-2, Math.min(2, gauss()));
+    return b.day;
+  }
+  const fbL = (l) => l < 0.5 ? 11 : Math.max(1, Math.min(10, l));
+  function fbX(m, b, rem0) {
+    const x = b.p.x, sw = (x.sw || 0) / 7 * fbSwing(m, b);
+    return fbL((rem0 > 60 ? x.ls : x.lf) + sw);
+  }
+  function fbC(b, ti) {
+    const c = b.p.c;
+    return fbL(ti < 3 ? c.lt : ti < 6 ? c.ll : c.lb);
+  }
+  const BLW = ["Beat your bot today. Up for a real one?", "Took down your bot. When are we playing?", "Just smoked your bot. When do I get the real one?", "Your bot wants a rematch. Do you?", "Tell your bot to practice. You too."];
+  const BLL = ["Your bot got me. Good darts.", "Lost to your bot. I want the real one.", "Your bot plays better than you do. Prove me wrong.", "Robbed by a robot.", "Your bot showed no mercy."];
+  const BRW = ["That was only my bot. Come get the real one.", "Enjoy it while it lasts.", "Fair play. You're next, though."], BRL = ["Even my bot owns you.", "That was me on easy mode.", "Good game. Bring snacks next time."];
+  const fbFirst = (n) => String(n || "").trim().split(/\s+/)[0] || "Friend", fbName = (n) => fbFirst(n) + "'s bot", kOf = (g) => g === "cricket" ? "c" : "x";
+  function botsOn() {
+    return !!(cloudOK() && canFriend() && P.bots && P.bots.of === ME_EMAIL);
+  }
+  function botLoad(force) {
+    return __async(this, null, function* () {
+      if (!cloudOK() || !canFriend() || S.boBusy || !force && Date.now() - (S.boAt || 0) < 6e4) return;
+      S.boBusy = 1;
+      S.boAt = Date.now();
+      const me = ME_EMAIL;
+      try {
+        const r = yield rpc("bot_sync", { p_device: devId() });
+        if (me !== ME_EMAIL || !r || !r.bots) return;
+        const was = JSON.stringify(P.bots || 0), by = {};
+        r.bots.forEach((b) => {
+          by[b.id] = { p: b.bot, w: b.w, l: b.l };
+        });
+        P.bots = { of: me, by, mine: r.mine, cards: r.cards || [] };
+        if (JSON.stringify(P.bots) !== was) {
+          saveP();
+          frShow();
+        }
+      } catch (x) {
+        if (!isOff(x)) S.boAt = Date.now() + 6e5;
+      } finally {
+        S.boBusy = 0;
+      }
+    });
+  }
+  function fbInfo(e, k) {
+    const f = friendList().find((x) => x.e === e), b = f && botsOn() && P.bots.by[f.id], p = b && b.p && b.p[k];
+    if (!p) return { st: "none", n: 0 };
+    const ok = p.n >= FBN && p.av != null;
+    return { st: ok ? "ok" : "lock", n: Math.min(p.n, FBN), lv: ok ? k === "c" ? lvOfMpr(p.av) : lvOfAvg(p.av) : null, p: b.p, w: b.w, l: b.l, id: f.id, av: p.av };
+  }
+  function fbSlot(e, k) {
+    const i = fbInfo(e, k);
+    return i.st === "ok" ? { e, id: i.id, n: fbFirst(frName(e)), p: clone(i.p) } : null;
+  }
+  function fbTell(p, k) {
+    const o = [];
+    if (k === "x") {
+      const x = p.x, d = x.ls - x.lf;
+      o.push(d > 1 ? "Scores heavy, finishing lets them down" : d < -1 ? "Deadly on the finish" : "Solid from start to finish");
+      if (x.sw >= 3) o.push("runs hot and cold");
+    } else {
+      const c = p.c, d = c.lt - c.ll;
+      o.push(c.ti === 3 ? "Loves piling on points" : c.ti === 1 ? "Closes numbers first" : "Points only when behind");
+      if (c.fst) o.push("starts on " + CR[c.fst] + "s");
+      else if (Math.abs(d) > 1) o.push(d > 0 ? "strongest on 20s" : "strongest on the low numbers");
+    }
+    return o.join(", ") + ".";
+  }
+  function fbUsed(s) {
+    if (!s || !s.fbn) return [];
+    const o = [];
+    const see = (n, b) => {
+      if (b && s.fbn[n]) o.push(n);
+    };
+    if (s.mode === "teams") s.teams.forEach((t) => t.members.forEach((n, j) => see(n, (t.bots || [])[j])));
+    else s.players.forEach((n, i) => see(n, (s.pbot || [])[i]));
+    return o;
+  }
+  function fbReady(s) {
+    const U2 = fbUsed(s);
+    if (!U2.length) {
+      delete s.fbn;
+      return "";
+    }
+    if (s.game === "koth" && !s.series) return "Friend bots can't play King of the Hill yet.";
+    if (!s.series && !isMatchKind(GAMES[s.game].kind)) return "Friend bots play 501, 301 and Cricket.";
+    const ks = s.series ? ["x", "c"] : [kOf(GAMES[s.game].kind)], keep2 = {};
+    for (const n of U2) {
+      const old = s.fbn[n];
+      for (const k of ks) {
+        const i = fbInfo(old.e, k);
+        if (i.st !== "ok") return `${n} isn't ready for ${k === "c" ? "Cricket" : "501"} yet${i.st === "lock" ? `: ${i.n} of ${FBN} legs` : ""}.`;
+      }
+      keep2[n] = fbSlot(old.e, ks[0]);
+      const lv = fbInfo(old.e, ks[0]).lv;
+      if (s.mode === "teams") s.teams.forEach((t) => t.members.forEach((x, j) => {
+        if (x === n) t.bots[j] = lv;
+      }));
+      else s.players.forEach((x, i) => {
+        if (x === n) s.pbot[i] = lv;
+      });
+    }
+    s.fbn = keep2;
+    return "";
+  }
+  function fbFresh(o) {
+    if (!o) return void 0;
+    const c = clone(o);
+    Object.values(c).forEach((b) => {
+      delete b.day;
+    });
+    return c;
+  }
+  function fbCard(e) {
+    if (!botsOn()) return "";
+    const nm2 = fbName(frName(e)), X = fbInfo(e, "x"), C = fbInfo(e, "c");
+    if (X.st === "none" && C.st === "none") return `<section class="fps fbc"><p class="lbl">${esc(nm2)}</p><p class="sub">Not available. They need to play on the latest version with their bot switched on.</p></section>`;
+    const rec = X.w + X.l || 0, row = (i, k, g) => i.st === "ok" ? `<div class="fbr"><span class="ftx"><b>${g}</b><small>${esc(fbTell(i.p, k))}</small></span><button class="btn sm" data-a="fbplay" data-v="${k}">Play</button></div>` : `<div class="fbr lock"><span class="ftx"><b>${g}</b><small>Still learning: ${i.n} of ${FBN} legs</small><i class="fbm"><i style="width:${100 * i.n / FBN}%"></i></i></span></div>`;
+    return `<section class="fps fbc"><p class="lbl">${esc(nm2)}</p>${row(X, "x", "501")}${row(C, "c", "Cricket")}${rec ? `<p class="sub">Record against friends: <b>${X.w}\u2013${X.l}</b></p>` : ""}</section>`;
+  }
+  function fbTiles(inG, dis) {
+    if (!botsOn()) return "";
+    const s = S.setup;
+    if (s.game === "koth" && !s.series || !s.series && !isMatchKind(GAMES[s.game].kind)) return "";
+    const ks = s.series ? ["x", "c"] : [kOf(GAMES[s.game].kind)], used = new Set(fbUsed(s));
+    return frSorted().filter((f) => ks.every((k) => fbInfo(f.e, k).st === "ok") && !used.has(fbName(frName(f.e)))).slice(0, 8).map((f) => `<button class="ptile fbt" data-a="pfbot" data-v="${esc(f.e)}" ${dis}><span class="fbw">${face(f.e, frName(f.e))}<i>${ICB}</i></span><b>${esc(fbName(frName(f.e)))}</b></button>`).join("");
+  }
+  function fbFinish(m, p) {
+    if (QUIET || m.sample || m.drill || p == null || m.players.length !== 2 || team(m, 0) || team(m, 1) || /forfeit|quit/i.test(m.note || "")) return;
+    const bi = [0, 1].find((i) => lvlOf(m, i, 0) && fbOf(m, i, 0)), hi = 1 - bi;
+    if (bi == null || lvlOf(m, hi, 0) || ((m.emails[hi] || [])[0] || "") !== ME_EMAIL) return;
+    const b = fbOf(m, bi, 0), W = m.fmt === "sets" ? m.setsWon : m.won, a = (i) => {
+      const s = m.st[i];
+      return m.kind === "cricket" ? s.cd ? +(s.marks / s.cd * 3).toFixed(2) : null : s.darts ? +(s.pts / s.darts * 3).toFixed(2) : null;
+    };
+    m.fbr = { id: uuid4(), e: b.e, n: b.n, w: p === bi, s: `${W[hi]}-${W[bi]}`, g: m.kind === "cricket" ? "cricket" : m.game === "301" ? "301" : "501", a: a(hi), b: a(bi) };
+    count("feature:friend-bot-" + (p === bi ? "lost" : "won"));
+    outbox("bot_result", { p_device: devId(), p_id: m.fbr.id, p_owner: b.id, p_game: m.fbr.g, p_bot_won: m.fbr.w, p_score: m.fbr.s, p_me: m.fbr.a, p_bot: m.fbr.b });
+    S.boAt = 0;
+  }
+  function fbEnd(m) {
+    const r = m.fbr;
+    if (!r) return "";
+    return `<button class="btn big fbsend" data-a="bcopen" ${r.sent ? "disabled" : ""}>${r.sent ? `Card sent to ${esc(r.n)} \u2713` : r.w ? `Tell ${esc(r.n)} their bot got you` : `Send ${esc(r.n)} a card`}</button>`;
+  }
+  const bSc = (s) => String(s || "").replace("-", "\u2013"), bAv = (g, x) => x == null ? "\u2013" : g === "cricket" ? (+x).toFixed(2) + " MPR" : (+x).toFixed(1) + " avg";
+  function bcFace(o) {
+    return `<div class="bcard${o.w ? " lost" : ""}"><p class="bcq">\u201C${esc(o.q)}\u201D</p><div class="bcs"><div><span>${esc(o.a)}</span><small>${bAv(o.g, o.av)}</small></div><b>${bSc(o.s)}</b><div><span>${esc(o.b)}</span><small>${bAv(o.g, o.bv)}</small></div></div><p class="bcf">${o.g === "cricket" ? "Cricket" : o.g} \xB7 Ton+ Society</p></div>`;
+  }
+  function bcSheet() {
+    const m = S.match, r = m && m.fbr, d = S.bc;
+    if (!r || !d) return "";
+    const L = r.w ? BLL : BLW;
+    return `<div class="scrim" data-a="bcx"></div><div class="sheet bcsh" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bc-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bc-t">Card for ${esc(r.n)}</h2><button class="k q done" data-a="bcx">Close</button></div>
+  ${bcFace({ q: L[d.i], w: r.w, a: ME, b: fbName(r.n), s: r.s, g: r.g, av: r.a, bv: r.b })}
+  <p class="lbl">Pick a line</p><div class="bcl" role="radiogroup">${L.map((t, i) => `<button role="radio" aria-checked="${i === d.i}" class="${i === d.i ? "on" : ""}" data-a="bcline" data-v="${i}">${esc(t)}</button>`).join("")}</div>
+  ${d.err ? `<p class="err" role="alert">${esc(d.err)}</p>` : ""}<button class="btn" data-a="bcsend" ${d.busy || r.sent ? "disabled" : ""}>${r.sent ? "Sent \u2713" : d.busy ? "Sending\u2026" : `Send to ${esc(r.n)}`}</button><button class="btn alt" data-a="bcpic" style="margin-top:8px">Share as a picture</button></div>`;
+  }
+  function bcHome() {
+    if (!botsOn()) return "";
+    return (P.bots.cards || []).slice(0, 3).map((c) => {
+      const n = fbFirst(c.n), me = fbFirst(ME);
+      if (c.in) {
+        const L2 = c.w ? BLL : BLW, R2 = c.w ? BRL : BRW;
+        return `<section class="card bch"><div class="pch"><h2>${c.w ? `Your bot beat ${esc(n)}` : `${esc(n)} beat your bot`}</h2><button class="k q" data-a="bcdone" data-v="${c.id}" aria-label="Dismiss">\u2715</button></div>${bcFace({ q: L2[c.line] || L2[0], w: c.w, a: n, b: "Your bot", s: c.s, g: c.g, av: c.a, bv: c.b })}<p class="lbl">${c.w ? "Rub it in" : "Answer back"}</p><div class="bcl">${R2.map((t, i) => `<button data-a="bcreply" data-v="${c.id}:${i}">${esc(t)}</button>`).join("")}</div></section>`;
+      }
+      const R = c.w ? BRL : BRW, L = c.w ? BLL : BLW;
+      return `<section class="card bch"><div class="pch"><h2>${esc(n)} answered</h2><button class="k q" data-a="bcdone" data-v="${c.id}" aria-label="Dismiss">\u2715</button></div><p class="bcy">You: ${esc(L[c.line] || L[0])}</p><p class="bcq big">\u201C${esc(R[c.reply] || R[0])}\u201D</p></section>`;
+    }).join("");
+  }
+  function myBotCard() {
+    if (!botsOn()) return "";
+    const p = fbPrint(prof(ME_EMAIL).mlog), on2 = pubShow("pub_bot"), M = P.bots.mine || { w: 0, l: 0, last: [] }, row = (q, g, k) => `<div class="fbr${q.n >= FBN ? "" : " lock"}"><span class="ftx"><b>${g}</b><small>${q.n >= FBN ? esc(fbTell(p, k)) : `${q.n} of ${FBN} legs`}</small>${q.n >= FBN ? "" : `<i class="fbm"><i style="width:${100 * Math.min(q.n, FBN) / FBN}%"></i></i>`}</span>${q.n >= FBN ? `<em>${on2 ? "Ready" : "Off"}</em>` : ""}</div>`;
+    return `<section class="card fbc" id="mybot"><div class="pch"><h2>Your bot</h2>${M.w + M.l ? `<b class="fbrec">${M.w}\u2013${M.l}</b>` : ""}</div><p class="sub">Friends can play a bot that throws like you. It learns from games you play from now on.</p>${row(p.x, "501", "x")}${row(p.c, "Cricket", "c")}
+  <label class="tg"><span>Let friends play my bot</span><input type="checkbox" id="pub_bot" data-pub="pub_bot" ${on2 ? "checked" : ""}></label>
+  ${(M.last || []).length ? `<p class="lbl">Latest</p>${M.last.map((x) => `<p class="fbg"><span>${x.w ? `Beat ${esc(x.n)}` : `Lost to ${esc(x.n)}`} <small>${x.g === "cricket" ? "Cricket" : x.g}</small></span><b>${bSc(x.s.split("-").reverse().join("-"))}</b></p>`).join("")}` : ""}</section>`;
+  }
+  function drawBotCard(o) {
+    const W = 1080, H2 = 1350, cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H2;
+    const g = cv.getContext("2d"), bg = g.createLinearGradient(0, 0, W, H2);
+    (o.w ? ["#4a1518", "#1a0608"] : ["#14543a", "#04110b"]).forEach((c, i) => bg.addColorStop(i, c));
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H2);
+    g.strokeStyle = "#d8b45a";
+    g.lineWidth = 6;
+    g.strokeRect(36, 36, W - 72, H2 - 72);
+    const se = "'Cormorant Garamond',Georgia,serif", co = "'Barlow Condensed',system-ui,sans-serif", sa = "'Barlow',system-ui,sans-serif", T = (t, x, y, f, c, al) => {
+      g.font = f;
+      g.fillStyle = c || "#f3ead7";
+      g.textAlign = al || "center";
+      g.fillText(t, x, y);
+    };
+    T("Ton+ Society", W / 2, 150, `700 64px ${se}`, "#d8b45a");
+    T(o.g === "cricket" ? "Cricket" : o.g, W / 2, 208, `600 36px ${sa}`, "#cfdccf");
+    let sz = 112, L = [];
+    for (; sz > 56; sz -= 6) {
+      g.font = `700 ${sz}px ${se}`;
+      L = [];
+      let ln = "";
+      ("\u201C" + o.q + "\u201D").split(" ").forEach((w) => {
+        const t = ln ? ln + " " + w : w;
+        if (g.measureText(t).width > W - 190 && ln) {
+          L.push(ln);
+          ln = w;
+        } else ln = t;
+      });
+      L.push(ln);
+      if (L.length <= 4) break;
+    }
+    const lh = sz * 1.06, y0 = 520 - (L.length - 1) * lh / 2;
+    L.forEach((t, i) => T(t, W / 2, y0 + i * lh, `700 ${sz}px ${se}`, "#fff6df"));
+    g.fillStyle = "rgba(0,0,0,.32)";
+    g.fillRect(90, 800, W - 180, 270);
+    T(bSc(o.s), W / 2, 985, `700 170px ${co}`, "#e9c66c");
+    [[o.a, o.av, 265], [o.b, o.bv, W - 265]].forEach(([n, a, x]) => {
+      let z = 62;
+      const s = String(n).length > 16 ? String(n).slice(0, 15) + "\u2026" : String(n);
+      do {
+        g.font = `700 ${z}px ${co}`;
+        z -= 3;
+      } while (g.measureText(s).width > 300 && z > 30);
+      T(s, x, 925, g.font, "#fff");
+      T(bAv(o.g, a), x, 985, `500 34px ${sa}`, "#cfdccf");
+    });
+    g.fillStyle = "#d8b45a";
+    g.fillRect(140, 1150, W - 280, 104);
+    T("Join free \xB7 " + location.host, W / 2, 1217, `700 40px ${sa}`, "#1a1206");
+    return cv;
+  }
+  Object.assign(H, {
+    fbplay(k) {
+      const e = S.fp.e, sl = fbSlot(e, k);
+      if (!sl) return;
+      const nm2 = fbName(frName(e)), lv = fbInfo(e, k).lv;
+      S.fp = null;
+      S.setup = __spreadProps(__spreadValues({}, S.setup), { mode: "single", series: false, cstart: null, hc: false, game: k === "c" ? "cricket" : "501", players: [ME, nm2], pemail: [ME_EMAIL, ""], pbot: [null, lv], fbn: { [nm2]: sl } });
+      S.pstep = 1;
+      count("feature:friend-bot-open");
+      H.view("setup");
+    },
+    pfbot(e) {
+      var _a2;
+      const s = S.setup, k = kOf(s.series ? "x01" : GAMES[s.game].kind), sl = fbSlot(e, k);
+      if (!sl) return;
+      const [key] = nextSpot();
+      if (!key) return;
+      const g = slotGet(s, key), nm2 = fbName(frName(e));
+      g.arr[g.i] = nm2;
+      g.bots[g.i] = fbInfo(e, k).lv;
+      g.em[g.i] = "";
+      ((_a2 = s.fbn) != null ? _a2 : s.fbn = {})[nm2] = sl;
+      S.err = "";
+      render();
+    },
+    bcopen() {
+      S.bc = { i: 0 };
+      render();
+    },
+    bcx() {
+      S.bc = null;
+      render();
+    },
+    bcline(v) {
+      S.bc.i = +v;
+      render();
+    },
+    bcsend() {
+      return __async(this, null, function* () {
+        const m = S.match, r = m && m.fbr, d = S.bc;
+        if (!r || !d || d.busy) return;
+        d.busy = 1;
+        d.err = "";
+        render();
+        try {
+          for (let i = 0; i < 40 && SB.busy; i++) yield new Promise((z) => setTimeout(z, 150));
+          if ((P.outbox || []).length) {
+            SB.busy = true;
+            try {
+              yield flushOutbox();
+            } finally {
+              SB.busy = false;
+            }
+          }
+          yield rpc("bot_card", { p_device: devId(), p_id: r.id, p_line: d.i });
+          r.sent = 1;
+          count("feature:bot-card");
+          social("bot_card", { id: r.id });
+          if (S.bc === d) S.bc = null;
+          cel("\u2713", "Card sent");
+        } catch (x) {
+          d.err = isOff(x) ? "You're offline. Try again when you're back." : x.message;
+        }
+        d.busy = 0;
+        render();
+      });
+    },
+    bcpic() {
+      return __async(this, null, function* () {
+        const r = S.match && S.match.fbr, d = S.bc;
+        if (!r || !d) return;
+        count("feature:bot-card-picture");
+        const cv = drawBotCard({ q: (r.w ? BLL : BLW)[d.i], w: r.w, a: ME, b: fbName(r.n), s: r.s, g: r.g, av: r.a, bv: r.b });
+        try {
+          const blob = yield new Promise((z) => cv.toBlob(z, "image/png")), f = new File([blob], "tonplus-bot-card.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [f] })) {
+            yield navigator.share({ files: [f] });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+        try {
+          S.cardUrl = cv.toDataURL("image/png");
+          S.bc = null;
+          render();
+        } catch (e) {
+        }
+      });
+    },
+    bcreply(v) {
+      const [id, i] = v.split(":"), L = P.bots.cards || [];
+      P.bots.cards = L.filter((c) => c.id !== id);
+      saveP();
+      count("feature:bot-card-reply");
+      cel("\u2713", "Sent");
+      render();
+      rpc("bot_reply", { p_device: devId(), p_id: id, p_line: +i }).then(() => social("bot_reply", { id })).catch((x) => {
+        P.bots.cards = L;
+        saveP();
+        flashT(isOff(x) ? "You're offline" : x.message);
+      });
+    },
+    bcdone(id) {
+      P.bots.cards = (P.bots.cards || []).filter((c) => c.id !== id);
+      outbox("bot_card_done", { p_device: devId(), p_id: id });
+      render();
+    }
+  });
   var qrcode = (function() {
     var qrcode2 = function(typeNumber, errorCorrectionLevel) {
       var PAD0 = 236, PAD1 = 17, _typeNumber = typeNumber, _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel], _modules = null, _moduleCount = 0, _dataCache = null, _dataList = [], _this = {}, makeImpl = function(test, maskPattern) {
@@ -12195,6 +12717,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const s = freshSetup(), ex = m.cfg || {};
     Object.assign(s, { game: m.series ? "501" : m.game, series: !!m.series, legs: m.legsN || 1, fmt: m.fmt || "bo", sets: m.setsN || 2, din: !!m.din, wb2: !!m.wb2, cstart: m.custom ? m.startV : null });
     s.rated = m.rated ? true : (P.last || {}).rated;
+    if (ex.fbn) s.fbn = fbFresh(ex.fbn);
     if (m.koth) {
       const K = m.koth;
       Object.assign(s, { game: "koth", kpts: K.need, kst: m.startV, players: K.pp.map((x) => x.n), pbot: K.pp.map((x) => x.bot || null), pemail: K.pp.map((x) => x.email || ""), cstart: null });
@@ -12234,7 +12757,8 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const s = S.setup, g = slotGet(s, k), e = (g.em[g.i] || "").trim().toLowerCase(), lvl = g.bots[g.i], nm2 = g.arr[g.i], teams = k[0] === "t", open = spotOpen(k);
     const x = teams && open || !teams && s.players.length < 2 ? "" : `<button class="x" data-a="${teams ? "pclr" : "rmp"}" data-v="${teams ? k : k.split(":")[1]}" aria-label="Remove ${esc(nm2)}">\u2715</button>`;
     let mid;
-    if (lvl) mid = `<div class="spot bot">${face("bot", btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>Bot L${LV(lvl)} \xB7 ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl === 11 ? "disabled" : ""}>\u2212</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl >= 10 ? "disabled" : ""}>+</button></div>`;
+    if (lvl && (S.setup.fbn || {})[nm2]) mid = `<div class="spot bot">${face("bot", nm2)}<span class="ftx"><b>${esc(nm2)}</b><small>Plays like ${esc(S.setup.fbn[nm2].n)}</small></span></div>`;
+    else if (lvl) mid = `<div class="spot bot">${face("bot", btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>Bot L${LV(lvl)} \xB7 ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl === 11 ? "disabled" : ""}>\u2212</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl >= 10 ? "disabled" : ""}>+</button></div>`;
     else if (open) mid = `<button class="spot open" data-a="psopen" data-v="${k}"><span class="pfc none">?</span><span class="ftx"><b>Open spot</b><small>Tap a face, or play as a guest</small></span></button>`;
     else mid = `<button class="spot${e ? " ok" : ""}" data-a="psopen" data-v="${k}">${face(e || nm2, nm2)}<span class="ftx"><b>${esc(nm2)}</b><small>${e === ME_EMAIL ? "You" : e ? `\u2713 ${esc(frRank(e))}` : "Guest \xB7 no stats"}</small></span></button>`;
     return `<div class="spotr"><span class="pn">${n}</span>${mid}${open ? `<button class="pill" data-a="tbot" data-v="${k}">Bot</button>` : ""}${x}</div>`;
@@ -12245,7 +12769,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const all = [...fr, ...rec].filter((e) => !inG.has(e) && frMatch(e, q)), cap = S.pall || q ? 60 : 8, show = all.slice(0, cap);
     const t = (a, v, ic, n, sm, c) => `<button class="ptile${c ? " " + c : ""}" data-a="${a}" ${v != null ? `data-v="${esc(v)}"` : ""} ${dis}>${ic}<b>${esc(n)}</b>${sm ? `<small>${sm}</small>` : ""}</button>`;
     return `${ME_EMAIL && P.me && !P.me.guest && !inG.has(ME_EMAIL) && !q ? t("pface", ME_EMAIL, face(ME_EMAIL, ME), ME, "You", "me") : ""}${show.map((e) => t("pface", e, face(e, frName(e)), frName(e), pinFresh(e) ? "Ready \u2713" : "")).join("")}${q && !show.length ? '<p class="sub">No one by that name.</p>' : ""}${all.length > cap ? `<button class="ptile" data-a="pall"><span class="pfc none">+${all.length - cap}</span><b>More</b></button>` : ""}
-  ${q ? "" : t("pbot", null, `<span class="pfc none">${ICB}</span>`, "Bot", "") + t("pguest", null, '<span class="pfc none">?</span>', "Guest", "") + t("pnew", null, '<span class="pfc none">@</span>', "By email", "")}`;
+  ${q ? "" : fbTiles(inG, dis)}${q ? "" : t("pbot", null, `<span class="pfc none">${ICB}</span>`, "Bot", "") + t("pguest", null, '<span class="pfc none">?</span>', "Guest", "") + t("pnew", null, '<span class="pfc none">@</span>', "By email", "")}`;
   }
   const ICB = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16h5"/></svg>';
   function vPick() {
@@ -12570,8 +13094,8 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       flushUsage();
     }, 800);
   }
-  (_j = (_i = window.claude) == null ? void 0 : _i.hot) == null ? void 0 : _j.snapshot(() => ({ S, U: U.slice(-30) }));
-  ((_l = (_k = window.claude) == null ? void 0 : _k.hot) == null ? void 0 : _l.ready) ? window.claude.hot.ready(boot) : boot((_o = (_n = (_m = window.claude) == null ? void 0 : _m.hot) == null ? void 0 : _n.data) != null ? _o : {});
+  (_k = (_j = window.claude) == null ? void 0 : _j.hot) == null ? void 0 : _k.snapshot(() => ({ S, U: U.slice(-30) }));
+  ((_m = (_l = window.claude) == null ? void 0 : _l.hot) == null ? void 0 : _m.ready) ? window.claude.hot.ready(boot) : boot((_p = (_o = (_n = window.claude) == null ? void 0 : _n.hot) == null ? void 0 : _o.data) != null ? _p : {});
   window.setVol = setVol;
   window.setVoice = setVoice;
   window.setRemind = setRemind;

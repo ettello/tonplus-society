@@ -16,7 +16,7 @@ const isOff=e=>e&&e.message==='offline';
 const cloudOK=()=>!!(P.me&&P.synced&&!/@(example\.com|tonplus\.local)$/.test(ME_EMAIL));
 function myBlob(){const pr=prof(ME_EMAIL),s=pstat(ME_EMAIL),dev={};SYNCK.forEach(k=>{if(P[k]!==undefined)dev[k]=P[k]});
   return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt,selfAvg:P.me.selfAvg,selfMpr:P.me.selfMpr,selfAt:P.me.selfAt},dev,
-    pub:pubBlob()}}
+    pub:pubBlob(),...(pubShow('pub_bot')&&canFriend()?{bot:fbPrint(pr.mlog)}:{})}}
 function applyBlob(e,d){if(!d||!d.prof)return;P.profiles[e]=d.prof;P.evCur=d.evCur||0;const ls=P.stk;if(d.dev)SYNCK.forEach(k=>{if(k in d.dev)P[k]=d.dev[k]});if(ls&&ls.e===e&&ls.d>((P.stk||{}).d||0))P.stk=ls;if(d.me&&P.me)Object.assign(P.me,d.me)}
 // Anonymous usage counts + crash reports (no names, emails or stats)
 function count(k){(P.uq??={})[k]=(P.uq[k]||0)+1;clearTimeout(SB.ut);SB.ut=setTimeout(flushUsage,20000)}
@@ -72,7 +72,7 @@ function saveP0(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 function statDelta(b,a){const d={add:{},max:{},set:{},push:{},qs:{},prev:{}};let any=0;
   for(const k in a){const x=a[k],y=b[k];
     if(k==='qs'&&x&&typeof x==='object'){for(const q in x){const dd=x[q]-((y||{})[q]||0);if(dd){d.qs[q]=dd;any=1}}continue}
-    if(Array.isArray(x)){const n=Array.isArray(y)?y.length:0;if(x.length>n){d.push[k]=x.slice(n);any=1}continue}
+    if(Array.isArray(x)){const n=Array.isArray(y)?y.length:0;if(x.length>n){d.push[k]=x.slice(n);any=1}else if(n&&x.length===n&&JSON.stringify(x[n-1])!==JSON.stringify(y[n-1])){d.push[k]=x.slice(-1);any=1}continue}
     if(typeof x==='number'){if(x===y)continue;any=1;if(/^(best|hi)/.test(k)&&k!=='bestLeg'){d.max[k]=x;d.prev[k]=y??null}else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d|legs)/.test(k)){d.set[k]=x;d.prev[k]=y??null}else d.add[k]=x-(y||0);continue}
     if(x!==y&&(typeof x!=='object'||x===null)){d.set[k]=x;d.prev[k]=y??null;any=1}}
   return any?d:null}
@@ -85,11 +85,11 @@ function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const
   Object.keys(snap).forEach(e=>{const d=statDelta(snap[e],prof(e));if(!d)return;d.mid=mid;keep[e]=d;const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d});const pi=m.members.findIndex(mm=>m.emails&&m.emails[m.members.indexOf(mm)].includes(e)),others=m.players.filter((_,i)=>i!==pi).join(' & ');outbox('@notify',{device:dv,email:e,confirm:tok,body:`${m.winner===pi?'You won':'Match result'}: ${GAMES[m.game].name} vs ${others}${m.need>1?` (${m.won.join('–')})`:''}. Added to your stats.`})});
   P.mdel??={};const now=Date.now();for(const k in P.mdel)if(now-P.mdel[k].at>864e5)delete P.mdel[k];if(Object.keys(keep).length)P.mdel[mid]={at:now,d:keep};
   if(Object.keys(snap).length&&(cloudOK()||Object.keys(P.confirms||{}).length)){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
-    outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:m.cfg},p_finished:new Date().toISOString()})}
+    outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:{...m.cfg,fbn:undefined}},p_finished:new Date().toISOString()})}
   syncSoon(1500)}
 function localSignOut(why){const e=ME_EMAIL;
   if(P.shared||why==='elsewhere'||why==='deleted'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}
-  delete P.friends;delete P.frIn;delete P.frOut;delete P.frOf;delete P.pubs;S.frAt=0;
+  delete P.friends;delete P.frIn;delete P.frOut;delete P.frOf;delete P.pubs;delete P.bots;S.frAt=0;S.boAt=0;
   P.me=null;P.synced=0;P.evCur=0;ME='';ME_EMAIL='';saveP0();try{localStorage.removeItem('tps.s')}catch(x){}
   S.ob={step:why==='deleted'?0:'si',email:why==='elsewhere'?e:'',pin:'',country:'US',mkt:false,gavg:60,note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
   S.view='welcome';S.match=null;render()}

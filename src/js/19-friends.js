@@ -11,7 +11,7 @@ function frIn(){return P.frIn&&P.frOf===ME_EMAIL?P.frIn:[]}
 function frOut(){return P.frOut&&P.frOf===ME_EMAIL?P.frOut:[]}
 function frAsked(e){return frOut().some(f=>f.e===e)}
 // The server holds the list (both people have to agree); this keeps a copy for offline and instant opening
-async function frLoad(force){if(!cloudOK()||!canFriend()||S.frBusy||(!force&&Date.now()-(S.frAt||0)<60e3))return;S.frBusy=1;const me=ME_EMAIL;
+async function frLoad(force){botLoad(force);if(!cloudOK()||!canFriend()||S.frBusy||(!force&&Date.now()-(S.frAt||0)<60e3))return;S.frBusy=1;const me=ME_EMAIL;
   try{const r=await rpc('friend_list',{p_device:devId()});if(me!==ME_EMAIL||!r||!r.friends)return;const old=P.frOf===me?(P.friends||[]):[],was=JSON.stringify([P.frOf,P.friends,P.frIn,P.frOut]);
     P.frOf=me;P.friends=r.friends.map(f=>{memberIn(f.email,f);return {e:f.email,n:f.name,no:f.member_no,id:f.id}});P.frIn=(r.incoming||[]).map(f=>({id:f.id,n:f.name,no:f.member_no}));P.frOut=(r.outgoing||[]).map(f=>({id:f.id,n:f.name,e:f.email}));
     if(!P.frV2){P.frV2=1;old.forEach(f=>{if(P.accounts[f.e]&&!isFriend(f.e)&&!frAsked(f.e)&&!(P.recent||[]).includes(f.e))(P.recent??=[]).push(f.e)})}
@@ -112,6 +112,7 @@ function fpBody(){const F=S.fp,e=F.e,d=fpData(e),known=!!(P.pubs||{})[e],h=(prof
   return `<div class="shead"><h2 id="fp-t">${esc(d.name)}</h2><button class="k q done" data-a="fpx">Close</button></div>
   ${F.gone?'<p class="cnote">You\'re no longer friends.</p>':!known?`<p class="sub fpw">${F.err?esc(F.err):'Loading profile…'}</p>`:playerCard(e,d)+(F.err?`<p class="note" style="text-align:center">${esc(F.err)}</p>`:'')}
   <div class="pcact fpact"><button class="btn" data-a="fpplay">Play ${nm}</button><button class="btn alt" data-a="fpduel">Duel</button></div>
+  ${fbCard(e)}
   <section class="fps"><p class="lbl">You vs ${nm}</p>${h.length?`<div class="h2h"><div><b>${w}</b><span>You</span></div><i>${w===l?'All square':w>l?'You lead':nm+' leads'}<small>${h.length} ${h.length===1?'match':'matches'}</small></i><div><b>${l}</b><span>${nm}</span></div></div>`:'<p class="sub">No matches against each other yet.</p>'}</section>
   ${known&&st.sh&&d.sh.card&&st.games?`<section class="fps"><p class="lbl">Record against people</p><p class="frec"><b>${st.wins||0}–${st.games-(st.wins||0)}</b> · ${Math.round(100*(st.wins||0)/st.games)}% wins</p>${st.form&&st.form.length?`<div class="fform" aria-label="Last ${st.form.length} matches">${st.form.map(x=>`<i class="${x?'w':''}">${x?'W':'L'}</i>`).join('')}</div>`:''}</section>`:''}
   ${known&&d.sh.card?`<section class="fps"><p class="lbl">Badges</p><div class="bdl">${Object.keys(BADGES).map(k=>{const has=d.all.includes(k);return `<button class="bdrow${has?'':' off'}" data-a="bdinfo" data-v="${k}" data-c="${has?esc(BADGES[k].cap(d.ct)):''}"><i>${BADGES[k].lab}</i><span><b>${BADGES[k].name}</b><small>${has?esc(BADGES[k].cap(d.ct)):'Not earned yet'}</small></span></button>`}).join('')}</div></section>`:''}

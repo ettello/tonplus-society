@@ -6,7 +6,7 @@ function endScreen(m){
   if(m.fmt==='sets')sub.push(`Sets ${m.setsWon.join('–')} · legs ${m.won.join('–')}`);else if(m.need>1&&!m.koth)sub.push(`Legs ${m.won.join('–')}`);
   if(w!=null&&m.note&&!solo)sub.push(esc(m.note));
   if(m.botAdj&&m.botAdj.from!==m.botAdj.to)sub.push(`Your ${m.botAdj.k==='c'?'Cricket':m.botAdj.k==='s'?'Situational Cricket':'01'} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} → ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
-  if(humanLost)sub.push(`${btOf(lvlOf(m,w,0))} · L${LV(lvlOf(m,w,0))}. Rematch or try a lower level.`);
+  if(humanLost&&!fbHas(m))sub.push(`${btOf(lvlOf(m,w,0))} · L${LV(lvlOf(m,w,0))}. Rematch or try a lower level.`);
   if(solo&&m.kind==='cricket')sub.push(`All 7 closed in ${m.st[0].cd} darts`);
   const key=i=>{const s=m.st[i];return m.kind==='x01'?[avg(s),'3-dart avg']:m.kind==='cricket'?[mpr(s),'MPR']:m.kind==='killer'?[Math.max(0,m.lives[i]),'lives left']:[m.bs[i],'final score']};
   const tiles=m.players.map((n,i)=>{const[k,l]=key(i);return `<div class="etile${i===w&&!solo?' w':''}"><span>${sname(m,i)}${i===w&&!solo?' <em>Winner</em>':''}</span><b>${esc(k)}</b><small>${l}${m.need>1?` · ${m.won[i]} leg${m.won[i]===1?'':'s'}`:''}</small></div>`}).join('');
@@ -27,7 +27,7 @@ function endScreen(m){
   return `<div class="end" role="status"><p class="eg">${GAMES[m.game].name}${m.series?` · Chicago game ${m.series.n+1}`:''} · Game over</p><h1 class="etitle">${title}</h1>${sub.length?`<p class="esub">${sub.join(' · ')}</p>`:''}${serHtml}${pb}
   ${m.rchg?Object.entries(m.rchg).map(([i,r])=>{if(r.placing)return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span><span class="pill2">Placement</span></div><p class="rv"><b>${r.placing} of 5</b></p><div class="meter"><i style="width:${r.placing*20}%"></i></div><p class="sub">Your rating and rank appear after 5 rated games, based on your average across all five.</p></div>`;const nx=rkNext(r.after),lo=RK.filter(x=>r.after>=x[0]).pop()[0],pct=nx?Math.round((r.after-lo)/(nx[0]-lo)*100):100,d=r.after-(r.before??r.after);return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span><span class="rank">${rkOf(r.after)}</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed?'<em>Placed</em>':`<em class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</em>`}</p><div class="meter"><i style="width:${pct}%"></i></div><p class="sub">${nx?`${nx[0]-r.after} to ${nx[1]}`:'Top rank'}${r.placed?' · placed from your average over 5 rated games':''}</p></div>`}).join(''):''}
   <div class="etiles">${tiles}</div>
-  <div class="ebtns">${btns}</div>
+  <div class="ebtns">${fbEnd(m)}${btns}</div>${S.bc?bcSheet():''}
   ${(()=>{const R=m.players.map((n,i)=>row(team(m,i)?n:nm(i,0),i,m.st[i],false));
     return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r,i)=>`<th class="${m.winner===i?'w':''}">${esc(r[0])}</th>`).join('')}</tr></thead><tbody>${cols.slice(1).map((c,ci)=>`<tr><td>${c}</td>${R.map(r=>`<td>${esc(r[ci+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`})()}
   ${S.cardUrl?`<div class="scrim" data-a="cardx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your result card</h2><button class="k q done" data-a="cardx">Done</button></div><img src="${S.cardUrl}" alt="Match result card" style="width:100%;border-radius:12px"><p class="note">Press and hold the image to save or share it.</p><a class="btn" href="${S.cardUrl}" download="tonplus-result.png">Download image</a></div>`:''}
@@ -41,7 +41,7 @@ function choosePanel(m){
   return `<div class="pad"><h2>Deciding game</h2><p class="sub">Series tied ${c.sr.wins.join('–')}. Choose how game 3 starts, then pick the game.</p>
   <p class="lbl">First throw</p>${seg('how',how,[['alt',`Alternate (${esc(m.players[c.starter])})`],['coin','Coin toss'],['pick','Closest to the bull']])}<div class="tiles">${MATCH_GAMES.map(id=>`<button class="tile" data-a="pick3" data-v="${id}"><b>${GAMES[id].name}</b><span>${GAMES[id].blurb}</span></button>`).join('')}</div></div>`;
 }
-const isRated=m=>m.rated!==false&&m.emails&&m.emails.every((e,i)=>lvlOf(m,i,0)||e[0])&&!m.sample&&!m.custom&&!m.hc&&(m.kind==='x01'||m.kind==='cricket')&&m.players.length>=2&&m.members.every(x=>x.length===1);
+const isRated=m=>m.rated!==false&&!fbHas(m)&&m.emails&&m.emails.every((e,i)=>lvlOf(m,i,0)||e[0])&&!m.sample&&!m.custom&&!m.hc&&(m.kind==='x01'||m.kind==='cricket')&&m.players.length>=2&&m.members.every(x=>x.length===1);
 const humansIn=m=>m.members.map((x,i)=>lvlOf(m,i,0)?null:i).filter(i=>i!=null);
 const MIC={end:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',ppl:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.2a3.5 3.5 0 0 1 0 5.8M18 14.5c1.9.9 3 2.900 3 5.500"/></svg>',re:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></svg>'};
 function pauseSheet(m){

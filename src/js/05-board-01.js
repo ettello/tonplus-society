@@ -68,6 +68,9 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.9',d:'Dec 23',t:'Play your friends\' bots',big:[
+   ['A bot that throws like your friend','Open a friend\'s profile to play their bot. It scores, finishes and plays Cricket the way they do. Each game unlocks after 20 legs.'],
+   ['Send them a card','Beat it or lose to it, then let them know. They get to answer back.']],small:['Your own bot, its record and the off switch are on the You page']},
  {v:'1.8',d:'Dec 23',t:'Smarter bots',big:[
    ['Your bot knows your game','It learns from every game you play, against people too. Your last 12 count for about half, so it keeps up with your form.'],
    ['Bots with character','Some score heavy, some finish well, and they all feel it a little when you\'re close to winning.']],small:['Bot averages now show what they really throw','Your bot follows you to any device']},

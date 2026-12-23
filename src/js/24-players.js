@@ -13,7 +13,7 @@ function nextSpot(){const s=S.setup,k=spotKeys().find(spotOpen);if(k)return [k,f
 function dropSpot(k){const s=S.setup;if(k[0]==='s'){const i=+k.split(':')[1];s.players.splice(i,1);s.pbot.splice(i,1);s.pemail.splice(i,1)}}
 // Setup that matches a running or finished game, so "Change players" keeps the game and its settings
 function setupFrom(m){const s=freshSetup(),ex=m.cfg||{};Object.assign(s,{game:m.series?'501':m.game,series:!!m.series,legs:m.legsN||1,fmt:m.fmt||'bo',sets:m.setsN||2,din:!!m.din,wb2:!!m.wb2,cstart:m.custom?m.startV:null});
-  s.rated=m.rated?true:(P.last||{}).rated;
+  s.rated=m.rated?true:(P.last||{}).rated;if(ex.fbn)s.fbn=fbFresh(ex.fbn);
   if(m.koth){const K=m.koth;Object.assign(s,{game:'koth',kpts:K.need,kst:m.startV,players:K.pp.map(x=>x.n),pbot:K.pp.map(x=>x.bot||null),pemail:K.pp.map(x=>x.email||''),cstart:null});return s}
   if(m.untracked)return s;
   if(m.members.some(x=>x.length>1)){s.mode='teams';s.teams=m.players.map((n,i)=>({name:n,members:m.members[i].slice(),bots:m.bots[i].slice(),emails:(m.emails[i]||[]).slice()}))}
@@ -32,7 +32,8 @@ function vGames(){const s=S.setup,la=P.last;
 function spotRow(k,n){const s=S.setup,g=slotGet(s,k),e=(g.em[g.i]||'').trim().toLowerCase(),lvl=g.bots[g.i],nm=g.arr[g.i],teams=k[0]==='t',open=spotOpen(k);
   const x=(teams&&open)||(!teams&&s.players.length<2)?'':`<button class="x" data-a="${teams?'pclr':'rmp'}" data-v="${teams?k:k.split(':')[1]}" aria-label="Remove ${esc(nm)}">✕</button>`;
   let mid;
-  if(lvl)mid=`<div class="spot bot">${face('bot',btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>Bot L${LV(lvl)} · ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl===11?'disabled':''}>−</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl>=10?'disabled':''}>+</button></div>`;
+  if(lvl&&(S.setup.fbn||{})[nm])mid=`<div class="spot bot">${face('bot',nm)}<span class="ftx"><b>${esc(nm)}</b><small>Plays like ${esc(S.setup.fbn[nm].n)}</small></span></div>`;
+  else if(lvl)mid=`<div class="spot bot">${face('bot',btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>Bot L${LV(lvl)} · ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl===11?'disabled':''}>−</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl>=10?'disabled':''}>+</button></div>`;
   else if(open)mid=`<button class="spot open" data-a="psopen" data-v="${k}"><span class="pfc none">?</span><span class="ftx"><b>Open spot</b><small>Tap a face, or play as a guest</small></span></button>`;
   else mid=`<button class="spot${e?' ok':''}" data-a="psopen" data-v="${k}">${face(e||nm,nm)}<span class="ftx"><b>${esc(nm)}</b><small>${e===ME_EMAIL?'You':e?`✓ ${esc(frRank(e))}`:'Guest · no stats'}</small></span></button>`;
   return `<div class="spotr"><span class="pn">${n}</span>${mid}${open?`<button class="pill" data-a="tbot" data-v="${k}">Bot</button>`:''}${x}</div>`}
@@ -41,7 +42,7 @@ function pickTiles(){const inG=new Set(psSlots().map(x=>x[1]).filter(Boolean)),f
   const all=[...fr,...rec].filter(e=>!inG.has(e)&&frMatch(e,q)),cap=S.pall||q?60:8,show=all.slice(0,cap);
   const t=(a,v,ic,n,sm,c)=>`<button class="ptile${c?' '+c:''}" data-a="${a}" ${v!=null?`data-v="${esc(v)}"`:''} ${dis}>${ic}<b>${esc(n)}</b>${sm?`<small>${sm}</small>`:''}</button>`;
   return `${ME_EMAIL&&P.me&&!P.me.guest&&!inG.has(ME_EMAIL)&&!q?t('pface',ME_EMAIL,face(ME_EMAIL,ME),ME,'You','me'):''}${show.map(e=>t('pface',e,face(e,frName(e)),frName(e),pinFresh(e)?'Ready ✓':'')).join('')}${q&&!show.length?'<p class="sub">No one by that name.</p>':''}${all.length>cap?`<button class="ptile" data-a="pall"><span class="pfc none">+${all.length-cap}</span><b>More</b></button>`:''}
-  ${q?'':t('pbot',null,`<span class="pfc none">${ICB}</span>`,'Bot','')+t('pguest',null,'<span class="pfc none">?</span>','Guest','')+t('pnew',null,'<span class="pfc none">@</span>','By email','')}`}
+  ${q?'':fbTiles(inG,dis)}${q?'':t('pbot',null,`<span class="pfc none">${ICB}</span>`,'Bot','')+t('pguest',null,'<span class="pfc none">?</span>','Guest','')+t('pnew',null,'<span class="pfc none">@</span>','By email','')}`}
 const ICB='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16h5"/></svg>';
 function vPick(){const s=S.setup,gid=gameId(),k=GAMES[gid].kind,teams=s.mode==='teams',koth=gid==='koth',n=teams?4:s.players.length,ks=spotKeys(),many=friendList().length+(P.recent||[]).length>8;
   const need=koth&&n!==3?'King of the Hill needs exactly 3 players.':(gid==='killer'||s.series)&&!teams&&n<2?`${gName(s)} needs at least 2 players.`:'';
