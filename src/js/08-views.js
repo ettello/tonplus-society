@@ -183,16 +183,21 @@ function vHome(){
   return `<div class="hub home">
   ${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}
   ${surveyCard()}${wordCard()}
-  <section class="acts three">
-    <button class="act play" data-a="tab" data-v="play"><span class="k1">Play</span><b>New game</b><span>${esc(lastGameLabel())}</span><em>Set up</em></button>
-    <button class="act" data-a="trainstart"><span class="k1">Today's training</span><b>${FOCUS[f]}</b><span>${t} min · 3 drills</span><em>Start</em></button>
-    ${(()=>{const q=myBotLv('x');return `<button class="act alt" data-a="quickbot"><span class="k1">${isNew()&&!(prof(ME_EMAIL).games)?'Try your first game':'Play a bot'}</span><b>${btOf(q)}</b><span>L${LV(q)} · about ${Math.round(avgOf(q))} avg<br>${myBotKnown('x')?'Matched to you':'Starting level, adjusts as you play'}</span><em>Play</em></button>`})()}
-  </section>
+  ${(()=>{const la=P.last,q=myBotLv('x'),fa={doubles:'dbl',scoring:'treble',cricket:'gate',finishing:'cc'}[f]||'dbl',first=isNew()&&!(prof(ME_EMAIL).games);
+    return `<div class="shead hhead"><h1 class="h">${greet}, ${esc(ME)}</h1></div>
+    <section class="hacts">
+      <button class="pagain hplay" data-a="${la?'again':'tab'}" data-v="${la?'':'play'}"><span class="pa1">${la?'Play again':'Play'}</span><b>${la?esc(la.series?'Chicago series':GAMES[la.game]?.name||'New game'):'New game'}</b><small>${la?esc(allNames(la).join(' vs ')):esc(lastGameLabel())}</small><i aria-hidden="true">▶</i></button>
+      ${la?'<button class="hnew" data-a="tab" data-v="play">Set up a different game ›</button>':''}
+      <div class="grow n2 hcards">
+        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${FOCUS[f]} · ${t} min · 3 drills</span><small>Start</small></span></button>
+        <button class="gcard t-cr hbot" data-a="quickbot"><span class="gart"><svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="54" text-anchor="middle" class="gnum">L${LV(q)}</text></svg></span><span class="gtx"><b>${first?'Try your first game':'Play a bot'}</b><span>${btOf(q)} · about ${Math.round(avgOf(q))} avg</span><small>${myBotKnown('x')?'Matched to you':'Adjusts as you play'}</small></span></button>
+      </div>
+    </section>`})()}
   ${P.me&&!P.me.guest&&!isNew()?(()=>{const u=lvStep(myBotLv('x'),1);return `<button class="chal" data-a="quickbot" data-v="up"><span><small>Up for a challenge?</small><b>${btOf(u)} · L${LV(u)}</b><i>About ${Math.round(avgOf(u))} avg, a little better than you</i></span><em>Play</em></button>`})():''}
   ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
   ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> one drill a day keeps your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
-  <section class="hero">
-    <div class="htop"><p class="greet">${greet}, ${esc(ME)}</p><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 · ${rk} ${s.rating.toLocaleString()}`:`01 rank: play 5 games · ${pp.r01pl?.g||0}/5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}`:`Cricket rank: play 5 games · ${pp.rcrpl?.g||0}/5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
+  <section class="hero scard hnums">
+    <div class="htop"><div class="pch"><h2>Your numbers</h2><button class="btn sm alt" data-a="view" data-v="stats">Stats</button></div><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 · ${rk} ${s.rating.toLocaleString()}`:`01 rank: play 5 games · ${pp.r01pl?.g||0}/5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}`:`Cricket rank: play 5 games · ${pp.rcrpl?.g||0}/5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
     <div class="avgs2">
       <button data-a="view" data-v="stats"><span>01 average${plain()?' <small>(points per 3 darts)</small>':''}</span><b>${s.avg}</b>${s.avgD?`<em>▲ ${s.avgD}</em>`:''}</button>
       <i></i>
@@ -200,15 +205,13 @@ function vHome(){
     </div>
     <p class="win30">Last 30 days of matches${nx?` · 01: ${nx[0]-s.rating} to ${nx[1]}`:''}</p>
   </section>
-  <section class="today" aria-label="Today">
+  <section class="today hday" aria-label="Today">
     ${(()=>{const T=[['Finish a 10-min session','train'],['Play one Checkout Battle','battles'],['Beat the bot at your level','play'],['Win 3 Cricket puzzles','train'],['Finish the Three-mark game','train'],['Finish a 10-min session','train'],['Play one rated match','play']],d=Math.floor(Date.now()/864e5),tk=T[d%T.length],done=!!P.taskDone&&P.taskDone===d;return `<button data-a="tab" data-v="${tk[1]}"><b class="n">${done?'✓':'○'}</b><span>${tk[0]}<br><small>${done?'Done · streak safe':"Today's task"}</small></span></button>`})()}
     <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
     <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut||'–'}</b><span>Best checkout<br><small>Your record</small></span></button>
   </section>
   ${whatsNewRow()}
-  <button class="rowlink" data-a="invite"><span>Invite a friend to Ton+</span><em>Share</em></button>
-  <button class="rowlink fbl" data-a="fbopen"><span>Testing Ton+? Send feedback</span><em>Report</em></button>
-  <button class="rowlink" data-a="view" data-v="recap"><span>${monday?'Your weekly recap is ready':'Weekly recap'}</span><em>${monday?'Open':'Mondays'}</em></button>
+  <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>${monday?'Your weekly recap is ready':'Weekly recap'}</b><small>Your week in darts, every Monday</small></span><em>${monday?'Open':'›'}</em></button><button class="lrow" data-a="invite"><span><b>Invite a friend</b><small>Share a link to Ton+</small></span><em>Share</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback</b><small>Bugs, ideas, anything confusing</small></span><em>Report</em></button></section>
   </div>`;
 }
 const TART={
@@ -357,10 +360,9 @@ function vProfile(){
   const s=ME_S();
   return `<div class="hub">
   ${playerCard(ME_EMAIL)}${pcExtras()}
-  <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button>
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${(S.pub||{})[k]??(k!=='pub_form')?'checked':''}></label>`).join('')}</section>
-  <button class="rowlink" data-a="view" data-v="recap"><span>Weekly recap</span><em>Open</em></button>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
+  <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>›</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>
   </div>`;
 }
 
@@ -391,8 +393,9 @@ function sPage(k){
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
   if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;
-  return `<div class="hub"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
-  <button class="rowlink fbl" data-a="fbopen"><span>Send feedback or report a bug</span><em>Report</em></button></div>`}
+  return `<div class="hub set2"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span class="sic" aria-hidden="true">${SICON[k]||''}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
+  <section class="scard llist"><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section></div>`}
+const SICON={scoring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',matches:'<svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M4 4l6 6M14 14l6 6M20 14v6h-6"/></svg>',caller:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',notif:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',display:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',account:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/></svg>',testing:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>'};
 
 let WL=null;
 function isLive(){return (S.view==='game'&&!!S.match&&!S.match.over)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr)}

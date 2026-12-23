@@ -2,9 +2,9 @@
 // Offered at the end of sign-up; replayable from Settings. S.tour = step index while running.
 const TOUR=[
  {v:'home',t:'Welcome to the clubhouse',b:"Here's a quick look around. About a minute. Tap Next, or Skip any time."},
- {v:'home',q:'.acts .act.play',t:'Start a game',b:'501, Cricket, Chicago, Killer and King of the Hill, all on one page. Play again restarts your last game in one tap.'},
- {v:'home',q:'.acts .act:not(.play):not(.alt)',t:"Today's training",b:'A short session built from your weak spots. It starts with a quick warm-up.'},
- {v:'home',q:'.acts .act.alt',t:'Your bot',b:'A bot matched to your average. Win and it gets a little tougher; lose and it eases off.'},
+ {v:'home',q:'.hacts .hplay',t:'Play',b:'Play again restarts your last game in one tap. Set up a different game for 501, Cricket, Chicago, Killer or King of the Hill.'},
+ {v:'home',q:'.hacts .htrain',t:"Today's training",b:'A short session built from your weak spots. It starts with a quick warm-up.'},
+ {v:'home',q:'.hacts .hbot',t:'Your bot',b:'A bot matched to your average. Win and it gets a little tougher; lose and it eases off.'},
  {v:'home',q:'.chal',t:'Up for a challenge?',b:'The same bot, half a level stronger. Beat it to climb faster.'},
  {v:'stats',q:'.pcard',t:'Your player card',b:'Ranks, averages and badges. Tap a rank to see how ranks work. Share it as a story image.'},
  {v:'stats',q:'.advbtn',t:'More stats',b:'Trends, head-to-head, leaderboards and every match, leg by leg.'},
@@ -14,7 +14,9 @@ const TOUR=[
  {v:'home',t:"You're all set",b:'Replay this tour any time from Settings → Display & help. Go throw some darts.',end:"Let's play"}
 ];
 function tourGo(i,dir){dir=dir||1;if(i<0)i=0;if(i>=TOUR.length)return tourEnd();S.tour=i;const s=TOUR[i];if(S.view!==s.v){S.view=s.v;S.sheet=false}render();try{scrollTo(0,0)}catch(e){}
-  if(s.q&&!document.querySelector(s.q))return tourGo(i+dir,dir)}
+  if(s.q&&!document.querySelector(s.q))return tourGo(i+dir,dir);
+  // re-check once the page has settled (slow phones, late layout): scrolls the target into view if it isn't
+  setTimeout(()=>{if(S.tour===i){tourDraw.done=null;tourDraw()}},160)}
 function tourEnd(){S.tour=null;count('feature:tour-done');const o=document.getElementById('tour');if(o)o.remove();S.view='home';render()}
 function tourDraw(){
   let o=document.getElementById('tour');

@@ -7,7 +7,7 @@ f.src=old?'app10.html?old=1':'app.html';
 var NM=function(g,pl,bots,after){return function(T){T.S.match=null;T.begin(T.newMatch({game:g,players:pl,pbot:bots,pemail:pl.map(function(){return ''}),legs:3,rated:false,kst:501,kpts:3}));var m=T.S.match;if(g==='koth')T.H.kking('0');else m.pending=null;T.S.view='game';if(after)after(T,T.S.match)}};
 var x=function(a){return function(T,m){a.forEach(function(v){T.x01Score(m,v)})}};
 var SC=[
- ['home',0,function(T){T.S.match=null;T.S.view='home'}],
+ ['home',0,function(T){T.S.match=null;T.S.view='home'}],['battles',0,function(T){T.S.match=null;T.S.view='battles'}],['you',0,function(T){T.S.match=null;T.S.view='profile'}],['settings',0,function(T){T.S.match=null;T.S.sp='';T.S.view='settings'}],
  ['play',0,function(T){T.S.match=null;T.S.view='setup';T.S.pstep=2}],
  ['play-players-open',0,function(T){T.S.match=null;T.S.view='setup';T.S.pstep=1}],
  ['train',0,function(T){T.S.match=null;T.S.view='train'}],

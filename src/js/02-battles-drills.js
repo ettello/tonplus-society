@@ -1,7 +1,8 @@
 function vBattles(){const b=(P.cc||{}),r=b.rating||1000,bt=b.battle||{w:0,l:0},ch=S.chal??[];S.chal=ch;
-  return `<div class="hub"><h1 class="h">Battles</h1>
-  <section class="card"><div class="ch"><h2>Battle rating <button class="ibtn" data-a="bhow" aria-label="How battles work">i</button></h2><span class="sub">Record ${bt.w}–${bt.l}</span></div><div class="tiles2">${[['easy','Easy'],['2','Medium'],['3','Hard'],['mix','Mix']].map(([k,l])=>{const v=(P.cc?.ratings||{})[k];return v==null?`<div class="ur"><b>–</b><span>${l} · Unrated</span></div>`:`<div><b>${v}</b><span>${l} · ${rankOf(v)}</span></div>`}).join('')}</div></section>
-  <div class="bigbtns"><button class="btn" data-a="bsheet">Start a battle</button><button class="btn alt" data-a="chalnew">Challenge a friend</button></div>
+  return `<div class="hub play2 bat2"><div class="shead"><h1 class="h">Battles</h1><button class="gear glab" data-a="bhow" aria-label="How battles work"><span class="bi">i</span><span>How it works</span></button></div>
+  <button class="pagain" data-a="bsheet"><span class="pa1">Checkout Battle</span><b>Start a battle</b><small>Rating ${r.toLocaleString()} · ${rankOf(r)} · record ${bt.w}–${bt.l}</small><i aria-hidden="true">▶</i></button>
+  <section class="scard llist"><button class="lrow" data-a="chalnew"><span><b>Challenge a friend</b><small>Same drill, same numbers. Scores stay hidden until you've both played</small></span><em>›</em></button></section>
+  <section class="card"><div class="ch"><h2>Battle ratings</h2><span class="sub">by difficulty</span></div><div class="tiles2">${[['easy','Easy'],['2','Medium'],['3','Hard'],['mix','Mix']].map(([k,l])=>{const v=(P.cc?.ratings||{})[k];return v==null?`<div class="ur"><b>–</b><span>${l} · Unrated</span></div>`:`<div><b>${v}</b><span>${l} · ${rankOf(v)}</span></div>`}).join('')}</div></section>
   ${duelsCard()}
   ${boardCard()}
   </div>${S.dsh?duelSheet():''}${S.bhow?`<div class="scrim" data-a="bhowx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How battles work</h2><button class="k q done" data-a="bhowx">Close</button></div><ul class="howto">
