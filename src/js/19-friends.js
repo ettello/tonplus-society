@@ -10,8 +10,8 @@ function frName(e){const a=P.accounts[e],f=friendList().find(x=>x.e===e);return 
 function frSave(list){P.friends=list;P.frOf=ME_EMAIL;saveP();syncSoon(1500)}
 function frPut(e){if(!canFriend()||!e||e===ME_EMAIL||isFriend(e))return;frSave([...friendList(),{e,n:frName(e),no:(P.accounts[e]||{}).no||0}]);count('feature:friend-add')}
 function frAcct(e){const f=friendList().find(x=>x.e===e);if(!P.accounts[e]&&f)P.accounts[e]={name:f.n,no:f.no,remote:1}}
-function frRank(e){const p=P.profiles[e]||{};return p.r01!=null?`${rkOf(p.r01)} · ${p.r01}`:p.rcr!=null?`Cricket ${rkOf(p.rcr)} · ${p.rcr}`:'Not rated yet'}
-function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr}
+function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':p.r01!=null?`${rkOf(p.r01)} · ${p.r01}`:p.rcr!=null?`Cricket ${rkOf(p.rcr)} · ${p.rcr}`:'Not rated yet'}
+function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;if(r.crest)P.accounts[e].crest=r.crest;(P.pubs??={})[e]={cc:r.country,since:r.since,stats:r.stats||null}}
 // Names and ranks refresh quietly, at most once an hour
 async function frRefresh(){if(!cloudOK()||Date.now()-(S.frAt||0)<3600e3)return;S.frAt=Date.now();
   for(const f of friendList().slice(0,30)){try{const r=await rpc('find_player',{p_email:f.e});if(r){memberIn(f.e,r);f.n=r.name;f.no=r.member_no}}catch(x){if(isOff(x))return}}saveP()}
@@ -55,7 +55,7 @@ function psDraw(){const sh=document.querySelector('.pssh'),ps=S.psheet;if(!sh||!
 /* ----- You page: manage friends ----- */
 function friendsCard(){if(!canFriend())return '';const F=S.fr||(S.fr={email:''}),L=friendList();
   return `<section class="card" id="friends"><div class="ch"><h2>Friends</h2><span class="sub">${L.length||''}</span></div>
-  ${L.length?`<div class="flist">${L.map(f=>`<div class="frow"><div class="fpick"><span class="pcrest">${crestOf(f.e)}</span><span class="ftx"><b>${esc(frName(f.e))}</b><small>${esc(frRank(f.e))}</small></span></div><button class="fadd" data-a="frdel" data-v="${esc(f.e)}">${F.rm===f.e?'Sure?':'Remove'}</button></div>`).join('')}</div>`:'<p class="sub">Add the people you play with. They show up first when you pick players or send a duel.</p>'}
+  ${L.length?`<div class="flist">${L.map(f=>`<button class="fpick" data-a="fpopen" data-v="${esc(f.e)}"><span class="pcrest">${crestOf(f.e)}</span><span class="ftx"><b>${esc(frName(f.e))}</b><small>${esc(frRank(f.e))}</small></span><em aria-hidden="true">›</em></button>`).join('')}</div>`:'<p class="sub">Add the people you play with. They show up first when you pick players or send a duel.</p>'}
   <div class="ffind"><input type="email" data-fr="email" value="${esc(F.email||'')}" placeholder="Friend\'s email" aria-label="Friend's email" autocomplete="off" inputmode="email" enterkeyhint="done"><button class="btn" data-a="fradd" ${F.busy?'disabled':''}>${F.busy?'Adding…':'Add'}</button></div>
   ${F.err?`<p class="err" role="alert">${esc(F.err)}</p>`:''}${F.inv?'<button class="btn alt" data-a="invite">Send them an invite</button>':''}</section>`}
 Object.assign(H,{
@@ -66,10 +66,46 @@ Object.assign(H,{
     g.em[g.i]=ME_EMAIL;g.arr[g.i]=ME;S.psheet=null;S.err='';render()},
   pskeep(v,b){P.pinKeep=b.checked;saveP()},
   psfriend(v){frPut(v);psDraw()},
-  frdel(v){const F=S.fr||(S.fr={email:''});if(F.rm!==v){F.rm=v;render();return}F.rm=null;frSave(friendList().filter(f=>f.e!==v));render()},
   fradd(){const F=S.fr,e=(F.email||'').trim().toLowerCase();if(F.busy)return;F.err='';F.inv=0;
     F.err=!validEmail(e)?"That email doesn't look right.":e===ME_EMAIL?"That's you.":isFriend(e)?'Already on your list.':'';if(F.err){render();return}
     F.busy=1;render();rpc('find_player',{p_email:e}).then(r=>{F.busy=0;if(r){memberIn(e,r);frPut(e);F.email=''}else{F.err='No member uses that email yet.';F.inv=1}render()},x=>{F.busy=0;F.err=isOff(x)?"You're offline. Try again when you're connected.":x.message;render()})}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-fr]')&&S.fr)S.fr[t.dataset.fr]=t.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-fr]')){e.preventDefault();H.fradd()}});
+
+/* ----- a friend's profile: slides up over the page, shows what's saved right away, then refreshes itself ----- */
+function pubShow(k){return (P.pub||{})[k]??(k!=='pub_form')}
+// What other members can see about you. Never includes emails or who you played.
+function pubBlob(){const p=prof(ME_EMAIL),s=pstat(ME_EMAIL),sh={card:pubShow('pub_card'),ranks:pubShow('pub_ranks'),best:pubShow('pub_best'),form:pubShow('pub_form')},o={sh};if(!sh.card)return o;
+  const d=cardData(ME_EMAIL),n=(x,k)=>x==null?null:+x.toFixed(k);
+  Object.assign(o,{pl:[(p.r01pl&&p.r01pl.g)||0,(p.rcrpl&&p.rcrpl.g)||0],games:p.games||0,wins:p.wins||0,bd:myBadges(ME_EMAIL),ct:{t180:p.t180||0,xTon:p.xTon||0,hiOut:p.hiOut||0,cHt:p.cHt||0,c9:p.c9||0,champs:P.champs||0}});
+  if(sh.best)Object.assign(o,{avg:n(s.avg,2),mpr:n(s.mpr,2),bestAvg:p.bestAvg||0,hiOut:p.hiOut||0,t180:p.t180||0,leg:p.bestLeg||0,m30:[d.avg,d.mpr,d.co]});
+  if(sh.form)o.form=(p.mlog||[]).slice(-10).map(x=>x.w?1:0);
+  return o}
+function fpData(e){const a=P.accounts[e]||{},p=P.profiles[e]||{},u=(P.pubs||{})[e]||{},st=u.stats||{},sh=st.sh||{card:!!u.stats,ranks:true,best:true,form:false},ct=st.ct||{t180:st.t180||0,hiOut:st.hiOut||0,champs:0},m=st.m30,rk=sh.card&&sh.ranks,top=rk?Math.max(p.r01??1000,p.rcr??1000):1000,tn=rankOf(top),f2=v=>v==null?'–':(+v).toFixed(2);
+  const R=(r,i)=>!rk?['Hidden','']:r==null?['Placement',`${(st.pl||[])[i]||0} of 5 games`]:[rankOf(r),r.toLocaleString()],A=R(p.r01,0),B=R(p.rcr,1),all=Object.keys(BADGES).filter(k=>BADGES[k].n(ct)>0);
+  return {st,sh,all,ct,name:frName(e),no:a.no?String(a.no).padStart(4,'0'):null,cc:u.cc&&u.cc!=='XX'?u.cc:'',since:u.since?new Date(u.since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,rk01:A[0],sub01:A[1],rkCr:B[0],subCr:B[1],t:TIER[tn],tn,
+    fresh:!sh.card||!sh.best||!st.games,empty:!sh.card?`${esc(frName(e))} keeps their profile private.`:!sh.best?'Stats are hidden.':'No matches yet.',
+    avg:m?m[0]:f2(st.avg),mpr:m?m[1]:f2(st.mpr),co:m?m[2]:'–',leg:st.leg||'–',hi:st.hiOut||'–',t180:st.t180||0,foot:m?'':'All-time numbers',
+    badges:(st.bd||all.slice(0,3)).filter(k=>BADGES[k]&&BADGES[k].n(ct)>0).map(k=>({lab:BADGES[k].lab,cap:BADGES[k].cap(ct)})),founder:a.no&&a.no<=100}}
+function fpBody(){const F=S.fp,e=F.e,d=fpData(e),known=!!(P.pubs||{})[e],h=(prof(ME_EMAIL).mlog||[]).filter(x=>(x.opp||[]).includes(e)),w=h.filter(x=>x.w).length,l=h.length-w,nm=esc(d.name.split(' ')[0]),st=d.st;
+  return `<div class="shead"><h2 id="fp-t">${esc(d.name)}</h2><button class="k q done" data-a="fpx">Close</button></div>
+  ${F.gone?'<p class="cnote">This member has left the club.</p>':!known?`<p class="sub fpw">${F.err?esc(F.err):'Loading profile…'}</p>`:playerCard(e,d)+(F.err?`<p class="note" style="text-align:center">${esc(F.err)}</p>`:'')}
+  <div class="pcact fpact"><button class="btn" data-a="fpplay">Play ${nm}</button><button class="btn alt" data-a="fpduel">Duel</button></div>
+  <section class="fps"><p class="lbl">You vs ${nm}</p>${h.length?`<div class="h2h"><div><b>${w}</b><span>You</span></div><i>${w===l?'All square':w>l?'You lead':nm+' leads'}<small>${h.length} ${h.length===1?'match':'matches'}</small></i><div><b>${l}</b><span>${nm}</span></div></div>`:'<p class="sub">No matches against each other yet.</p>'}</section>
+  ${known&&d.sh.card&&st.games?`<section class="fps"><p class="lbl">Record</p><p class="frec"><b>${st.wins||0}–${st.games-(st.wins||0)}</b> · ${Math.round(100*(st.wins||0)/st.games)}% wins</p>${st.form&&st.form.length?`<div class="fform" aria-label="Last ${st.form.length} matches">${st.form.map(x=>`<i class="${x?'w':''}">${x?'W':'L'}</i>`).join('')}</div>`:''}</section>`:''}
+  ${known&&d.sh.card?`<section class="fps"><p class="lbl">Badges</p><div class="bdl">${Object.keys(BADGES).map(k=>{const has=d.all.includes(k);return `<div class="bdrow${has?'':' off'}"><i>${BADGES[k].lab}</i><span><b>${BADGES[k].name}</b><small>${has?esc(BADGES[k].cap(d.ct)):'Not earned yet'}</small></span></div>`}).join('')}</div></section>`:''}
+  <button class="fpl pfg" data-a="frdel">${F.rm?`Tap again to remove ${nm}`:'Remove friend'}</button>`}
+function fpSheet(){return `<div class="scrim fpsc" data-a="fpx"></div><div class="sheet pssh fpsh" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fp-t" tabindex="-1"><div class="grab"></div><div id="fpb">${fpBody()}</div></div>`}
+function fpDraw(){const b=document.getElementById('fpb');if(b&&S.fp){b.innerHTML=fpBody();oldFix()}}
+Object.assign(H,{
+  fpopen(e){const F=S.fp={e};$('#app').insertAdjacentHTML('beforeend',fpSheet());document.body.style.overflow='hidden';$('#sheet').focus({preventScroll:true});oldFix();count('feature:friend-profile');
+    rpc('find_player',{p_email:e}).then(r=>{if(r)memberIn(e,r);else F.gone=1;saveP();if(S.fp===F)fpDraw()},x=>{F.err=isOff(x)?((P.pubs||{})[e]?"You're offline. Showing the last saved profile.":"You're offline. Connect to load this profile."):'Could not load the latest. Try again in a bit.';if(S.fp===F)fpDraw()})},
+  fpx(){S.fp=null;document.querySelectorAll('.fpsc,.fpsh').forEach(x=>x.remove());document.body.style.overflow=''},
+  frdel(){const F=S.fp;if(!F)return;if(!F.rm){F.rm=1;fpDraw();return}frSave(friendList().filter(f=>f.e!==F.e));H.fpx();render()},
+  fpplay(){const e=S.fp.e,s=S.setup;s.mode='single';if(s.game==='koth')s.game='501';s.players=[ME,'Player 2'];s.pemail=[ME_EMAIL,''];s.pbot=[null,null];S.pstep=1;H.view('setup');H.psopen('s:1');H.psrecent(e)},
+  fpduel(){const e=S.fp.e;H.view('battles');H.chalnew();if(S.dsh){S.dsh.email=e;render()}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S&&S.fp&&S.view==='profile')H.fpx()});
+// Share the fuller profile once after this update, so friends see it before your next match
+setTimeout(()=>{if(cloudOK()&&P.pubV!==2){P.pubV=2;saveP();syncSoon(1500)}},4000);

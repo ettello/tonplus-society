@@ -1,7 +1,7 @@
 // a typed number: null if empty, false if out of range
 const numIn=(v,lo,hi)=>{v=String(v||'').trim().replace(',','.');if(!v)return null;const n=Math.round(parseFloat(v)*100)/100;return isFinite(n)&&n>=lo&&n<=hi?n:false};
 const H={
-  view(v){S.psheet=null;if(v==='profile')frRefresh();S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
+  view(v){S.psheet=null;S.fp=null;if(v==='profile')frRefresh();S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   sheet(){S.sheet=true;render()},
   sheetx(){S.sheet=false;render();$('.gear')?.focus()},
   game(v){const s=S.setup;s.game=v;if(v==='koth'){s.mode='single';while(s.players.length<3)H.addp(true)}render()},
@@ -246,7 +246,7 @@ const H={
   dbltk(v){P.dblTrack=v==='on';saveP();render()},
   cohint(v){S.coHint=v==='true';P.coHint=S.coHint;saveP();render()},
   review(v){S.review=v==='1';render();try{scrollTo(0,0)}catch(e){}},
-  tab(v){if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
+  tab(v){S.fp=null;if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   tfocus(v){S.tfocus=v;render()},
   tadj(){S.tadj=!S.tadj;render()},
   tmin(v){S.tmin=+v;render()},
@@ -349,7 +349,7 @@ document.addEventListener('input',e=>{
   else if(t.matches('[data-ob]')&&S.ob){S.ob[t.dataset.ob]=t.type==='checkbox'?t.checked:t.value}
   else if(t.matches('[data-lad]')){const v=+t.value;if(v>=61&&v<=170){P.ladStart=v;saveP()}}
   else if(t.matches('[data-cc]')&&S.ccs){S.ccs[t.dataset.cc]=t.value}
-  else if(t.matches('[data-pub]')){(S.pub??={})[t.dataset.pub]=t.checked}
+  else if(t.matches('[data-pub]')){(P.pub??={})[t.dataset.pub]=t.checked;saveP();syncSoon(1500)}
 });
 addEventListener('keydown',e=>{if(S&&S.match&&S.match.legcard&&S.view==='game'){if(e.key==='Enter'){e.preventDefault();H.legok(S.match.starter)}return}
   if(S&&S.sheet&&S.view==='setup'&&e.key==='Escape'){H.sheetx();return}

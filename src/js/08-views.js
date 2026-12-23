@@ -340,7 +340,7 @@ function vProfile(){
   const s=ME_S();
   return `<div class="hub">
   ${playerCard(ME_EMAIL)}${pcExtras()}${friendsCard()}
-  <section class="card"><h2>Public profile</h2><p class="sub">Choose what anyone with your link can see.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${(S.pub||{})[k]??(k!=='pub_form')?'checked':''}></label>`).join('')}</section>
+  <section class="card"><h2>Public profile</h2><p class="sub">Choose what friends see when they open your profile.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k)?'checked':''}></label>`).join('')}</section>
   <section class="card"><h2>Achievements</h2><ul class="ach"><li><b>Ton+ Finish</b><span>Check out 100 or more</span><i>Not yet</i></li><li><b>Five-Mark Round</b><span>5+ marks in one Cricket turn</span><i>3 of 10</i></li><li><b>Iron Arm</b><span>14-day streak</span><i>${s.streak} of 14</i></li></ul></section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>Weekly recap</b><small>Your week in darts</small></span><em>›</em></button><button class="lrow" data-a="view" data-v="settings"><span><b>Settings</b><small>Scoring, matches, caller, account</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section>
   </div>`;

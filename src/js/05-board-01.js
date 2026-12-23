@@ -68,6 +68,9 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.5',d:'Dec 23',t:'Friend profiles',big:[
+   ['Tap a friend to see their card','Ranks, stats, badges and your head-to-head slide up right over the page. Start a game or a duel from there.'],
+   ['You choose what friends see','The Public profile switches on the You page now control it.']],small:[]},
  {v:'1.4',d:'Dec 23',t:'Friends + faster player picking',big:[
    ['Pick yourself in one tap','You\'re signed in, so you go straight into any spot with no PIN.'],
    ['Friends list','Add friends from the You page or while picking players. They show up first when you set up a game or send a duel.'],

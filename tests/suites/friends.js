@@ -1,8 +1,8 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.TPS_APP,'utf8');
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
-const calls=[];
+const calls=[];let PUB={avg:61.2,mpr:2.4,games:8,wins:5,hiOut:121,t180:3};
 const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.cfg',JSON.stringify({url:'https://db',key:'k'}));w.localStorage.setItem('tps.v3',JSON.stringify({profiles:{},log:[],synced:1,accounts:{'t@x.com':{name:'Tester',no:3,ph:'x',me:true},'old@x.com':{name:'Old',pin:'4321'}},recent:['old@x.com'],me:{email:'t@x.com',name:'Tester',level:'intermediate'}}));
-  w.fetch=(u,o)=>{const fn=String(u).split('/').pop(),a=o&&o.body?JSON.parse(o.body):{};calls.push([fn,a]);const R={find_player:a.p_email==='pal@x.com'?{name:'Pal',member_no:9,r01:1180}:null,confirm_player:a.p_pin==='1111'?{confirm:'tok'}:{error:'Wrong PIN'},me:{id:1},pull_events:[]};
+  w.fetch=(u,o)=>{const fn=String(u).split('/').pop(),a=o&&o.body?JSON.parse(o.body):{};calls.push([fn,a]);const R={find_player:a.p_email==='pal@x.com'?{name:'Pal',member_no:9,r01:1180,country:'US',since:'2026-12-21',stats:PUB}:null,confirm_player:a.p_pin==='1111'?{confirm:'tok'}:{error:'Wrong PIN'},me:{id:1},pull_events:[],save_me:true};
     if(!(fn in R))return Promise.resolve({ok:false,status:404,text:async()=>'',json:async()=>({})});return Promise.resolve({ok:true,status:200,text:async()=>JSON.stringify(R[fn]),json:async()=>R[fn]})};
   w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setInterval=()=>0}});
 const w=d.window,doc=w.document,T=w.__T,wait=ms=>new Promise(r=>setTimeout(r,ms));const c=(a,v)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v));if(!b)throw Error('no '+a+' '+v);b.click()};
@@ -24,5 +24,12 @@ const type=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:tru
  c('pskeep');for(const x of '1111')c('pinkey',x);await wait(30);ok(!T.S.psheet&&!T.P.pinOk['pal@x.com'],'remember off: seated, PIN not kept');
  c('psopen','s:1');c('psrecent','pal@x.com');ok(T.S.psheet.step==='pin'&&!doc.querySelector('.pkeep input').checked,'remember off: asks next time, choice sticks');c('psback');c('psrecent','old@x.com');for(let i=0;i<5;i++)for(const x of '0000')c('pinkey',x);ok(/Too many wrong tries/.test(doc.body.textContent),'five wrong tries locks');c('psback');c('psrecent','old@x.com');ok(/Too many wrong tries/.test(doc.body.textContent),'going back does not clear the lock');
  c('psback');c('psfriend','old@x.com');ok(T.P.friends.length===2,'recent player added to friends in one tap');T.H.psclose();
+ T.H.view('profile');const pg=doc.querySelector('.hub');c('fpopen','pal@x.com');await wait(30);const tx=()=>doc.querySelector('.fpsh').textContent;
+ ok(doc.querySelector('.hub')===pg&&/61\.20/.test(tx())&&/5–3/.test(tx())&&/180s/.test(tx()),'friend profile opens over the page with stats and badges');ok(/No matches against each other/.test(tx()),'head to head shown');
+ c('fpx');ok(!doc.querySelector('.fpsh')&&doc.querySelector('.hub')===pg,'closing leaves the page untouched');
+ PUB={sh:{card:true,ranks:false,best:false,form:false},games:8,wins:5,ct:{t180:3}};c('fpopen','pal@x.com');await wait(30);ok(/Stats are hidden/.test(tx())&&/Hidden/.test(tx())&&!/61\.20|1,180/.test(tx()),'hidden ranks and stats stay hidden');
+ c('fpplay');ok(T.S.view==='setup'&&T.S.psheet&&T.S.psheet.step==='pin'&&s.pemail[0]==='t@x.com','Play goes straight to their PIN');T.H.psclose();
+ T.H.view('profile');{const x=doc.querySelector('[data-pub=pub_best]');x.checked=false;x.dispatchEvent(new w.Event('input',{bubbles:true}))}T.P.pubV=2;T.SB.dirty=true;await T.syncNow();const sv=calls.filter(x=>x[0]==='save_me').pop();ok(sv&&sv[1].p_data.pub.sh.best===false&&sv[1].p_data.pub.avg===undefined,'my hidden stats are not shared');
+ ok(!/@/.test(JSON.stringify(sv[1].p_data.pub)),'no emails in what friends see');
  T.P.frOf='someone@else.com';T.H.view('profile');ok(!doc.querySelector('#friends .fpick'),"another account's list never shows");
  process.exit(0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

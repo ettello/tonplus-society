@@ -17,3 +17,10 @@
 .pdots.shake{animation:pshake .3s}@keyframes pshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .pkeep{max-width:340px;margin:12px auto 0;padding:8px 14px;border:1px solid rgba(201,161,74,.22);border-radius:14px;box-sizing:border-box}
 @media (max-height:700px){.pssh .ppad .k{min-height:54px}.pwho .pcrest{display:none}}
+/* friend profile */
+.fpsh{max-width:520px;max-height:92vh}.fpsh .pcard{margin:0 auto 12px}.fpw{padding:40px 0;text-align:center}.fpact{margin-bottom:6px}
+.fps{margin-top:14px}.fps .sub{margin:0}.h2h{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border:1px solid rgba(201,161,74,.22);border-radius:14px;background:linear-gradient(160deg,#163325,#0d2018);text-align:center}
+.h2h b{display:block;font:700 38px/1 'Barlow Condensed',system-ui,sans-serif}.h2h span{font-size:13px;color:var(--mute)}.h2h i{font-style:normal;color:var(--brass2);font-weight:600}.h2h small{display:block;color:var(--mute);font-weight:400;font-size:13px;margin-top:2px}
+.frec{margin:0;font-size:16px;color:var(--mute)}.frec b{font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--ink)}
+.fform{display:flex;margin-top:8px}.fform i{font-style:normal;width:26px;height:26px;line-height:26px;border-radius:8px;margin-right:5px;text-align:center;font-size:13px;font-weight:700;background:#3c1816;color:#ffc9c1}.fform i.w{background:#1f6b48;color:#fff}
+.bdrow.off{opacity:.45}

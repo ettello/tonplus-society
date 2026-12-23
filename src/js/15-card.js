@@ -10,7 +10,7 @@ const BADGES={
   ton:{lab:'T+',name:'Ton+ checkouts',n:p=>p.xTon||0,cap:p=>`× ${p.xTon||0}${p.hiOut>=100?' · hi '+p.hiOut:''}`},
   ht:{lab:'3B',name:'3B (three bulls)',n:p=>p.cHt||0,cap:p=>`3B ×${p.cHt||0}`},
   m9:{lab:'9M',name:'9-mark rounds',n:p=>p.c9||0,cap:p=>`9 marks ×${p.c9||0}`},
-  champ:{lab:'W1',name:'Weekly board wins',n:()=>P.champs||0,cap:()=>`Weekly champ ×${P.champs||0}`}};
+  champ:{lab:'W1',name:'Weekly board wins',n:p=>p.champs??(P.champs||0),cap:p=>`Weekly champ ×${p.champs??(P.champs||0)}`}};
 function myBadges(e){const p=prof(e),earned=Object.keys(BADGES).filter(k=>BADGES[k].n(p)>0),pick=(e===ME_EMAIL&&P.badges||[]).filter(k=>earned.includes(k));return (pick.length?pick:earned).slice(0,3)}
 function cardData(e){const p=prof(e),a=P.accounts[e]||{},ml=(p.mlog||[]).filter(x=>x.t>=Date.now()-30*864e5);
   const sum=(k,f)=>ml.filter(f).reduce((q,x)=>q+(x[k]||0),0),xd=sum('darts',x=>x.k==='x01'),cd=sum('cd',x=>x.k==='cricket'),da=sum('dAt',x=>x.k==='x01');
@@ -20,14 +20,14 @@ function cardData(e){const p=prof(e),a=P.accounts[e]||{},ml=(p.mlog||[]).filter(
     r01,rcr,rk01:p.r01==null?'Placement':rankOf(r01),rkCr:p.rcr==null?'Placement':rankOf(rcr),sub01:p.r01==null?`${(p.r01pl&&p.r01pl.g)||0} of 5 games`:r01.toLocaleString(),subCr:p.rcr==null?`${(p.rcrpl&&p.rcrpl.g)||0} of 5 games`:rcr.toLocaleString(),fresh:!(p.games>0),tn,t:TIER[tn],top,nx,
     avg:xd?(sum('pts',x=>x.k==='x01')/xd*3).toFixed(2):'–',mpr:cd?(sum('marks',x=>x.k==='cricket')/cd*3).toFixed(2):'–',co:da?Math.round(100*sum('dHit',x=>x.k==='x01')/da)+'%':'–',
     leg:p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:myBadges(e).map(k=>({k,lab:BADGES[k].lab,cap:BADGES[k].cap(p)})),founder:a.no&&a.no<=100}}
-function playerCard(e){const d=cardData(e);
+function playerCard(e,fd){const d=fd||cardData(e);
   return `<section class="pcard pc-${d.t.c}" aria-label="${esc(d.name)}'s player card">
   <div class="pct"><span class="pcb">Ton+ Society</span>${d.no?`<span class="pcno">No. ${d.no}</span>`:''}</div>
   <p class="pcn">${esc(d.name)}</p><p class="pcm">${d.cc?`<span class="pcc">${esc(d.cc)}</span>`:''}${d.since?`Member since ${d.since}`:''}</p>
-  <div class="pcr"><button data-a="rankhelp" data-v="x" aria-label="01 rank: ${d.rk01}. How ranks work"><span>01 rank <em aria-hidden="true">ⓘ</em></span><b>${d.rk01}</b><i>${d.sub01}</i></button><button data-a="rankhelp" data-v="c" aria-label="Cricket rank: ${d.rkCr}. How ranks work"><span>Cricket rank <em aria-hidden="true">ⓘ</em></span><b>${d.rkCr}</b><i>${d.subCr}</i></button></div>
-  ${d.fresh?'<p class="pcempty">Your averages, best leg and checkouts fill in after your first match.</p>':`<div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b${v==='–'?' class="na"':''}>${v}</b><span>${l}</span></div>`).join('')}</div>
-  <p class="pcf">Last 30 days · best checkout and 180s are lifetime</p>`}
-  <div class="pcbot"><div class="pcbs">${d.badges.length?d.badges.map(b=>`<div class="pcbd"><i>${b.lab}</i><span class="rib">${esc(b.cap)}</span></div>`).join(''):'<p class="pcnone">Badges appear as you hit 180s, ton+ checkouts and Cricket feats.</p>'}</div>${d.founder?'<div class="pcseal"><span>Founding</span><span>Member</span></div>':''}</div>
+  <div class="pcr">${fd?`<div><span>01 rank</span><b>${d.rk01}</b><i>${d.sub01}</i></div><div><span>Cricket rank</span><b>${d.rkCr}</b><i>${d.subCr}</i></div>`:`<button data-a="rankhelp" data-v="x" aria-label="01 rank: ${d.rk01}. How ranks work"><span>01 rank <em aria-hidden="true">ⓘ</em></span><b>${d.rk01}</b><i>${d.sub01}</i></button><button data-a="rankhelp" data-v="c" aria-label="Cricket rank: ${d.rkCr}. How ranks work"><span>Cricket rank <em aria-hidden="true">ⓘ</em></span><b>${d.rkCr}</b><i>${d.subCr}</i></button>`}</div>
+  ${d.fresh?`<p class="pcempty">${d.empty||'Your averages, best leg and checkouts fill in after your first match.'}</p>`:`<div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b${v==='–'?' class="na"':''}>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <p class="pcf">${d.foot||'Last 30 days · best checkout and 180s are lifetime'}</p>`}
+  <div class="pcbot"><div class="pcbs">${d.badges.length?d.badges.map(b=>`<div class="pcbd"><i>${b.lab}</i><span class="rib">${esc(b.cap)}</span></div>`).join(''):`<p class="pcnone">${fd?'No badges yet.':'Badges appear as you hit 180s, ton+ checkouts and Cricket feats.'}</p>`}</div>${d.founder?'<div class="pcseal"><span>Founding</span><span>Member</span></div>':''}</div>
   </section>`}
 // ---- story image (1080×1920) drawn on canvas so it can be shared as a picture
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -63,7 +63,7 @@ async function shareMyCard(){count('feature:share-player-card');const cv=drawSto
   try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My Ton+ Society card'});return}}catch(e){if(e&&e.name==='AbortError')return}
   S.pcUrl=cv.toDataURL('image/png');render()}
 function pcExtras(){return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Badges</button></div>`}
-function pcOverlays(){return (S.rkh?rankSheet():'')+(S.bdsheet?badgeSheet():'')+(S.pcUrl?`<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>`:'')}
+function pcOverlays(){return (S.fp&&S.view==='profile'?fpSheet():'')+(S.rkh?rankSheet():'')+(S.bdsheet?badgeSheet():'')+(S.pcUrl?`<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>`:'')}
 function badgeSheet(){const p=prof(ME_EMAIL),earned=Object.keys(BADGES).filter(k=>BADGES[k].n(p)>0),cur=myBadges(ME_EMAIL);
   return `<div class="scrim" data-a="bdclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bd-t">Badges on your card</h2><button class="k q done" data-a="bdclose">Done</button></div>
   <p class="sub">Pick up to 3. Each shows your lifetime count.</p><div class="bdl">${Object.keys(BADGES).map(k=>{const on=cur.includes(k),has=earned.includes(k);return `<button class="bdrow${on?' on':''}" data-a="bdpick" data-v="${k}" ${has?'':'disabled'} aria-pressed="${on}"><i>${BADGES[k].lab}</i><span><b>${BADGES[k].name}</b><small>${has?BADGES[k].cap(p):'Not earned yet'}</small></span></button>`}).join('')}</div></div>`}
