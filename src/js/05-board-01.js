@@ -68,6 +68,10 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.6',d:'Dec 23',t:'New Play flow + friends that work',big:[
+   ['Pick a game, then your players','Tap a game and the players page opens: you\'re already in, so just tap faces to add friends, a bot or a guest.'],
+   ['Add friends in seconds','Show your QR code, or text your link. The new Friends page has search, requests and everyone in one place.'],
+   ['Better battle challenge rounds','Take turns, 3 darts each. First to hit the double wins, then take the point or go double or nothing.']],small:['The menu during a game now has End game, Change players and Restart','Change players from the end screen or next to Play again','Just keep score: Home vs Away, with nothing saved','Match history only shows games you played in','The leaderboard shows your real friends, with a switch for the whole club and one to hide yourself','New solo challenge: 9 darts to take out a number','The keyboard no longer covers the button you need']},
  {v:'1.5',d:'Dec 23',t:'Friends + challenge rounds',big:[
    ['Friend requests','Send a request by email or after a match. Once they accept, tap a friend to see their card, stats, badges and your head-to-head.'],
    ['Challenge rounds','Checkout Challenge and battles now mix in one double to hit. Stay at the board, count your darts, enter the total once.'],

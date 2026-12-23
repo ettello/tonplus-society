@@ -4,7 +4,7 @@ const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVi
 const w=d.window,doc=w.document,T=w.__T;T.P.dblTrack=true;const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no '+a+' '+v);b.click()};
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const t=()=>doc.querySelector('#app').textContent.replace(/\s+/g,' ');const pump=()=>{let n=0;while(timers.length&&n<50000){const f=timers.shift();typeof f==='function'&&f();n++}};
 // play a quick 501 vs Dev to create data
-c('tab','play');(T.S.pstep===1||c('pstep',1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const k of '1111')c('pinkey',k);
+c('tab','play');(T.S.pstep===1||T.H.pstep(1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const k of '1111')c('pinkey',k);
 (T.S.pstep!==1||c('pstep',2));c('pgame','501');c('start');c('first',0);const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 sc(180);sc(100);sc(180);sc(100);sc(141);c('co',3);c('dd',1);pump();
 ok(T.S.match.over,'Match vs Dev finished');

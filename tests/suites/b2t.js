@@ -6,10 +6,10 @@ const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.queryS
 const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const k=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 (async()=>{
  ok(T.mode()==='off','caller is off by default');T.S.sound='big';ok(T.mode()==='fin','old Big moments setting becomes Finishes only');T.S.sound=null;
- c('tab','play');ok(!!doc.querySelector('[data-a=pgame]')&&!!doc.querySelector('.scard .pchips')&&doc.querySelectorAll('.ggrp').length===2&&!!doc.querySelector('.gcard[data-v=chicago]'),'Play is one screen: players row, 2 game groups, Chicago in Match play');
+ c('tab','play');ok(!!doc.querySelector('[data-a=pgame]')&&doc.querySelectorAll('.ggrp').length===2&&!!doc.querySelector('.gcard[data-v=chicago]'),'Play starts with the games: 2 groups, Chicago in Match play');
  // recent players: add Rosa via PIN, then she appears as a recent chip with ✓
- (T.S.pstep===1||c('pstep',1));const slot=[...doc.querySelectorAll('[data-a]')].find(b=>/^(slot|pslot|psopen|editp)/.test(b.dataset.a)&&/Player 2/.test(b.textContent));if(slot)slot.click();
- if(T.S.psheet){const i=doc.getElementById('ps_email');i.value='rosa@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const x of '2580')c('pinkey',x);ok(!T.S.psheet&&(T.P.recent||[])[0]==='rosa@example.com','PIN-confirmed player saved to recents')}else console.log('slots:',[...doc.querySelectorAll('[data-a]')].map(b=>b.dataset.a).slice(0,40).join(','));
+ (T.S.pstep===1||T.H.pstep(1));c('psopen','s:1');
+ const i=doc.getElementById('ps_email');i.value='rosa@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const x of '2580')c('pinkey',x);ok(!T.S.psheet&&(T.P.recent||[])[0]==='rosa@example.com','PIN-confirmed player saved to recents');
  (T.S.pstep!==1||c('pstep',2));c('pgame','501');c('sheet');c('legs',3);c('wb2','on');c('sheetx');c('start');c('first',0);
  // leg 1 to Tester, leg card offers names + coin
  k(100);k(60);M().rem[0]=40;k(40);if(T.S.ask)c('co',1);await wait(10);
@@ -26,6 +26,6 @@ const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const
  // auto-alternate (hidden setting)
  T.P.autoAlt=true;c('rematch');if(M().pending==='coin'){c('first',0)}k(60);M().rem[1]=40;k(40);if(T.S.ask)c('co',1);await wait(10);ok(!M().legcard&&M().turn===1,'auto-alternate skips the leg card (other player starts)');T.P.autoAlt=false;
  // cricket auto advance
- T.P.crAuto=true;c('pause');c('askdiscard');c('discard');c('tab','play');c('pgame','cricket');c('start');c('first',0);if(T.S.rules)c('rulesx');
+ T.P.crAuto=true;c('pause');c('endg');if(T.S.pause)c('discard');c('tab','play');c('pgame','cricket');c('start');c('first',0);if(T.S.rules)c('rulesx');
  c('crd',0,1);c('crd',0,1);c('crd',0,1);await wait(600);ok(M().turn===1,'cricket auto-advances after 3 darts');
  process.exit(0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

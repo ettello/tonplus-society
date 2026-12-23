@@ -1,0 +1,56 @@
+/* ---------- Faces, players page, friends page, menu, boards, keyboard ---------- */
+.pfc{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(230,201,131,.45);color:#f2ebd9;font:700 17px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.5px}
+.pfc.none{background:#0b1a13;color:var(--brass2);box-shadow:inset 0 0 0 1.5px rgba(201,161,74,.4)}.pfc svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pfc.big{width:84px;height:84px;font-size:32px;margin:6px auto 12px}
+.fpick .pfc,.spot .pfc{margin-right:12px}.pwho .pfc{width:58px;height:58px;font-size:22px;margin:0 auto 8px}
+@media (max-height:700px){.pwho .pfc{display:none}}
+/* game list */
+.againw{margin-bottom:16px}.againw .pagain{margin-bottom:0;border-radius:18px 18px 0 0}.againc{display:block;width:100%;min-height:46px;border:1px solid rgba(201,161,74,.5);border-top:0;border-radius:0 0 18px 18px;background:rgba(201,161,74,.08);color:var(--brass2);font:600 15px/1 'Barlow',system-ui,sans-serif}
+/* players page */
+.pick .shead{margin-top:4px}.pick>.segf{display:grid!important}
+.spots{margin:0 0 14px}.spotr{display:flex;align-items:center;margin-bottom:8px}.spotr .pn{flex:none;width:20px;color:var(--mute);font-weight:600;font-size:14px}
+.spot{flex:1;min-width:0;display:flex;align-items:center;min-height:62px;padding:8px 12px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(201,161,74,.28);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:left;font:inherit}
+.spot.ok{border-color:rgba(230,201,131,.65)}.spot.open{border-style:dashed;background:none}.spot .x{flex:none;width:44px;height:44px;min-height:0;font-size:22px;margin-left:4px;color:var(--ink)}
+.spotr>.pill,.spotr>.x{flex:none;margin-left:8px;min-height:44px}.spotr>.x{width:40px;color:var(--mute)}
+.spots.teams{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.spots.teams .team{padding:10px 12px;border:1px solid var(--line);border-radius:16px}.spots.teams .tname{width:100%;box-sizing:border-box;margin-bottom:8px}
+@media (min-width:700px){.spots.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ptiles{display:flex;flex-wrap:wrap;margin:0 -4px}.ptiles .sub{width:100%;margin:8px 4px}
+.ptile{width:calc(25% - 8px);margin:4px;padding:8px 2px;box-sizing:border-box;background:none;border:0;border-radius:14px;color:var(--ink);text-align:center;font:inherit;min-width:0}
+.ptile .pfc{width:60px;height:60px;font-size:23px;margin:0 auto 6px}.ptile b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptile small{display:block;font-size:12px;color:var(--brass2)}.ptile:disabled{opacity:.35}.ptile:active .pfc{transform:scale(.94)}
+@media (min-width:700px){.ptile{width:calc(12.5% - 8px)}}@media (max-width:330px){.ptile{width:calc(33.33% - 8px)}}
+.fsearch{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);font:500 16px/1.2 'Barlow',system-ui,sans-serif;-webkit-appearance:none;appearance:none}
+.gset .ratedtog{margin:8px 0 6px}.gset .note{margin:0}.gset .segf{margin-bottom:0}.gset .gear{height:auto!important;border-radius:999px!important}
+.haw{display:block;margin:0 auto 14px;font-size:14px}.chgl{display:block;margin:0 auto}
+/* game menu */
+.menu3{display:flex;margin:12px -4px 6px}.menu3>button{flex:1;margin:0 4px;padding:14px 6px 12px;min-height:88px;border-radius:16px;border:1px solid rgba(201,161,74,.35);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:center;font:inherit}
+.menu3 svg{display:block;width:26px;height:26px;margin:0 auto 8px;fill:none;stroke:var(--brass2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.menu3 b{display:block;font-size:15px;font-weight:600}
+/* King of the Hill picker: no empty hole, no white edge on the gold keys */
+.grid.kgrid .k.go{border-top:0}body.fit .grt>.pad.kpick{justify-content:center;text-align:center}
+/* friends page */
+.fway{display:flex;margin:0 -4px 10px}.fway button{flex:1;min-width:0;margin:0 4px;padding:12px 4px;border-radius:16px;border:1px solid rgba(201,161,74,.35);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:center;font:inherit}
+.fway svg{display:block;width:28px;height:28px;margin:0 auto 6px;fill:none;stroke:var(--brass2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.fway b{display:block;font-size:14.5px}.fway small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.lbl.az{margin:10px 0 4px}.fqqr{text-align:center}.fqqr .qr{display:block;width:260px;max-width:72vw;margin:4px auto 10px;border-radius:14px}.fqc{display:block;font:700 30px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:3px;color:var(--brass2);margin-bottom:8px}
+.fqurl{margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--brass2);word-break:break-all;text-align:center}.fqsh .btn{margin-bottom:8px}.fqdone{text-align:center;padding-top:6px}
+.fqcam{position:relative;max-width:360px;margin:0 auto 10px;border-radius:18px;overflow:hidden;background:#000}.fqcam video{display:block;width:100%;height:300px;object-fit:cover}.fqcam i{position:absolute;left:18%;right:18%;top:14%;bottom:14%;border:2px solid var(--brass2);border-radius:18px}
+.pendn{margin-bottom:14px;line-height:1.45}
+/* match history + boards */
+.btag{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px solid var(--line);color:var(--mute);vertical-align:middle}
+.mhc .mw.won{color:var(--brass2)}.mhc .mw.lost{color:#ff9b8f}
+.lbx li,.lbx li>button{grid-template-columns:26px minmax(0,1fr) minmax(40px,1fr) 62px}.lbx li>button{display:grid;align-items:center;gap:8px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;min-height:32px}.lbx li:not(.me)>button{grid-column:1/-1}
+.lbx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbx .vbar{display:flex}.lbx .lv2{text-align:right;font:700 18px 'Barlow Condensed',sans-serif}.chip.more{color:var(--brass2)}
+/* keyboard open: hide the tab bar, lift sheets above the keyboard, pin the next button */
+body.kb .tabs,body.kb .startbar{display:none!important}body.kb .grab{display:none}
+body.kb .sheet{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 8px);padding-bottom:10px}
+.btn.kbgo{position:-webkit-sticky;position:sticky;bottom:calc(var(--kb,0px) + 6px);z-index:4;box-shadow:0 -10px 24px 14px rgba(8,18,13,.92)}.sheet .btn.kbgo{bottom:0}
+.duelt .ptile.on .pfc{box-shadow:0 0 0 3px var(--brass2)}.duelt .ptile.on b{color:var(--brass2)}
+.chb2{display:flex}.chb2 .k{flex:1;min-height:clamp(72px,14vh,130px);font-size:clamp(22px,3.4vh,34px)}.chb2 .k+.k{margin-left:8px}.chnum b.wd{color:#f6dc92}
+.chask .btn{margin-top:8px}
+.kpick .grid.kgrid,.kpick .grid.two{height:auto!important}.kpick>*{flex:none!important}.kpick>.k.q{width:100%;min-height:52px}
+.sheet>.btn{width:100%}.ebtns .btn{font-size:17px;padding-left:8px;padding-right:8px}.pick .lbl{margin:2px 0 6px}
+.pagain b,.gcard .gtx b,.gart .gnum,.gart .gsm,.shead .h,.tryc h2{font-variant-numeric:lining-nums}
+.kpick>.k.q{min-height:52px!important;height:52px}.kpick .grid.kgrid{grid-template-rows:auto!important}
+.pkh .back{flex:none;width:44px;height:44px;min-height:0;margin:0 10px 0 0;padding:0;border:1px solid rgba(201,161,74,.4);border-radius:50%;font-size:20px;line-height:1;text-align:center;display:flex;align-items:center;justify-content:center}.play2 .pkh{justify-content:flex-start}.pkh .h{flex:1;margin:0}
+.sheet .btn[data-a=duelsend]{position:-webkit-sticky;position:sticky;bottom:0;z-index:2}
+body.kb #app{padding-bottom:calc(var(--kb,0px) + 140px)!important}
+@media (max-height:660px){body.fit .game.pre .toss{padding-top:0}body.fit .game.pre .coin{width:100px;height:100px}.coin .face b{font-size:38px!important;line-height:1!important}.coin .face{font-size:13px!important}.chgl{min-height:30px;margin-top:-4px}body.fit .game.pre .grt>.pad{gap:6px;padding:8px 12px}}
+@media (max-height:600px){body.fit .game.pre .coin{width:80px;height:80px}.coin .face b{font-size:28px!important}.coin .face{font-size:11px!important}}

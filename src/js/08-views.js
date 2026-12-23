@@ -65,18 +65,6 @@ function sheet(){
 function miniBadge(e){const ac=P.accounts[e],pr=P.profiles[e]||{};const r1=pr.r01!=null?`${rkOf(pr.r01)} · ${pr.r01}`:pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?`${rkOf(pr.rcr)} · ${pr.rcr}`:pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
   return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no||0).padStart(4,'0')}${(ac.no||999)<=100?' · Founding Member':''}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`}
 function slotStatus(email){const e=(email||'').trim().toLowerCase();return !e?'guest':P.accounts[e]?'found':validEmail(e)?'new':'typing'}
-function slotRow(key,label,name,lvl,removable,num,email){
-  const id=key.replace(/:/g,'_');
-  let field;
-  if(lvl)field=`<div class="botsel"><button class="x" data-a="blv" data-v="${key}:-1" aria-label="Lower bot level" ${lvl===11?'disabled':''}>−</button><span>${btOf(lvl)} · L${LV(lvl)}<small>${Math.round(avgOf(lvl))} avg · ${MPRL(lvl)} MPR</small></span><button class="x" data-a="blv" data-v="${key}:1" aria-label="Raise bot level" ${lvl>=10?'disabled':''}>+</button></div>`;
-  else{
-    const e=(email||'').trim().toLowerCase(),ac=P.accounts[e],pr=P.profiles[e];
-    const rk=pr&&pr.r01!=null?`01 ${rkOf(pr.r01)} · ${pr.r01}`:pr&&pr.r01pl?`Placement ${pr.r01pl.g} of 5`:'Not rated yet';
-    field=ac?`<button class="pslot ok" data-a="psopen" data-v="${key}"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><span><b>${esc(ac.name)}</b><small>✓ Confirmed · ${ac.pending?'email link sent · ':''}${esc(rk)}</small></span></button>`
-      :`<button class="pslot" data-a="psopen" data-v="${key}"><span class="pcrest guest">?</span><span><b>${esc(name)}</b><small>Guest · tap to choose a player</small></span></button>`;
-  }
-  return `<div class="prow">${num?`<span class="pn">${num}</span>`:''}${field}<button class="pill" data-a="tbot" data-v="${key}" aria-pressed="${!!lvl}">Bot</button>${removable?`<button class="x" data-a="rmp" data-v="${key.split(':')[1]}" aria-label="Remove ${label}">✕</button>`:''}</div>`;
-}
 function hcSuggest(s){
   const k=GAMES[s.series?'501':s.game].kind,key=k==='cricket'?'rcr':'r01';
   const r=s.players.map((n,i)=>{const l=(s.pbot||[])[i];return l?(k==='cricket'?Math.round(600+375*avgOf(l)/25):600+15*avgOf(l)):(P.profiles[((s.pemail||[])[i]||'').toLowerCase()]?.[key]??1000)});
@@ -100,31 +88,6 @@ const GART={
   koth:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 54 L24 20 L44 36 L60 12 L76 36 L96 20 L90 54 Z"/><path d="M32 62 H88"/><circle cx="60" cy="12" r="3" class="gdot"/><circle cx="24" cy="20" r="3" class="gdot"/><circle cx="96" cy="20" r="3" class="gdot"/></svg>`,
   chicago:()=>`<svg viewBox="0 0 120 70" aria-hidden="true"><g class="gchip"><rect x="10" y="16" width="30" height="38" rx="7"/><rect x="45" y="16" width="30" height="38" rx="7"/><rect x="80" y="16" width="30" height="38" rx="7"/></g><text x="25" y="44" text-anchor="middle" class="gsm">501</text><text x="60" y="44" text-anchor="middle" class="gsm">CR</text><text x="95" y="44" text-anchor="middle" class="gsm">?</text></svg>`};
 const GGROUPS=[['Match play','The classics',[['501','x01','1–4 players'],['301','x01','1–4 players'],['cricket','cricket','1–4 players'],['chicago','chicago','Best of 3 · 2 sides']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]]];
-function vSetup(){
-  const s=S.setup,gid=s.series?'501':s.game,open=S.pstep===1,la=P.last;
-  const names=allNames(s);
-  const head=`<div class="shead"><h1 class="h">Play</h1><button class="gear glab" data-a="sheet" aria-label="Game settings" aria-expanded="${!!S.sheet}">${GEAR}<span>Game settings</span></button></div>`;
-  const again=la?`<button class="pagain" data-a="again"><span class="pa1">Play again</span><b>${esc(la.series?'Chicago series':GAMES[la.game]?.name||'')}</b><small>${esc(allNames(la).join(' vs '))}</small><i aria-hidden="true">▶</i></button>`:'';
-  const people=s.mode==='teams'
-    ?`<div class="teams">${s.teams.map((t,ti)=>`<div class="team"><input type="text" class="tname" id="tn${ti}" data-tn="${ti}" value="${esc(t.name)}" maxlength="20" aria-label="Team ${ti+1} name">${t.members.map((n,j)=>slotRow(`t:${ti}:${j}`,`Team ${ti+1} player ${j+1}`,n,(t.bots||[])[j],false,0,(t.emails||[])[j])).join('')}</div>`).join('')}</div><p class="note">Teammates alternate turns: Team 1 player 1, Team 2 player 1, Team 1 player 2, Team 2 player 2.</p>`
-    :`<div class="plist">${s.players.map((n,i)=>slotRow(`s:${i}`,`Player ${i+1}`,n,(s.pbot||[])[i],s.players.length>1,i+1,(s.pemail||[])[i])).join('')}</div>${s.players.length<4?'<button class="addp" data-a="addp">Add player or guest</button>':''}`;
-  const chips=names.map((n,i)=>{const bot=s.mode==='teams'?null:(s.pbot||[])[i];return `<span class="pchip">${esc(n)}${bot?' <small>Bot</small>':''}</span>`}).join(s.mode==='teams'?'':'<i>vs</i>');
-  const pcard=`<section class="scard${open?' open':''}"><div class="pch"><h2>Players</h2>${open?'<button class="btn sm" data-a="pstep" data-v="2">Done</button>':'<button class="btn sm alt" data-a="pstep" data-v="1">Change</button>'}</div>
-    ${open?`${seg('mode',s.mode,[['single','Singles'],['teams','Teams 2v2']],'segf')}${people}<p class="note">Tap a spot to pick yourself, a friend or someone new.</p>`:`<button class="pchips" data-a="pstep" data-v="1" aria-label="Change players">${s.mode==='teams'?s.teams.map(t=>`<span class="pchip">${esc(t.name)}</span>`).join('<i>vs</i>'):chips}</button>`}</section>`;
-  const card=(id,art,tag)=>{const on=id==='chicago'?!!s.series:!s.series&&s.game===id,g=id==='chicago'?{name:'Chicago',blurb:'501, then Cricket, then your pick'}:GAMES[id];
-    const warn=id==='koth'&&on&&(s.mode==='teams'||s.players.length!==3)?'<em class="gwarn">Needs exactly 3 players</em>':'';
-    return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}" aria-pressed="${on}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small>${warn}</span>${on?'<i class="gok" aria-hidden="true">✓</i>':''}</button>`};
-  const groups=GGROUPS.map(([t,sub,list])=>`<section class="ggrp"><div class="ggh"><h2>${t}</h2><span>${sub}</span></div><div class="grow n${list.length}">${list.map(x=>card(...x)).join('')}</div></section>`).join('');
-  const rated=(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;
-    const ic=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" class="ck"/></svg>':why?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01" class="ck"/></svg>';
-    const sub=why?esc(why):on?'Counts toward your rating and rank. Quitting counts as a loss.':'Just for fun: stats still count, your rating stays put.';
-    return `<button class="ratedtog${on?' on':''}${why?' locked':''}" data-a="rated" data-v="${!on}" ${why?'disabled':''} role="switch" aria-checked="${on}"><span class="rt-ic">${ic}</span><span class="rt-tx"><b>${on?'Rated match':'Casual match'}</b><small>${sub}</small></span><span class="rt-sw" aria-hidden="true"><i></i></span></button>`})();
-  return `<div class="setup play2">${head}${again}${pcard}${groups}${rated}
-  ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
-  </div>${S.psheet?psSheet():''}
-  <div class="startbar"><div class="sum"><b>${s.series?'Chicago best of 3':GAMES[gid].name}</b><span>${optList(s).join(' · ')}</span></div><button class="btn" data-a="start">Start</button></div>
-  ${S.sheet?sheet():''}`;
-}
 function vPlayers(){
   const names=Object.keys(P.profiles);
   const card=n=>{const p=P.profiles[n];
@@ -167,7 +130,7 @@ function vHome(){
   ${(()=>{const la=P.last,q=myBotLv('x'),fa={doubles:'dbl',scoring:'treble',cricket:'gate',finishing:'cc'}[f]||'dbl',first=isNew()&&!(prof(ME_EMAIL).games);
     return `<div class="shead hhead"><h1 class="h">${greet}, ${esc(ME)}</h1></div>
     <section class="hacts">
-      <button class="pagain hplay" data-a="${la?'again':'tab'}" data-v="${la?'':'play'}"><span class="pa1">${la?'Play again':'Play'}</span><b>${la?esc(la.series?'Chicago series':GAMES[la.game]?.name||'New game'):'New game'}</b><small>${la?esc(allNames(la).join(' vs ')):esc(lastGameLabel())}</small><i aria-hidden="true">▶</i></button>
+      ${la?'<div class="againw">':''}<button class="pagain hplay" data-a="${la?'again':'tab'}" data-v="${la?'':'play'}"><span class="pa1">${la?'Play again':'Play'}</span><b>${la?esc(la.series?'Chicago series':GAMES[la.game]?.name||'New game'):'New game'}</b><small>${la?esc(allNames(la).join(' vs ')):esc(lastGameLabel())}</small><i aria-hidden="true">▶</i></button>${la?'<button class="againc" data-a="chglast">Change players</button></div>':''}
       ${la?'<button class="hnew" data-a="tab" data-v="play">Set up a different game ›</button>':''}
       <div class="grow n2 hcards">
         <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${FOCUS[f]} · ${t} min · 3 drills</span><small>Start</small></span></button>
@@ -223,7 +186,7 @@ function vTrain(){
   ${hero}${adj}${groups}
   </div>${S.dsheet?drillSheet(S.dsheet):''}`;
 }
-const RULES={loose:'Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you\'re warm.',sit:'You\'re dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.',dbl:'Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.',gate:'Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.',treble:'Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.',cc:'A finish you\'d often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, count your own darts, and enter the total when you\'re done.',ladder:'Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.',pz:'A real Cricket board with a situation filled in. Throw your turn and take the points lead.',nine:'Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.',atd:'D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.',bobs:'Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double\'s value; miss all three and you lose it.'};
+const RULES={loose:'Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you\'re warm.',sit:'You\'re dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.',dbl:'Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.',gate:'Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.',treble:'Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.',cc:'A finish you\'d often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you\'re done.',ladder:'Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.',pz:'A real Cricket board with a situation filled in. Throw your turn and take the points lead.',nine:'Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.',atd:'D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.',bobs:'Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double\'s value; miss all three and you lose it.'};
 function drillSheet(k){const t=S.drs??={tt:20,tn:33,g9:3},s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};let o='';
   if(k==='treble')o=seg('drtt',t.tt,[[20,'T20'],[19,'T19']],'segf')+seg('drtn',t.tn,[[33,'33 darts'],[66,'66 darts'],[99,'99 darts']],'segf');
   if(k==='cc')o=`<p class="lbl">First to</p>${seg('ccr',s.rounds,[[3,'3'],[5,'5'],[10,'10'],[0,'Unlimited']],'segf four')}<p class="lbl">Finishes</p>${seg('cct',s.type,[['easy','Easy ≤40'],['2','Medium'],['3','Hard'],['mix','Mix']],'segf four')}${chSeg()}`;
@@ -246,7 +209,7 @@ function vDrillStats(){if(S.dstat)return vDrillDetail(S.dstat);const c=(t,rows,k
   const pb=P.profiles[ME_EMAIL]?.bob27,tb=P.tb||{},g9=P.g9||{};
   return `<div class="hub"><h1 class="h">Stats</h1>${seg('stab','drills',[['m','Matches'],['drills','Drills']],'segf')}<p class="note">Each drill keeps its own stats. They also help pick Today's training.</p>
   ${c('Treble scoring',[[x(tb['20-33'])+(tb['20-33']!=null?'%':''),'T20 · 33 darts'],[x(tb['20-66'])+(tb['20-66']!=null?'%':''),'T20 · 66 darts'],[x(tb['20-99'])+(tb['20-99']!=null?'%':''),'T20 · 99 darts'],[x(tb['19-33'])+(tb['19-33']!=null?'%':''),'T19 · 33 darts'],[x(tb['19-66'])+(tb['19-66']!=null?'%':''),'T19 · 66 darts'],[x(tb['19-99'])+(tb['19-99']!=null?'%':''),'T19 · 99 darts']],'treble')}
-  ${c('Checkout Challenge',[[P.cc?.solo?P.cc.solo.pct+'%':'–','Best checkout %'],[P.cc?.solo?P.cc.solo.avg:'–','Avg darts per checkout']],'cc')}
+  ${c('Checkout Challenge',[[P.cc?.solo?P.cc.solo.pct+'%':'–','Best checkout %'],[P.cc?.solo?P.cc.solo.avg:'–','Avg darts per checkout'],[P.cc?.ch?.n?`${P.cc.ch.hit}/${P.cc.ch.n}`:'–','Challenge rounds hit']],'cc')}
   ${c('Cricket puzzles',[[P.pzr||1000,'Puzzle rating']],'pz')}
   ${c('Three-mark game',[[x(P.gate),'Fewest turns']],'gate')}
   ${c('Game of Nine',[[x(g9[3]),'Best · 3 in a row'],[x(g9[6]),'Best · 6 in a row'],[x(g9[9]),'Best · 9 in a row']],'nine')}
@@ -281,24 +244,12 @@ function vRecap(){const W=wk(0),L=wk(1),f=(v,d=2)=>v==null?'–':(+v).toFixed(d)
   <button class="btn alt" data-a="tab" data-v="home">Back to Home</button></div>`}
 function pstat(e){const p=prof(e);return{avg:p.xDarts?p.xPts/p.xDarts*3:null,mpr:p.cDarts?p.cMarks/p.cDarts*3:null,co:p.dAt?100*p.dHit/p.dAt:null,r01:p.r01??null,rcr:p.rcr??null,t180:p.t180||0,hiOut:p.hiOut||0,bestAvg:p.bestAvg||0,t140:p.t140||0,games:p.games||0,sample:!!p.sample}}
 const SK=[['avg','01 average',2],['mpr','Cricket MPR',2],['co','Checkout %',0],['r01','01 rating',0],['rcr','Cricket rating',0],['t180','180s',0],['hiOut','Best checkout',0],['bestAvg','Best match avg',1]];
-function friends(){return Object.keys(P.accounts).filter(e=>e!==ME_EMAIL)}
 function vStats(){
   if(S.stab==='drills')return vDrillStats();
-  const me=pstat(ME_EMAIL),ml=prof(ME_EMAIL).mlog||[],fr=friends().sort((a,b)=>ml.filter(x=>x.opp.includes(b)).length-ml.filter(x=>x.opp.includes(a)).length),f=S.vsF&&fr.includes(S.vsF)?S.vsF:fr[0],them=f?pstat(f):null,fname=f?P.accounts[f].name:'';
-  const fmt=(k,v,d)=>v==null||(v===0&&['bestAvg','hiOut'].includes(k))?'–':(+v).toFixed(d)+(k==='co'?'%':'');
-  let lead=[0,0];
-  const rows=them?SK.map(([k,l,d])=>{const a=me[k],b=them[k];const mx=Math.max(a||0,b||0)||1;const wa=a!=null&&b!=null&&a>b,wb=a!=null&&b!=null&&b>a;if(wa)lead[0]++;if(wb)lead[1]++;
-    return `<div class="vsr"><span class="vl ${wa?'vw':''}">${fmt(k,a,d)}</span><div class="vbar"><i style="width:${(a||0)/mx*100}%" class="${wa?'vw':''}"></i></div><em>${l}</em><div class="vbar r"><i style="width:${(b||0)/mx*100}%" class="${wb?'vw':''}"></i></div><span class="vr ${wb?'vw':''}">${fmt(k,b,d)}</span></div>`}).join(''):'';
-  const h2h=f?(prof(ME_EMAIL).mlog||[]).filter(x=>x.opp.includes(f)):[];const hw=h2h.filter(x=>x.w).length;
-  const LB=S.lbK||'avg',lbd=SK.find(x=>x[0]===LB),all=[ME_EMAIL,...fr].map(e=>({e,n:e===ME_EMAIL?ME:P.accounts[e].name,v:pstat(e)[LB]})).sort((x,y)=>(y.v??-1)-(x.v??-1)),top=Math.max(...all.map(x=>x.v||0))||1;
+  const me=pstat(ME_EMAIL),fmt=skFmt;
   const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2">${[[fmt('avg',me.avg,2),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],(!dblTrack()&&!me.co?['Off','Checkout % <button class="tlink" data-a="cotrack">Turn on darts at double to track it</button>']:[fmt('co',me.co,0),'Checkout %']),[me.hiOut||'–','Best checkout'],[me.t180,'180s'],[me.bestAvg||'–','Best match avg'],[(()=>{const p=prof(ME_EMAIL);return p.legsWon?(p.legDarts/p.legsWon).toFixed(1):'–'})(),'Darts per leg won'],[prof(ME_EMAIL).bestLeg||'–','Best leg (darts)'],[prof(ME_EMAIL).hiLegAvg||'–','Highest leg avg'],[(prof(ME_EMAIL).t140||0),'140+ turns'],[(prof(ME_EMAIL).t100||0),'100+ turns']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
-  <section class="card"><div class="ch"><h2>You vs</h2>${them?`<span class="pill2">${lead[0]}–${lead[1]}</span>`:''}</div>
-    ${fr.length?`<div class="chips">${fr.map(e=>`<button class="chip ${e===f?'on':''}" data-a="vsf" data-v="${esc(e)}">${esc(P.accounts[e].name)}</button>`).join('')}</div>
-    <div class="vshead"><b>${esc(ME)}</b><span>${h2h.length?`Head to head ${hw}–${h2h.length-hw}`:'No matches together yet'}</span><b>${esc(fname)}</b></div>${rows}
-    ${them.sample?'<p class="note">Rosa and Dev are sample members with made-up stats.</p>':''}`:'<p class="sub">Play a member and they show up here to compare.</p>'}</section>
-  <section class="card"><div class="ch"><h2>Leaderboard</h2><span class="sub">You and your friends</span></div>
-    <div class="chips">${SK.slice(0,5).map(([k,l])=>`<button class="chip ${k===LB?'on':''}" data-a="lbk" data-v="${k}">${l}</button>`).join('')}</div>
-    <ol class="lb">${all.map((x,i)=>`<li class="${x.e===ME_EMAIL?'me':''}"><span class="pos">${i+1}</span><b>${esc(x.n)}</b><div class="vbar"><i style="width:${(x.v||0)/top*100}%"></i></div><span>${fmt(LB,x.v,lbd[2])}</span></li>`).join('')}</ol></section>
+  ${vsPplCard()}
+  ${lbCard2()}
 `;
   return `<div class="hub">
   <h1 class="h">Stats</h1>${seg('stab',S.stab||'m',[['m','Matches'],['drills','Drills']],'segf')}
@@ -306,7 +257,7 @@ function vStats(){
   ${trendCard()}${vsCard()}
   <button class="advbtn" data-a="advstats" aria-expanded="${!!S.adv}">${S.adv?'Hide advanced stats':'Show advanced stats'}</button>
   ${S.adv?advStats():''}
-  <section class="card"><h2>Match history</h2>${(P.matches||[]).length?`<div class="mh">${P.matches.map(x=>`<button data-a="match" data-v="${x.id}"><span><b>${esc(x.title)}</b><small>${esc(x.d)} · ${esc(x.fmt)}</small></span><span class="mw">${esc(x.win)}${x.setsWon?` · ${x.setsWon.join('–')} sets`:x.won.some(w=>w>1)?` · ${x.won.join('–')}`:''}</span></button>`).join('')}</div>`:'<p class="sub">Finished matches show up here with every turn.</p>'}</section>
+  ${mhCard()}
   </div>`;
 }
 function mdelCard(x){if(!x.mid||!P.mdel||!P.mdel[x.mid]||Date.now()-x.at>864e5)return '';const opp=(x.emails||[]).filter(e=>e&&e!==ME_EMAIL),A=S.mdelAsk;

@@ -14,8 +14,8 @@ c('obavg',70);c('ob01');ok(t().includes('Your Cricket game'),'Cricket step');c('
 ok(T.P.me.email==='anthony@test.com'&&T.P.me.mkt===true&&T.P.me.country==='IE'&&T.P.me.goal.avg===70&&T.P.me.goal.mpr===3,'Saved email, country, opt-in, 01 and Cricket goals');
 ok(T.P.accounts['anthony@test.com'].no===3,'Gets member No. 3');
 ok(t().includes('play 5 games'),'New member starts in placement');
-c('tab','play');ok(t().includes('Anthony'),'Setup uses the new member');
-(T.S.pstep===1||c('pstep',1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');ok(t().includes('Is this you'),'Can still add sample member Dev');
+c('tab','play');c('pgame','501');ok(t().includes('Anthony'),'Setup uses the new member');
+(T.S.pstep===1||T.H.pstep(1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');ok(t().includes('Is this you'),'Can still add sample member Dev');
 c('tab','train');c('dopen','gate');c('dstart');if(T.S.rules)c('rulesx');c('crd',0,3);c('crd',0,3);c('crd',0,1);ok(T.S.match.st[0].marks===7,'Warm-up counts all 7 marks on 20 (got '+T.S.match.st[0].marks+')');
 ok(!doc.querySelector('.crr.dead'),'No dimmed rows in warm-up');c('crent');ok(T.S.match.drill.ti===1,'Moves on to 19');
 ok(!doc.querySelector('[data-a="crd"][data-v="0"]').disabled,'20 still tappable after closing');

@@ -31,7 +31,7 @@ function kothPanel(m){const K=m.koth,first=K.king==null,c=K.from;
   return `<div class="pad coinpad kpick"><h2>${first?"Who's the first King?":'Who takes the hill?'}</h2>
   <p class="sub">${first?'Everyone':'The Challengers'} shoot for the bull. Closest becomes King and starts on <b>${m.startV+100}</b>; the other two team up on <b>${m.startV}</b>.</p>
   <div class="grid ${c.length===3?'kgrid n3':'two'}">${c.map(i=>`<button class="k go" data-a="kking" data-v="${i}">${esc(K.pp[i].n)}${K.pp[i].bot?'<small>Bot</small>':''}</button>`).join('')}</div>
-  <button class="k q" data-a="kking" data-v="r">Pick at random</button></div>`}
+  <button class="k q" data-a="kking" data-v="r">Pick at random</button>${first?chgLink(m):''}</div>`}
 Object.assign(H,{
   kking(v){const m=S.match;if(!isKoth(m)||m.pending!=='koth')return;const c=m.koth.from,k=v==='r'?c[Math.floor(Math.random()*c.length)]:+v;if(!c.includes(k))return;
     push();m.acts.push({t:'kk',p:k});kothCrown(m,k);m.msg=`${m.koth.pp[k].n} is King of the Hill`;S.entry='';S.pdD=[];render();maybeBot&&maybeBot()}

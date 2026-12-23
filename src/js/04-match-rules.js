@@ -117,6 +117,8 @@ function finish(m,p,note){
   if(m.game==='301'&&m.bots.some(b=>b.some(Boolean)))pathDone('bot301');
   if(m.series){m.series.log[m.series.n]={g:m.game,w:p};if(p!=null)m.series.wins[p]++}
   if(m.sample)return;
+  if(m.kind==='killer')tried('killer');if(m.koth)tried('koth');
+  if(m.untracked){count('game:home-away');return}
   if(!QUIET){count('game:'+(m.series?'chicago':m.game));if(m.pdUsed)count('feature:per-dart');if(mode()!=='off')count('feature:caller-'+mode());if(m.players.length>2)count('feature:3plus-players');if(m.mode==='teams')count('feature:teams');const snap={};m.members.forEach((mem,i)=>mem.forEach((n,j)=>{const e=!lvlOf(m,i,j)&&m.emails&&m.emails[i][j];if(e)snap[e]=JSON.parse(JSON.stringify(prof(e)))}));setTimeout(()=>queueMatchSync(m,snap),0)}
   m.members.forEach((mem,i)=>mem.forEach((n,j)=>{
     if(lvlOf(m,i,j))return;
@@ -139,10 +141,11 @@ function finish(m,p,note){
   {const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
   m.id=m.id||uuid4();
-  (P.matches??=[]).unshift({id:Date.now(),mid:m.id,at:Date.now(),emails:m.players.map((_,i)=>!lvlOf(m,i,0)&&m.emails&&!team(m,i)?m.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),
+  const mem=(m.koth?m.koth.pp.map(x=>[x.email]):m.emails)||[],myS=(m.emails||[]).findIndex(x=>x.includes(ME_EMAIL)),iPlayed=!!ME_EMAIL&&mem.flat().includes(ME_EMAIL);
+  if(iPlayed)(P.matches??=[]).unshift({id:Date.now(),me:ME_EMAIL,side:myS,w:p!=null&&p===myS,bot:m.bots.some(b=>b.some(Boolean)),mid:m.id,at:Date.now(),emails:m.players.map((_,i)=>!lvlOf(m,i,0)&&m.emails&&!team(m,i)?m.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),
     players:m.players.map((n,i)=>team(m,i)?n:nm(i,0)),win:p==null?(note||'No winner'):m.players[p],won:m.won.slice(),setsWon:m.fmt==='sets'?m.setsWon.slice():null,
     stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null});
-  P.matches=P.matches.slice(0,30);saveP();
+  P.matches=(P.matches||[]).slice(0,60);saveP();
 }
 const avg=st=>st.darts?(st.pts/st.darts*3).toFixed(1):'–';
 const mpr=st=>st.cd?(st.marks/st.cd*3).toFixed(2):'–';

@@ -21,13 +21,15 @@ export async function POST(req) {
     return Response.json({ ok: true });
   }
   // friend requests: only sent if the matching row really exists and was just made
-  if ((b.event === 'friend_new' || b.event === 'friend_ok') && uuid.test(b.id || '') && b.id !== me.id) {
+  if ((b.event === 'friend_new' || b.event === 'friend_ok' || b.event === 'friend_link') && uuid.test(b.id || '') && b.id !== me.id) {
     const [lo, hi] = [me.id, b.id].sort();
     const f = (await sb(`friendships?select=from_id,status,created_at&a=eq.${lo}&b=eq.${hi}`))?.[0];
     if (b.event === 'friend_new' && f && f.status === 'pending' && f.from_id === me.id && Date.now() - Date.parse(f.created_at) < 10 * 60e3)
       await sendCapped(b.id, 'friend_new', { title: `${me.name} wants to be friends`, body: 'Open Ton+ to accept.', tag: 'friend-' + me.id, url: '/' });
     if (b.event === 'friend_ok' && f && f.status === 'ok')
       await sendCapped(b.id, 'friend_ok', { title: `${me.name} accepted`, body: 'You can see each other\'s stats now.', tag: 'friend-' + me.id, url: '/' });
+    if (b.event === 'friend_link' && f && f.status === 'ok' && f.from_id === me.id && Date.now() - Date.parse(f.created_at) < 10 * 60e3)
+      await sendCapped(b.id, 'friend_link', { title: `${me.name} added you`, body: 'You\'re friends now. See their card under You.', tag: 'friend-' + me.id, url: '/' });
     return Response.json({ ok: true });
   }
   if (b.event === 'board' && (b.drill === 'bobs' || b.drill === 'cc')) {

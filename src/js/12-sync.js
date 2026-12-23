@@ -9,6 +9,7 @@ async function sbCfg(){
 async function rpc(fn,args){const c=await sbCfg();if(!c)throw Error('offline');
   let r;try{r=await fetch(c.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw Error('offline')}
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(r.status===404&&j&&j.code==='PGRST202')throw Error("This isn't switched on yet. Check back soon."); // app is live a step ahead of the database
   if(!r.ok)throw Error((j&&(j.message||j.hint))||('Server error '+r.status));
   if(j&&j.error)throw Error(j.error);return j}
 const isOff=e=>e&&e.message==='offline';
@@ -83,7 +84,7 @@ function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const
   const mid=m.id||(m.id=uuid4()),keep={};
   Object.keys(snap).forEach(e=>{const d=statDelta(snap[e],prof(e));if(!d)return;d.mid=mid;keep[e]=d;const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d});const pi=m.members.findIndex(mm=>m.emails&&m.emails[m.members.indexOf(mm)].includes(e)),others=m.players.filter((_,i)=>i!==pi).join(' & ');outbox('@notify',{device:dv,email:e,confirm:tok,body:`${m.winner===pi?'You won':'Match result'}: ${GAMES[m.game].name} vs ${others}${m.need>1?` (${m.won.join('–')})`:''}. Added to your stats.`})});
   P.mdel??={};const now=Date.now();for(const k in P.mdel)if(now-P.mdel[k].at>864e5)delete P.mdel[k];if(Object.keys(keep).length)P.mdel[mid]={at:now,d:keep};
-  if(cloudOK()||Object.keys(P.confirms||{}).length){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
+  if(Object.keys(snap).length&&(cloudOK()||Object.keys(P.confirms||{}).length)){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
     outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:m.cfg},p_finished:new Date().toISOString()})}
   syncSoon(1500)}
 function localSignOut(why){const e=ME_EMAIL;

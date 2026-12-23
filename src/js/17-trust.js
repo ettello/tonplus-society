@@ -68,7 +68,7 @@ Object.assign(H,{
     if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{const r=await rpc('merge_account',{p_device:devId(),p_old_email:oe,p_old_pin:d.pin});d.busy=0;d.sure=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not move it. Try again.';render();return}
       const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&Array.isArray(od.dev.dlog))P.dlog=(P.dlog||[]).concat(od.dev.dlog).sort((a,b)=>(a.t||0)-(b.t||0));
-      (P.matches||[]).forEach(x=>{if(x.emails)x.emails=x.emails.map(e=>e===oe?ME_EMAIL:e)});delete P.profiles[oe];delete P.accounts[oe];
+      mineMove(oe,ME_EMAIL);delete P.profiles[oe];delete P.accounts[oe];
       SB.dirty=true;saveP();S.mg=null;count('feature:account-merge');CEL={big:'Moved',sub:(r.name||'Old account')+"'s games are now yours"};render();try{await syncNow()}catch(x){}}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Account moves aren't switched on yet.";render()}},
   rstopen(){S.rst={};render()},rstx(){S.rst=null;render()},

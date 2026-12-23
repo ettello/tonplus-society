@@ -17,7 +17,7 @@ function endScreen(m){
   else{cols=['Player','Final score','Doubles hit','Hit rate'];row=(n,i,s,x)=>[n,x?'':m.bs[i],s.marks,s.cd?Math.round(s.marks/s.cd*100)+'%':'–']}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
   const rows=m.players.map((n,i)=>`<tr>${row(team(m,i)?n:nm(i,0),i,m.st[i],false).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`+(team(m,i)?m.members[i].map((mn,j)=>`<tr class="m">${row(nm(i,j),i,m.ms[i][j],true).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join(''):'')).join('');
-  let serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}<button class="btn big rematch" data-a="rematch">${sr?'New series, same teams':m.kind==='bobs'||solo?'Go again':'Rematch'}</button><button class="btn alt" data-a="view" data-v="setup">New game</button>${frEndBtns(m)}${!solo&&!m.sample?'<button class="btn alt" data-a="sharecard">Share result</button>':''}`;
+  let serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}<button class="btn big rematch" data-a="rematch">${sr?'New series, same teams':m.kind==='bobs'||solo?'Go again':'Rematch'}</button>${m.kind==='bobs'||m.drill||m.sample?'':'<button class="btn alt" data-a="chgp">Change players</button>'}<button class="btn alt" data-a="newg">New game</button>${frEndBtns(m)}${!solo&&!m.sample?'<button class="btn alt" data-a="sharecard">Share result</button>':''}`;
   if(sr){
     const top=Math.max(...sr.wins),done=top>=2;
     serHtml=`<p class="eser">Series: ${m.players.map((n,i)=>esc(n)+' '+sr.wins[i]).join(' – ')}${done?` · <b>${esc(m.players[sr.wins.indexOf(top)])} wins the series</b>`:''}</p>`;
@@ -34,7 +34,7 @@ function endScreen(m){
   ${!m.sample&&!m.drill?pushCard():''}
   ${legTable(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
-  <p class="note">${m.sample?'Sample matches are not saved.':'Saved to Players on this device. Bots are not saved.'}</p></div>`;
+  <p class="note">${m.sample?'Sample matches are not saved.':m.untracked?'Home vs Away games are not saved.':'Saved for everyone who signed in. Bot games stay private to you.'}</p></div>`;
 }
 function choosePanel(m){
   const c=S.choose,how=c.how||'alt';
@@ -43,10 +43,15 @@ function choosePanel(m){
 }
 const isRated=m=>m.rated!==false&&m.emails&&m.emails.every((e,i)=>lvlOf(m,i,0)||e[0])&&!m.sample&&!m.custom&&!m.hc&&(m.kind==='x01'||m.kind==='cricket')&&m.players.length>=2&&m.members.every(x=>x.length===1);
 const humansIn=m=>m.members.map((x,i)=>lvlOf(m,i,0)?null:i).filter(i=>i!=null);
+const MIC={end:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',ppl:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.2a3.5 3.5 0 0 1 0 5.8M18 14.5c1.9.9 3 2.900 3 5.500"/></svg>',re:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></svg>'};
 function pauseSheet(m){
   const body=S.pause==='confirm'
     ?`<h2 id="pz-t">${isRated(m)?'Forfeit this rated match?':'Discard this match?'}</h2><p class="sub">${isRated(m)?`It's rated, so quitting counts as a loss${humansIn(m).length===1?' for '+esc(m.players[humansIn(m)[0]]):' for whoever forfeits'}. Stats from the unfinished match aren't saved.`:'Nothing from it is saved: no stats, no rating change, no streak darts.'}${m.series?' The rest of the Chicago series ends too.':''}</p><div class="pzb">${isRated(m)&&humansIn(m).length>1?`<p class="lbl" style="margin:0">Who's forfeiting?</p>${humansIn(m).map(i=>`<button class="btn danger" data-a="discard" data-v="${i}">${esc(m.players[i])} forfeits</button>`).join('')}<button class="btn alt" data-a="discard" data-v="nc">No contest<small>Both players agree, nobody takes a loss</small></button>`:`<button class="btn danger" data-a="discard">${isRated(m)?'Forfeit match':'Discard match'}</button>`}<button class="btn alt" data-a="pause">Keep playing</button></div>`
-    :`<h2 id="pz-t">Match paused</h2><p class="sub">${GAMES[m.game].name}${m.need>1?` · leg ${m.legNo}`:''} · ${m.players.map(esc).join(' vs ')}</p><div class="pzb"><button class="btn" data-a="pausex">Resume</button><button class="btn alt" data-a="leave">Save and leave<small>Pick it up from Home later</small></button><button class="btn alt quit" data-a="askdiscard">${isRated(m)?'Quit (counts as a loss)':'Quit and discard'}</button></div>`;
+    :(()=>{const dr=m.drill||m.kind==='bobs',rt=mustForfeit(m),who=m.koth?m.koth.pp.map(x=>x.n):m.players;return `<div class="shead"><h2 id="pz-t">${dr?'Drill menu':'Game menu'}</h2><button class="k q done" data-a="pausex">Close</button></div><p class="sub">${GAMES[m.game].name}${m.need>1&&!m.koth?` · leg ${m.legNo}`:''}${dr?'':' · '+who.map(esc).join(' vs ')}</p>
+    <div class="pzb"><button class="btn" data-a="pausex">Keep playing</button></div>
+    <div class="menu3${dr?' two':''}"><button data-a="endg">${MIC.end}<b>${dr?'End drill':'End game'}</b></button>${dr?'':`<button data-a="chgp">${MIC.ppl}<b>Change players</b></button>`}${m.comp?'':`<button data-a="restart">${MIC.re}<b>Restart</b></button>`}</div>
+    <p class="note" style="text-align:center">${rt?'This match is rated, so ending it counts as a loss.':"Ending it saves nothing: no stats, no history."}</p>
+    ${m.comp?'':'<div class="pzb"><button class="btn alt" data-a="leave">Save and leave<small>Pick it up from Home later</small></button></div>'}`})();
   return `<div class="scrim" data-a="pausex"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="pz-t" tabindex="-1"><div class="grab"></div>${body}</div>`;
 }
 const GRULES={koth:'One King against two Challengers who share a score. The King starts 100 higher. Turns go King, Challenger 1, King, Challenger 2. Normal 01 rules: finish exactly on a double. King checks out first: the King gets a point and keeps the hill. Challengers check out first: they shoot for the bull and the closest becomes the new King. Only Kings score points; first to the target wins.',x01:'Score down from the start to exactly zero. Your last dart must be a double (or the bullseye). Go below zero, or leave 1, and it\'s a bust: your score goes back to where the turn started.',cricket:'Close 20 down to 15 and the bull with 3 marks each (single 1, double 2, treble 3). Once you\'ve closed a number and they haven\'t, extra marks score its value. Close everything with the most points to win.',killer:'Each side gets a random number and 3 lives. Hit your own double to become a Killer, then hit other sides\' doubles to take their lives. Last side standing wins.',bobs:'Start on 27. Three darts at each double, D1 to D20 then the bull. Hits add the double\'s value; miss all three and you lose it. Drop to zero and you\'re out.'};

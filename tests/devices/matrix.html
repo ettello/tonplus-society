@@ -26,6 +26,7 @@ var SC=[
  ['drill-treble',1,function(T){T.S.match=null;T.H.drgo('treble')}],
  ['drill-atd',1,function(T){T.S.match=null;T.H.drgo('atd')}],
  ['checkout-challenge',1,function(T){T.S.match=null;T.H.ccgo()}],
+ ['players-page',0,function(T){T.S.cc=null;T.S.match=null;T.H.tab('play');T.H.pgame('501')}],['players-teams',0,function(T){T.H.mode('teams')}],['friends-page',0,function(T){T.H.view('friends')}],['koth-pick',1,function(T){T.begin(T.newMatch({game:'koth',players:['Director','Director 2','Player 3'],pbot:[7,7,null],pemail:['','',''],legs:1,rated:false,kst:501,kpts:2}))}],
  ['challenge-battle',1,function(T){T.S.match=null;T.S.ccs={rounds:5,type:'mix',mode:'battle',opp:'Salvatore'};T.H.ccgo();T.S.cc.nums[0]='D16'}],
  ['challenge-twice',1,function(T){T.S.match=null;T.S.ccs={rounds:5,type:'mix',mode:'solo',opp:''};T.H.ccgo();T.S.cc.nums[0]='D16x2'}],
  ['end-screen',0,NM('501',['Anthony','Salvatore'],[null,null],function(T,m){m.legsN=1;m.need=1;m.rem[0]=40;T.x01Out(m,40,2,1)})]

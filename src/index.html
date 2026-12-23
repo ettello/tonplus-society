@@ -42,6 +42,7 @@
 <style>@include(css/10-bar.css)</style>
 <style>@include(css/11-keys.css)</style>
 <style>@include(css/12-friends.css)</style>
+<style>@include(css/13-play.css)</style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
   <button data-a="tab" data-v="battles" data-t="battles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l10 10M14 18l4-4M16 16l4 4M20 4L10 14M10 18l-4-4M8 16l-4 4"/></svg>Battles</button>
@@ -71,6 +72,11 @@
 @include(js/18-koth.js)
 @include(js/19-friends.js)
 @include(js/20-challenge.js)
+@include(js/21-qr.js)
+@include(js/22-friends-page.js)
+@include(js/23-boards.js)
+@include(js/24-players.js)
+@include(js/25-keyboard.js)
 @include(js/13-boot.js)</script>
 <script>(function(){var last=0;document.addEventListener('touchend',function(e){var now=Date.now();if(now-last<350&&e.changedTouches&&e.changedTouches.length===1){var t=e.target;if(!(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))){e.preventDefault();if(t&&t.click)t.click()}}last=now},{passive:false});document.addEventListener('gesturestart',function(e){e.preventDefault()})})()</script>
 <script>setTimeout(function(){try{var a=document.getElementById('app');if(!a||!/^\s*Loading/.test(a.textContent))return;var q=JSON.parse(localStorage.getItem('tps.errq')||'[]');if(!q.length||!window.fetch)return;localStorage.setItem('tps.errq','[]');var u=navigator.userAgent,m=u.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows)/),o=u.match(/OS (\d+_\d+)/),ua=(m?m[1]:'other')+(o?' OS '+o[1]:'');fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){if(!c||!c.url||!c.key)return;q.slice(0,5).forEach(function(msg){fetch(c.url+'/rest/v1/rpc/report_error',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key,Authorization:'Bearer '+c.key},body:JSON.stringify({p_msg:'[startup] '+msg,p_view:'boot',p_ua:ua,p_ver:'boot'})})})})['catch'](function(){})}catch(e){}},6000)</script>
