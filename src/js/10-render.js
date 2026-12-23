@@ -15,6 +15,7 @@ function render(){
 
 /* ---------- actions ---------- */
 function cfgFrom(m,game,sr,starter){
+  if(m.koth)return {...clone(m.cfg),sr:null,starter:undefined};
   const legs=sr?sr.legs:m.legsN;
   return{rated:m.rated,game,fmt:m.fmt,sets:m.setsN,cstart:m.custom&&GAMES[game].kind==='x01'?m.startV:null,hc:!!m.hc,hcv:m.hc,mode:'teams',teams:m.players.map((n,i)=>({name:n,members:m.members[i].slice(),bots:m.bots[i].slice(),emails:(m.emails?m.emails[i]:[]).slice()})),legs:isMatchKind(GAMES[game].kind)?legs:1,din:m.din,sr,starter};
 }

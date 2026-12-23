@@ -4,7 +4,9 @@ const H={
   view(v){S.psheet=null;S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   sheet(){S.sheet=true;render()},
   sheetx(){S.sheet=false;render();$('.gear')?.focus()},
-  game(v){S.setup.game=v;render()},
+  game(v){const s=S.setup;s.game=v;if(v==='koth'){s.mode='single';while(s.players.length<3)H.addp(true)}render()},
+  kpts(v){S.setup.kpts=+v;render()},
+  kst(v){S.setup.kst=+v;render()},
   mode(v){S.setup.mode=v;S.err='';render()},
   series(v){S.setup.series=v==='true';render()},
   legs(v){S.setup.legs=+v;render()},
@@ -35,6 +37,7 @@ const H={
     if(s.mode==='teams'&&s.teams[0].name.toLowerCase()===s.teams[1].name.toLowerCase()){S.err='Give the two teams different names.';render();return}
     const sides=s.mode==='teams'?2:s.players.length;
     const game=s.series?'501':s.game;
+    if(game==='koth'&&(s.mode==='teams'||s.players.length!==3)){S.err='King of the Hill is for exactly 3 players.';render();return}
     if((game==='killer'||s.series)&&sides<2){S.err=(s.series?'A series':'Killer')+' needs at least 2 sides.';render();return}
     S.err='';S.sheet=false;
     const cfg={...clone(s),game,legs:isMatchKind(GAMES[game].kind)||s.series?s.legs:1};

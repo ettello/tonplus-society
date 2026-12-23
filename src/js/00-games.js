@@ -7,9 +7,10 @@ const GAMES={
   '301':{name:'301',kind:'x01',start:301,blurb:'Quicker count-down'},
   cricket:{name:'Cricket',kind:'cricket',blurb:'Close 15 to 20 and Bull'},
   killer:{name:'Killer',kind:'killer',blurb:'Take lives on doubles'},
+  koth:{name:'King of the Hill',kind:'x01',start:501,blurb:'3 players · 2 v 1 for the hill'},
   bobs:{name:"Bob's 27",kind:'bobs',blurb:'Doubles drill, D1 to Bull',train:true}
 };
-const MATCH_GAMES=['501','301','cricket','killer'];
+const MATCH_GAMES=['501','301','cricket','killer','koth'];
 const CR=[20,19,18,17,16,15,25];
 const SYM=['','/','✕','⊗'];
 /* ---------- Bot skill: one human-like throw model, calibrated by simulation ----------

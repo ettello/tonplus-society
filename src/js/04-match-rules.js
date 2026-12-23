@@ -12,11 +12,11 @@ function newMatch(s,sample){
   m.pending=s.starter==null&&sides.length===2?'coin':null;
   if(m.series&&m.series.first==null&&!m.pending)m.series.first=m.starter;
   m.cfg=clone({...s,sr:s.sr||null});
-  startLeg(m);return m;
+  startLeg(m);if(s.game==='koth'&&m.players.length===3)kothInit(m,s);return m;
 }
 function startLeg(m){
   const n=m.players.length;m.turn=m.starter;m.td=[];m.bt=null;
-  if(m.kind==='x01'){m.rem=m.players.map((_,i)=>Math.max(2,(m.startV||GAMES[m.game].start)-((m.hc&&m.hc[i])||0)));m.opened=m.players.map(()=>!m.din);m.hist=m.players.map(()=>[])}
+  if(m.kind==='x01'){m.rem=m.players.map((_,i)=>m.koth?m.startV+(i===0?100:0):Math.max(2,(m.startV||GAMES[m.game].start)-((m.hc&&m.hc[i])||0)));m.opened=m.players.map(()=>!m.din);m.hist=m.players.map(()=>[])}
   if(m.kind==='cricket'){m.mk=m.players.map(()=>CR.map(()=>0));m.cp=m.players.map((_,i)=>(m.hc&&m.hc[i])||0)}
   if(m.kind==='killer'){m.num=shuffle([...Array(20)].map((_,i)=>i+1)).slice(0,n);m.lives=m.players.map(()=>3);m.kil=m.players.map(()=>false)}
   if(m.kind==='bobs'){m.round=1;m.bs=m.players.map(()=>27)}
@@ -52,7 +52,7 @@ function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n=
   <p class="lbl">Who throws first in leg ${m.legNo}?</p>
   <div class="legpick">${m.players.map((x,i)=>`<button class="btn${i===def?'':' alt'}" data-a="legok" data-v="${i}">${esc(x)}${i===def?'<small>next in turn</small>':''}</button>`).join('')}</div>
   ${n===2?'<button class="btn alt" data-a="legcoin" style="margin-top:8px">Flip a coin</button>':''}</div>`}
-function legWon(m,p){
+function legWon(m,p){if(m.koth){kothLeg(m,p);return}
   m.won[p]++;
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   if(m.fmt==='sets'){
@@ -175,7 +175,7 @@ function rebuild(m){
 }
 function rebuild_(m){
   const n=newMatch({...m.cfg,starter:m.cfg.starter??m.starter},m.sample);n.pending=null;
-  for(const a of m.acts){if(n.over)break;if(a.t==='st'){n.starter=a.p;n.turn=a.p;n.legcard=null}else if(a.t==='s')x01Score(n,a.v,a.dd);else x01Out(n,a.v,a.k,a.dd)}
+  for(const a of m.acts){if(n.over)break;if(a.t==='kk')kothCrown(n,a.p);else if(a.t==='st'){n.starter=a.p;n.turn=a.p;n.legcard=null}else if(a.t==='s')x01Score(n,a.v,a.dd);else x01Out(n,a.v,a.k,a.dd)}
   n.msg='';return n;
 }
 function legActs(m){let s=0;m.acts.forEach((a,i)=>{if(a.t==='o')s=i+1});return m.acts.map((a,i)=>({...a,i})).slice(s)}
@@ -369,7 +369,7 @@ function turns(m,i){
   const h=((m.hist&&m.hist[i])||[]).slice(-12).reverse();
   return `<div class="turns" aria-label="Recent turns, newest first">${[...Array(12)].map((_,k)=>(k<3||h[k]!=null)?`<span class="${k>=6?'tx2':k>=3?'tx':''}">${h[k]==null?'':esc(h[k])}</span>`:'').join('')}</div>`;
 }
-function board(m){
+function board(m){if(m.koth&&m.pending==='koth')return kothStand(m);
   if(m.kind==='x01')return `<div class="cards">${m.players.map((n,i)=>{
     const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1?(simpleRoutes()?simpleOut(r):checkout(r)):null;
     const hint=!m.opened[i]?'<div class="hint">Needs a double to start</div>':co?`<div class="hint" aria-label="Checkout">${co.map(d=>d.l).join(' ')}</div>`:'<div class="hint empty">&nbsp;</div>';

@@ -8,9 +8,9 @@ function vGame(){
   if(m.hc)meta.push('Handicap · unrated');else if(m.custom)meta.push('Custom start · unrated');
   if(m.kind==='x01')meta.push((m.din?'Double in':'Single in')+' · Double out');
   if(m.kind==='bobs')meta.push('Training');
-  if(m.members.some(x=>x.length>1))meta.push('Teams');
+  if(m.members.some(x=>x.length>1)&&!m.koth)meta.push('Teams');
   if(m.over&&!S.choose&&!S.review)return `<div class="endwrap">${serStrip(m)}${endScreen(m)}</div>`;
-  const right=S.choose?choosePanel(m):m.pending==='coin'?coinPanel(m):m.over?`<div class="pad"><p class="lbl" style="margin:0">Final board</p><button class="btn" data-a="review" data-v="0">Back to results</button></div>`:pad(m);
+  const right=S.choose?choosePanel(m):m.pending==='koth'?kothPanel(m):m.pending==='coin'?coinPanel(m):m.over?`<div class="pad"><p class="lbl" style="margin:0">Final board</p><button class="btn" data-a="review" data-v="0">Back to results</button></div>`:pad(m);
   const crLive=m.kind==='cricket'&&!m.over&&!m.pending&&!S.choose;
   const dcLive=m.kind==='x01'&&!m.over&&!m.pending&&!S.choose;
   const pre=m.pending==='coin'||!!S.choose;
@@ -24,8 +24,9 @@ function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.pla
 const GEAR='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function optList(s){
   const gid=s.series?'501':s.game,k=GAMES[gid].kind,a=[];
-  if(s.series||isMatchKind(k)){const f=s.fmt||'bo';a.push(f==='sets'?`First to ${s.sets||2} sets`:f==='ft'?`First to ${s.legs}`:s.legs===1?'Single leg':`Best of ${s.legs} legs`)}
-  if(!s.series&&k==='x01'&&s.cstart>1)a.push('Start '+s.cstart);
+  if(gid==='koth'){a.push(`First to ${s.kpts||3} points`,`Challengers ${s.kst||501} · King ${(s.kst||501)+100}`)}
+  else if(s.series||isMatchKind(k)){const f=s.fmt||'bo';a.push(f==='sets'?`First to ${s.sets||2} sets`:f==='ft'?`First to ${s.legs}`:s.legs===1?'Single leg':`Best of ${s.legs} legs`)}
+  if(!s.series&&k==='x01'&&s.cstart>1&&gid!=='koth')a.push('Start '+s.cstart);
   if(!s.series&&s.hc&&isMatchKind(k))a.push('Handicap');
   a.unshift(!ratedWhy(s)&&s.rated!==false?'Rated':'Casual');
   if(s.series||k==='x01')a.push((s.din?'Double in':'Single in')+' · Double out');
@@ -39,7 +40,8 @@ function sheet(){
   const s=S.setup,gid=s.series?'501':s.game,k=GAMES[gid].kind;
   const opt=(t,body,note)=>`<div class="opt"><p class="lbl">${t}</p>${body}${note?`<p class="note">${note}</p>`:''}</div>`;
   let o='';
-  if(s.series||isMatchKind(k)){const f=s.fmt||'bo';
+  if(gid==='koth')o+=opt('Points to win',seg('kpts',s.kpts||3,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'),'Only the King scores: a point for every leg they win.')+opt('Challengers start on',seg('kst',s.kst||501,[[301,'301'],[501,'501'],[701,'701']],'segf'),`The King starts 100 higher, on ${(s.kst||501)+100}.`)+opt('Rules','','Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.');
+  if(gid!=='koth'&&(s.series||isMatchKind(k))){const f=s.fmt||'bo';
     o+=opt(s.series?'Match length per game':'Match length',seg('fmt',f,[['bo','Best of'],['ft','First to'],['sets','Sets']],'segf')
       +(f==='bo'?seg('legs',s.legs,[[1,'1 leg'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],'segf four')
        :f==='ft'?seg('legs',s.legs,[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],'segf')
@@ -47,7 +49,7 @@ function sheet(){
       +((f==='sets'||s.legs>1)?`<p class="lbl" style="margin:8px 0 4px">${f==='sets'?'Deciding set':'Deciding leg'}</p>${seg('wb2',s.wb2?'on':'off',[['off','Normal'],['on','Win by two']],'segf')}<p class="note">${s.wb2?'Must win by 2 legs; sudden death after 2 extra legs.':''}</p>`:''),
       f==='ft'?`First to ${s.legs} leg${s.legs>1?'s':''} wins.`:'');}
   if(s.series||k==='x01')o+=opt(s.series?'501 start':'Start',seg('din',!!s.din,[[false,'Single in'],[true,'Double in']],'segf'),'Every 01 game finishes on a double.');
-  if(!s.series&&k==='x01')o+=opt('Starting score',seg('cs',s.cstart>1?'c':'std',[['std',String(GAMES[gid].start)],['c','Custom']],'segf')+(s.cstart>1?`<input type="number" id="cstart" data-cs="1" inputmode="numeric" min="2" max="9999" value="${s.cstart}" aria-label="Custom starting score" style="margin-top:8px">`:''),s.cstart>1?'Custom starting scores are casual (unrated).':'');
+  if(!s.series&&k==='x01'&&gid!=='koth')o+=opt('Starting score',seg('cs',s.cstart>1?'c':'std',[['std',String(GAMES[gid].start)],['c','Custom']],'segf')+(s.cstart>1?`<input type="number" id="cstart" data-cs="1" inputmode="numeric" min="2" max="9999" value="${s.cstart}" aria-label="Custom starting score" style="margin-top:8px">`:''),s.cstart>1?'Custom starting scores are casual (unrated).':'');
   if(!s.series&&isMatchKind(k)&&s.mode!=='teams'&&s.players.length===2){
     const v=s.hcv||[0,0];
     o+=opt('Handicap',seg('hc',!!s.hc,[[false,'Off'],[true,'On']],'segf')+(s.hc?`<div class="hcrow">${s.players.map((n,i)=>`<label><span>${esc(n)}</span><input type="number" id="hc${i}" data-hc="${i}" inputmode="numeric" min="0" max="400" value="${v[i]||0}"></label>`).join('')}</div>`:''),s.hc?`Suggested from ratings: ${k==='x01'?'points taken off the start':'points to start with'}. Adjust as you like. Handicap matches are unrated.`:'Gives the weaker player a head start, suggested from ratings.');
@@ -316,7 +318,7 @@ function vMatch(){
   const x=(P.matches||[]).find(y=>y.id===S.mid);
   if(!x)return `<div class="hub"><p class="sub">Match not found.</p><button class="btn alt" data-a="view" data-v="stats">Back to Stats</button></div>`;
   let turns='';
-  if(x.acts){let leg=1,i=0;const legs=[[]];x.acts.forEach(a=>{legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
+  if(x.acts){let leg=1,i=0;const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
     turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="lg">Leg ${li+1}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(a.res==='Bust'?'Bust':a.res==='No double'?'No double':a.v)}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`).join('');}
   else if(x.tlog){const legs={};x.tlog.forEach(t=>(legs[t.leg]??=[]).push(t));
     turns=Object.entries(legs).map(([lg,l])=>`<h3 class="lg">Leg ${lg}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(t.l)}</td></tr>`).join('')}</tbody></table></div>`).join('');}

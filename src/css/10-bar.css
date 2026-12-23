@@ -125,3 +125,5 @@ body.barcr .crw.solo .crr>span:not(.mk){width:calc(15% - 6px)!important}
 /* killer, 3 players */
 body.barkl .gbd.many.n3 .card{width:calc(33.33% - 6px)!important;height:140px}
 body.barx .dchead>.dcm.lo{display:none!important}
+body.barx .kline{height:34px;box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;font-size:16px!important}
+body.barx .kline .kp i{margin-left:12px}
