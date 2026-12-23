@@ -305,7 +305,7 @@ const H={
       rpc('create_player',{p_device:devId(),p_email:ps.email,p_name:ps.name.trim(),p_pin:ps.pin1}).then(r=>{if(S.psheet!==ps)return;ps.busy=false;P.accounts[ps.email]={name:r.name,no:r.member_no,remote:1};(P.confirms??={})[ps.email]={t:r.confirm,exp:Date.now()+12*3600e3};H.psdone()},
         err=>{if(S.psheet!==ps)return;ps.busy=false;if(isOff(err)){H.psdone();return}ps.pin='';ps.pin1='';ps.step=/name is taken/i.test(err.message)?'new':'pin1';ps.err=/name is taken/i.test(err.message)?'That name is taken in the club. Pick another.':err.message;psDraw()});return}
     if(ps.step==='pin2'){if(ps.pin===ps.pin1){H.psdone();return}ps.pin='';ps.pin1='';ps.step='pin1';ps.err="PINs didn't match. Start again.";psDraw()}},
-  psdone(){const ps=S.psheet,s=S.setup,g=slotGet(s,ps.key);P.recent=[ps.email,...(P.recent||[]).filter(e=>e!==ps.email)].slice(0,8);(P.pinOk??={})[ps.email]=Date.now();if(!P.accounts[ps.email])P.accounts[ps.email]={name:ps.name.trim(),no:nextNo(),ph:pinHash(ps.email,ps.pin1),pending:Date.now()};saveP();
+  psdone(){const ps=S.psheet,s=S.setup,g=slotGet(s,ps.key);P.recent=[ps.email,...(P.recent||[]).filter(e=>e!==ps.email)].slice(0,8);P.pinOk??={};if(P.pinKeep!==false||ps.step==='email')P.pinOk[ps.email]=Date.now();else delete P.pinOk[ps.email];if(!P.accounts[ps.email])P.accounts[ps.email]={name:ps.name.trim(),no:nextNo(),ph:pinHash(ps.email,ps.pin1),pending:Date.now()};saveP();
     g.em[g.i]=ps.email;g.arr[g.i]=P.accounts[ps.email].name;S.psheet=null;S.err='';render()},
   psforgot(){const ps=S.psheet;ps.err='';ps.pin='';ps.step='forgot';psDraw()},
   psconfirm(){const ps=S.psheet;if((ps.codeIn||'').trim()!==ps.code){ps.err='That code doesn\'t match. Check the email and try again.';psDraw();return}

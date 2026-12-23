@@ -71,7 +71,7 @@ const CHANGELOG=[
  {v:'1.4',d:'Dec 23',t:'Friends + faster player picking',big:[
    ['Pick yourself in one tap','You\'re signed in, so you go straight into any spot with no PIN.'],
    ['Friends list','Add friends from the You page or while picking players. They show up first when you set up a game or send a duel.'],
-   ['Smoother PIN screen','Bigger keys, and the page no longer jumps with every digit.']],small:[]},
+   ['Smoother PIN screen','Bigger keys, no more page jumping, and a switch to remember a player on this device for 2 hours.']],small:[]},
  {v:'1.3',d:'Dec 22',t:'A fresh new look',big:[
    ['New Home page','A big Play again card up top, then Today\'s training and Play a bot. Your numbers and today\'s task sit together in one card.'],
    ['New Play and Train pages','Everything on one screen. Games and drills are big cards grouped by type, and each drill shows your best score.'],

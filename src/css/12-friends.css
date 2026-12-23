@@ -15,3 +15,5 @@
 .pfg{display:block;margin:0 auto}
 @media (max-height:640px){.pssh .ppad .k{min-height:52px}.pwho .pcrest{display:none}}
 .pdots.shake{animation:pshake .3s}@keyframes pshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pkeep{max-width:340px;margin:12px auto 0;padding:8px 14px;border:1px solid rgba(201,161,74,.22);border-radius:14px;box-sizing:border-box}
+@media (max-height:700px){.pssh .ppad .k{min-height:54px}.pwho .pcrest{display:none}}

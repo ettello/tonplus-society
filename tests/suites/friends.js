@@ -19,7 +19,10 @@ const type=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:tru
  ok(doc.querySelector('.play2')===page&&doc.querySelector('.ppad')===pad&&doc.querySelectorAll('.pdots .f').length===2,'PIN digits fill dots without rebuilding the page');
  c('pinkey','2');c('pinkey','2');await wait(30);ok(/Wrong PIN/.test(doc.querySelector('.psst').textContent)&&doc.querySelector('.ppad')===pad,'wrong PIN shown in place');
  for(const x of '1111')c('pinkey',x);await wait(30);ok(!T.S.psheet&&s.pemail[1]==='pal@x.com','right PIN seats the friend');
- c('psopen','s:1');for(let i=0;i<5;i++){}c('psrecent','old@x.com');for(let i=0;i<5;i++)for(const x of '0000')c('pinkey',x);ok(/Too many wrong tries/.test(doc.body.textContent),'five wrong tries locks');c('psback');c('psrecent','old@x.com');ok(/Too many wrong tries/.test(doc.body.textContent),'going back does not clear the lock');
+ ok(T.P.pinOk['pal@x.com']>0,'remember on: PIN kept for 2 hours');
+ c('psopen','s:1');T.P.pinOk['pal@x.com']=Date.now()-3*3600e3;c('psrecent','pal@x.com');ok(T.S.psheet.step==='pin','asks again after 2 hours');
+ c('pskeep');for(const x of '1111')c('pinkey',x);await wait(30);ok(!T.S.psheet&&!T.P.pinOk['pal@x.com'],'remember off: seated, PIN not kept');
+ c('psopen','s:1');c('psrecent','pal@x.com');ok(T.S.psheet.step==='pin'&&!doc.querySelector('.pkeep input').checked,'remember off: asks next time, choice sticks');c('psback');c('psrecent','old@x.com');for(let i=0;i<5;i++)for(const x of '0000')c('pinkey',x);ok(/Too many wrong tries/.test(doc.body.textContent),'five wrong tries locks');c('psback');c('psrecent','old@x.com');ok(/Too many wrong tries/.test(doc.body.textContent),'going back does not clear the lock');
  c('psback');c('psfriend','old@x.com');ok(T.P.friends.length===2,'recent player added to friends in one tap');T.H.psclose();
  T.P.frOf='someone@else.com';T.H.view('profile');ok(!doc.querySelector('#friends .fpick'),"another account's list never shows");
  process.exit(0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

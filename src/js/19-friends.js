@@ -36,7 +36,7 @@ function psBody(){const ps=S.psheet,hd=(t,b)=>`<div class="shead"><h2 id="ps-t">
     const top=`<div class="pwho"><span class="pcrest">${crestOf(ps.email)}</span><b id="ps-t">${esc(nm)}</b><span class="sub">${own?'Enter your 4-digit PIN':ps.step==='pin1'?'Create a 4-digit PIN':'Enter it once more'}</span></div>`;
     if(own&&(ps.tries||0)>=5)return top+`<p class="sub" style="text-align:center">Too many wrong tries. Play as a guest for now, or reset the PIN.</p><div class="pzb"><button class="btn" data-a="psforgot">Reset PIN</button><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Pick someone else</button></div>`;
     return top+`<div class="pdots" role="img" aria-label="${(ps.pin||'').length} of 4 digits entered">${[0,1,2,3].map(i=>`<i class="${i<(ps.pin||'').length?'f':''}"></i>`).join('')}</div><p class="psst${ps.err?' bad':''}" role="status">${psStatus()}</p>
-    <div class="ppad">${['1','2','3','4','5','6','7','8','9','back','0','del'].map(k=>k==='back'?'<button class="k q" data-a="psback">Back</button>':`<button class="k${k==='del'?' q':''}" data-a="pinkey" data-v="${k}" ${k==='del'?'aria-label="Delete digit"':''}>${k==='del'?'Del':k}</button>`).join('')}</div>${own?'<button class="fpl pfg" data-a="psforgot">Forgot PIN?</button>':''}`}
+    <div class="ppad">${['1','2','3','4','5','6','7','8','9','back','0','del'].map(k=>k==='back'?'<button class="k q" data-a="psback">Back</button>':`<button class="k${k==='del'?' q':''}" data-a="pinkey" data-v="${k}" ${k==='del'?'aria-label="Delete digit"':''}>${k==='del'?'Del':k}</button>`).join('')}</div>${own?`<label class="tg pkeep"><span>Remember on this device<br><small class="sub">No PIN for 2 hours</small></span><input type="checkbox" data-a="pskeep" ${P.pinKeep!==false?'checked':''}></label>`:''}${own?'<button class="fpl pfg" data-a="psforgot">Forgot PIN?</button>':''}`}
   if(ps.step==='forgot')return hd('Reset a PIN','psback')+`<p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?" and enter their security word. No word set? The club admin can reset it.</p><div class="pzb"><button class="btn" data-a="psguest">Play as a guest for now</button></div>`;
   return hd('Guest player','psback')+`<p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name||'')}" maxlength="16" placeholder="Guest name" aria-label="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button></div>`}
 function psStatus(){const ps=S.psheet;return ps.err?esc(ps.err):ps.busy?'Checking…':'&nbsp;'}
@@ -64,6 +64,7 @@ Object.assign(H,{
     P.accounts[ME_EMAIL]??={name:ME,me:true};
     if(o){const h=slotGet(s,o[0]),guest=!g.em[g.i]&&/^Player \d$/.test(g.arr[g.i]);h.em[h.i]=g.em[g.i];h.arr[h.i]=guest?'Player '+(h.ti!=null?h.ti*2+h.i+1:h.i+1):g.arr[g.i]}
     g.em[g.i]=ME_EMAIL;g.arr[g.i]=ME;S.psheet=null;S.err='';render()},
+  pskeep(v,b){P.pinKeep=b.checked;saveP()},
   psfriend(v){frPut(v);psDraw()},
   frdel(v){const F=S.fr||(S.fr={email:''});if(F.rm!==v){F.rm=v;render();return}F.rm=null;frSave(friendList().filter(f=>f.e!==v));render()},
   fradd(){const F=S.fr,e=(F.email||'').trim().toLowerCase();if(F.busy)return;F.err='';F.inv=0;

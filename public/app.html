@@ -1542,6 +1542,8 @@ html body.barcr #app,html body.barkl #app{padding:0!important}
 .pfg{display:block;margin:0 auto}
 @media (max-height:640px){.pssh .ppad .k{min-height:52px}.pwho .pcrest{display:none}}
 .pdots.shake{animation:pshake .3s}@keyframes pshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pkeep{max-width:340px;margin:12px auto 0;padding:8px 14px;border:1px solid rgba(201,161,74,.22);border-radius:14px;box-sizing:border-box}
+@media (max-height:700px){.pssh .ppad .k{min-height:54px}.pwho .pcrest{display:none}}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3626,7 +3628,7 @@ var __async = (__this, __arguments, generator) => {
     { v: "1.4", d: "Dec 23", t: "Friends + faster player picking", big: [
       ["Pick yourself in one tap", "You're signed in, so you go straight into any spot with no PIN."],
       ["Friends list", "Add friends from the You page or while picking players. They show up first when you set up a game or send a duel."],
-      ["Smoother PIN screen", "Bigger keys, and the page no longer jumps with every digit."]
+      ["Smoother PIN screen", "Bigger keys, no more page jumping, and a switch to remember a player on this device for 2 hours."]
     ], small: [] },
     {
       v: "1.3",
@@ -7555,7 +7557,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       var _a2;
       const ps = S.psheet, s = S.setup, g = slotGet(s, ps.key);
       P.recent = [ps.email, ...(P.recent || []).filter((e) => e !== ps.email)].slice(0, 8);
-      ((_a2 = P.pinOk) != null ? _a2 : P.pinOk = {})[ps.email] = Date.now();
+      (_a2 = P.pinOk) != null ? _a2 : P.pinOk = {};
+      if (P.pinKeep !== false || ps.step === "email") P.pinOk[ps.email] = Date.now();
+      else delete P.pinOk[ps.email];
       if (!P.accounts[ps.email]) P.accounts[ps.email] = { name: ps.name.trim(), no: nextNo(), ph: pinHash(ps.email, ps.pin1), pending: Date.now() };
       saveP();
       g.em[g.i] = ps.email;
@@ -9613,7 +9617,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       const top = `<div class="pwho"><span class="pcrest">${crestOf(ps.email)}</span><b id="ps-t">${esc(nm2)}</b><span class="sub">${own ? "Enter your 4-digit PIN" : ps.step === "pin1" ? "Create a 4-digit PIN" : "Enter it once more"}</span></div>`;
       if (own && (ps.tries || 0) >= 5) return top + `<p class="sub" style="text-align:center">Too many wrong tries. Play as a guest for now, or reset the PIN.</p><div class="pzb"><button class="btn" data-a="psforgot">Reset PIN</button><button class="btn alt" data-a="psguest">Play as a guest</button><button class="btn alt" data-a="psback">Pick someone else</button></div>`;
       return top + `<div class="pdots" role="img" aria-label="${(ps.pin || "").length} of 4 digits entered">${[0, 1, 2, 3].map((i) => `<i class="${i < (ps.pin || "").length ? "f" : ""}"></i>`).join("")}</div><p class="psst${ps.err ? " bad" : ""}" role="status">${psStatus()}</p>
-    <div class="ppad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "del"].map((k) => k === "back" ? '<button class="k q" data-a="psback">Back</button>' : `<button class="k${k === "del" ? " q" : ""}" data-a="pinkey" data-v="${k}" ${k === "del" ? 'aria-label="Delete digit"' : ""}>${k === "del" ? "Del" : k}</button>`).join("")}</div>${own ? '<button class="fpl pfg" data-a="psforgot">Forgot PIN?</button>' : ""}`;
+    <div class="ppad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "del"].map((k) => k === "back" ? '<button class="k q" data-a="psback">Back</button>' : `<button class="k${k === "del" ? " q" : ""}" data-a="pinkey" data-v="${k}" ${k === "del" ? 'aria-label="Delete digit"' : ""}>${k === "del" ? "Del" : k}</button>`).join("")}</div>${own ? `<label class="tg pkeep"><span>Remember on this device<br><small class="sub">No PIN for 2 hours</small></span><input type="checkbox" data-a="pskeep" ${P.pinKeep !== false ? "checked" : ""}></label>` : ""}${own ? '<button class="fpl pfg" data-a="psforgot">Forgot PIN?</button>' : ""}`;
     }
     if (ps.step === "forgot") return hd("Reset a PIN", "psback") + `<p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?" and enter their security word. No word set? The club admin can reset it.</p><div class="pzb"><button class="btn" data-a="psguest">Play as a guest for now</button></div>`;
     return hd("Guest player", "psback") + `<p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Guest name" aria-label="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button></div>`;
@@ -9685,6 +9689,10 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       S.psheet = null;
       S.err = "";
       render();
+    },
+    pskeep(v, b) {
+      P.pinKeep = b.checked;
+      saveP();
     },
     psfriend(v) {
       frPut(v);
