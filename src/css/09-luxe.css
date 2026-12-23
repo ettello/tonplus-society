@@ -429,3 +429,51 @@ html.oldsafari .grow.many>.gcard{-webkit-flex:0 0 31%;flex:0 0 31%;margin:0 2% 1
 .hub.train2>*{width:auto!important;max-width:none!important;grid-column:auto!important}
 .hub.train2>.pagain{width:100%!important}
 .hub.train2>.pcard{display:block}
+/* ================= Every-device fit ================= */
+/* Status messages float over the board instead of pushing it down (no jumping, no overflow) */
+.game{position:relative}
+.game>.msg:not(.empty){position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:8;max-width:92%;margin:0!important;padding:7px 14px!important;border-radius:999px;background:rgba(10,24,17,.96);border:1px solid rgba(201,162,74,.6);color:var(--ink);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
+html.oldsafari .game>.msg:not(.empty){-webkit-transform:translateX(-50%)}
+/* Bigger taps */
+.ibtn{min-width:34px!important;min-height:34px!important}
+.dcdisp .pdsw{min-height:32px!important;padding:5px 11px!important}
+/* Short screens (iPhone SE, small Androids, short laptops) */
+@media (max-height:760px) and (orientation:portrait),(max-height:760px) and (min-width:900px){
+ body.fit .dchead:not(.many) .dcs b{font-size:clamp(44px,8.6vh,72px)!important}
+ body.fit .dchead.many .dcs b{font-size:clamp(32px,6vh,52px)!important}
+ body.fit .dcn{padding-top:4px!important;padding-bottom:4px!important;font-size:16px!important}
+ body.fit .dcx{font-size:11px!important}
+ body.fit .dchist{min-height:58px!important}
+ body.fit .dctop{min-height:0!important}
+ body.fit .dctop>.k,body.fit .dctop>.dcdisp{min-height:40px!important;height:40px}
+ body.fit .dck{grid-template-rows:repeat(4,minmax(40px,1fr))!important}
+ body.fit .dck .k,body.fit .pdgrid .k{min-height:0!important}
+ body.fit .pdgrid{grid-auto-rows:minmax(34px,1fr)!important}
+ body.fit .pdmods .k{min-height:36px!important}
+ body.fit .dcpad{padding-top:8px!important;padding-bottom:8px!important}
+ .kline{padding:3px 10px!important;font-size:12.5px!important}
+ body.fit .game .top{min-height:0!important}
+ body.fit .crr .num,body.fit .crr .dt,body.fit .crr .mk{min-height:0!important}
+ body.fit .crh .pts{font-size:clamp(28px,5vh,44px)!important}
+}
+@media (max-height:620px) and (orientation:portrait),(max-height:620px) and (min-width:900px){
+ body.fit .dchead:not(.many) .dcs b{font-size:clamp(38px,8vh,56px)!important}
+ body.fit .dchist{min-height:30px!important}
+ body.fit .dck{grid-template-rows:repeat(4,minmax(34px,1fr))!important}
+ body.fit .dctop>.k,body.fit .dctop>.dcdisp{min-height:36px!important;height:36px}
+ body.fit .dcx{display:none!important}
+ body.fit header{padding-top:2px!important;padding-bottom:2px!important}
+}
+/* Narrow screens (fold covers, 320px phones): scores scale with the width */
+@media (max-width:360px){
+ .dchead:not(.many) .dcs b{font-size:clamp(36px,15vw,60px)!important}
+ .dchead.many .dcs b{font-size:clamp(24px,8.5vw,40px)!important}
+ .dcn{font-size:14px!important}
+ .coinpad .cstart .k{font-size:14px!important}
+}
+/* Phones held sideways during a game: ask to turn upright */
+@media (orientation:landscape) and (max-height:500px){
+ body.fit #app .game::after{content:'Turn your phone upright to score';position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#07130e;color:#e9cf8c;font:700 24px/1.3 'Cormorant Garamond',serif}
+}
+.dcp .hint.pin{min-height:30px}
+@media (max-width:300px){body.fit #app{overflow-x:hidden}}
