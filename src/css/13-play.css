@@ -72,3 +72,8 @@ body .segf.four.tkd{grid-template-columns:repeat(5,minmax(0,1fr))}.tkd button{pa
 @media(max-width:480px){.segf.tfo button:first-child{grid-column:1/-1}}
 .thero small{white-space:normal!important;overflow:visible!important;line-height:1.35}
 body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
+/* Coin toss: always fits its card. Browser bars leave phones 550-800px tall, and a bot match has an extra button */
+@media (max-height:900px){body.fit .game.pre .toss{padding-top:clamp(0px,1.2vh,12px)}body.fit .game.pre .coin{width:18.5vh;height:18.5vh}body.fit .game.pre .grt>.pad{gap:1.1vh;padding-top:1.6vh;padding-bottom:1.6vh}body.fit .game.pre .coinpad .k{min-height:max(48px,6.6vh)}body.fit .game.pre .coinpad .k.q{min-height:44px}.coinpad .cs-l{margin:4px 0 2px!important}}
+@media (max-height:700px){body.fit .game.pre .coin{width:104px;height:104px}.coin .face b{font-size:30px!important}.coin .face{font-size:11px!important}body.fit .game.pre .grt>.pad{gap:5px;padding-top:8px;padding-bottom:8px}}
+@media (max-height:600px){body.fit .game.pre .coin{width:64px;height:64px}.coin .face b{font-size:24px!important}.coin .face span,.coin .face small{display:none}body.fit .game.pre .coinpad h2{font-size:21px}body.fit .game.pre .coinpad .k{min-height:44px}}
+@media (max-height:480px){body.fit .game.pre .grt>.pad{justify-content:flex-start;overflow-y:auto}}

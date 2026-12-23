@@ -70,7 +70,7 @@ function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.playe
 const CHANGELOG=[
  {v:'1.11',d:'Dec 23',t:'Deep check',big:[
    ['Steadier all round','We played through every corner of the app thousands of times and fixed what broke, like odd screens after leaving a match or a session early.'],
-   ['Copy and share always answer','If your browser blocks sharing, you now get the text copied, or a message saying it could not.']],small:['You can set your experience level without an account','Moving an old account now brings its drill history','Checkout Challenge on Easy shows the right label']},
+   ['Copy and share always answer','If your browser blocks sharing, you now get the text copied, or a message saying it could not.']],small:['The coin toss fits every phone screen','You can set your experience level without an account','Moving an old account now brings its drill history','Checkout Challenge on Easy shows the right label']},
  {v:'1.10',d:'Dec 23',t:'Achievements, and your own training session',big:[
    ['Achievements','A new tab on Stats: 34 to chase, each with medals from Bronze to Black. See what you\'re closest to, and find the hidden ones. Games you\'ve already played count.'],
    ['Edit Today\'s session','On Train, tap Change. Add, swap, move or remove drills and set the minutes for each. It stays yours until you go back to Picked for you.']],small:['The timer now runs during Situational Cricket']},
