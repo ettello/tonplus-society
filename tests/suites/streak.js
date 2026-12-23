@@ -14,7 +14,7 @@ for(let i=0;i<30;i++){next();day()}ok(T.stNow().n===31&&T.stNow().fz===2,'a mont
 // a match that lands the next day from the bar iPad
 next();set('match');T.render();const late=now;next();T.P.dtk=null;set('sess',{d:T.dayNo()-1,k:'match'});play(late);T.render();ok(T.stNow().n===32,"yesterday's match landing late still counts");T.P.taskDone=T.dayNo();T.render();ok(T.stNow().n===33&&T.stNow().fz===2,'and today adds on top, no freeze used');
 // real actions
-next();T.P.dtk={d:T.dayNo(),k:'sess'};T.S.sess={keys:['loose'],mins:[3],i:0,end:now+1};T.H.sessnext();ok(T.stNow().n===34,'finishing a real training session counts');
+next();T.P.dtk={d:T.dayNo(),k:'sess'};T.S.sess={keys:['loose'],mins:[10],i:0,end:now+1};T.H.sessnext();ok(T.stNow().n===34,'finishing a real training session counts');
 next();T.P.dtk={d:T.dayNo(),k:'d:take'};T.H.drgo('take');for(let i=0;i<20&&!T.S.dr.over;i++){now+=1000;T.H.tkin(9)}ok(T.stNow().n===35,'finishing the named drill counts');
 const b=boot(a.w.localStorage.getItem('tps.v3'));ok(b.T.stNow().n===35,'still there after closing the app');
 T.H.tab('home');a.doc.querySelector('[data-a=stinfo]').click();ok(/35 days/.test(a.doc.querySelector('.bpop').textContent)&&/4am/.test(a.doc.querySelector('.bpop').textContent),'tapping the streak explains it');T.H.bdinfox();

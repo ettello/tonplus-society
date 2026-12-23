@@ -119,7 +119,7 @@ const DOPT=['treble','nine','dbl','cc','take','ladder']; // drills with settings
 function dNow(k){const t=S.drs,s=S.ccs,b=S.dbs,q=tkSet();if(k==='take')return q.t==='auto'?'Auto · around '+tkLv():`${TKN[q.t]} · ${(TKR[q.t]||[q.lo,q.hi]).join(' to ')}`;
   if(k==='treble'&&t)return `${t.tn} darts at T${t.tt}`;if(k==='nine'&&t)return `${t.g9} in a row, 20 to 15`;if(k==='dbl'&&b&&b.mode==='one')return `Only ${b.tgt===25?'Bull':'D'+b.tgt}`;
   if(k==='cc'&&s)return `${{easy:'Easy',2:'Medium',3:'Hard',mix:'Mix'}[s.type]}, ${s.rounds?'first to '+s.rounds:'unlimited'}`;if(k==='ladder')return `Start at ${P.ladStart||121}, ${S.ladD||9} darts each`;return DR[k][1]}
-function plan(){const t=S.tmin||20,n=t===10?2:t===20?3:4,w=t===10?3:t===20?4:5,list=tKeys(n);
+function plan(){const own=tOwn();if(own)return own.map(x=>[DR[x.k][0],x.m+' min',x.k==='loose'?'Throw at anything, no scoring':dNow(x.k),x.k]);const t=S.tmin||20,n=t===10?2:t===20?3:4,w=t===10?3:t===20?4:5,list=tKeys(n);
   return list.map((k,i)=>[DR[k][0],`${i?Math.max(3,Math.round((t-w)/(n-1))):w} min`,k==='loose'?'Throw at anything, no scoring':dNow(k),k])}
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',play:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',train:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',stats:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'};
 const svgI=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -139,7 +139,7 @@ function vHome(){
       ${la?'<div class="againw">':''}<button class="pagain hplay" data-a="${la?'again':'tab'}" data-v="${la?'':'play'}"><span class="pa1">${la?'Play again':'Play'}</span><b>${la?esc(la.series?'Chicago series':GAMES[la.game]?.name||'New game'):'New game'}</b><small>${la?esc(allNames(la).join(' vs ')):esc(lastGameLabel())}</small><i aria-hidden="true">▶</i></button>${la?'<button class="againc" data-a="chglast">Change players</button></div>':''}
       ${la?'<button class="hnew" data-a="tab" data-v="play">Set up a different game ›</button>':''}
       <div class="grow n2 hcards">
-        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${FOCUS[f]} · ${t} min · ${plan().length} drills</span><small>Start</small></span></button>
+        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${tOwn()?`Your session · ${tMins()} min`:`${FOCUS[f]} · ${t} min`} · ${plan().length} drill${plan().length===1?'':'s'}</span><small>Start</small></span></button>
         <button class="gcard t-cr hbot" data-a="quickbot"><span class="gart"><svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="54" text-anchor="middle" class="gnum">L${LV(q)}</text></svg></span><span class="gtx"><b>${first?'Try your first game':'Play a bot'}</b><span>${btOf(q)} · about ${Math.round(avgOf(q))} avg</span><small>${myBotKnown('x')?'Matched to you':'Adjusts as you play'}</small></span></button>
       </div>
     </section>`})()}
@@ -180,18 +180,18 @@ const TART={
 const TGROUPS=[['Warm-up','Get loose first',['loose'],'warm'],['Scoring','Hit the big numbers',['treble','nine'],'score'],['Doubles & checkouts','Finish the job',['dbl','atd','bobs','cc','take','ladder'],'dbl'],['Cricket','Marks and strategy',['pz','gate','sit'],'cr']];
 function dBest(k){if(k==='take')return P.tk&&P.tk.top?'High '+P.tk.top:'';const L=P.dlog?.[k],M=DMETA[k];if(!M||!L||!L.length)return '';const up=M[2],b=(up?Math.max:Math.min)(...L.map(x=>x.v));if(k==='sit')return `${L.filter(x=>x.v).length} won`;const pc=k==='dbl'||k==='treble'||k==='cc'||k==='take';return `Best ${b}${pc?'%':k==='nine'||k==='atd'?' darts':k==='gate'?' turns':''}`}
 function vTrain(){
-  const f=tFocus(),au=tAuto(),t=S.tmin||20,open=!!S.tadj,pl=plan();
-  const hero=`<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session · ${t} min</span><b>${esc(FOCUS[f])} focus</b><small>${pl.map(x=>esc(x[0])).join(' · ')}</small><i aria-hidden="true">▶</i></button>`;
+  const own=!!tOwn(),f=tFocus(),au=!own&&tAuto(),pl=plan(),t=own?tMins():S.tmin||20,open=!!S.tadj;
+  const hero=`<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session · ${t} min</span><b>${own?'Your session':esc(FOCUS[f])+' focus'}</b><small>${pl.map(x=>esc(x[0])).join(' · ')}</small><i aria-hidden="true">▶</i></button>`;
   const adj=`<section class="scard${open?' open':''}"><div class="pch"><h2>Session</h2>${open?'<button class="btn sm" data-a="tadj">Done</button>':'<button class="btn sm alt" data-a="tadj">Change</button>'}</div>${au?`<p class="twhy">${esc(weakSpots().why)}</p>`:''}
-    ${open?`<p class="lbl">Focus</p>${seg('tfocus',au?'auto':f,[['auto','Picked for you'],...Object.entries(FOCUS)],'segf four tfo')}<p class="lbl">Time</p>${seg('tmin',t,[[10,'10 min'],[20,'20 min'],[30,'30 min']],'segf')}<ol class="plan">${pl.map(([a,b,c,k])=>`<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i>${DOPT.includes(k)?`<button class="k q plset" data-a="dset" data-v="${k}" aria-label="${esc(a)} settings">Settings</button>`:''}</li>`).join('')}</ol>`
-    :`<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${au?'For you: ':''}${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
+    ${open&&own?`<p class="twhy">Your own drills, ${t} minutes. Tap one to change it.</p>${tRows()}<button class="btn alt tpauto" data-a="tauto">Go back to Picked for you</button>`:open?`<p class="lbl">Focus</p>${seg('tfocus',au?'auto':f,[['auto','Picked for you'],...Object.entries(FOCUS)],'segf four tfo')}<p class="lbl">Time</p>${seg('tmin',t,[[10,'10 min'],[20,'20 min'],[30,'30 min']],'segf')}<p class="lbl">Drills <span class="sub">· tap one to change it</span></p>${tRows()}`
+    :`<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${own?'Your own':(au?'For you: ':'')+esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drill${pl.length===1?'':'s'}</span></button>`}</section>`;
   const card=(k,th)=>{const b=dBest(k);return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k]||''}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b?`<small>${esc(b)}</small>`:''}</span></button>`};
   const groups=TGROUPS.map(([g,sub,ks,th])=>`<section class="ggrp"><div class="ggh"><h2>${g}</h2><span>${sub}</span></div><div class="grow n${Math.min(ks.length,3)}${ks.length>3?' many':''}">${ks.map(k=>card(k,th)).join('')}</div></section>`).join('');
   return `<div class="hub play2 train2">
   <div class="shead"><h1 class="h">Train</h1></div>
   ${P.me?.level==='new'||(P.path&&P.path<PATH.length)?pathCard():''}
   ${hero}${adj}${groups}
-  </div>${S.dsheet?drillSheet(S.dsheet):''}`;
+  </div>${S.dsheet?drillSheet(S.dsheet):S.tadd?tAddSheet():''}`;
 }
 const RULES={loose:'Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you\'re warm.',sit:'You\'re dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.',dbl:'Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.',gate:'Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.',treble:'Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.',cc:'A finish you\'d often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you\'re done.',take:'9 darts to finish each number on a double. Count them, then tap how many it took. If you bust, go back to where that turn started; all 3 darts count.',ladder:'Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.',pz:'A real Cricket board with a situation filled in. Throw your turn and take the points lead.',nine:'Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.',atd:'D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.',bobs:'Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double\'s value; miss all three and you lose it.'};
 function drillSheet(k){const t=S.drs??={tt:20,tn:33,g9:3},s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};let o='';
@@ -351,7 +351,7 @@ function dblFinish(d){d.over=true;const tot=d.list.reduce((a,x)=>[a[0]+(d.hits[x
 function sessActive(){const s=S&&S.sess;if(!s)return false;const k=s.keys[s.i];
   if(['treble','atd','ladder','take','nine','dbl','loose'].includes(k))return S.view==='dr'&&S.dr?.k===k;
   if(k==='cc')return S.view==='cc'&&!!S.cc&&!S.cc.battle;
-  if(k==='pz'||k==='gate')return S.view==='game'&&S.match?.drill?.k===k;
+  if(k==='pz'||k==='gate'||k==='sit')return S.view==='game'&&S.match?.drill?.k===k;
   if(k==='bobs')return S.view==='game'&&S.match?.kind==='bobs';return false}
 function fmtT(ms){const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function tickTimer(){const el=document.getElementById('stimer');if(!el)return;const s=S&&S.sess;

@@ -1659,6 +1659,13 @@ body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
 .bcl button{display:block;width:100%;min-height:46px;margin-bottom:6px;padding:9px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#0b1d15;color:var(--ink);font:500 16px/1.3 'Barlow',system-ui,sans-serif}.bcl button.on{border-color:var(--brass);background:#1c3a2b;color:#fff}
 .bch .bcard{margin-bottom:12px}.bch .pch .k{min-height:44px;min-width:44px;padding:0}.bcy{margin:0;color:var(--mute)}
 #mybot .pch,.bch .pch{display:flex;align-items:center;justify-content:space-between}#mybot .pch h2,.bch .pch h2{margin:0}#mybot .sub{margin:0}#mybot .fbg{margin:0}
+/* editing the training session */
+.train2 .plan.tpl{display:block;margin-top:0}.train2 .plan.tpl li{display:block;padding:0;margin-bottom:6px;overflow:hidden}.plan.tpl li:before{display:none}
+.tpr{display:flex;align-items:center;width:100%;min-height:58px;padding:9px 12px;border:0;background:none;color:var(--ink);text-align:left;font:inherit}.tpr .ftx{flex:1;min-width:0}.tpr b,.tal b{display:block;font-weight:600}.tpr small,.tal small{display:block;color:var(--mute);font-size:14px;line-height:1.3}.tpr i,.tal i{flex:none;margin-left:10px;font-style:normal;font-weight:600;color:var(--brass2)}.tpr em{flex:none;width:18px;margin-left:8px;text-align:center;font-style:normal;color:var(--mute)}
+.plan.tpl li.open{border:1px solid rgba(230,201,131,.55)}.tpe{padding:0 12px 12px}.tpm{display:flex;align-items:center;justify-content:center;margin-bottom:8px}.tpm .k{width:52px;min-height:46px;padding:0;font-size:24px}.tpm b{width:96px;text-align:center;font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}
+.tpb{display:flex;flex-wrap:wrap;margin:-3px}.tpb .k{flex:1 1 auto;min-width:46px;min-height:46px;margin:3px;padding:0 10px;font-size:16px}.tpb .rm{color:#f0b0a8}.tpadd,.tpauto{margin-top:8px}
+.tal button{display:flex;align-items:center;width:100%;min-height:54px;margin-bottom:6px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1d15;color:var(--ink);text-align:left;font:inherit}.tal .ftx{flex:1;min-width:0}
+.train2 .plan.tpl .tpr b{color:var(--ink)}.scard .tpadd,.scard .tpauto{display:block;width:100%}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3807,6 +3814,9 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.10", d: "Dec 23", t: "Build your own training session", big: [
+      ["Edit Today's session", "On Train, tap Change. Add, swap, move or remove drills and set the minutes for each. It stays yours until you go back to Picked for you."]
+    ], small: ["The timer now runs during Situational Cricket"] },
     { v: "1.9", d: "Dec 23", t: "Play your friends' bots", big: [
       ["A bot that throws like your friend", "Open a friend's profile to play their bot. It scores, finishes and plays Cricket the way they do. Each game unlocks after 20 legs."],
       ["Send them a card", "Beat it or lose to it, then let them know. They get to answer back."]
@@ -4545,6 +4555,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return DR[k][1];
   }
   function plan() {
+    const own = tOwn();
+    if (own) return own.map((x) => [DR[x.k][0], x.m + " min", x.k === "loose" ? "Throw at anything, no scoring" : dNow(x.k), x.k]);
     const t = S.tmin || 20, n = t === 10 ? 2 : t === 20 ? 3 : 4, w = t === 10 ? 3 : t === 20 ? 4 : 5, list = tKeys(n);
     return list.map((k, i) => [DR[k][0], `${i ? Math.max(3, Math.round((t - w) / (n - 1))) : w} min`, k === "loose" ? "Throw at anything, no scoring" : dNow(k), k]);
   }
@@ -4572,7 +4584,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       ${la ? '<div class="againw">' : ""}<button class="pagain hplay" data-a="${la ? "again" : "tab"}" data-v="${la ? "" : "play"}"><span class="pa1">${la ? "Play again" : "Play"}</span><b>${la ? esc(la.series ? "Chicago series" : ((_a3 = GAMES[la.game]) == null ? void 0 : _a3.name) || "New game") : "New game"}</b><small>${la ? esc(allNames(la).join(" vs ")) : esc(lastGameLabel())}</small><i aria-hidden="true">\u25B6</i></button>${la ? '<button class="againc" data-a="chglast">Change players</button></div>' : ""}
       ${la ? '<button class="hnew" data-a="tab" data-v="play">Set up a different game \u203A</button>' : ""}
       <div class="grow n2 hcards">
-        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${FOCUS[f]} \xB7 ${t} min \xB7 ${plan().length} drills</span><small>Start</small></span></button>
+        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${tOwn() ? `Your session \xB7 ${tMins()} min` : `${FOCUS[f]} \xB7 ${t} min`} \xB7 ${plan().length} drill${plan().length === 1 ? "" : "s"}</span><small>Start</small></span></button>
         <button class="gcard t-cr hbot" data-a="quickbot"><span class="gart"><svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="54" text-anchor="middle" class="gnum">L${LV(q)}</text></svg></span><span class="gtx"><b>${first ? "Try your first game" : "Play a bot"}</b><span>${btOf(q)} \xB7 about ${Math.round(avgOf(q))} avg</span><small>${myBotKnown("x") ? "Matched to you" : "Adjusts as you play"}</small></span></button>
       </div>
     </section>`;
@@ -4639,10 +4651,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function vTrain() {
     var _a2;
-    const f = tFocus(), au = tAuto(), t = S.tmin || 20, open = !!S.tadj, pl = plan();
-    const hero = `<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session \xB7 ${t} min</span><b>${esc(FOCUS[f])} focus</b><small>${pl.map((x) => esc(x[0])).join(" \xB7 ")}</small><i aria-hidden="true">\u25B6</i></button>`;
+    const own = !!tOwn(), f = tFocus(), au = !own && tAuto(), pl = plan(), t = own ? tMins() : S.tmin || 20, open = !!S.tadj;
+    const hero = `<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session \xB7 ${t} min</span><b>${own ? "Your session" : esc(FOCUS[f]) + " focus"}</b><small>${pl.map((x) => esc(x[0])).join(" \xB7 ")}</small><i aria-hidden="true">\u25B6</i></button>`;
     const adj = `<section class="scard${open ? " open" : ""}"><div class="pch"><h2>Session</h2>${open ? '<button class="btn sm" data-a="tadj">Done</button>' : '<button class="btn sm alt" data-a="tadj">Change</button>'}</div>${au ? `<p class="twhy">${esc(weakSpots().why)}</p>` : ""}
-    ${open ? `<p class="lbl">Focus</p>${seg("tfocus", au ? "auto" : f, [["auto", "Picked for you"], ...Object.entries(FOCUS)], "segf four tfo")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<ol class="plan">${pl.map(([a, b, c, k]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i>${DOPT.includes(k) ? `<button class="k q plset" data-a="dset" data-v="${k}" aria-label="${esc(a)} settings">Settings</button>` : ""}</li>`).join("")}</ol>` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${au ? "For you: " : ""}${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
+    ${open && own ? `<p class="twhy">Your own drills, ${t} minutes. Tap one to change it.</p>${tRows()}<button class="btn alt tpauto" data-a="tauto">Go back to Picked for you</button>` : open ? `<p class="lbl">Focus</p>${seg("tfocus", au ? "auto" : f, [["auto", "Picked for you"], ...Object.entries(FOCUS)], "segf four tfo")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<p class="lbl">Drills <span class="sub">\xB7 tap one to change it</span></p>${tRows()}` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${own ? "Your own" : (au ? "For you: " : "") + esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drill${pl.length === 1 ? "" : "s"}</span></button>`}</section>`;
     const card = (k, th) => {
       const b = dBest(k);
       return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k] || ""}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b ? `<small>${esc(b)}</small>` : ""}</span></button>`;
@@ -4652,7 +4664,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   <div class="shead"><h1 class="h">Train</h1></div>
   ${((_a2 = P.me) == null ? void 0 : _a2.level) === "new" || P.path && P.path < PATH.length ? pathCard() : ""}
   ${hero}${adj}${groups}
-  </div>${S.dsheet ? drillSheet(S.dsheet) : ""}`;
+  </div>${S.dsheet ? drillSheet(S.dsheet) : S.tadd ? tAddSheet() : ""}`;
   }
   const RULES = { loose: "Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you're warm.", sit: "You're dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.", dbl: "Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.", gate: "Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.", treble: "Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.", cc: "A finish you'd often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you're done.", take: "9 darts to finish each number on a double. Count them, then tap how many it took. If you bust, go back to where that turn started; all 3 darts count.", ladder: "Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.", pz: "A real Cricket board with a situation filled in. Throw your turn and take the points lead.", nine: "Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.", atd: "D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.", bobs: "Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double's value; miss all three and you lose it." };
   function drillSheet(k) {
@@ -4950,7 +4962,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const k = s.keys[s.i];
     if (["treble", "atd", "ladder", "take", "nine", "dbl", "loose"].includes(k)) return S.view === "dr" && ((_a2 = S.dr) == null ? void 0 : _a2.k) === k;
     if (k === "cc") return S.view === "cc" && !!S.cc && !S.cc.battle;
-    if (k === "pz" || k === "gate") return S.view === "game" && ((_c2 = (_b2 = S.match) == null ? void 0 : _b2.drill) == null ? void 0 : _c2.k) === k;
+    if (k === "pz" || k === "gate" || k === "sit") return S.view === "game" && ((_c2 = (_b2 = S.match) == null ? void 0 : _b2.drill) == null ? void 0 : _c2.k) === k;
     if (k === "bobs") return S.view === "game" && ((_d2 = S.match) == null ? void 0 : _d2.kind) === "bobs";
     return false;
   }
@@ -5568,7 +5580,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     document.body.classList.toggle("fit", fitW && !OLD);
     document.body.classList.toggle("ofit", fitW && !!OLD);
     document.querySelectorAll(".tabs [data-t]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.t === tab)));
-    const sh = S.sess && (S.sess.up && sessActive() || S.sessMenu) || S.view === "setup" && (S.sheet || S.psheet) || S.view === "game" && (S.pause || S.rules) || S.view === "train" && S.dsheet || S.view === "battles" && (S.bsheet || S.bhow || S.dsh) || (S.view === "stats" || S.view === "profile" || S.view === "settings") && (S.bdsheet || S.pcUrl || S.del || S.rkh) || S.fp || S.view === "friends" && S.fq;
+    const sh = S.sess && (S.sess.up && sessActive() || S.sessMenu) || S.view === "setup" && (S.sheet || S.psheet) || S.view === "game" && (S.pause || S.rules) || S.view === "train" && (S.dsheet || S.tadd) || S.view === "battles" && (S.bsheet || S.bhow || S.dsh) || (S.view === "stats" || S.view === "profile" || S.view === "settings") && (S.bdsheet || S.pcUrl || S.del || S.rkh) || S.fp || S.view === "friends" && S.fq;
     document.body.style.overflow = sh ? "hidden" : "";
     if (sh) {
       const f = S.dsh || S.view === "train" || S.psheet && S.psheet.step === "email" ? null : document.querySelector("#sheet input");
@@ -7361,6 +7373,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     tadj() {
       S.tadj = !S.tadj;
+      S.ted = null;
       render();
     },
     tmin(v) {
@@ -7445,7 +7458,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       if (s.i >= s.keys.length) {
         S.sess = null;
         S.sessMenu = false;
-        P.taskDone = dayNo();
+        if (s.mins.reduce((a, b) => a + b, 0) >= 10) P.taskDone = dayNo();
         saveP();
         S.match = null;
         S.dr = null;
@@ -8061,7 +8074,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk", "myBot", "botN"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk", "myBot", "botN", "tplan"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -11550,6 +11563,101 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     bcdone(id) {
       P.bots.cards = (P.bots.cards || []).filter((c) => c.id !== id);
       outbox("bot_card_done", { p_device: devId(), p_id: id });
+      render();
+    }
+  });
+  const TPMAX = 8;
+  function tOwn() {
+    return Array.isArray(P.tplan) && P.tplan.length ? ((L) => L.length ? L : null)(P.tplan.filter((x) => x && DR[x.k])) : null;
+  }
+  function tMins() {
+    return plan().reduce((a, x) => a + (parseInt(x[1]) || 0), 0);
+  }
+  function tEdit() {
+    return P.tplan = (tOwn() || plan().map((x) => ({ k: x[3], m: parseInt(x[1]) || 5 }))).map((x) => __spreadValues({}, x));
+  }
+  function tSave(L) {
+    P.tplan = L.length ? L : null;
+    saveP();
+    render();
+  }
+  function tRows() {
+    const L = plan(), o = S.ted;
+    return `<ol class="plan tpl">${L.map(([n, min, c, k], i) => {
+      const op = o === i;
+      return `<li class="${op ? "open" : ""}"><button class="tpr" data-a="ted" data-v="${i}" aria-expanded="${op}"><span class="ftx"><b>${esc(n)}</b><small>${esc(c)}</small></span><i>${min}</i><em aria-hidden="true">${op ? "\u25B4" : "\u25BE"}</em></button>
+  ${op ? `<div class="tpe"><div class="tpm"><button class="k q" data-a="tmn" data-v="${i}:-1" aria-label="Less time" ${parseInt(min) <= 2 ? "disabled" : ""}>\u2212</button><b>${min}</b><button class="k q" data-a="tmn" data-v="${i}:1" aria-label="More time" ${parseInt(min) >= 30 ? "disabled" : ""}>+</button></div>
+  <div class="tpb">${DOPT.includes(k) ? `<button class="k q" data-a="dset" data-v="${k}" aria-label="${esc(n)} settings">Settings</button>` : ""}<button class="k q" data-a="tswap" data-v="${i}">Swap</button><button class="k q" data-a="tmove" data-v="${i}:-1" aria-label="Move up" ${i ? "" : "disabled"}>\u2191</button><button class="k q" data-a="tmove" data-v="${i}:1" aria-label="Move down" ${i < L.length - 1 ? "" : "disabled"}>\u2193</button><button class="k q rm" data-a="tdel" data-v="${i}" ${L.length > 1 ? "" : "disabled"}>Remove</button></div></div>` : ""}</li>`;
+    }).join("")}</ol>
+  ${L.length < TPMAX ? '<button class="btn alt tpadd" data-a="tadd">Add a drill</button>' : `<p class="note">That's the most a session can hold.</p>`}`;
+  }
+  function tAddSheet() {
+    const d = S.tadd, sw = d.i >= 0, cur = sw ? plan()[d.i] : null;
+    return `<div class="scrim" data-a="taddx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ta-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ta-t">${sw ? `Swap ${esc(cur[0])}` : "Add a drill"}</h2><button class="k q done" data-a="taddx">Close</button></div>
+  ${TGROUPS.map(([g, , ks]) => {
+      const L = ks.filter((k) => !sw || k !== cur[3]);
+      return L.length ? `<p class="lbl">${g}</p><div class="tal">${L.map((k) => `<button data-a="tpick" data-v="${k}"><span class="ftx"><b>${esc(DR[k][0])}</b><small>${esc(DR[k][1])}</small></span><i>${DR[k][2]} min</i></button>`).join("")}</div>` : "";
+    }).join("")}</div>`;
+  }
+  Object.assign(H, {
+    ted(v) {
+      S.ted = S.ted === +v ? null : +v;
+      render();
+    },
+    tmn(v) {
+      const [i, d] = v.split(":").map(Number), L = tEdit();
+      if (!L[i]) return;
+      L[i].m = Math.max(2, Math.min(30, L[i].m + d));
+      tSave(L);
+    },
+    tmove(v) {
+      const [i, d] = v.split(":").map(Number), L = tEdit(), j = i + d;
+      if (!L[i] || !L[j]) return;
+      [L[i], L[j]] = [L[j], L[i]];
+      S.ted = j;
+      tSave(L);
+    },
+    tdel(v) {
+      const L = tEdit();
+      if (L.length < 2) return;
+      L.splice(+v, 1);
+      S.ted = null;
+      tSave(L);
+    },
+    tadd() {
+      S.tadd = { i: -1 };
+      render();
+    },
+    tswap(v) {
+      S.tadd = { i: +v };
+      render();
+    },
+    taddx() {
+      S.tadd = null;
+      render();
+    },
+    tpick(k) {
+      const d = S.tadd, L = tEdit();
+      S.tadd = null;
+      if (!d || !DR[k]) {
+        render();
+        return;
+      }
+      if (d.i >= 0) {
+        if (L[d.i]) L[d.i] = { k, m: L[d.i].m };
+        S.ted = d.i;
+      } else if (L.length < TPMAX) {
+        L.push({ k, m: DR[k][2] });
+        S.ted = L.length - 1;
+      }
+      count("feature:session-edit");
+      tSave(L);
+    },
+    tauto() {
+      P.tplan = null;
+      S.tfocus = "auto";
+      S.ted = null;
+      saveP();
       render();
     }
   });

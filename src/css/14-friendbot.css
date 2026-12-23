@@ -8,3 +8,10 @@
 .bcl button{display:block;width:100%;min-height:46px;margin-bottom:6px;padding:9px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#0b1d15;color:var(--ink);font:500 16px/1.3 'Barlow',system-ui,sans-serif}.bcl button.on{border-color:var(--brass);background:#1c3a2b;color:#fff}
 .bch .bcard{margin-bottom:12px}.bch .pch .k{min-height:44px;min-width:44px;padding:0}.bcy{margin:0;color:var(--mute)}
 #mybot .pch,.bch .pch{display:flex;align-items:center;justify-content:space-between}#mybot .pch h2,.bch .pch h2{margin:0}#mybot .sub{margin:0}#mybot .fbg{margin:0}
+/* editing the training session */
+.train2 .plan.tpl{display:block;margin-top:0}.train2 .plan.tpl li{display:block;padding:0;margin-bottom:6px;overflow:hidden}.plan.tpl li:before{display:none}
+.tpr{display:flex;align-items:center;width:100%;min-height:58px;padding:9px 12px;border:0;background:none;color:var(--ink);text-align:left;font:inherit}.tpr .ftx{flex:1;min-width:0}.tpr b,.tal b{display:block;font-weight:600}.tpr small,.tal small{display:block;color:var(--mute);font-size:14px;line-height:1.3}.tpr i,.tal i{flex:none;margin-left:10px;font-style:normal;font-weight:600;color:var(--brass2)}.tpr em{flex:none;width:18px;margin-left:8px;text-align:center;font-style:normal;color:var(--mute)}
+.plan.tpl li.open{border:1px solid rgba(230,201,131,.55)}.tpe{padding:0 12px 12px}.tpm{display:flex;align-items:center;justify-content:center;margin-bottom:8px}.tpm .k{width:52px;min-height:46px;padding:0;font-size:24px}.tpm b{width:96px;text-align:center;font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}
+.tpb{display:flex;flex-wrap:wrap;margin:-3px}.tpb .k{flex:1 1 auto;min-width:46px;min-height:46px;margin:3px;padding:0 10px;font-size:16px}.tpb .rm{color:#f0b0a8}.tpadd,.tpauto{margin-top:8px}
+.tal button{display:flex;align-items:center;width:100%;min-height:54px;margin-bottom:6px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:#0b1d15;color:var(--ink);text-align:left;font:inherit}.tal .ftx{flex:1;min-width:0}
+.train2 .plan.tpl .tpr b{color:var(--ink)}.scard .tpadd,.scard .tpauto{display:block;width:100%}
