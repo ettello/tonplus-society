@@ -517,3 +517,33 @@ html.oldsafari .game>.msg:not(.empty){-webkit-transform:translateX(-50%)}
 .wnlist li:last-child{border-bottom:0}
 .wnlist{padding-left:0!important}
 .hnums .ranks2{display:flex!important;flex-wrap:wrap!important;grid-template-columns:none!important}.hnums .ranks2 .rank{width:auto!important;flex:none!important}
+/* ================= What's new: highlights first, details folded ================= */
+.wn2{display:block!important}
+.wn2>*{grid-column:auto!important}
+.wnrel{display:block;margin:0 0 12px;padding:14px 16px!important}
+.wnrel .wnv{display:block;font:700 11px 'Barlow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass2)}
+.wnrel h2{margin:2px 0 8px;font:700 22px/1.15 'Cormorant Garamond',serif}
+.wnrel.latest{border-color:rgba(201,162,74,.6)!important;background:linear-gradient(160deg,rgba(201,162,74,.12),rgba(201,162,74,.02) 60%),var(--pan)!important}
+details.wnrel>summary{list-style:none;cursor:pointer;position:relative}
+details.wnrel>summary::-webkit-details-marker{display:none}
+details.wnrel>summary h2{margin-bottom:2px}
+details.wnrel>summary em{font-style:normal;font-size:13px;color:var(--mute)}
+details.wnrel[open]>summary em{display:none}
+details.wnrel[open]>summary{margin-bottom:8px}
+.wnbig{list-style:none;margin:0;padding:0;counter-reset:wn}
+.wnbig li{position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line);counter-increment:wn}
+.wnbig li:first-child{border-top:0}
+.wnbig li::before{content:counter(wn);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:rgba(201,162,74,.18);color:var(--brass2);font:700 14px/28px 'Barlow',sans-serif;text-align:center}
+.wnbig b{display:block;font:600 16px/1.25 'Barlow',sans-serif;color:var(--ink)}
+.wnbig span{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:2px}
+.wnbig.sm li{padding:8px 0 8px 36px}
+.wnbig.sm li::before{width:24px;height:24px;line-height:24px;font-size:12px;top:8px}
+.wnmore{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.wnmore summary{cursor:pointer;font:600 14px 'Barlow',sans-serif;color:var(--brass2);list-style:none}
+.wnmore summary::-webkit-details-marker{display:none}
+.wnmore summary i{font-style:normal;display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border-radius:999px;background:rgba(201,162,74,.18);font-size:12px;text-align:center}
+.wnmore ul{margin:8px 0 0;padding:0;list-style:none}
+.wnmore li{position:relative;padding:6px 0 6px 14px;font-size:13.5px;line-height:1.4;color:var(--ink)}
+.wnmore li::before{content:'';position:absolute;left:0;top:13px;width:5px;height:5px;border-radius:50%;background:var(--brass)}
+.scard.wn .lrow{padding:10px 0 2px;border-top:1px solid var(--line)}
+.wnrel .wnv{text-transform:none!important;letter-spacing:.04em!important;font-size:12px!important}

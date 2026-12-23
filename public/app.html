@@ -1323,6 +1323,36 @@ html.oldsafari .game>.msg:not(.empty){-webkit-transform:translateX(-50%)}
 .wnlist li:last-child{border-bottom:0}
 .wnlist{padding-left:0!important}
 .hnums .ranks2{display:flex!important;flex-wrap:wrap!important;grid-template-columns:none!important}.hnums .ranks2 .rank{width:auto!important;flex:none!important}
+/* ================= What's new: highlights first, details folded ================= */
+.wn2{display:block!important}
+.wn2>*{grid-column:auto!important}
+.wnrel{display:block;margin:0 0 12px;padding:14px 16px!important}
+.wnrel .wnv{display:block;font:700 11px 'Barlow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass2)}
+.wnrel h2{margin:2px 0 8px;font:700 22px/1.15 'Cormorant Garamond',serif}
+.wnrel.latest{border-color:rgba(201,162,74,.6)!important;background:linear-gradient(160deg,rgba(201,162,74,.12),rgba(201,162,74,.02) 60%),var(--pan)!important}
+details.wnrel>summary{list-style:none;cursor:pointer;position:relative}
+details.wnrel>summary::-webkit-details-marker{display:none}
+details.wnrel>summary h2{margin-bottom:2px}
+details.wnrel>summary em{font-style:normal;font-size:13px;color:var(--mute)}
+details.wnrel[open]>summary em{display:none}
+details.wnrel[open]>summary{margin-bottom:8px}
+.wnbig{list-style:none;margin:0;padding:0;counter-reset:wn}
+.wnbig li{position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line);counter-increment:wn}
+.wnbig li:first-child{border-top:0}
+.wnbig li::before{content:counter(wn);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:rgba(201,162,74,.18);color:var(--brass2);font:700 14px/28px 'Barlow',sans-serif;text-align:center}
+.wnbig b{display:block;font:600 16px/1.25 'Barlow',sans-serif;color:var(--ink)}
+.wnbig span{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:2px}
+.wnbig.sm li{padding:8px 0 8px 36px}
+.wnbig.sm li::before{width:24px;height:24px;line-height:24px;font-size:12px;top:8px}
+.wnmore{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.wnmore summary{cursor:pointer;font:600 14px 'Barlow',sans-serif;color:var(--brass2);list-style:none}
+.wnmore summary::-webkit-details-marker{display:none}
+.wnmore summary i{font-style:normal;display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border-radius:999px;background:rgba(201,162,74,.18);font-size:12px;text-align:center}
+.wnmore ul{margin:8px 0 0;padding:0;list-style:none}
+.wnmore li{position:relative;padding:6px 0 6px 14px;font-size:13.5px;line-height:1.4;color:var(--ink)}
+.wnmore li::before{content:'';position:absolute;left:0;top:13px;width:5px;height:5px;border-radius:50%;background:var(--brass)}
+.scard.wn .lrow{padding:10px 0 2px;border-top:1px solid var(--line)}
+.wnrel .wnv{text-transform:none!important;letter-spacing:.04em!important;font-size:12px!important}
 </style>
 <style>/* ---- Bar iPad (old Safari, fixed screen): one plain fixed layout for the 501 screen.
    No grid, no gap, no clamp/vh: only flex, floats, px and %. Heights come from barLay(). ---- */
@@ -3535,27 +3565,81 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
-    { v: "1.1", d: "Dec 22", t: "New look + King of the Hill", items: ["New look everywhere: Home leads with a big Play again card plus Today's training and Play a bot cards; Battles starts with one Start a battle card; You and Settings get tidy grouped lists with icons", "Guided tour checked on every screen size: the player card step no longer runs under the tab bar on small phones, and the Play step mentions King of the Hill and Play again", "Fits every screen: game screens now fit small phones (iPhone SE, compact Androids, fold covers) and short laptops with no scrolling; status messages float instead of pushing the board down; phones held sideways get a turn-upright screen", "New Train page: Today's session is one big tap-to-start card, and every drill is a card grouped by Warm-up, Scoring, Doubles & checkouts and Cricket, with your best score on it", "Settings \u2192 Scoring: switch for tap-your-score-to-check-out (on by default)", "Stats: checkout % explains when darts-at-double tracking is off", `Coin toss: tap "Anthony starts" right on the coin screen when you've already thrown for the bull`, "First Cricket game asks how a turn should end: tap Enter, or move on after the 3rd dart", "Tap the score that's left to check it out (when it's a finish, it has a dotted gold underline)", "Darts at double is now off by default, with an On/Off switch in Settings \u2192 Scoring. Off: a checkout only asks darts used (or nothing when it had to be 3)", "01 turn history: the last turn is highlighted, and every score shows what was left after it", "Play page on phones: game cards line up in a neat two-column grid", "Updates are now seamless: nothing reloads by itself mid-game, and the new version loads next time you refresh or reopen", "A game in progress now survives a refresh", "Chicago moved into Match play, and Rated / Casual is now one clear switch", "New Play page: everything on one screen, a big Play again button, players at the top, and games grouped into Match play, Party games and Series", "New game: King of the Hill. 3 players, one King against two Challengers who share a score. Find it under Play \u2192 New game", "3\u20134 player Cricket: each player's card now sits right above their own marks column, and the thrower's column is highlighted", "3\u20134 player Killer: each target button sits under that player's card", "Solo 501 now uses the same scoreboard and keypad as 2-player games", "Tidier 3\u20134 player screens: scores no longer overlap on phones, names fit, killer cards line up", "Bar iPad: cricket, killer and 3\u20134 player 501 get fixed layouts too, and the ladder and checkout buttons stay in neat rows", "Bar iPad: the 501 screen now has its own fixed layout, with big keys and the last 3 turns always showing", 'Tidier 501 screen: no empty strip under the title, Back and Miss line up, a cleaner "to throw" bar, and names no longer cut off on phones'] },
-    { v: "1.0.1", d: "Dec 21", t: "Bar iPad fixes", items: ["Older iPads (iOS 10) now open the app and sign in without errors", "501, Cricket, the coin toss and the Checkout Challenge now fit on one screen on older iPads, with nothing overlapping and the keypad filling the bottom", "On older iPads the 501 scoreboard keeps the same size all leg: the turn history shows the last 3 turns, and you swipe up in it to see earlier ones", "Doubles practice reworked: throw 3 darts at the double shown, tap how many hit (0 to 3), and it moves on to the next double. Choose how many times around instead of minutes", "Cricket puzzle results now pop up in the middle of the screen over the board, so nothing behind them moves", 'The caller is now off by default and much plainer when on: Finishes only ("You require 81", "Game shot") or Every score. Turn it on in Settings \u2192 Caller', "On older iPads every game and drill screen (301, 501, Cricket, Killer, Bob's 27 and all drills) fits the screen at full width, with the main buttons using the spare space", "The guided tour always scrolls each highlighted feature into clear view (it could hide behind the tab bar on new accounts)", "Double-tap and pinch zoom are turned off, so quick taps never zoom the screen", "New in Settings \u2192 Account: Reset my stats, to start fresh while keeping your account, member number, ranks and ratings", "Forgot your PIN? Set a security word (at sign-up, or in Settings \u2192 Account) and you can choose a new PIN yourself from the sign-in screen", "Made a second account by mistake? Settings \u2192 Account \u2192 Move an old account here brings its games and stats into your current one", "If the app ever fails to start, the error report still reaches us so it can be fixed"] },
-    { v: "1.0", d: "Launch", t: "First release", items: ["Score 501, 301, Cricket, Killer and Chicago series, built for the bar iPad and your phone", "Ranks, averages and pro stats that follow you to any device", "Training sessions built from your weak spots, plus drills and Cricket puzzles", "Checkout battles against friends or the bot", "Bots from Trainee to CEO, help for new players, and a guided tour", "Share your results as an image card and get notified when a match lands"] }
+    {
+      v: "1.3",
+      d: "Dec 22",
+      t: "A fresh new look",
+      big: [
+        ["New Home page", "A big Play again card up top, then Today's training and Play a bot. Your numbers and today's task sit together in one card."],
+        ["New Play and Train pages", "Everything on one screen. Games and drills are big cards grouped by type, and each drill shows your best score."],
+        ["Fits every screen", "Game screens now fit small phones, fold phones and short laptops with no scrolling. Phones held sideways get a turn-upright screen."]
+      ],
+      small: ["Battles starts with one Start a battle card; You and Settings get tidy grouped lists with icons", "Chicago now sits with 501, 301 and Cricket under Match play", "Rated / Casual is one clear switch", "Status messages float over the board instead of pushing it down", "The guided tour fits every screen size and points at the new Home cards", "Your player card on Stats keeps its full look", "What's new is shorter and in the order things were built"]
+    },
+    {
+      v: "1.2",
+      d: "Dec 22",
+      t: "King of the Hill + quicker scoring",
+      big: [
+        ["New game: King of the Hill", "3 players: one King against two Challengers who share a score. The King starts 100 higher. Find it under Play \u2192 Party games."],
+        ["Tap your score to check out", "On a finish, tap the number you have left (it has a dotted gold underline) instead of typing it."],
+        ["Last turn highlighted", "The latest score in the 501 history glows gold, and every score shows what was left after it."],
+        ["Games survive a refresh", "A refresh mid-game picks up right where you were, and updates never interrupt a game."]
+      ],
+      small: ['Coin toss: tap "Anthony starts" right on the coin screen', "Your first Cricket game asks how a turn should end: tap Enter, or move on after the 3rd dart", "Darts at double is off by default (switch in Settings \u2192 Scoring)", "3\u20134 player Cricket: each player's card sits over their own marks column, and the thrower's column is highlighted", "3\u20134 player Killer: each target button sits under that player's card", "Solo 501 uses the same scoreboard and keypad as 2-player games", "Stats explain an empty checkout % when tracking is off", "Settings \u2192 Scoring: switch for tap-to-check-out", "On a shared device, a saved game never carries over to the next player"]
+    },
+    {
+      v: "1.1",
+      d: "Dec 22",
+      t: "Bar iPad + your account",
+      big: [
+        ["Bar iPad layouts", "501, Cricket and Killer each have their own fixed layout on older iPads: big keys and no scrolling."],
+        ["Forgot your PIN?", "Set a security word in Settings \u2192 Account, then choose a new PIN yourself from the sign-in screen."],
+        ["Move an old account here", "Made a second account by mistake? Settings \u2192 Account brings its games and stats into this one."]
+      ],
+      small: ["Tidier 501 screen: Back and Miss line up and names fit on phones", "Reset my stats starts fresh but keeps your rating and rank", "The caller is off by default and plainer when on (Finishes only, or Every score)", "Doubles practice: throw 3 darts at the double, tap how many hit, then it moves on", "No double-tap or pinch zoom, so quick taps never zoom", "Cricket puzzle results pop up in the middle of the screen", "The guided tour scrolls each feature into clear view"]
+    },
+    {
+      v: "1.0.1",
+      d: "Dec 21",
+      t: "Older iPad support",
+      big: [
+        ["Works on older iPads", "iPads on iOS 10 open the app and sign in without errors."],
+        ["Everything fits", "501, Cricket, the coin toss and the Checkout Challenge fit on one screen, and the turn history keeps the last 3 turns in view."]
+      ],
+      small: ["If the app ever fails to start, the error report still reaches us"]
+    },
+    {
+      v: "1.0",
+      d: "Dec 21",
+      t: "Launch",
+      big: [
+        ["Ton+ Society is live", "Score 501, 301, Cricket, Killer and Chicago series, with ranks, averages and pro stats that follow you to any device."],
+        ["Train and battle", "Training sessions built from your weak spots, drills, Cricket puzzles and Checkout Battles against friends or the bot."]
+      ],
+      small: ["Bots from Trainee to CEO", "Help for new players and a guided tour", "Share your results as an image card", "Get notified when a match lands"]
+    }
   ];
   const APPV = CHANGELOG[0].v;
   const VERSION_TAG = "tps-" + APPV;
   function whatsNewRow() {
     const fresh = P.me && !P.me.guest && P.seenVer !== APPV && P.seenVer !== void 0;
     const c = CHANGELOG[0];
-    return fresh ? `<section class="card wn"><div class="ch"><h2>New in this update</h2><button class="k q" data-a="wnx" style="min-height:36px">Got it</button></div><ul class="wnlist">${c.items.slice(0, 3).map((i) => `<li>${esc(i)}</li>`).join("")}</ul><button class="k q" data-a="view" data-v="whatsnew" style="min-height:40px;width:100%;margin-top:6px">See everything new</button></section>` : `<button class="rowlink" data-a="view" data-v="whatsnew"><span>What's new</span><em>v${APPV}</em></button>`;
+    return fresh ? `<section class="scard wn"><div class="pch"><h2>New: ${esc(c.t)}</h2><button class="btn sm alt" data-a="wnx">Got it</button></div><ol class="wnbig sm">${c.big.slice(0, 3).map(([t, b]) => `<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join("")}</ol><button class="lrow" data-a="view" data-v="whatsnew"><span><b>See everything new</b></span><em>\u203A</em></button></section>` : `<section class="scard llist"><button class="lrow" data-a="view" data-v="whatsnew"><span><b>What's new</b><small>v${APPV} \xB7 ${esc(c.t)}</small></span><em>\u203A</em></button></section>`;
   }
   function vWhatsNew() {
     if (P.seenVer !== APPV) {
       P.seenVer = APPV;
       saveP();
     }
-    return `<div class="hub"><div class="top"><button class="k q" data-a="tab" data-v="home" style="min-height:44px">\u2039 Back</button><h1 style="margin:0">What's new</h1><span></span></div>
-  ${CHANGELOG.map((c) => `<section class="card"><div class="ch"><h2>${esc(c.t)}</h2><span class="pill2">v${c.v} \xB7 ${esc(c.d)}</span></div><ul class="wnlist">${c.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></section>`).join("")}
-  <p class="note" style="text-align:center">Ton+ Society v${APPV}</p></div>`;
+    const rel = (c, k) => {
+      const body = `<ol class="wnbig">${c.big.map(([t, b]) => `<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join("")}</ol>${c.small && c.small.length ? `<details class="wnmore"><summary>Also in this update <i>${c.small.length}</i></summary><ul>${c.small.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}`;
+      const head = `<span class="wnv">v${c.v} \xB7 ${esc(c.d)}</span><h2>${esc(c.t)}</h2>`;
+      return k === 0 ? `<section class="scard wnrel latest">${head}${body}</section>` : `<details class="scard wnrel"><summary>${head}<em>${c.big.length} highlights \u203A</em></summary>${body}</details>`;
+    };
+    return `<div class="hub wn2"><div class="shead"><h1 class="h">What's new</h1><button class="gear glab" data-a="tab" data-v="home"><span>\u2039 Home</span></button></div>
+  ${CHANGELOG.map(rel).join("")}<p class="note" style="text-align:center">Ton+ Society v${APPV}</p></div>`;
   }
-  const BOGEY = [169, 168, 166, 165, 163, 162, 159];
   function aimNote(m) {
     const r = m.rem[m.turn], who = `${whoText(m)}<em class="tt"> to throw</em>`;
     if (!isNew() || botTurn(m)) return who;
