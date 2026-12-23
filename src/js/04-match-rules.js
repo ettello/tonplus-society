@@ -184,7 +184,7 @@ function flash(t){S.match.msg=t;render()}
 const validTotal=v=>v>=0&&v<=180&&!IMPOSSIBLE.has(v);
 function calc(s){if(!s)return 0;if(/[×+−]$/.test(s))s=s.slice(0,-1);if(!/^\d+([×+−]\d+)*$/.test(s))return NaN;
   return s.split(/(?=[+−])/).reduce((t,part)=>{const neg=part[0]==='−',body=part.replace(/^[+−]/,'');return t+(neg?-1:1)*body.split('×').reduce((a,b)=>a*+b,1)},0)}
-function dblTrack(){return P.dblTrack!==false}
+function dblTrack(){return P.dblTrack===true}
 function coDone(){const m=S.match,a=S.ask;push();S.ask=null;x01Out(m,a.v,a.k,dblTrack()?a.d:undefined);render()}
 function x01Enter(v){
   const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn(m))return;
@@ -194,6 +194,7 @@ function x01Enter(v){
   if(v===r){
     const co=minOut(r);
     if(!co){flash(`${r} can't be finished on a double in three darts`);return}
+    if(co.length===3&&!dblTrack()){push();x01Out(m,v,3);render();return}
     S.ask={v,min:co.length,co:1,k:co.length===3?3:null,d:null};render();return;
   }
   const rr=r-v;

@@ -15,3 +15,10 @@ const d2=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeV
 const T2=d2.window.__T,m2=T2.S.match;
 ok(!!m2&&T2.S.view==='game'&&m2.rem[0]===401&&m2.rem[1]===441&&m2.acts.length===2,'refresh: same game restored, same scores, same turn history');
 ok(d2.window.document.querySelector('.dcw')!==null,'refresh: scoring screen shows straight away');
+// Darts at double: off by default, a 3-dart-only finish asks nothing, a 2-dart finish asks darts used only
+{const T3=d2.window.__T;delete T3.P.dblTrack;T3.begin(T3.newMatch({game:'501',players:['Tester','Pat'],pbot:[null,null],pemail:['t@x.com',''],legs:1,rated:false}));const m3=T3.S.match;m3.pending=null;m3.rem[0]=170;
+const key=v=>{for(const ch of String(v))d2.window.document.querySelector(`[data-a="key"][data-v="${ch}"]`).click();d2.window.document.querySelector('[data-a="key"][data-v="ent"]').click()};
+T3.S.view='game';T3.render();key(170);ok(T3.S.match.over&&!T3.S.ask,'darts at double off by default: 170 out finishes with no questions');
+T3.begin(T3.newMatch({game:'501',players:['Tester','Pat'],pbot:[null,null],pemail:['t@x.com',''],legs:1,rated:false}));const m4=T3.S.match;m4.pending=null;m4.rem[0]=40;T3.S.view='game';T3.render();key(40);
+ok(!!T3.S.ask&&!d2.window.document.querySelector('[data-a="dd"]'),'off: 40 out asks darts used only');
+d2.window.document.querySelector('[data-a="co"][data-v="2"]').click();ok(T3.S.match.over,'off: one tap on darts used finishes the leg');}

@@ -239,6 +239,7 @@ const H={
   stab(v){S.dstat=null;S.stab=v;render()},
   trend(v){S.trend=v;render()},
   speed(v){S.speed=v;P.speed=v;saveP();render()},
+  dbltk(v){P.dblTrack=v==='on';saveP();render()},
   cohint(v){S.coHint=v==='true';P.coHint=S.coHint;saveP();render()},
   review(v){S.review=v==='1';render();try{scrollTo(0,0)}catch(e){}},
   tab(v){if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},

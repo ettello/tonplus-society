@@ -3,7 +3,7 @@ const html=fs.readFileSync(process.env.TPS_APP,'utf8');
 const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
 const timers=[];
 const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.v3',JSON.stringify({profiles:{},log:[],accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234'}},me:{email:'t@x.com',name:'Tester'}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setTimeout=f=>{timers.push(f);return 1};w.setInterval=()=>0;}});
-const w=d.window,doc=w.document,T=w.__T;
+const w=d.window,doc=w.document,T=w.__T;T.P.dblTrack=true;
 const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no button '+a+' '+v);if(b.disabled)return 'DISABLED';b.click()};
 const pump=(n=2000)=>{for(let i=0;i<n&&timers.length;i++){const f=timers.shift();typeof f==='function'&&f()}};
 const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent');if(doc.querySelector('[data-a="dd"]')&&!doc.querySelector('[data-a="co"]')&&!(M().rem[M().turn]===+v)){const b=doc.querySelector('[data-a="dd"][data-v="1"]')||doc.querySelector('[data-a="dd"]');b.click()}};

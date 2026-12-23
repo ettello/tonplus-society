@@ -1,7 +1,7 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.TPS_APP,'utf8');const timers=[];
 const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
 const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.v3',JSON.stringify({profiles:{},log:[],accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234'}},me:{email:'t@x.com',name:'Tester',level:'intermediate'}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setTimeout=f=>{timers.push(f);return 1};w.setInterval=()=>0}});
-const w=d.window,doc=w.document,T=w.__T;const c=(a,v)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v));if(!b)throw Error('no '+a+' '+v);b.click()};
+const w=d.window,doc=w.document,T=w.__T;T.P.dblTrack=true;const c=(a,v)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v));if(!b)throw Error('no '+a+' '+v);b.click()};
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const k=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};const M=()=>T.S.match;
 c('tab','play');(T.S.pstep!==1||c('pstep',2));c('pgame','501');c('sheet');c('legs',3);c('sheetx');c('start');c('coinskip');c('first',0);
 k(60);k(45);M().rem[0]=81;k(81);ok(doc.querySelectorAll('[data-a=co]').length===3&&doc.querySelectorAll('[data-a=dd]').length===3,'one screen: darts used + darts at double');
