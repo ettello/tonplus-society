@@ -4,8 +4,8 @@
    whatever their size: the app doesn't suggest this drill to members who are new to darts. The level is the progress number: finish % stays near half on Auto by design.
    P.tkr = an unfinished round on this device, so a closed app or a wandering thumb doesn't lose it. */
 const TKR={easy:[20,60],med:[61,110],hard:[111,170]},TKN={auto:'Auto',easy:'Easy',med:'Medium',hard:'Hard',own:'Custom'},TKMAX=230,TKLO=20;
-const TKA=[[15,20],[25,26],[35,52],[45,80],[55,120],[65,160],[80,205]]; // 01 average -> where Auto settles
-function tkFrom(a){if(a<=15)return 20;for(let i=1;i<TKA.length;i++){const [x0,y0]=TKA[i-1],[x1,y1]=TKA[i];if(a<=x1)return y0+(y1-y0)*(a-x0)/(x1-x0)}return 205}
+const TKA=[[18.6,20],[25.7,26],[36.9,52],[47.6,80],[58.7,120],[69.1,160],[84.5,205]]; // 01 average -> where Auto settles
+function tkFrom(a){if(a<=TKA[0][0])return 20;for(let i=1;i<TKA.length;i++){const [x0,y0]=TKA[i-1],[x1,y1]=TKA[i];if(a<=x1)return y0+(y1-y0)*(a-x0)/(x1-x0)}return 205}
 function tkLv(){const q=P.tk;if(q&&q.lv)return Math.round(q.lv);return Math.round(tkFrom(avgOf(myBotLv('x'))))}
 // Settings are saved to the account and used by training sessions too
 function tkSet(){return P.tks??={n:10,t:'auto',lo:41,hi:120}}

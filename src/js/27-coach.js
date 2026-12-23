@@ -3,15 +3,15 @@
    their own weakest area, not the area everyone finds hard. It only names a weakness when there are enough darts behind it.
    Habits count too: someone who never plays Cricket isn't sent to Cricket drills, and an area trained today steps back.
    The "normal" numbers come from the app's own throwing model (the one behind the bots). Private to the member. */
-const CHB={dbl:[[15,4],[25,7],[35,11],[45,15.5],[55,21],[65,26],[80,36]],tre:[[15,6.7],[25,8.8],[35,12.3],[45,15.8],[55,19.9],[65,24],[80,32]],
-  easy:[[15,5],[25,8.4],[35,16],[45,27],[55,36],[65,46],[80,61]],2:[[15,1],[25,2.6],[35,5.9],[45,11.4],[55,19],[65,25.5],[80,40]],3:[[15,.1],[25,.2],[35,.3],[45,.7],[55,1.6],[65,2.9],[80,6.8]]};
+const CHB={dbl:[[18.6,4],[25.7,7],[36.9,11],[47.6,15.5],[58.7,21],[69.1,26],[84.5,36]],tre:[[18.6,6.7],[25.7,8.8],[36.9,12.3],[47.6,15.8],[58.7,19.9],[69.1,24],[84.5,32]],
+  easy:[[18.6,5],[25.7,8.4],[36.9,16],[47.6,27],[58.7,36],[69.1,46],[84.5,61]],2:[[18.6,1],[25.7,2.6],[36.9,5.9],[47.6,11.4],[58.7,19],[69.1,25.5],[84.5,40]],3:[[18.6,.1],[25.7,.2],[36.9,.3],[47.6,.7],[58.7,1.6],[69.1,2.9],[84.5,6.8]]};
 function chAt(T,a){if(a<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(a<=T[i][0])return T[i-1][1]+(T[i][1]-T[i-1][1])*(a-T[i-1][0])/(T[i][0]-T[i-1][0]);return T[T.length-1][1]}
 const COA={doubles:['dbl','atd','bobs'],scoring:['treble','nine'],cricket:['gate','pz','sit'],finishing:['cc','take','ladder']};
 const COW={doubles:'your doubles',scoring:'your scoring',cricket:'your Cricket',finishing:'your checkouts'};
 function coDrills(a){const nw=isNew(),last=k=>{const L=(P.dlog||{})[k]||[];return L.length?L[L.length-1].t||0:0};return COA[a].filter(k=>!nw||!['take','bobs','ladder','sit'].includes(k)).map((k,i)=>[k,i,last(k)]).sort((x,y)=>x[2]-y[2]||x[1]-y[1]).map(x=>x[0])}
 function weakSpots(){
   const now=Date.now(),all=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>now-60*864e5),sum=(L,k)=>L.reduce((a,x)=>a+(+x[k]||0),0),x01=all.filter(x=>x.k==='x01'&&x.darts),cr=all.filter(x=>x.k==='cricket'&&x.cd),dl=k=>((P.dlog||{})[k]||[]).filter(x=>x.t>now-60*864e5);
-  const A=sum(x01,'darts')>=60?sum(x01,'pts')/sum(x01,'darts')*3:null,M=sum(cr,'cd')>=60?sum(cr,'marks')/sum(cr,'cd')*3:null,L=A!=null&&M!=null?(A+M*25)/2:A!=null?A:M!=null?M*25:avgOf(myBotLv('x'));
+  const A=sum(x01,'darts')>=60?sum(x01,'pts')/sum(x01,'darts')*3:null,M=sum(cr,'cd')>=60?sum(cr,'marks')/sum(cr,'cd')*3:null,MA=M!=null?lvTab(LVT,lvInv(LVM,M)):null,L=A!=null&&MA!=null?(A+MA)/2:A!=null?A:MA!=null?MA:avgOf(myBotLv('x')); // Cricket put on the 01 scale through the bot levels
   const rec=all.slice(-40),share=rec.length?rec.filter(x=>x.k==='cricket').length/rec.length:null,row={};
   // luck: how far short of the target, in standard steps. Below 1.3 it could just be a cold night, so nothing is said
   const put=(a,r,why,luck)=>{(row[a]??=[]).push([r,why,luck==null?9:luck])},Z=(h,n,e)=>(n*e-h)/Math.sqrt(n*e*(1-e)),R=v=>Math.round(v);
@@ -21,7 +21,7 @@ function weakSpots(){
   {let h=0,n=0,e=0;dl('cc').slice(-8).forEach(x=>{const m=/^(\d+)\/(\d+)/.exec(x.lab||'');if(!m||!x.ty)return;h+=+m[1];n+=+m[2];e+=+m[2]*(x.ty==='mix'?(chAt(CHB[2],L)+chAt(CHB[3],L))/2:chAt(CHB[x.ty]||CHB[2],L))/100});if(n>=10&&e>=2)put('finishing',(h+2)/(e+2),`You've taken out ${h} of ${n} in Checkout Challenge lately. About ${R(e)} is a fair target for your average.`,(e-h)/Math.sqrt(e*(1-Math.min(.9,e/n))));
     const q=P.tk;if(q&&q.lv&&q.n>=20){const t=tkFrom(L);put('finishing',Math.max(.4,Math.min(1.6,q.lv/t)),`Your 9-dart takeout level is ${R(q.lv)}. Around ${R(t)} would match your average.`)}}
   {let h=0,n=0;dl('treble').slice(-6).forEach(x=>{const m=/(\d+) of (\d+) darts/.exec(x.lab||'');if(m){h+=+m[1];n+=+m[2]}});const e=chAt(CHB.tre,L)/100;if(n>=30)put('scoring',(h+25*e)/(n+25)/e,`You've hit ${h} of ${n} darts at trebles lately (${R(100*h/n)}%). Around ${R(100*e)}% is a fair target for your average.`,Z(h,n,e))}
-  if(A!=null&&M!=null){put('scoring',A/L,`Your 01 average (${A.toFixed(1)}) is behind your Cricket (${M.toFixed(2)} MPR).`);put('cricket',M*25/L,`Your Cricket (${M.toFixed(2)} MPR) is behind your 01 average (${A.toFixed(1)}).`)}
+  if(A!=null&&M!=null){put('scoring',A/L,`Your 01 average (${A.toFixed(1)}) is behind your Cricket (${M.toFixed(2)} MPR).`);put('cricket',MA/L,`Your Cricket (${M.toFixed(2)} MPR) is behind your 01 average (${A.toFixed(1)}).`)}
   // the double you miss most, compared with the rest of your own
   let wd=null;{const E=Object.entries(P.dst||{}).filter(([,x])=>x[1]>=12),T=E.reduce((a,[,x])=>[a[0]+x[0],a[1]+x[1]],[0,0]),av=T[1]?T[0]/T[1]:0;if(E.length>=3&&T[0]>=3){const s=E.map(([d,x])=>[+d,(x[0]+10*av)/(x[1]+10)/av,x]).sort((a,b)=>a[1]-b[1])[0];if(s[1]<.75)wd={d:s[0],n:s[0]===25?'Bull':'D'+s[0],h:s[2][0],t:s[2][1]}}}
   const age=a=>{const t=Math.max(0,...COA[a].map(k=>{const D=(P.dlog||{})[k]||[];return D.length?D[D.length-1].t||0:0}));return t?(now-t)/864e5:99};

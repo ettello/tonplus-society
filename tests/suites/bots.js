@@ -1,10 +1,24 @@
+// The bots must play to the averages on their labels, and "your bot" must follow the player. Uses the app's real bot turns.
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.TPS_APP,'utf8');
-const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
-const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.scrollTo=()=>{};w.speechSynthesis={speak(){},cancel(){},getVoices:()=>[]};w.SpeechSynthesisUtterance=function(){};w.setTimeout=()=>1;w.setInterval=()=>0}});
-const T=d.window.__T;const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);
-// play full 501 legs with the app's own throw model + targets; the result must match the level's label
-function leg(lv){let rem=501,darts=0,pts=0;while(rem>0&&darts<400){const s0=T.sigOf(lv),bw={x:T.gauss()*s0*.3,y:T.gauss()*s0*.3};let t=0,bust=false,done=false;
-  for(let k=0;k<3;k++){const a=T.humanAim(rem-t,T.avgOf(lv));const h=T.throwAt(a.n,a.m,lv,0,{x:bw.x,y:bw.y,rr:a.rr});darts++;const nr=rem-t-h.v;if(nr===0&&h.m===2){t+=h.v;done=true;break}if(nr<=1){bust=true;break}t+=h.v}
-  if(bust)t=0;rem-=t;pts+=t;if(done)break}return[pts,darts]}
-for(const lv of [2,5,5.2,8]){let p=0,dd=0;for(let i=0;i<500;i++){const[a,b]=leg(lv);p+=a;dd+=b}const avg=p/dd*3,want=T.avgOf(lv);ok(Math.abs(avg-want)<want*0.08,`L${lv} bot averages ${avg.toFixed(1)} (label ${want})`)}
-ok(T.lvOfAvg(T.avgOf(5.2))===5.2,'level and average convert both ways');
+const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
+let clock=Date.now();const boot=(me,ml=[],extra={})=>new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.Date.now=()=>clock;w.localStorage.setItem('tps.v3',JSON.stringify({profiles:{'t@x.com':{games:ml.length,mlog:ml}},log:[],accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234',me:true}},me:{email:'t@x.com',name:'Tester',level:'intermediate',...me},seenVer:'9',...extra}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){},getVoices:()=>[]};w.SpeechSynthesisUtterance=function(){};w.setInterval=()=>0;w.setTimeout=()=>0}}).window;
+let w=boot({}),T=w.__T;
+// 1. fast check of every level with the app's own aim, spread, styles and pressure
+const g=T.gauss,rnd=o=>{const k=Object.values(o);return k[Math.floor(Math.random()*k.length)]};
+function pair(l){const R=[501,501],y=[rnd(T.BSTY.x01),rnd(T.BSTY.x01)];let P=0,D=0,p=Math.random()<.5?0:1;const S=T.sigOf(l),A=T.skOf(l),n=l===11?0:l;for(let i=0;i<600;i++){const pr=T.botPress({kind:'x01',players:[0,0],rem:R},p,l),b={x:g()*S*.3,y:g()*S*.3};let t=0,k=0,o=0,bu=0;while(k<3){const a=T.humanAim(R[p]-t,A),h=T.throwAt(a.n,a.m,l,S*(a.m===2?1+(y[p].d-1)*Math.min(1,.5+.07*n):y[p].a)*pr,{x:b.x,y:b.y,rr:a.rr});k++;t+=h.v;if(R[p]===t&&h.m===2){o=1;break}if(R[p]-t<=1){bu=1;break}}if(bu)D+=3;else{R[p]-=t;P+=t;D+=o?k:3}if(o)break;p=1-p}return[P,D]}
+for(const l of [11,1,3,5,5.5,7,8.3,10]){let P=0,D=0;for(let i=0;i<700;i++){const r=pair(l);P+=r[0];D+=r[1]}const a=3*P/D,want=T.avgOf(l);ok(Math.abs(a-want)<Math.max(1.3,want*.035),`L${l===11?0:l} averages ${a.toFixed(1)}, label ${want}`)}
+for(const l of [1,2.5,4.4,6,8.7,10])if(Math.abs(T.lvOfAvg(T.avgOf(l))-l)>.1||Math.abs(T.lvOfMpr(T.mprOf(l))-l)>.15)ok(false,'level and average convert both ways: '+l);ok(true,'level and average convert both ways');
+// 2. real matches in the app, bot against bot
+const real=(game,l,n)=>{let a=0,b=0;for(let i=0;i<n;i++){const m=T.newMatch({game,players:['A','B'],pbot:[l,l],pemail:['',''],legs:1,rated:false});m.pending=null;T.S.match=m;T.S.view='game';for(let k=0;k<900&&!T.S.match.over;k++)T.botStep();T.S.match.ms.forEach(s=>{a+=game==='501'?s[0].pts:s[0].marks;b+=game==='501'?s[0].darts:s[0].cd})}return 3*a/b};
+{const a=real('501',6,5),c=real('cricket',6,5);ok(Math.abs(a-T.avgOf(6))<12,`real 501 matches in the app: ${a.toFixed(1)}, label ${T.avgOf(6)}`);ok(Math.abs(c-T.mprOf(6))<.5,`real Cricket matches in the app: ${c.toFixed(2)} MPR, label ${T.mprOf(6)}`)}
+{const m=T.newMatch({game:'501',players:['A','B'],pbot:[5,5],pemail:['',''],legs:1});m.pending=null;T.S.match=m;T.S.view='game';T.botStep();T.render();ok(/Heavy scorer|All-rounder|Strong finisher/.test(w.document.querySelector('#app').textContent),"the bot's style shows while it throws");const s=JSON.stringify(T.S.match.cfg.sty);for(let i=0;i<9;i++)T.botStep();ok(JSON.parse(JSON.stringify(T.S.match.cfg.sty))['0:0']===JSON.parse(s)['0:0'],'and stays the same all match')}
+{const m={kind:'x01',players:[0,0],rem:[300,40]};ok(T.botPress(m,0,3)>1.05&&T.botPress(m,0,3)>T.botPress(m,0,9)&&T.botPress(m,1,3)===1,'pressure: only when the other player is close, less for top bots')}
+// 3. your bot
+const D=864e5,G=(n,avg,o={},d0=1)=>[...Array(n)].map((_,i)=>({t:clock-D*(d0+n-i),k:'x01',w:0,pts:avg*9,darts:27,opp:['b@x.com'],...o})),lv=(ml,me={},ex={})=>{T=boot(me,ml,ex).__T;return T.avgOf(T.myBotLv('x'))};
+ok(Math.abs(lv([],{selfAvg:52})-52)<1.5,'no games yet: starts from the average you typed in');ok(Math.abs(lv(G(40,52))-52)<1.5,'games against people count too');
+{const a=lv([...G(30,40,{},12),...G(12,60)]);ok(a>49&&a<56,'last 12 games carry about half or a bit more: 40 then 60 gives '+a);const b=lv([...G(30,40,{},2),...G(1,75)]);ok(b<43.5,'one hot night barely moves it: '+b);ok(lv([...G(30,60,{},12),...G(12,40)])<52,'and it comes down in a slump')}
+ok(lv([...G(12,50),...G(6,30,{di:1})],{selfAvg:50})>48,'double-in games are left out, they always average lower');
+ok(Math.abs(lv(G(40,60),{selfAvg:30})-60)<3,'a wrong starting guess fades away');ok(lv(G(40,60,{},3),{selfAvg:45,selfAt:clock-D})<56,'typing in a new average counts straight away');
+{// winning about half: simulate a player whose real strength differs from their average (finishes badly)
+ T=boot({},G(20,50)).__T;const m0=()=>{const l=T.myBotLv('x'),m=T.newMatch({game:'501',players:['Tester','Bot'],pbot:[null,l],pemail:['t@x.com',''],legs:1,rated:false});return [m,l]};let wn=0;const N=400;for(let i=0;i<N;i++){const [m,l]=m0();const p=1/(1+Math.exp(.75*(l-(T.lvOfAvg(50)-.8)))),win=Math.random()<p;clock+=36e5;T.P.profiles['t@x.com'].mlog.push({t:clock,k:'x01',w:win,pts:450,darts:27,opp:['bot']});T.myBotAdjust(m,win?0:1);if(i>=60&&win)wn++}const pc=100*wn/(N-60);ok(pc>43&&pc<57,`a player who averages 50 but finishes badly still wins about half: ${pc.toFixed(0)}%`);ok(T.P.botN.x<-.2&&T.P.botN.x>=-1,'by making their bot a little easier, never more than one level')}
+process.exit(0);

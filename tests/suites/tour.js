@@ -21,5 +21,5 @@ w.__T.H.gear();ok(doc.querySelectorAll('.srow').length===7,'Settings lists 7 gro
 w.__T.H.tab('stats');c('rankhelp');ok(/How 01 ranks work/.test(doc.body.textContent)&&/Chairman/.test(doc.querySelector('.ladder').textContent),'tapping a rank shows the ladder');
 // typed numbers: valid ones save, bad ones are refused
 w.__T.H.gear();c('sp','scoring');{const set=(k,v)=>{const i=doc.querySelector(`[data-mev="${k}"]`);i.value=v;i.dispatchEvent(new w.Event('input',{bubbles:true}))};
-set('selfAvg','47.5');set('selfMpr','1.8');c('mnsave');ok(T.P.me.selfAvg===47.5&&T.P.me.selfMpr===1.8,'custom average and MPR save');ok(Math.abs(T.myBotLv('c')-T.lvOfAvg(45))<0.01,'Cricket bot starts from your MPR');
+set('selfAvg','47.5');set('selfMpr','1.8');c('mnsave');ok(T.P.me.selfAvg===47.5&&T.P.me.selfMpr===1.8,'custom average and MPR save');ok(Math.abs(T.myBotLv('c')-T.lvOfMpr(1.8))<0.01,'Cricket bot starts from your MPR');
 set('selfAvg','500');c('mnsave');ok(/between 10 and 120/.test(doc.querySelector('.err').textContent)&&T.P.me.selfAvg===47.5,'out-of-range average refused')}

@@ -1647,6 +1647,7 @@ body .segf.four.tkd{grid-template-columns:repeat(5,minmax(0,1fr))}.tkd button{pa
 .twhy{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.4}.tryc .why{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;line-height:1.35}
 @media(max-width:480px){.segf.tfo button:first-child{grid-column:1/-1}}
 .thero small{white-space:normal!important;overflow:visible!important;line-height:1.35}
+body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -1714,6 +1715,7 @@ var __async = (__this, __arguments, generator) => {
   const CAL01 = [[12, 56.34], [16, 43.78], [20, 37], [24, 31.63], [28, 27.09], [32, 23.35], [36, 20.93], [40, 18.98], [44, 16.81], [48, 15.41], [52, 13.95], [56, 12.83], [60, 11.89], [64, 10.98], [68, 10.17], [72, 9.32], [76, 8.68], [80, 8], [84, 7.51], [88, 6.82], [92, 6.41], [96, 5.82], [100, 5.4]];
   const CALCR = [[12, 55.17], [16, 47.02], [20, 39.73], [24, 35.94], [28, 32.02], [32, 28.75], [36, 25.04], [40, 23.11], [44, 20.82], [48, 19.37], [52, 17.84], [56, 16.69], [60, 15.8], [64, 14.67], [68, 13.74], [72, 12.94], [76, 12.28], [80, 11.57], [84, 11.05], [88, 10.45], [92, 10.03], [96, 9.47], [100, 9.09]];
   const LVA = [0, 18, 24, 30, 36, 42, 48, 55, 63, 73, 85];
+  const LVT = [12, 18.6, 24.5, 31.7, 38.2, 44.3, 50.9, 58.7, 66.9, 77.8, 89.4], LVM = [0.49, 0.66, 0.83, 1.04, 1.31, 1.52, 1.74, 2.07, 2.36, 2.78, 3.22];
   const lin = (t, x) => {
     if (x <= t[0][0]) return t[0][1];
     for (let i = 1; i < t.length; i++) if (x <= t[i][0]) {
@@ -1722,19 +1724,27 @@ var __async = (__this, __arguments, generator) => {
     }
     return t[t.length - 1][1];
   };
-  const avgOf = (l) => {
+  const lvN = (l) => l === 11 || l == null ? 0 : Math.max(0, Math.min(10, +l));
+  const lvTab = (T, l) => {
+    l = lvN(l);
+    const i = Math.floor(l);
+    return i >= 10 ? T[10] : T[i] + (T[i + 1] - T[i]) * (l - i);
+  };
+  const skOf = (l) => {
     if (l === 11 || l == null) return 12;
     l = Math.max(1, Math.min(10, +l));
-    const i = Math.floor(l), f = l - i;
-    return Math.round((i >= 10 ? LVA[10] : LVA[i] + (LVA[i + 1] - LVA[i]) * f) * 10) / 10;
+    const i = Math.floor(l);
+    return i >= 10 ? LVA[10] : LVA[i] + (LVA[i + 1] - LVA[i]) * (l - i);
   };
-  const lvOfAvg = (a) => {
-    if (a < 15) return 11;
-    if (a <= LVA[1]) return 1;
-    for (let i = 1; i < 10; i++) if (a <= LVA[i + 1]) return Math.round((i + (a - LVA[i]) / (LVA[i + 1] - LVA[i])) * 10) / 10;
+  const avgOf = (l) => Math.round(lvTab(LVT, l) * 10) / 10, mprOf = (l) => Math.round(lvTab(LVM, l) * 100) / 100;
+  const lvInv = (T, a) => {
+    if (a <= T[0]) return 0;
+    for (let i = 1; i <= 10; i++) if (a <= T[i]) return i - 1 + (a - T[i - 1]) / (T[i] - T[i - 1]);
     return 10;
   };
-  const sigOf = (l) => lin(CAL01, avgOf(l)), sigcOf = (l) => lin(CALCR, avgOf(l));
+  const lvFix = (x) => x < 0.5 ? 11 : x < 1 ? 1 : Math.min(10, Math.round(x * 10) / 10);
+  const lvOfAvg = (a) => lvFix(lvInv(LVT, a)), lvOfMpr = (a) => lvFix(lvInv(LVM, a));
+  const sigOf = (l) => lin(CAL01, skOf(l)), sigcOf = (l) => lin(CALCR, skOf(l));
   const LV = (l) => l === 11 ? 0 : Math.round(l * 10) / 10;
   const startBot = { new: 11, beginner: 2, intermediate: 4, expert: 7 };
   const LVL = () => {
@@ -1747,7 +1757,7 @@ var __async = (__this, __arguments, generator) => {
     const v = Math.round((+l + d * 0.5) * 10) / 10;
     return v < 1 ? 11 : Math.min(10, v);
   }
-  const MPRL = (l) => (avgOf(l) / 25).toFixed(2);
+  const MPRL = (l) => mprOf(l).toFixed(2);
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -2761,7 +2771,7 @@ var __async = (__this, __arguments, generator) => {
   const RK = [[0, "Guest"], [1e3, "Member"], [1200, "Regular"], [1500, "Captain"], [1800, "Chairman"]];
   const rkOf = (r) => RK.filter((x) => r >= x[0]).pop()[1], rkNext = (r) => RK.find((x) => x[0] > r);
   function botRating(m, l) {
-    return m.kind === "cricket" ? Math.round(600 + 375 * avgOf(l) / 25) : 600 + 15 * avgOf(l);
+    return m.kind === "cricket" ? Math.round(600 + 375 * mprOf(l)) : 600 + 15 * avgOf(l);
   }
   function farm(m, i, o) {
     const me = m.emails[i][0], op = m.emails[o][0], since = Date.now() - 864e5;
@@ -2815,22 +2825,33 @@ var __async = (__this, __arguments, generator) => {
     const up = Object.entries(res).find(([i, r]) => r.placed || r.before != null && rkOf(r.after) !== rkOf(r.before) && r.after > r.before);
     if (up && !QUIET) S.rankup = { name: m.players[up[0]], rank: rkOf(up[1].after), rating: up[1].after, placed: !!up[1].placed, fmt: m.kind === "cricket" ? "Cricket" : "01" };
   }
-  function myBotKnown(k) {
-    if (P.myBot && P.myBot[k] != null) return true;
-    if (P.me && (k === "c" ? P.me.selfMpr || P.me.selfAvg : P.me.selfAvg)) return true;
-    return (prof(ME_EMAIL).mlog || []).filter((x) => x.t > Date.now() - 30 * 864e5 && (k === "c" ? x.k === "cricket" : x.k === "x01")).length >= 3;
+  function lvPrior(k) {
+    const s = P.me || {}, b = P.myBot && P.myBot[k];
+    if (b != null) return k === "c" ? lvTab(LVM, b) : lvTab(LVT, b);
+    if (k === "c" && s.selfMpr) return s.selfMpr;
+    if (s.selfAvg) return k === "c" ? lvTab(LVM, lvInv(LVT, s.selfAvg)) : s.selfAvg;
+    const l = startBot[LVL()] || 4;
+    return k === "c" ? lvTab(LVM, l) : lvTab(LVT, l);
   }
-  function myBotLv(k) {
-    const cur = P.myBot && P.myBot[k];
-    if (cur != null) return cur;
-    const ml = (prof(ME_EMAIL).mlog || []).filter((x) => x.t > Date.now() - 30 * 864e5 && (k === "c" ? x.k === "cricket" && x.cd : x.k === "x01" && x.darts));
-    if (ml.length >= 3) {
-      const a = k === "c" ? ml.reduce((q, x) => q + x.marks, 0) / ml.reduce((q, x) => q + x.cd, 0) * 3 * 25 : ml.reduce((q, x) => q + x.pts, 0) / ml.reduce((q, x) => q + x.darts, 0) * 3;
-      return lvOfAvg(a);
+  function lvGames(k) {
+    return (prof(ME_EMAIL).mlog || []).filter((x) => k === "c" ? x.k === "cricket" && x.cd : x.k === "x01" && x.darts && !x.di);
+  }
+  function lvForm(k, L) {
+    L = L || lvGames(k);
+    const at = P.me && P.me.selfAt || 0, n = L.filter((x) => x.t > at).length;
+    let N = (at ? 240 : 120) * Math.pow(0.5, n / 12), S2 = lvPrior(k) * N;
+    for (let i = L.length - 1, j = 0; i >= 0 && j < 120; i--, j++) {
+      const x = L[i], d = k === "c" ? x.cd : x.darts, w = Math.min(d, 150) * Math.pow(0.5, j / 12);
+      S2 += (k === "c" ? x.marks : x.pts) / d * 3 * w;
+      N += w;
     }
-    if (k === "c" && P.me && P.me.selfMpr) return lvOfAvg(P.me.selfMpr * 25);
-    if (P.me && P.me.selfAvg) return lvOfAvg(P.me.selfAvg);
-    return startBot[LVL()] || 4;
+    return S2 / N;
+  }
+  function myBotKnown(k) {
+    return !!(P.me && (P.me.selfAvg || k === "c" && P.me.selfMpr)) || lvGames(k).length >= 3;
+  }
+  function myBotLv(k, L) {
+    return lvFix(Math.max(0, Math.min(10, lvInv(k === "c" ? LVM : LVT, lvForm(k, L)) + (P.botN && P.botN[k] || 0))));
   }
   function myBotAdjust(m, p) {
     var _a2;
@@ -2839,20 +2860,26 @@ var __async = (__this, __arguments, generator) => {
     if (bi < 0 || m.bots[1 - bi][0]) return;
     const hi = 1 - bi;
     if ((m.emails && m.emails[hi][0] || "") !== ME_EMAIL) return;
-    const k = m.kind === "cricket" ? "c" : "x", base = myBotLv(k), played = m.bots[bi][0], won = p === hi, st = m.ms[hi][0];
-    let d = won ? played !== 11 && played > base + 0.2 ? 0.3 : 0.2 : played !== 11 && played > base + 0.2 ? -0.1 : -0.2;
-    const myA = k === "c" ? st.cd ? st.marks / st.cd * 3 * 25 : null : st.darts ? st.pts / st.darts * 3 : null, bA = avgOf(base === 11 ? 1 : base);
-    if (myA != null) {
-      if (myA > bA + 6) d += 0.1;
-      else if (myA < bA - 6) d -= 0.1;
-    }
-    let to = base === 11 ? won ? 1 : 11 : Math.round((base + d) * 10) / 10;
-    if (to !== 11) {
-      if (to < 1) to = 11;
-      to = Math.min(10, to);
-    }
-    ((_a2 = P.myBot) != null ? _a2 : P.myBot = {})[k] = to;
-    m.botAdj = { from: base, to, k };
+    const k = m.kind === "cricket" ? "c" : "x", from = myBotLv(k, lvGames(k).slice(0, -1)), gap = lvN(m.bots[bi][0]) - lvN(from), exp = 1 / (1 + Math.exp(0.75 * gap));
+    const o = (_a2 = P.botN) != null ? _a2 : P.botN = {};
+    o[k] = Math.max(-1, Math.min(1, (o[k] || 0) + 0.1 * ((p === hi ? 1 : 0) - exp)));
+    m.botAdj = { from, to: myBotLv(k), k };
+  }
+  const BSTY = { x01: { score: { n: "Heavy scorer", a: 0.94, d: 1.14 }, all: { n: "All-rounder", a: 1, d: 1 }, fin: { n: "Strong finisher", a: 1.06, d: 0.86 } }, cricket: { top: { n: "Strong on 20s", a: 0.93, d: 1.055 }, all: { n: "All-rounder", a: 1, d: 1 }, low: { n: "Strong closer", a: 1.06, d: 0.95 } } };
+  function styOf(m, i, j) {
+    var _a2, _b2;
+    const T = BSTY[m.kind];
+    if (!T || !m.cfg) return null;
+    const ks = Object.keys(T), c = (_b2 = (_a2 = m.cfg).sty) != null ? _b2 : _a2.sty = {}, id = i + ":" + j;
+    if (!T[c[id]]) c[id] = ks[Math.floor(Math.random() * ks.length)];
+    return T[c[id]];
+  }
+  function botPress(m, p, lv) {
+    const o = m.players.map((_, i) => i).filter((i) => i !== p);
+    let hot = false;
+    if (m.kind === "x01") hot = o.some((i) => m.rem[i] <= 60 && m.rem[i] > 0);
+    else if (m.kind === "cricket") hot = o.some((i) => CR.filter((_, t) => m.mk[i][t] < 3).length <= 1 && m.cp[i] >= m.cp[p]);
+    return hot ? 1.12 - 6e-3 * lvN(lv) : 1;
   }
   function finish(m, p, note) {
     var _a2, _b2, _c2, _d2, _e2, _f2;
@@ -2953,7 +2980,7 @@ var __async = (__this, __arguments, generator) => {
       }
       if (m.kind === "x01" || m.kind === "cricket") {
         const opp = m.members.flatMap((mm, ii) => ii === i ? [] : mm.map((nn, jj) => lvlOf(m, ii, jj) ? "bot" : m.emails && m.emails[ii][jj] || nn));
-        ((_c3 = pr.mlog) != null ? _c3 : pr.mlog = []).push({ t: Date.now(), k: m.kind, w: p === i, pts: st.pts, darts: st.darts, marks: st.marks, cd: st.cd, hi: st.hi, out: st.out, t180: st.t180, dAt: st.dAt || 0, dHit: st.dHit || 0, opp });
+        ((_c3 = pr.mlog) != null ? _c3 : pr.mlog = []).push(__spreadProps(__spreadValues({}, m.din ? { di: 1 } : {}), { t: Date.now(), k: m.kind, w: p === i, pts: st.pts, darts: st.darts, marks: st.marks, cd: st.cd, hi: st.hi, out: st.out, t180: st.t180, dAt: st.dAt || 0, dHit: st.dHit || 0, opp }));
         if (pr.mlog.length > 300) pr.mlog.shift();
       }
       if (m.kind === "bobs" && !team(m, i) && (pr.bob27 == null || m.bs[i] > pr.bob27)) {
@@ -3307,7 +3334,7 @@ var __async = (__this, __arguments, generator) => {
     const mine = (ti) => m.mk[p][ti], closed = (ti) => mine(ti) >= 3, dead = (ti) => ids.every((i) => m.mk[i][ti] >= 3);
     const oppOpen = (ti) => opp.some((i) => m.mk[i][ti] < 3), oppOwns = (ti) => opp.some((i) => m.mk[i][ti] >= 3);
     const val = (ti) => CR[ti];
-    const aim = (ti) => ({ ti, m: CR[ti] === 25 ? 2 : avgOf(lv) < 35 ? 1 : 3 });
+    const aim = (ti) => ({ ti, m: CR[ti] === 25 ? 2 : skOf(lv) < 35 ? 1 : 3 });
     const oppMax = opp.length ? Math.max(...opp.map((i) => m.cp[i])) : 0, lead = m.cp[p] - oppMax;
     const myScore = T.filter((ti) => closed(ti) && oppOpen(ti));
     const threat = T.filter((ti) => !closed(ti) && oppOwns(ti) && !dead(ti));
@@ -3349,10 +3376,11 @@ var __async = (__this, __arguments, generator) => {
       const b = m.bt, rem = m.rem[p] - b.t;
       if (!m.td.length) {
         const s0 = sigOf(lv);
+        m.bpr = botPress(m, p, lv);
         m.bw = { x: gauss() * s0 * 0.3, y: gauss() * s0 * 0.3 };
       }
-      const aim = b.o ? humanAim(rem, avgOf(lv)) : { n: 20, m: 2 };
-      const h = throwAt(aim.n, aim.m, lv, 0, { x: m.bw.x, y: m.bw.y, rr: aim.rr });
+      const aim = b.o ? humanAim(rem, skOf(lv)) : { n: 20, m: 2 }, sy = styOf(m, p, m.mi[p]) || { a: 1, d: 1 };
+      const h = throwAt(aim.n, aim.m, lv, sigOf(lv) * (aim.m === 2 ? 1 + (sy.d - 1) * Math.min(1, 0.5 + 0.07 * lvN(lv)) : sy.a) * (m.bpr || 1), { x: m.bw.x, y: m.bw.y, rr: aim.rr });
       m.td.push({ l: h.l, m: h.m });
       if (!b.o) {
         if (h.m === 2) {
@@ -3375,9 +3403,10 @@ var __async = (__this, __arguments, generator) => {
     } else if (m.kind === "cricket") {
       if (!m.td.length) {
         const s0 = sigcOf(lv);
+        m.bpr = botPress(m, p, lv);
         m.bw = { x: gauss() * s0 * 0.3, y: gauss() * s0 * 0.3 };
       }
-      const pl = crPlan(m, p, lv), h = throwAt(CR[pl.ti], pl.m, lv, sigcOf(lv), m.bw), hi = CR.indexOf(h.n), mult = hi >= 0 ? h.m : 0;
+      const pl = crPlan(m, p, lv), sy = styOf(m, p, m.mi[p]) || { a: 1, d: 1 }, h = throwAt(CR[pl.ti], pl.m, lv, sigcOf(lv) * (pl.ti < 3 ? sy.a : sy.d) * (m.bpr || 1), m.bw), hi = CR.indexOf(h.n), mult = hi >= 0 ? h.m : 0;
       const r = applyDart(m, hi >= 0 ? (mm) => crHit(mm, hi, mult) : null, hi >= 0 ? crLabel(hi, mult) : "Miss", mult);
       if (r !== "end" && !m.over && m.td.length >= 3) nextTurn(m);
     } else if (m.kind === "killer") {
@@ -3756,6 +3785,10 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.8", d: "Dec 23", t: "Smarter bots", big: [
+      ["Your bot knows your game", "It learns from every game you play, against people too. Your last 12 count for about half, so it keeps up with your form."],
+      ["Bots with character", "Some score heavy, some finish well, and they all feel it a little when you're close to winning."]
+    ], small: ["Bot averages now show what they really throw", "Your bot follows you to any device"] },
     { v: "1.7", d: "Dec 23", t: "New drill: 9-dart takeout", big: [
       ["9 darts, one number", "Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you, or pick your own range."],
       ["Training picked for you", "Today's session, Home and the weekly recap now look at how you play and what needs work, and tell you why."],
@@ -3994,7 +4027,7 @@ var __async = (__this, __arguments, generator) => {
   function botPanel(m) {
     const l = lvlOf(m, m.turn, m.mi[m.turn]);
     const big = m.kind === "x01" ? m.bt ? m.bt.t : 0 : m.kind === "bobs" ? bobTarget(m) === 25 ? "DB" : "D" + bobTarget(m) : "";
-    return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${btOf(l)} \xB7 L${LV(l)} \xB7 ${m.kind === "cricket" ? MPRL(l) + " MPR" : Math.round(avgOf(l)) + " avg"}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo my last turn</button></div></div>`;
+    return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${/\(L/.test(whoText(m)) ? "" : "L" + LV(l) + " \xB7 "}${m.kind === "cricket" ? MPRL(l) + " MPR" : Math.round(avgOf(l)) + " avg"}${((y) => y ? " \xB7 " + y.n : "")(styOf(m, m.turn, m.mi[m.turn]))}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo my last turn</button></div></div>`;
   }
   function editPanel(m) {
     const list = legActs(m).filter((a) => a.t === "s");
@@ -4059,7 +4092,7 @@ var __async = (__this, __arguments, generator) => {
     else if (n === 2) head = `<div class="crh">${side(0)}<div class="mid">${m.need > 1 ? `Leg ${m.legNo}<br>` : ""}${bt ? `<b>${esc(m.players[m.turn])}</b><br>is throwing` : `<b>${esc(String(thrower(m)).split(" ")[0])}</b><br>dart ${Math.min(3, m.td.length + 1)} of 3`}</div>${side(1, true)}</div>`;
     else head = `<div class="crh4 al"><div class="crst">${m.need > 1 ? `<small>Leg ${m.legNo}</small>` : ""}<b>${esc(String(thrower(m)).split(" ")[0])}</b><span>${bt ? "is throwing" : `dart ${Math.min(3, m.td.length + 1)} of 3`}</span></div>${m.players.map((_, i) => side(i)).join("")}</div>`;
     return `${head}<div class="crrows"${wide ? ` style="--crn:${n}"` : ""}>${rows}</div>
-  <div class="crb"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo</button><div class="line" aria-live="polite">${m.td.length ? m.td.map((x) => esc(x.l)).join(", ") : `<span class="sub">${bt ? "Bot is throwing" : "Tap each dart"}</span>`}</div><button class="k go" data-a="crent" ${bt ? "disabled" : ""}>Enter</button></div>
+  <div class="crb"><button class="k q" data-a="undo" ${U.length ? "" : "disabled"}>Undo</button><div class="line" aria-live="polite">${m.td.length ? m.td.map((x) => esc(x.l)).join(", ") : `<span class="sub">${bt ? (styOf(m, m.turn, m.mi[m.turn]) || { n: "Bot is throwing" }).n : "Tap each dart"}</span>`}</div><button class="k go" data-a="crent" ${bt ? "disabled" : ""}>Enter</button></div>
   <div class="row"><button class="k q" data-a="crclr" ${m.td.length && !bt ? "" : "disabled"}>Clear turn</button><button class="k q miss" data-a="crmiss" ${m.td.length || bt ? "disabled" : ""}>Miss</button></div>
   ${hasBot(m) ? speedSeg() : ""}`;
   }
@@ -4388,7 +4421,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const r = s.players.map((n, i) => {
       var _a2, _b2;
       const l = (s.pbot || [])[i];
-      return l ? k === "cricket" ? Math.round(600 + 375 * avgOf(l) / 25) : 600 + 15 * avgOf(l) : (_b2 = (_a2 = P.profiles[((s.pemail || [])[i] || "").toLowerCase()]) == null ? void 0 : _a2[key]) != null ? _b2 : 1e3;
+      return l ? k === "cricket" ? Math.round(600 + 375 * mprOf(l)) : 600 + 15 * avgOf(l) : (_b2 = (_a2 = P.profiles[((s.pemail || [])[i] || "").toLowerCase()]) == null ? void 0 : _a2[key]) != null ? _b2 : 1e3;
     });
     const d = Math.abs(r[0] - r[1]), spot = k === "cricket" ? Math.round(d / 10 / 5) * 5 : Math.min(300, Math.round(d / 3 / 5) * 5), out2 = [0, 0];
     if (d) out2[r[0] < r[1] ? 0 : 1] = spot;
@@ -7991,7 +8024,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk", "myBot", "botN"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -8069,7 +8102,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       v: 1,
       evCur: P.evCur || 0,
       prof: pr,
-      me: { goal: P.me.goal, level: P.me.level, joined: P.me.joined, mkt: P.me.mkt, selfAvg: P.me.selfAvg, selfMpr: P.me.selfMpr },
+      me: { goal: P.me.goal, level: P.me.level, joined: P.me.joined, mkt: P.me.mkt, selfAvg: P.me.selfAvg, selfMpr: P.me.selfMpr, selfAt: P.me.selfAt },
       dev,
       pub: pubBlob()
     };
@@ -9276,6 +9309,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     });
     if (ccB) P.cc = { battle: ccB };
     P.myBot = null;
+    P.botN = null;
     P.badges = null;
     P.champs = null;
     if (Array.isArray(P.log)) P.log = P.log.filter((x) => {
@@ -9558,7 +9592,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   <p class="note">Changing your own average or MPR restarts that bot at the new level.</p>${S.mnErr ? `<p class="err" role="alert">${esc(S.mnErr)}</p>` : ""}${S.mnOk ? `<p class="cnote" role="status">Saved.</p>` : ""}<button class="btn alt" data-a="mnsave">Save numbers</button>`;
   }
   Object.assign(H, { mnsave() {
-    var _a2;
+    var _a2, _b2;
     const v = S.mnv || {}, me = P.me, g = me.goal = me.goal || {};
     S.mnErr = "";
     S.mnOk = 0;
@@ -9574,7 +9608,10 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       if (k === "selfAvg" || k === "selfMpr") {
         if (n !== me[k]) {
           me[k] = n != null ? n : void 0;
-          ((_a2 = P.myBot) != null ? _a2 : P.myBot = {})[k === "selfAvg" ? "x" : "c"] = null;
+          const z = k === "selfAvg" ? "x" : "c";
+          ((_a2 = P.myBot) != null ? _a2 : P.myBot = {})[z] = null;
+          ((_b2 = P.botN) != null ? _b2 : P.botN = {})[z] = 0;
+          me.selfAt = Date.now();
         }
       } else g[k] = n != null ? n : void 0;
     }
@@ -10509,9 +10546,9 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     }
   });
   const TKR = { easy: [20, 60], med: [61, 110], hard: [111, 170] }, TKN = { auto: "Auto", easy: "Easy", med: "Medium", hard: "Hard", own: "Custom" }, TKMAX = 230, TKLO = 20;
-  const TKA = [[15, 20], [25, 26], [35, 52], [45, 80], [55, 120], [65, 160], [80, 205]];
+  const TKA = [[18.6, 20], [25.7, 26], [36.9, 52], [47.6, 80], [58.7, 120], [69.1, 160], [84.5, 205]];
   function tkFrom(a) {
-    if (a <= 15) return 20;
+    if (a <= TKA[0][0]) return 20;
     for (let i = 1; i < TKA.length; i++) {
       const [x0, y0] = TKA[i - 1], [x1, y1] = TKA[i];
       if (a <= x1) return y0 + (y1 - y0) * (a - x0) / (x1 - x0);
@@ -10751,11 +10788,11 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     });
   });
   const CHB = {
-    dbl: [[15, 4], [25, 7], [35, 11], [45, 15.5], [55, 21], [65, 26], [80, 36]],
-    tre: [[15, 6.7], [25, 8.8], [35, 12.3], [45, 15.8], [55, 19.9], [65, 24], [80, 32]],
-    easy: [[15, 5], [25, 8.4], [35, 16], [45, 27], [55, 36], [65, 46], [80, 61]],
-    2: [[15, 1], [25, 2.6], [35, 5.9], [45, 11.4], [55, 19], [65, 25.5], [80, 40]],
-    3: [[15, 0.1], [25, 0.2], [35, 0.3], [45, 0.7], [55, 1.6], [65, 2.9], [80, 6.8]]
+    dbl: [[18.6, 4], [25.7, 7], [36.9, 11], [47.6, 15.5], [58.7, 21], [69.1, 26], [84.5, 36]],
+    tre: [[18.6, 6.7], [25.7, 8.8], [36.9, 12.3], [47.6, 15.8], [58.7, 19.9], [69.1, 24], [84.5, 32]],
+    easy: [[18.6, 5], [25.7, 8.4], [36.9, 16], [47.6, 27], [58.7, 36], [69.1, 46], [84.5, 61]],
+    2: [[18.6, 1], [25.7, 2.6], [36.9, 5.9], [47.6, 11.4], [58.7, 19], [69.1, 25.5], [84.5, 40]],
+    3: [[18.6, 0.1], [25.7, 0.2], [36.9, 0.3], [47.6, 0.7], [58.7, 1.6], [69.1, 2.9], [84.5, 6.8]]
   };
   function chAt(T, a) {
     if (a <= T[0][0]) return T[0][1];
@@ -10773,7 +10810,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   function weakSpots() {
     const now = Date.now(), all = (prof(ME_EMAIL).mlog || []).filter((x) => x.t > now - 60 * 864e5), sum = (L2, k) => L2.reduce((a, x) => a + (+x[k] || 0), 0), x01 = all.filter((x) => x.k === "x01" && x.darts), cr = all.filter((x) => x.k === "cricket" && x.cd), dl = (k) => ((P.dlog || {})[k] || []).filter((x) => x.t > now - 60 * 864e5);
-    const A = sum(x01, "darts") >= 60 ? sum(x01, "pts") / sum(x01, "darts") * 3 : null, M = sum(cr, "cd") >= 60 ? sum(cr, "marks") / sum(cr, "cd") * 3 : null, L = A != null && M != null ? (A + M * 25) / 2 : A != null ? A : M != null ? M * 25 : avgOf(myBotLv("x"));
+    const A = sum(x01, "darts") >= 60 ? sum(x01, "pts") / sum(x01, "darts") * 3 : null, M = sum(cr, "cd") >= 60 ? sum(cr, "marks") / sum(cr, "cd") * 3 : null, MA = M != null ? lvTab(LVT, lvInv(LVM, M)) : null, L = A != null && MA != null ? (A + MA) / 2 : A != null ? A : MA != null ? MA : avgOf(myBotLv("x"));
     const rec = all.slice(-40), share = rec.length ? rec.filter((x) => x.k === "cricket").length / rec.length : null, row = {};
     const put = (a, r, why, luck) => {
       var _a2;
@@ -10821,7 +10858,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     }
     if (A != null && M != null) {
       put("scoring", A / L, `Your 01 average (${A.toFixed(1)}) is behind your Cricket (${M.toFixed(2)} MPR).`);
-      put("cricket", M * 25 / L, `Your Cricket (${M.toFixed(2)} MPR) is behind your 01 average (${A.toFixed(1)}).`);
+      put("cricket", MA / L, `Your Cricket (${M.toFixed(2)} MPR) is behind your 01 average (${A.toFixed(1)}).`);
     }
     let wd = null;
     {

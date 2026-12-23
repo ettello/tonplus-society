@@ -70,7 +70,7 @@ function legWon(m,p){if(m.koth){kothLeg(m,p);return}
 }
 const RK=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
 const rkOf=r=>RK.filter(x=>r>=x[0]).pop()[1],rkNext=r=>RK.find(x=>x[0]>r);
-function botRating(m,l){return m.kind==='cricket'?Math.round(600+375*avgOf(l)/25):600+15*avgOf(l)}
+function botRating(m,l){return m.kind==='cricket'?Math.round(600+375*mprOf(l)):600+15*avgOf(l)}
 function farm(m,i,o){const me=m.emails[i][0],op=m.emails[o][0],since=Date.now()-864e5;const n=((prof(me).mlog)||[]).filter(x=>x.t>since&&x.opp&&x.opp.includes(op)).length;return n>=5?0.5:1}
 function rateMatch(m,loser){
   if(m.rated===false||m.custom||m.hc||m.sample||!(m.kind==='x01'||m.kind==='cricket')||m.players.length!==2||!m.members.every(x=>x.length===1))return;
@@ -97,19 +97,28 @@ function rateMatch(m,loser){
   const up=Object.entries(res).find(([i,r])=>(r.placed)||(r.before!=null&&rkOf(r.after)!==rkOf(r.before)&&r.after>r.before));
   if(up&&!QUIET)S.rankup={name:m.players[up[0]],rank:rkOf(up[1].after),rating:up[1].after,placed:!!up[1].placed,fmt:m.kind==='cricket'?'Cricket':'01'};
 }
-/* ---------- Your bot: follows your level, nudged after every 1v1 bot match ---------- */
-function myBotKnown(k){if(P.myBot&&P.myBot[k]!=null)return true;if(P.me&&(k==='c'?P.me.selfMpr||P.me.selfAvg:P.me.selfAvg))return true;return (prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket':x.k==='x01')).length>=3}
-function myBotLv(k){const cur=P.myBot&&P.myBot[k];if(cur!=null)return cur;const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>Date.now()-30*864e5&&(k==='c'?x.k==='cricket'&&x.cd:x.k==='x01'&&x.darts));
-  if(ml.length>=3){const a=k==='c'?ml.reduce((q,x)=>q+x.marks,0)/ml.reduce((q,x)=>q+x.cd,0)*3*25:ml.reduce((q,x)=>q+x.pts,0)/ml.reduce((q,x)=>q+x.darts,0)*3;return lvOfAvg(a)}
-  if(k==='c'&&P.me&&P.me.selfMpr)return lvOfAvg(P.me.selfMpr*25);if(P.me&&P.me.selfAvg)return lvOfAvg(P.me.selfAvg);return startBot[LVL()]||4}
+/* ---------- Your bot: matched to how you play ----------
+   Every game counts, against people and bots, and longer games count more. Recent form leads: the last 12 games carry about half
+   the weight. A starting guess (the average you entered, or your experience level) fades out as games come in.
+   On top, a small nudge from bot results (P.botN, at most one level) settles it at winning about half. */
+function lvPrior(k){const s=P.me||{},b=P.myBot&&P.myBot[k];if(b!=null)return k==='c'?lvTab(LVM,b):lvTab(LVT,b);if(k==='c'&&s.selfMpr)return s.selfMpr;if(s.selfAvg)return k==='c'?lvTab(LVM,lvInv(LVT,s.selfAvg)):s.selfAvg;const l=startBot[LVL()]||4;return k==='c'?lvTab(LVM,l):lvTab(LVT,l)}
+function lvGames(k){return (prof(ME_EMAIL).mlog||[]).filter(x=>k==='c'?x.k==='cricket'&&x.cd:x.k==='x01'&&x.darts&&!x.di)}
+function lvForm(k,L){L=L||lvGames(k);const at=(P.me&&P.me.selfAt)||0,n=L.filter(x=>x.t>at).length;let N=(at?240:120)*Math.pow(.5,n/12),S=lvPrior(k)*N;
+  for(let i=L.length-1,j=0;i>=0&&j<120;i--,j++){const x=L[i],d=k==='c'?x.cd:x.darts,w=Math.min(d,150)*Math.pow(.5,j/12);S+=(k==='c'?x.marks:x.pts)/d*3*w;N+=w}return S/N}
+function myBotKnown(k){return !!(P.me&&(P.me.selfAvg||k==='c'&&P.me.selfMpr))||lvGames(k).length>=3}
+function myBotLv(k,L){return lvFix(Math.max(0,Math.min(10,lvInv(k==='c'?LVM:LVT,lvForm(k,L))+((P.botN&&P.botN[k])||0))))}
 function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||team(m,0)||team(m,1)||!(m.kind==='x01'||m.kind==='cricket'))return;
   const bi=m.bots[0][0]?0:m.bots[1][0]?1:-1;if(bi<0||m.bots[1-bi][0])return;const hi=1-bi;if(((m.emails&&m.emails[hi][0])||'')!==ME_EMAIL)return;
-  const k=m.kind==='cricket'?'c':'x',base=myBotLv(k),played=m.bots[bi][0],won=p===hi,st=m.ms[hi][0];
-  let d=won?(played!==11&&played>base+0.2?0.3:0.2):(played!==11&&played>base+0.2?-0.1:-0.2);
-  const myA=k==='c'?(st.cd?st.marks/st.cd*3*25:null):(st.darts?st.pts/st.darts*3:null),bA=avgOf(base===11?1:base);
-  if(myA!=null){if(myA>bA+6)d+=0.1;else if(myA<bA-6)d-=0.1}
-  let to=base===11?(won?1:11):Math.round((base+d)*10)/10;if(to!==11){if(to<1)to=11;to=Math.min(10,to)}
-  (P.myBot??={})[k]=to;m.botAdj={from:base,to,k}}
+  const k=m.kind==='cricket'?'c':'x',from=myBotLv(k,lvGames(k).slice(0,-1)),gap=lvN(m.bots[bi][0])-lvN(from),exp=1/(1+Math.exp(.75*gap)); // one level is about a 68% game
+  const o=(P.botN??={});o[k]=Math.max(-1,Math.min(1,(o[k]||0)+.1*((p===hi?1:0)-exp)));m.botAdj={from,to:myBotLv(k),k}}
+
+/* ---------- Bot styles and pressure ----------
+   Each bot gets a style for the match. Styles move accuracy around without making the bot stronger or weaker overall
+   (tested over 9,000 matches each: every style wins 47-53% against an all-rounder of the same level).
+   Pressure: when you're close to winning, their darts spread a little more. Top bots hold their nerve better. */
+const BSTY={x01:{score:{n:'Heavy scorer',a:.94,d:1.14},all:{n:'All-rounder',a:1,d:1},fin:{n:'Strong finisher',a:1.06,d:.86}},cricket:{top:{n:'Strong on 20s',a:.93,d:1.055},all:{n:'All-rounder',a:1,d:1},low:{n:'Strong closer',a:1.06,d:.95}}};
+function styOf(m,i,j){const T=BSTY[m.kind];if(!T||!m.cfg)return null;const ks=Object.keys(T),c=(m.cfg.sty??={}),id=i+':'+j;if(!T[c[id]])c[id]=ks[Math.floor(Math.random()*ks.length)];return T[c[id]]}
+function botPress(m,p,lv){const o=m.players.map((_,i)=>i).filter(i=>i!==p);let hot=false;if(m.kind==='x01')hot=o.some(i=>m.rem[i]<=60&&m.rem[i]>0);else if(m.kind==='cricket')hot=o.some(i=>CR.filter((_,t)=>m.mk[i][t]<3).length<=1&&m.cp[i]>=m.cp[p]);return hot?1.12-.006*lvN(lv):1}
 function finish(m,p,note){
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];if(m.comp&&m.kind==='bobs')compDone(m.comp,m.bs[0]);
@@ -130,7 +139,7 @@ function finish(m,p,note){
     if(m.kind==='x01'&&st.xTon)pr.xTon=(pr.xTon||0)+st.xTon;
     if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d}})}
     if(m.kind==='x01'&&!QUIET){pr.qs=pr.qs||{};m.acts.forEach(a=>{if(a.t==='s'&&a.p===i&&a.who===n&&typeof a.res==='number'&&a.v>0&&a.v<180&&a.v!==100&&a.v!==140)pr.qs[a.v]=(pr.qs[a.v]||0)+1})}
-    if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));(pr.mlog??=[]).push({t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
+    if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));(pr.mlog??=[]).push({...(m.din?{di:1}:{}),t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
     if(m.kind==='bobs'&&!team(m,i)&&(pr.bob27==null||m.bs[i]>pr.bob27)){pr.bob27=m.bs[i];m.newPB.push(n)}
   }));
   const label=GAMES[m.game].name+(m.series?` (Chicago game ${m.series.n+1})`:'');
@@ -273,7 +282,7 @@ function crPlan(m,p,lv){if(lv===11)lv=1;
   const mine=ti=>m.mk[p][ti],closed=ti=>mine(ti)>=3,dead=ti=>ids.every(i=>m.mk[i][ti]>=3);
   const oppOpen=ti=>opp.some(i=>m.mk[i][ti]<3), oppOwns=ti=>opp.some(i=>m.mk[i][ti]>=3);
   const val=ti=>CR[ti];
-  const aim=ti=>({ti,m:CR[ti]===25?2:avgOf(lv)<35?1:3});
+  const aim=ti=>({ti,m:CR[ti]===25?2:skOf(lv)<35?1:3});
   const oppMax=opp.length?Math.max(...opp.map(i=>m.cp[i])):0,lead=m.cp[p]-oppMax;
   const myScore=T.filter(ti=>closed(ti)&&oppOpen(ti));            // I can point here
   const threat=T.filter(ti=>!closed(ti)&&oppOwns(ti)&&!dead(ti));  // they can point on me here
@@ -311,16 +320,16 @@ function botStep(){
   if(m.kind==='x01'){
     if(!m.bt){push();m.bt={t:0,o:m.opened[p]}}
     const b=m.bt,rem=m.rem[p]-b.t;
-    if(!m.td.length){const s0=sigOf(lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
-    const aim=b.o?humanAim(rem,avgOf(lv)):{n:20,m:2};
-    const h=throwAt(aim.n,aim.m,lv,0,{x:m.bw.x,y:m.bw.y,rr:aim.rr});m.td.push({l:h.l,m:h.m});
+    if(!m.td.length){const s0=sigOf(lv);m.bpr=botPress(m,p,lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
+    const aim=b.o?humanAim(rem,skOf(lv)):{n:20,m:2},sy=styOf(m,p,m.mi[p])||{a:1,d:1};
+    const h=throwAt(aim.n,aim.m,lv,sigOf(lv)*(aim.m===2?1+(sy.d-1)*Math.min(1,.5+.07*lvN(lv)):sy.a)*(m.bpr||1),{x:m.bw.x,y:m.bw.y,rr:aim.rr});m.td.push({l:h.l,m:h.m});
     if(!b.o){if(h.m===2){b.o=true;b.t+=h.v}}else b.t+=h.v;
     const nr=m.rem[p]-b.t,k=m.td.length;
     if(b.o&&nr===0&&h.m===2){const t=b.t;m.td=[];m.bt=null;x01Out(m,t,k)}
     else if((b.o&&nr<=1)||k>=3){const t=b.t;m.td=[];m.bt=null;x01Score(m,t)}
   }else if(m.kind==='cricket'){
-    if(!m.td.length){const s0=sigcOf(lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
-    const pl=crPlan(m,p,lv),h=throwAt(CR[pl.ti],pl.m,lv,sigcOf(lv),m.bw),hi=CR.indexOf(h.n),mult=hi>=0?h.m:0;
+    if(!m.td.length){const s0=sigcOf(lv);m.bpr=botPress(m,p,lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
+    const pl=crPlan(m,p,lv),sy=styOf(m,p,m.mi[p])||{a:1,d:1},h=throwAt(CR[pl.ti],pl.m,lv,sigcOf(lv)*(pl.ti<3?sy.a:sy.d)*(m.bpr||1),m.bw),hi=CR.indexOf(h.n),mult=hi>=0?h.m:0;
     const r=applyDart(m,hi>=0?mm=>crHit(mm,hi,mult):null,hi>=0?crLabel(hi,mult):'Miss',mult);
     if(r!=='end'&&!m.over&&m.td.length>=3)nextTurn(m);
   }else if(m.kind==='killer'){

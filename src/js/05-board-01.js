@@ -68,6 +68,9 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.8',d:'Dec 23',t:'Smarter bots',big:[
+   ['Your bot knows your game','It learns from every game you play, against people too. Your last 12 count for about half, so it keeps up with your form.'],
+   ['Bots with character','Some score heavy, some finish well, and they all feel it a little when you\'re close to winning.']],small:['Bot averages now show what they really throw','Your bot follows you to any device']},
  {v:'1.7',d:'Dec 23',t:'New drill: 9-dart takeout',big:[
    ['9 darts, one number','Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you, or pick your own range.'],
    ['Training picked for you','Today\'s session, Home and the weekly recap now look at how you play and what needs work, and tell you why.'],
@@ -181,7 +184,7 @@ function whoText(m){const l=lvlOf(m,m.turn,m.mi[m.turn]),nm=esc(team(m,m.turn)?t
 function botPanel(m){
   const l=lvlOf(m,m.turn,m.mi[m.turn]);
   const big=m.kind==='x01'?(m.bt?m.bt.t:0):m.kind==='bobs'?bobTarget(m)===25?'DB':'D'+bobTarget(m):'';
-  return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${btOf(l)} · L${LV(l)} · ${m.kind==='cricket'?MPRL(l)+' MPR':Math.round(avgOf(l))+' avg'}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo my last turn</button></div></div>`;
+  return `<div class="pad botpad"><div class="disp"><span class="sub">${whoText(m)} is throwing<br>${/\(L/.test(whoText(m))?'':'L'+LV(l)+' · '}${m.kind==='cricket'?MPRL(l)+' MPR':Math.round(avgOf(l))+' avg'}${(y=>y?' · '+y.n:'')(styOf(m,m.turn,m.mi[m.turn]))}</span><b>${big}</b></div>${slots(m)}${speedSeg()}<div class="row"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo my last turn</button></div></div>`;
 }
 function editPanel(m){
   const list=legActs(m).filter(a=>a.t==='s');

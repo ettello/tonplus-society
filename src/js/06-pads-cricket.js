@@ -41,7 +41,7 @@ function crBoard(m){
   else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${bt?`<b>${esc(m.players[m.turn])}</b><br>is throwing`:`<b>${esc(String(thrower(m)).split(' ')[0])}</b><br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;
   else head=`<div class="crh4 al"><div class="crst">${m.need>1?`<small>Leg ${m.legNo}</small>`:''}<b>${esc(String(thrower(m)).split(' ')[0])}</b><span>${bt?'is throwing':`dart ${Math.min(3,m.td.length+1)} of 3`}</span></div>${m.players.map((_,i)=>side(i)).join('')}</div>`;
   return `${head}<div class="crrows"${wide?` style="--crn:${n}"`:''}>${rows}</div>
-  <div class="crb"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo</button><div class="line" aria-live="polite">${m.td.length?m.td.map(x=>esc(x.l)).join(', '):`<span class="sub">${bt?'Bot is throwing':'Tap each dart'}</span>`}</div><button class="k go" data-a="crent" ${bt?'disabled':''}>Enter</button></div>
+  <div class="crb"><button class="k q" data-a="undo" ${U.length?'':'disabled'}>Undo</button><div class="line" aria-live="polite">${m.td.length?m.td.map(x=>esc(x.l)).join(', '):`<span class="sub">${bt?(styOf(m,m.turn,m.mi[m.turn])||{n:'Bot is throwing'}).n:'Tap each dart'}</span>`}</div><button class="k go" data-a="crent" ${bt?'disabled':''}>Enter</button></div>
   <div class="row"><button class="k q" data-a="crclr" ${m.td.length&&!bt?'':'disabled'}>Clear turn</button><button class="k q miss" data-a="crmiss" ${m.td.length||bt?'disabled':''}>Miss</button></div>
   ${hasBot(m)?speedSeg():''}`;
 }

@@ -1,5 +1,5 @@
 /* ---------- cloud accounts + sync (Supabase, via database functions only) ---------- */
-const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','stk','taskDone','coach','ladStart','dblTrack','coHint','crAuto','tapOut','pub','dst','ccCh','tk','tks','dtk'];
+const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','stk','taskDone','coach','ladStart','dblTrack','coHint','crAuto','tapOut','pub','dst','ccCh','tk','tks','dtk','myBot','botN'];
 function uuid4(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>(x+256).toString(16).slice(1)).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
 function devId(){if(!P.device){P.device=uuid4();saveP()}return P.device}
 async function sbCfg(){
@@ -15,7 +15,7 @@ async function rpc(fn,args){const c=await sbCfg();if(!c)throw Error('offline');
 const isOff=e=>e&&e.message==='offline';
 const cloudOK=()=>!!(P.me&&P.synced&&!/@(example\.com|tonplus\.local)$/.test(ME_EMAIL));
 function myBlob(){const pr=prof(ME_EMAIL),s=pstat(ME_EMAIL),dev={};SYNCK.forEach(k=>{if(P[k]!==undefined)dev[k]=P[k]});
-  return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt,selfAvg:P.me.selfAvg,selfMpr:P.me.selfMpr},dev,
+  return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt,selfAvg:P.me.selfAvg,selfMpr:P.me.selfMpr,selfAt:P.me.selfAt},dev,
     pub:pubBlob()}}
 function applyBlob(e,d){if(!d||!d.prof)return;P.profiles[e]=d.prof;P.evCur=d.evCur||0;const ls=P.stk;if(d.dev)SYNCK.forEach(k=>{if(k in d.dev)P[k]=d.dev[k]});if(ls&&ls.e===e&&ls.d>((P.stk||{}).d||0))P.stk=ls;if(d.me&&P.me)Object.assign(P.me,d.me)}
 // Anonymous usage counts + crash reports (no names, emails or stats)

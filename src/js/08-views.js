@@ -67,7 +67,7 @@ function miniBadge(e){const ac=P.accounts[e],pr=P.profiles[e]||{};const r1=pr.r0
 function slotStatus(email){const e=(email||'').trim().toLowerCase();return !e?'guest':P.accounts[e]?'found':validEmail(e)?'new':'typing'}
 function hcSuggest(s){
   const k=GAMES[s.series?'501':s.game].kind,key=k==='cricket'?'rcr':'r01';
-  const r=s.players.map((n,i)=>{const l=(s.pbot||[])[i];return l?(k==='cricket'?Math.round(600+375*avgOf(l)/25):600+15*avgOf(l)):(P.profiles[((s.pemail||[])[i]||'').toLowerCase()]?.[key]??1000)});
+  const r=s.players.map((n,i)=>{const l=(s.pbot||[])[i];return l?(k==='cricket'?Math.round(600+375*mprOf(l)):600+15*avgOf(l)):(P.profiles[((s.pemail||[])[i]||'').toLowerCase()]?.[key]??1000)});
   const d=Math.abs(r[0]-r[1]),spot=k==='cricket'?Math.round(d/10/5)*5:Math.min(300,Math.round(d/3/5)*5),out=[0,0];
   if(d)out[r[0]<r[1]?0:1]=spot;return out;
 }

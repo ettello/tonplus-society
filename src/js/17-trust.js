@@ -51,7 +51,7 @@ function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></d
 function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r01','rcr','r01pl','rcrpl'].forEach(k=>{if(old[k]!=null)keepR[k]=old[k]});delete P.profiles[e];Object.assign(prof(e),keepR);
   const ccB=P.cc&&P.cc.battle;
   ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','stk','taskDone','dtk','ladStart'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
-  P.myBot=null;P.badges=null;P.champs=null;
+  P.myBot=null;P.botN=null;P.badges=null;P.champs=null;
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}
 Object.assign(H,{
@@ -94,7 +94,7 @@ function myNums(){const me=P.me,g=me.goal||{},f=(k,l,v,ph)=>`<label class="obnum
 Object.assign(H,{mnsave(){const v=S.mnv||{},me=P.me,g=me.goal=me.goal||{};S.mnErr='';S.mnOk=0;
   const chk=[['selfAvg',10,120,'01 average'],['avg',10,120,'01 target'],['selfMpr',0.2,6,'MPR'],['mpr',0.2,6,'MPR target']];
   for(const [k,lo,hi,l] of chk){if(!(k in v))continue;const n=numIn(v[k],lo,hi);if(n===false){S.mnErr=`Your ${l} should be between ${lo} and ${hi}.`;render();return}
-    if(k==='selfAvg'||k==='selfMpr'){if(n!==me[k]){me[k]=n??undefined;(P.myBot??={})[k==='selfAvg'?'x':'c']=null}}else g[k]=n??undefined}
+    if(k==='selfAvg'||k==='selfMpr'){if(n!==me[k]){me[k]=n??undefined;const z=k==='selfAvg'?'x':'c';(P.myBot??={})[z]=null;(P.botN??={})[z]=0;me.selfAt=Date.now()}}else g[k]=n??undefined}
   S.mnv={};S.mnOk=1;saveP();syncSoon&&syncSoon(2000);render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-mev]')){(S.mnv??={})[t.dataset.mev]=t.value;S.mnOk=0}});
 
