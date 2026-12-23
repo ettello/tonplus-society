@@ -4118,7 +4118,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   function optList(s) {
     const gid = s.series ? "501" : s.game, k = GAMES[gid].kind, a = [];
     if (gid === "koth") {
-      a.push(`First to ${s.kpts || 3} points`, `Challengers ${s.kst || 501} \xB7 King ${(s.kst || 501) + 100}`);
+      a.push(`First to ${s.kpts || 2} points`, `Challengers ${s.kst || 501} \xB7 King ${(s.kst || 501) + 100}`);
     } else if (s.series || isMatchKind(k)) {
       const f = s.fmt || "bo";
       a.push(f === "sets" ? `First to ${s.sets || 2} sets` : f === "ft" ? `First to ${s.legs}` : s.legs === 1 ? "Single leg" : `Best of ${s.legs} legs`);
@@ -4137,7 +4137,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const s = S.setup, gid = s.series ? "501" : s.game, k = GAMES[gid].kind;
     const opt = (t, body, note) => `<div class="opt"><p class="lbl">${t}</p>${body}${note ? `<p class="note">${note}</p>` : ""}</div>`;
     let o = "";
-    if (gid === "koth") o += opt("Points to win", seg("kpts", s.kpts || 3, [[2, "First to 2"], [3, "First to 3"], [5, "First to 5"]], "segf"), "Only the King scores: a point for every leg they win.") + opt("Challengers start on", seg("kst", s.kst || 501, [[301, "301"], [501, "501"], [701, "701"]], "segf"), `The King starts 100 higher, on ${(s.kst || 501) + 100}.`) + opt("Rules", "", "Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.");
+    if (gid === "koth") o += opt("Points to win", seg("kpts", s.kpts || 2, [[2, "First to 2"], [3, "First to 3"], [5, "First to 5"]], "segf"), "Only the King scores: a point for every leg they win.") + opt("Challengers start on", seg("kst", s.kst || 501, [[301, "301"], [501, "501"], [701, "701"]], "segf"), `The King starts 100 higher, on ${(s.kst || 501) + 100}.`) + opt("Rules", "", "Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.");
     if (gid !== "koth" && (s.series || isMatchKind(k))) {
       const f = s.fmt || "bo";
       o += opt(
@@ -9381,7 +9381,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   const isKoth = (m) => !!(m && m.koth);
   function kothInit(m, s) {
-    const K = m.koth = { pp: m.players.map((n, i) => ({ n, bot: m.bots[i][0], email: m.emails[i][0] })), pts: [0, 0, 0], king: null, need: +s.kpts || 3, from: [0, 1, 2] };
+    const K = m.koth = { pp: m.players.map((n, i) => ({ n, bot: m.bots[i][0], email: m.emails[i][0] })), pts: [0, 0, 0], king: null, need: +s.kpts || 2, from: [0, 1, 2] };
     K.ms = m.ms.map((x) => x[0]);
     m.rated = false;
     m.need = K.need;

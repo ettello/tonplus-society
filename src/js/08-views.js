@@ -24,7 +24,7 @@ function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.pla
 const GEAR='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function optList(s){
   const gid=s.series?'501':s.game,k=GAMES[gid].kind,a=[];
-  if(gid==='koth'){a.push(`First to ${s.kpts||3} points`,`Challengers ${s.kst||501} · King ${(s.kst||501)+100}`)}
+  if(gid==='koth'){a.push(`First to ${s.kpts||2} points`,`Challengers ${s.kst||501} · King ${(s.kst||501)+100}`)}
   else if(s.series||isMatchKind(k)){const f=s.fmt||'bo';a.push(f==='sets'?`First to ${s.sets||2} sets`:f==='ft'?`First to ${s.legs}`:s.legs===1?'Single leg':`Best of ${s.legs} legs`)}
   if(!s.series&&k==='x01'&&s.cstart>1&&gid!=='koth')a.push('Start '+s.cstart);
   if(!s.series&&s.hc&&isMatchKind(k))a.push('Handicap');
@@ -40,7 +40,7 @@ function sheet(){
   const s=S.setup,gid=s.series?'501':s.game,k=GAMES[gid].kind;
   const opt=(t,body,note)=>`<div class="opt"><p class="lbl">${t}</p>${body}${note?`<p class="note">${note}</p>`:''}</div>`;
   let o='';
-  if(gid==='koth')o+=opt('Points to win',seg('kpts',s.kpts||3,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'),'Only the King scores: a point for every leg they win.')+opt('Challengers start on',seg('kst',s.kst||501,[[301,'301'],[501,'501'],[701,'701']],'segf'),`The King starts 100 higher, on ${(s.kst||501)+100}.`)+opt('Rules','','Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.');
+  if(gid==='koth')o+=opt('Points to win',seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'),'Only the King scores: a point for every leg they win.')+opt('Challengers start on',seg('kst',s.kst||501,[[301,'301'],[501,'501'],[701,'701']],'segf'),`The King starts 100 higher, on ${(s.kst||501)+100}.`)+opt('Rules','','Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.');
   if(gid!=='koth'&&(s.series||isMatchKind(k))){const f=s.fmt||'bo';
     o+=opt(s.series?'Match length per game':'Match length',seg('fmt',f,[['bo','Best of'],['ft','First to'],['sets','Sets']],'segf')
       +(f==='bo'?seg('legs',s.legs,[[1,'1 leg'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],'segf four')

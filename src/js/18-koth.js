@@ -6,7 +6,7 @@
    It runs on the normal team-01 engine: side 0 = King, side 1 = the two Challengers. */
 const isKoth=m=>!!(m&&m.koth);
 function kothInit(m,s){
-  const K=m.koth={pp:m.players.map((n,i)=>({n,bot:m.bots[i][0],email:m.emails[i][0]})),pts:[0,0,0],king:null,need:+s.kpts||3,from:[0,1,2]};
+  const K=m.koth={pp:m.players.map((n,i)=>({n,bot:m.bots[i][0],email:m.emails[i][0]})),pts:[0,0,0],king:null,need:+s.kpts||2,from:[0,1,2]};
   K.ms=m.ms.map(x=>x[0]);m.rated=false;m.need=K.need;m.startV=+s.kst||501;m.custom=false;
   kothSides(m,0);m.pending='koth';
 }
