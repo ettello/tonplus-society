@@ -72,7 +72,7 @@ const CHANGELOG=[
    ['New Home page','A big Play again card up top, then Today\'s training and Play a bot. Your numbers and today\'s task sit together in one card.'],
    ['New Play and Train pages','Everything on one screen. Games and drills are big cards grouped by type, and each drill shows your best score.'],
    ['Fits every screen','Game screens now fit small phones, fold phones and short laptops with no scrolling. Phones held sideways get a turn-upright screen.']],
-  small:['Battles starts with one Start a battle card; You and Settings get tidy grouped lists with icons','Chicago now sits with 501, 301 and Cricket under Match play','Rated / Casual is one clear switch','Status messages float over the board instead of pushing it down','The guided tour fits every screen size and points at the new Home cards','Your player card on Stats keeps its full look','What\'s new is shorter and in the order things were built']},
+  small:['Battles starts with one Start a battle card; You and Settings get tidy grouped lists with icons','Chicago now sits with 501, 301 and Cricket under Match play','Rated / Casual is one clear switch','Status messages float over the board instead of pushing it down','The guided tour fits every screen size and points at the new Home cards','Your player card on Stats keeps its full look','What\'s new is shorter, in build order, and lives in Settings instead of Home']},
  {v:'1.2',d:'Dec 22',t:'King of the Hill + quicker scoring',big:[
    ['New game: King of the Hill','3 players: one King against two Challengers who share a score. The King starts 100 higher. Find it under Play → Party games.'],
    ['Tap your score to check out','On a finish, tap the number you have left (it has a dotted gold underline) instead of typing it.'],
@@ -101,7 +101,7 @@ function vWhatsNew(){if(P.seenVer!==APPV){P.seenVer=APPV;saveP()}
   const rel=(c,k)=>{const body=`<ol class="wnbig">${c.big.map(([t,b])=>`<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join('')}</ol>${c.small&&c.small.length?`<details class="wnmore"><summary>Also in this update <i>${c.small.length}</i></summary><ul>${c.small.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
     const head=`<span class="wnv">v${c.v} · ${esc(c.d)}</span><h2>${esc(c.t)}</h2>`;
     return k===0?`<section class="scard wnrel latest">${head}${body}</section>`:`<details class="scard wnrel"><summary>${head}<em>${c.big.length} highlights ›</em></summary>${body}</details>`};
-  return `<div class="hub wn2"><div class="shead"><h1 class="h">What's new</h1><button class="gear glab" data-a="tab" data-v="home"><span>‹ Home</span></button></div>
+  return `<div class="hub wn2"><div class="shead"><h1 class="h">What's new</h1><button class="gear glab" data-a="view" data-v="settings"><span>‹ Settings</span></button></div>
   ${CHANGELOG.map(rel).join('')}<p class="note" style="text-align:center">Ton+ Society v${APPV}</p></div>`}
 function aimNote(m){const r=m.rem[m.turn],who=`${whoText(m)}<em class="tt"> to throw</em>`;if(!isNew()||botTurn(m))return who;
   if(!m.opened[m.turn])return 'Aim: any double to start';

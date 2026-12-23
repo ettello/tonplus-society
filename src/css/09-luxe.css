@@ -547,3 +547,12 @@ details.wnrel[open]>summary{margin-bottom:8px}
 .wnmore li::before{content:'';position:absolute;left:0;top:13px;width:5px;height:5px;border-radius:50%;background:var(--brass)}
 .scard.wn .lrow{padding:10px 0 2px;border-top:1px solid var(--line)}
 .wnrel .wnv{text-transform:none!important;letter-spacing:.04em!important;font-size:12px!important}
+/* Home: tighter */
+html:not(.oldsafari) .hub.home{min-height:0!important}
+html:not(.oldsafari) .hub.home>*{flex:none!important}
+.today.hday{align-items:stretch!important;grid-auto-rows:auto!important}
+.today.hday>*{min-height:0!important;height:auto!important;padding:10px 8px!important;justify-content:flex-start!important;gap:4px}
+.today.hday b.n{font-size:30px!important;margin-top:0!important;line-height:1.1}
+.today.hday span{font-size:12.5px!important}
+.hnums .avgs2 b{font-size:clamp(30px,8vw,40px)!important}
+.hnums .avgs2 button{padding:4px 0!important}

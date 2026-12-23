@@ -210,8 +210,7 @@ function vHome(){
     <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
     <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut||'–'}</b><span>Best checkout<br><small>Your record</small></span></button>
   </section>
-  ${whatsNewRow()}
-  <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>${monday?'Your weekly recap is ready':'Weekly recap'}</b><small>Your week in darts, every Monday</small></span><em>${monday?'Open':'›'}</em></button><button class="lrow" data-a="invite"><span><b>Invite a friend</b><small>Share a link to Ton+</small></span><em>Share</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback</b><small>Bugs, ideas, anything confusing</small></span><em>Report</em></button></section>
+  <section class="scard llist"><button class="lrow" data-a="view" data-v="recap"><span><b>${monday?'Your weekly recap is ready':'Weekly recap'}</b><small>Your week in darts, every Monday</small></span><em>${monday?'Open':'›'}</em></button><button class="lrow" data-a="invite"><span><b>Invite a friend</b><small>Share a link to Ton+</small></span><em>Share</em></button></section>
   </div>`;
 }
 const TART={
@@ -394,7 +393,7 @@ function sPage(k){
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
   if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section></div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;
   return `<div class="hub set2"><h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span class="sic" aria-hidden="true">${SICON[k]||''}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
-  <section class="scard llist"><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section></div>`}
+  <section class="scard llist"><button class="lrow" data-a="view" data-v="whatsnew"><span><b>What's new</b><small>v${APPV} · ${esc(CHANGELOG[0].t)}</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section></div>`}
 const SICON={scoring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',matches:'<svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M4 4l6 6M14 14l6 6M20 14v6h-6"/></svg>',caller:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',notif:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',display:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',account:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/></svg>',testing:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>'};
 
 let WL=null;
