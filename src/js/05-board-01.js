@@ -70,6 +70,7 @@ function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.playe
 const CHANGELOG=[
  {v:'1.7',d:'Dec 23',t:'New drill: 9-dart takeout',big:[
    ['9 darts, one number','Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you, or pick your own range.'],
+   ['Training picked for you','Today\'s session, Home and the weekly recap now look at how you play and what needs work, and tell you why.'],
    ['Your session, your settings','On Train, tap Change on Today\'s session to set up each drill in it.']],small:[]},
  {v:'1.6',d:'Dec 23',t:'New Play flow + friends that work',big:[
    ['Pick a game, then your players','Tap a game and the players page opens: you\'re already in, so just tap faces to add friends, a bot or a guest.'],

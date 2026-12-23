@@ -50,7 +50,7 @@ function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></d
   <button class="btn danger" data-a="rstgo" ${d.busy?'disabled':''}>${d.busy?'Resetting…':d.sure?'Tap again to reset':'Reset my stats'}</button></div>`}
 function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r01','rcr','r01pl','rcrpl'].forEach(k=>{if(old[k]!=null)keepR[k]=old[k]});delete P.profiles[e];Object.assign(prof(e),keepR);
   const ccB=P.cc&&P.cc.battle;
-  ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','streak','freezes','taskDone','ladStart'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
+  ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','streak','freezes','taskDone','dtk','ladStart'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
   P.myBot=null;P.badges=null;P.champs=null;
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}

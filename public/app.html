@@ -1644,6 +1644,9 @@ body .segf.four.tkd{grid-template-columns:repeat(5,minmax(0,1fr))}.tkd button{pa
 .tkown{display:flex;margin-bottom:12px}.tkown label{flex:1;display:flex;align-items:center;color:var(--mute)}.tkown label+label{margin-left:16px}.tkown input{flex:1;min-width:0;width:60px;min-height:48px;margin-left:10px;font-size:20px;text-align:center}
 .tkd button{font-size:15px}
 .plan .plset{grid-column:4;grid-row:1/3;min-height:44px;padding:0 12px;font-size:15px}.train2 .plan li{grid-template-columns:28px minmax(0,1fr) auto auto}
+.twhy{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.4}.tryc .why{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;line-height:1.35}
+@media(max-width:480px){.segf.tfo button:first-child{grid-column:1/-1}}
+.thero small{white-space:normal!important;overflow:visible!important;line-height:1.35}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -1951,7 +1954,10 @@ var __async = (__this, __arguments, generator) => {
     var _a2, _b2, _c2, _d2, _e2;
     (_a2 = P.cc) != null ? _a2 : P.cc = {};
     chSave(c);
-    if (c.battle) tried("battle");
+    if (c.battle) {
+      tried("battle");
+      P.cc.lastB = Date.now();
+    }
     if (c.comp) {
       compDone(c.comp, c.res[0].reduce((a, x) => a + Math.min(x || 9, 9), 0) + 9 * Math.max(0, (c.fixed || 0) - c.res[0].length));
     }
@@ -1959,6 +1965,10 @@ var __async = (__this, __arguments, generator) => {
     if (!c.battle && !c.fixed) {
       const t0 = ccStats(c, 0);
       if (t0.att) dlog("cc", t0.pct, `${t0.hits}/${t0.att} \xB7 avg ${t0.avg} darts`);
+      if (t0.att) {
+        const L = P.dlog.cc;
+        L[L.length - 1].ty = c.type;
+      }
     }
     if (c.fixed) {
       const x = S.chal.find((z) => z.who === c.chal && z.dir === "in");
@@ -3748,6 +3758,7 @@ var __async = (__this, __arguments, generator) => {
   const CHANGELOG = [
     { v: "1.7", d: "Dec 23", t: "New drill: 9-dart takeout", big: [
       ["9 darts, one number", "Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you, or pick your own range."],
+      ["Training picked for you", "Today's session, Home and the weekly recap now look at how you play and what needs work, and tell you why."],
       ["Your session, your settings", "On Train, tap Change on Today's session to set up each drill in it."]
     ], small: [] },
     { v: "1.6", d: "Dec 23", t: "New Play flow + friends that work", big: [
@@ -4475,7 +4486,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return DR[k][1];
   }
   function plan() {
-    const f = S.tfocus || "doubles", t = S.tmin || 20, n = t === 10 ? 2 : t === 20 ? 3 : 4, w = t === 10 ? 3 : t === 20 ? 4 : 5, list = ["loose", ...FOC[f].filter((k) => k !== "take" || !isNew())].slice(0, n);
+    const t = S.tmin || 20, n = t === 10 ? 2 : t === 20 ? 3 : 4, w = t === 10 ? 3 : t === 20 ? 4 : 5, list = tKeys(n);
     return list.map((k, i) => [DR[k][0], `${i ? Math.max(3, Math.round((t - w) / (n - 1))) : w} min`, k === "loose" ? "Throw at anything, no scoring" : dNow(k), k]);
   }
   const ICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', play: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', train: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', stats: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>' };
@@ -4487,7 +4498,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function vHome() {
     var _a2, _b2, _c2, _d2;
-    const s = ME_S(), rk = rankOf(s.rating), nx = nextRank(s.rating), lv = lvlFor(s.rating), f = S.tfocus || "doubles", t = S.tmin || 20;
+    const s = ME_S(), rk = rankOf(s.rating), nx = nextRank(s.rating), lv = lvlFor(s.rating), f = tFocus(), t = S.tmin || 20;
     const live = S.match && !S.match.over && !S.match.sample;
     const hr = (/* @__PURE__ */ new Date()).getHours(), greet = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
     const monday = (/* @__PURE__ */ new Date()).getDay() === 1;
@@ -4502,7 +4513,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       ${la ? '<div class="againw">' : ""}<button class="pagain hplay" data-a="${la ? "again" : "tab"}" data-v="${la ? "" : "play"}"><span class="pa1">${la ? "Play again" : "Play"}</span><b>${la ? esc(la.series ? "Chicago series" : ((_a3 = GAMES[la.game]) == null ? void 0 : _a3.name) || "New game") : "New game"}</b><small>${la ? esc(allNames(la).join(" vs ")) : esc(lastGameLabel())}</small><i aria-hidden="true">\u25B6</i></button>${la ? '<button class="againc" data-a="chglast">Change players</button></div>' : ""}
       ${la ? '<button class="hnew" data-a="tab" data-v="play">Set up a different game \u203A</button>' : ""}
       <div class="grow n2 hcards">
-        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${FOCUS[f]} \xB7 ${t} min \xB7 3 drills</span><small>Start</small></span></button>
+        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${FOCUS[f]} \xB7 ${t} min \xB7 ${plan().length} drills</span><small>Start</small></span></button>
         <button class="gcard t-cr hbot" data-a="quickbot"><span class="gart"><svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="54" text-anchor="middle" class="gnum">L${LV(q)}</text></svg></span><span class="gtx"><b>${first ? "Try your first game" : "Play a bot"}</b><span>${btOf(q)} \xB7 about ${Math.round(avgOf(q))} avg</span><small>${myBotKnown("x") ? "Matched to you" : "Adjusts as you play"}</small></span></button>
       </div>
     </section>`;
@@ -4532,8 +4543,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   </section>
   <section class="today hday" aria-label="Today">
     ${(() => {
-      const T = [["Finish a 10-min session", "train"], ["Play one Checkout Battle", "battles"], ["Beat the bot at your level", "play"], ["Win 3 Cricket puzzles", "train"], ["Finish the Three-mark game", "train"], ["Finish a 10-min session", "train"], ["Play one rated match", "play"]], d = Math.floor(Date.now() / 864e5), tk = T[d % T.length], done = !!P.taskDone && P.taskDone === d;
-      return `<button data-a="tab" data-v="${tk[1]}"><b class="n">${done ? "\u2713" : "\u25CB"}</b><span>${tk[0]}<br><small>${done ? "Done \xB7 streak safe" : "Today's task"}</small></span></button>`;
+      const k = dayTask();
+      return `<button data-a="tab" data-v="${k.go}"><b class="n">${k.done ? "\u2713" : "\u25CB"}</b><span>${k.t}<br><small>${k.done ? "Done for today" : "Today's task"}</small></span></button>`;
     })()}
     <div><b class="n">${s.streak}</b><span>Day streak<br><small>${s.freezes} freezes saved</small></span></div>
     <button data-a="tab" data-v="stats"><b class="n">${prof(ME_EMAIL).hiOut || "\u2013"}</b><span>Best checkout<br><small>Your record</small></span></button>
@@ -4569,10 +4580,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function vTrain() {
     var _a2;
-    const f = S.tfocus || "doubles", t = S.tmin || 20, open = !!S.tadj, pl = plan();
+    const f = tFocus(), au = tAuto(), t = S.tmin || 20, open = !!S.tadj, pl = plan();
     const hero = `<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session \xB7 ${t} min</span><b>${esc(FOCUS[f])} focus</b><small>${pl.map((x) => esc(x[0])).join(" \xB7 ")}</small><i aria-hidden="true">\u25B6</i></button>`;
-    const adj = `<section class="scard${open ? " open" : ""}"><div class="pch"><h2>Session</h2>${open ? '<button class="btn sm" data-a="tadj">Done</button>' : '<button class="btn sm alt" data-a="tadj">Change</button>'}</div>
-    ${open ? `<p class="lbl">Focus</p>${seg("tfocus", f, Object.entries(FOCUS), "segf four")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<ol class="plan">${pl.map(([a, b, c, k]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i>${DOPT.includes(k) ? `<button class="k q plset" data-a="dset" data-v="${k}" aria-label="${esc(a)} settings">Settings</button>` : ""}</li>`).join("")}</ol>` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
+    const adj = `<section class="scard${open ? " open" : ""}"><div class="pch"><h2>Session</h2>${open ? '<button class="btn sm" data-a="tadj">Done</button>' : '<button class="btn sm alt" data-a="tadj">Change</button>'}</div>${au ? `<p class="twhy">${esc(weakSpots().why)}</p>` : ""}
+    ${open ? `<p class="lbl">Focus</p>${seg("tfocus", au ? "auto" : f, [["auto", "Picked for you"], ...Object.entries(FOCUS)], "segf four tfo")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<ol class="plan">${pl.map(([a, b, c, k]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i>${DOPT.includes(k) ? `<button class="k q plset" data-a="dset" data-v="${k}" aria-label="${esc(a)} settings">Settings</button>` : ""}</li>`).join("")}</ol>` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${au ? "For you: " : ""}${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
     const card = (k, th) => {
       const b = dBest(k);
       return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k] || ""}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b ? `<small>${esc(b)}</small>` : ""}</span></button>`;
@@ -4688,6 +4699,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (W.co != null && W.co < 30) work = `Doubles: ${f(W.co, 0)}% this week. Try the Doubles drill.`;
     else if (W.mpr != null && W.mpr < 2) work = `Cricket scoring: ${f(W.mpr)} MPR. Try the Three-mark game.`;
     else if (W.avg != null) work = `Scoring: ${f(W.avg)} average. Treble scoring will push it up.`;
+    const cw = weakSpots().weak[0];
+    if (cw) work = `${cw.why} Try ${DR[coDrills(cw.a)[0]][0]}.`;
     const range = new Date(W.a).toLocaleDateString(void 0, { month: "short", day: "numeric" }) + " \u2013 today";
     return `<div class="hub"><div class="ch"><h1 class="h">Weekly recap</h1><span class="sub">${range}</span></div>
   <section class="card"><h2>Matches</h2><div class="recap"><div><b>${W.n}</b><span>played</span></div><div><b>${W.w}\u2013${W.n - W.w}</b><span>won\u2013lost</span></div><div><b>${days}</b><span>days you threw</span></div></div></section>
@@ -7974,7 +7987,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -9252,7 +9265,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     delete P.profiles[e];
     Object.assign(prof(e), keepR);
     const ccB = P.cc && P.cc.battle;
-    ["dlog", "cc", "tk", "tkr", "pzr", "g9", "tb", "gate", "atd", "streak", "freezes", "taskDone", "ladStart"].forEach((k) => {
+    ["dlog", "cc", "tk", "tkr", "pzr", "g9", "tb", "gate", "atd", "streak", "freezes", "taskDone", "dtk", "ladStart"].forEach((k) => {
       delete P[k];
     });
     if (ccB) P.cc = { battle: ccB };
@@ -10467,22 +10480,15 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     var _a2;
     ((_a2 = P.tried) != null ? _a2 : P.tried = {})[k] = 1;
   }
-  function tryPick() {
-    const done = (k) => ((P.dlog || {})[k] || []).length || (P.tried || {})[k], G = TRYG.filter((x) => x[0] !== "take" || !isNew()), fresh = G.filter((x) => !done(x[0])), L = fresh.length >= 2 ? fresh : G, d = Math.floor((Date.now() - 4 * 36e5) / 864e5);
-    return L[(d + (S.tryN || 0)) % L.length];
-  }
-  function tryCard() {
-    if (!P.me || P.me.guest || welcomeOn() && !P.dlog) return "";
-    const [k, n, b] = tryPick(), nm2 = n || DR[k][0], tx = b || DR[k][1], art = TART[k] || (k === "battle" ? TART.cc : GART[k] ? GART[k]() : ""), nw = !((P.dlog || {})[k] || []).length && !(P.tried || {})[k];
-    return `<section class="scard tryc"><div class="pch"><h2>Try something new</h2><button class="btn sm alt" data-a="trynext">Another</button></div><button class="gcard tryb t-dbl" data-a="trygo" data-v="${k}"><span class="gart">${art}</span><span class="gtx"><b>${esc(nm2)}</b><span>${esc(tx)}</span><small>${nw ? "You haven't played this yet" : "Been a while?"}</small></span></button></section>`;
-  }
   Object.assign(H, {
     trynext() {
       S.tryN = (S.tryN || 0) + 1;
       render();
     },
     trygo(k) {
+      const p = tryPick();
       count("feature:try-" + k);
+      if (k === "dbl" && p.k === k && p.tgt) S.dbs = __spreadProps(__spreadValues({}, S.dbs || {}), { mode: "one", tgt: p.tgt, n: 0 });
       if (k === "battle") {
         H.tab("battles");
         H.bsheet();
@@ -10738,6 +10744,196 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       i.value = q[i.dataset.tk];
     });
   });
+  const CHB = {
+    dbl: [[15, 4], [25, 7], [35, 11], [45, 15.5], [55, 21], [65, 26], [80, 36]],
+    tre: [[15, 6.7], [25, 8.8], [35, 12.3], [45, 15.8], [55, 19.9], [65, 24], [80, 32]],
+    easy: [[15, 5], [25, 8.4], [35, 16], [45, 27], [55, 36], [65, 46], [80, 61]],
+    2: [[15, 1], [25, 2.6], [35, 5.9], [45, 11.4], [55, 19], [65, 25.5], [80, 40]],
+    3: [[15, 0.1], [25, 0.2], [35, 0.3], [45, 0.7], [55, 1.6], [65, 2.9], [80, 6.8]]
+  };
+  function chAt(T, a) {
+    if (a <= T[0][0]) return T[0][1];
+    for (let i = 1; i < T.length; i++) if (a <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (a - T[i - 1][0]) / (T[i][0] - T[i - 1][0]);
+    return T[T.length - 1][1];
+  }
+  const COA = { doubles: ["dbl", "atd", "bobs"], scoring: ["treble", "nine"], cricket: ["gate", "pz", "sit"], finishing: ["cc", "take", "ladder"] };
+  const COW = { doubles: "your doubles", scoring: "your scoring", cricket: "your Cricket", finishing: "your checkouts" };
+  function coDrills(a) {
+    const nw = isNew(), last = (k) => {
+      const L = (P.dlog || {})[k] || [];
+      return L.length ? L[L.length - 1].t || 0 : 0;
+    };
+    return COA[a].filter((k) => !nw || !["take", "bobs", "ladder", "sit"].includes(k)).map((k, i) => [k, i, last(k)]).sort((x, y) => x[2] - y[2] || x[1] - y[1]).map((x) => x[0]);
+  }
+  function weakSpots() {
+    const now = Date.now(), all = (prof(ME_EMAIL).mlog || []).filter((x) => x.t > now - 60 * 864e5), sum = (L2, k) => L2.reduce((a, x) => a + (+x[k] || 0), 0), x01 = all.filter((x) => x.k === "x01" && x.darts), cr = all.filter((x) => x.k === "cricket" && x.cd), dl = (k) => ((P.dlog || {})[k] || []).filter((x) => x.t > now - 60 * 864e5);
+    const A = sum(x01, "darts") >= 60 ? sum(x01, "pts") / sum(x01, "darts") * 3 : null, M = sum(cr, "cd") >= 60 ? sum(cr, "marks") / sum(cr, "cd") * 3 : null, L = A != null && M != null ? (A + M * 25) / 2 : A != null ? A : M != null ? M * 25 : avgOf(myBotLv("x"));
+    const rec = all.slice(-40), share = rec.length ? rec.filter((x) => x.k === "cricket").length / rec.length : null, row = {};
+    const put = (a, r, why, luck) => {
+      var _a2;
+      ((_a2 = row[a]) != null ? _a2 : row[a] = []).push([r, why, luck == null ? 9 : luck]);
+    }, Z = (h, n, e) => (n * e - h) / Math.sqrt(n * e * (1 - e)), R = (v) => Math.round(v);
+    {
+      let h = sum(x01, "dHit"), n = sum(x01, "dAt");
+      dl("dbl").slice(-8).forEach((x) => {
+        const m = /^(\d+)\/(\d+)/.exec(x.lab || "");
+        if (m) {
+          h += +m[1];
+          n += +m[2];
+        }
+      });
+      const e = chAt(CHB.dbl, L) / 100;
+      if (n >= 15 && n * e >= 2) put("doubles", (h + 20 * e) / (n + 20) / e, `You've hit ${h} of ${n} darts at doubles lately (${R(100 * h / n)}%). Around ${R(100 * e)}% is a fair target for your average.`, Z(h, n, e));
+    }
+    {
+      let h = 0, n = 0, e = 0;
+      dl("cc").slice(-8).forEach((x) => {
+        const m = /^(\d+)\/(\d+)/.exec(x.lab || "");
+        if (!m || !x.ty) return;
+        h += +m[1];
+        n += +m[2];
+        e += +m[2] * (x.ty === "mix" ? (chAt(CHB[2], L) + chAt(CHB[3], L)) / 2 : chAt(CHB[x.ty] || CHB[2], L)) / 100;
+      });
+      if (n >= 10 && e >= 2) put("finishing", (h + 2) / (e + 2), `You've taken out ${h} of ${n} in Checkout Challenge lately. About ${R(e)} is a fair target for your average.`, (e - h) / Math.sqrt(e * (1 - Math.min(0.9, e / n))));
+      const q = P.tk;
+      if (q && q.lv && q.n >= 20) {
+        const t = tkFrom(L);
+        put("finishing", Math.max(0.4, Math.min(1.6, q.lv / t)), `Your 9-dart takeout level is ${R(q.lv)}. Around ${R(t)} would match your average.`);
+      }
+    }
+    {
+      let h = 0, n = 0;
+      dl("treble").slice(-6).forEach((x) => {
+        const m = /(\d+) of (\d+) darts/.exec(x.lab || "");
+        if (m) {
+          h += +m[1];
+          n += +m[2];
+        }
+      });
+      const e = chAt(CHB.tre, L) / 100;
+      if (n >= 30) put("scoring", (h + 25 * e) / (n + 25) / e, `You've hit ${h} of ${n} darts at trebles lately (${R(100 * h / n)}%). Around ${R(100 * e)}% is a fair target for your average.`, Z(h, n, e));
+    }
+    if (A != null && M != null) {
+      put("scoring", A / L, `Your 01 average (${A.toFixed(1)}) is behind your Cricket (${M.toFixed(2)} MPR).`);
+      put("cricket", M * 25 / L, `Your Cricket (${M.toFixed(2)} MPR) is behind your 01 average (${A.toFixed(1)}).`);
+    }
+    let wd = null;
+    {
+      const E = Object.entries(P.dst || {}).filter(([, x]) => x[1] >= 12), T = E.reduce((a, [, x]) => [a[0] + x[0], a[1] + x[1]], [0, 0]), av = T[1] ? T[0] / T[1] : 0;
+      if (E.length >= 3 && T[0] >= 3) {
+        const s = E.map(([d, x]) => [+d, (x[0] + 10 * av) / (x[1] + 10) / av, x]).sort((a, b) => a[1] - b[1])[0];
+        if (s[1] < 0.75) wd = { d: s[0], n: s[0] === 25 ? "Bull" : "D" + s[0], h: s[2][0], t: s[2][1] };
+      }
+    }
+    const age = (a) => {
+      const t = Math.max(0, ...COA[a].map((k) => {
+        const D = (P.dlog || {})[k] || [];
+        return D.length ? D[D.length - 1].t || 0 : 0;
+      }));
+      return t ? (now - t) / 864e5 : 99;
+    };
+    const rows = Object.keys(COA).map((a, i) => {
+      const r = (row[a] || []).sort((x, y) => (y[2] >= 1.3) - (x[2] >= 1.3) || x[0] - y[0])[0], gap = r ? Math.max(-0.4, Math.min(0.6, 1 - r[0])) : 0;
+      let need = gap;
+      const weak = gap > 0.15 && r[2] >= 1.3;
+      if (share != null && rec.length >= 8) {
+        if (a === "cricket") need += share === 0 ? -1 : share >= 0.6 ? 0.12 : 0;
+        else if (share === 1) need -= 0.5;
+      }
+      const d = age(a);
+      if (d < 0.8) need -= 0.2;
+      else if (d >= 7) need += 0.03;
+      return { a, need, weak, why: weak ? r[1] : "", i };
+    }).sort((x, y) => y.need - x.need || x.i - y.i);
+    const top = rows[0], known = Object.keys(row).length > 0;
+    return {
+      rows,
+      area: top.a,
+      wd,
+      share,
+      known,
+      L,
+      weak: rows.filter((r) => r.weak && r.need > 0),
+      why: top.weak ? top.why : share === 1 && rec.length >= 8 ? "You mostly play Cricket, so this leans that way." : known ? "Nothing stands out as weak right now, so this keeps things balanced." : "Play a few games and this starts picking what you need most."
+    };
+  }
+  function tFocus() {
+    return S.tfocus && S.tfocus !== "auto" ? S.tfocus : weakSpots().area;
+  }
+  const tAuto = () => !S.tfocus || S.tfocus === "auto";
+  function tKeys(n) {
+    const ok = (k) => k !== "bobs", c = weakSpots(), D = (a2) => coDrills(a2).filter(ok);
+    if (!tAuto()) return ["loose", ...FOC[S.tfocus].filter((k) => k !== "take" || !isNew())].slice(0, n);
+    const a = D(c.rows[0].a), nx = c.rows.slice(1).filter((r) => r.need > -0.3), b = nx.length ? D(nx[0].a) : [], L = n >= 4 ? [a[0], a[1], b[0], a[2]] : [a[0], c.weak.length > 1 ? b[0] : a[1], b[0], a[1]];
+    return ["loose", ...new Set(L.filter(Boolean))].slice(0, n);
+  }
+  function picks() {
+    const c = weakSpots(), now = Date.now(), dl = (k) => (P.dlog || {})[k] || [], done = (k) => dl(k).length || (P.tried || {})[k], mine = (prof(ME_EMAIL).mlog || []).filter((x) => x.t > now - 30 * 864e5), people = mine.filter((x) => (x.opp || []).length && !x.opp.includes("bot")), trio = people.some((x) => x.opp.length > 1);
+    const area = (k) => Object.keys(COA).find((a) => COA[a].includes(k)), weak = [], fresh = [], old = [], rest = [], used = {};
+    c.weak.forEach((r) => {
+      let k = coDrills(r.a)[0], why = r.why;
+      const p = { k, t: "Work on " + COW[r.a], why };
+      if (r.a === "doubles" && c.wd) {
+        p.k = "dbl";
+        p.tgt = c.wd.d;
+        p.why = `${c.wd.n} is your weakest double: ${c.wd.h} of ${c.wd.t}.`;
+      }
+      weak.push(p);
+      used[p.k] = 1;
+    });
+    if (c.wd && !used.dbl) {
+      weak.push({ k: "dbl", tgt: c.wd.d, t: "Work on your doubles", why: `${c.wd.n} is your weakest double: ${c.wd.h} of ${c.wd.t}.` });
+      used.dbl = 1;
+    }
+    const order = c.rows.filter((r) => r.need > -0.3).flatMap((r) => coDrills(r.a));
+    order.forEach((k) => {
+      if (used[k]) return;
+      const L = dl(k), d = L.length ? Math.floor((now - (L[L.length - 1].t || 0)) / 864e5) : 0;
+      if (!done(k)) fresh.push({ k, t: "Try something new", why: "You haven't played this yet." });
+      else if (L.length && d >= 10) old.push({ k, t: "Been a while", why: d > 60 ? "You haven't played this in a couple of months." : `Last played ${d} days ago.` });
+      else rest.push({ k, t: "Keep it going", why: `Good for ${COW[area(k)]}.` });
+    });
+    TRYG.filter((x) => x.length > 1).forEach(([k]) => {
+      const w = k === "battle" ? people.length >= 3 ? "You play people a lot. Battle them on checkouts." : "" : trio ? "You often play with three or more." : "";
+      if (!done(k) && w) fresh.unshift({ k, t: "Try something new", why: w });
+      else rest.push({ k, t: "Something different", why: k === "battle" ? "Works against a bot too." : "Good when friends are around." });
+    });
+    const out2 = [];
+    fresh.push(...old);
+    while (weak.length || fresh.length) {
+      if (weak.length) out2.push(weak.shift());
+      if (fresh.length) out2.push(fresh.shift());
+    }
+    return out2.concat(rest);
+  }
+  function tryPick() {
+    const L = picks(), d = dayNo();
+    return L[((L[0] && /^Work/.test(L[0].t) ? d % 2 : 0) + (S.tryN || 0)) % L.length];
+  }
+  function tryCard() {
+    if (!P.me || P.me.guest || welcomeOn() && !P.dlog) return "";
+    const p = tryPick(), k = p.k, x = TRYG.find((z) => z[0] === k) || [k], nm2 = (x[1] || DR[k][0]) + (p.tgt ? ` \xB7 ${p.tgt === 25 ? "Bull" : "D" + p.tgt}` : ""), art = TART[k] || (k === "battle" ? TART.cc : GART[k] ? GART[k]() : "").replace(/D16/, p.tgt ? p.tgt === 25 ? "Bull" : "D" + p.tgt : "D16");
+    return `<section class="scard tryc"><div class="pch"><h2>${p.t}</h2><button class="btn sm alt" data-a="trynext">Another</button></div><button class="gcard tryb t-dbl" data-a="trygo" data-v="${k}"><span class="gart">${art}</span><span class="gtx"><b>${esc(nm2)}</b><span>${esc(x[2] || DR[k][1])}</span><small class="why">${esc(p.why)}</small></span></button></section>`;
+  }
+  function dayNo() {
+    return Math.floor((Date.now() - 4 * 36e5) / 864e5);
+  }
+  function dayTask() {
+    const d = dayNo(), t0 = d * 864e5 + 4 * 36e5, M = (prof(ME_EMAIL).mlog || []).filter((x) => x.t >= t0), dl = (k2) => ((P.dlog || {})[k2] || []).filter((x) => x.t >= t0), c = weakSpots(), k0 = P.dtk && P.dtk.d === d ? P.dtk.k : null;
+    const T = { sess: ["Finish a 10-min session", "train", () => P.taskDone === d], battle: ["Play one Checkout Battle", "battles", () => ((P.cc || {}).lastB || 0) >= t0], bot: ["Beat a bot", "play", () => M.some((x) => x.w && (x.opp || []).includes("bot"))], match: ["Play one match", "play", () => M.length > 0], pz: ["Win 3 Cricket puzzles", "train", () => dl("pz").filter((x) => /^Win/.test(x.lab || "")).length >= 3] };
+    Object.keys(DMETA).forEach((k2) => {
+      if (k2 !== "pz") T["d:" + k2] = [`Finish ${DR[k2][0]}`, "train", () => dl(k2).length > 0];
+    });
+    let k = k0 && T[k0] ? k0 : null;
+    if (!k) {
+      const L = ["sess", "battle", "bot", ...c.share === 0 ? [] : ["pz", "d:gate"], "sess", "match"].filter((z) => z !== "pz" || !isNew());
+      k = c.weak.length && d % 2 ? "d:" + coDrills(c.weak[0].a)[0] : L[d % L.length];
+      if (k === "d:pz") k = "pz";
+      P.dtk = { d, k };
+      saveP();
+    }
+    return { t: T[k][0], go: T[k][1], done: !!T[k][2](), k };
+  }
   var qrcode = (function() {
     var qrcode2 = function(typeNumber, errorCorrectionLevel) {
       var PAD0 = 236, PAD1 = 17, _typeNumber = typeNumber, _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel], _modules = null, _moduleCount = 0, _dataCache = null, _dataList = [], _this = {}, makeImpl = function(test, maskPattern) {

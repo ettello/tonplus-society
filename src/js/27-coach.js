@@ -1,0 +1,60 @@
+/* ---------- Suggestions built from how each member plays ----------
+   weakSpots() compares doubles, checkouts, scoring and Cricket with what is normal at that member's own average, so everyone gets
+   their own weakest area, not the area everyone finds hard. It only names a weakness when there are enough darts behind it.
+   Habits count too: someone who never plays Cricket isn't sent to Cricket drills, and an area trained today steps back.
+   The "normal" numbers come from the app's own throwing model (the one behind the bots). Private to the member. */
+const CHB={dbl:[[15,4],[25,7],[35,11],[45,15.5],[55,21],[65,26],[80,36]],tre:[[15,6.7],[25,8.8],[35,12.3],[45,15.8],[55,19.9],[65,24],[80,32]],
+  easy:[[15,5],[25,8.4],[35,16],[45,27],[55,36],[65,46],[80,61]],2:[[15,1],[25,2.6],[35,5.9],[45,11.4],[55,19],[65,25.5],[80,40]],3:[[15,.1],[25,.2],[35,.3],[45,.7],[55,1.6],[65,2.9],[80,6.8]]};
+function chAt(T,a){if(a<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(a<=T[i][0])return T[i-1][1]+(T[i][1]-T[i-1][1])*(a-T[i-1][0])/(T[i][0]-T[i-1][0]);return T[T.length-1][1]}
+const COA={doubles:['dbl','atd','bobs'],scoring:['treble','nine'],cricket:['gate','pz','sit'],finishing:['cc','take','ladder']};
+const COW={doubles:'your doubles',scoring:'your scoring',cricket:'your Cricket',finishing:'your checkouts'};
+function coDrills(a){const nw=isNew(),last=k=>{const L=(P.dlog||{})[k]||[];return L.length?L[L.length-1].t||0:0};return COA[a].filter(k=>!nw||!['take','bobs','ladder','sit'].includes(k)).map((k,i)=>[k,i,last(k)]).sort((x,y)=>x[2]-y[2]||x[1]-y[1]).map(x=>x[0])}
+function weakSpots(){
+  const now=Date.now(),all=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>now-60*864e5),sum=(L,k)=>L.reduce((a,x)=>a+(+x[k]||0),0),x01=all.filter(x=>x.k==='x01'&&x.darts),cr=all.filter(x=>x.k==='cricket'&&x.cd),dl=k=>((P.dlog||{})[k]||[]).filter(x=>x.t>now-60*864e5);
+  const A=sum(x01,'darts')>=60?sum(x01,'pts')/sum(x01,'darts')*3:null,M=sum(cr,'cd')>=60?sum(cr,'marks')/sum(cr,'cd')*3:null,L=A!=null&&M!=null?(A+M*25)/2:A!=null?A:M!=null?M*25:avgOf(myBotLv('x'));
+  const rec=all.slice(-40),share=rec.length?rec.filter(x=>x.k==='cricket').length/rec.length:null,row={};
+  // luck: how far short of the target, in standard steps. Below 1.3 it could just be a cold night, so nothing is said
+  const put=(a,r,why,luck)=>{(row[a]??=[]).push([r,why,luck==null?9:luck])},Z=(h,n,e)=>(n*e-h)/Math.sqrt(n*e*(1-e)),R=v=>Math.round(v);
+  // doubles: match darts plus Doubles practice
+  {let h=sum(x01,'dHit'),n=sum(x01,'dAt');dl('dbl').slice(-8).forEach(x=>{const m=/^(\d+)\/(\d+)/.exec(x.lab||'');if(m){h+=+m[1];n+=+m[2]}});const e=chAt(CHB.dbl,L)/100;if(n>=15&&n*e>=2)put('doubles',(h+20*e)/(n+20)/e,`You've hit ${h} of ${n} darts at doubles lately (${R(100*h/n)}%). Around ${R(100*e)}% is a fair target for your average.`,Z(h,n,e))}
+  // checkouts: Checkout Challenge and the 9-dart takeout level
+  {let h=0,n=0,e=0;dl('cc').slice(-8).forEach(x=>{const m=/^(\d+)\/(\d+)/.exec(x.lab||'');if(!m||!x.ty)return;h+=+m[1];n+=+m[2];e+=+m[2]*(x.ty==='mix'?(chAt(CHB[2],L)+chAt(CHB[3],L))/2:chAt(CHB[x.ty]||CHB[2],L))/100});if(n>=10&&e>=2)put('finishing',(h+2)/(e+2),`You've taken out ${h} of ${n} in Checkout Challenge lately. About ${R(e)} is a fair target for your average.`,(e-h)/Math.sqrt(e*(1-Math.min(.9,e/n))));
+    const q=P.tk;if(q&&q.lv&&q.n>=20){const t=tkFrom(L);put('finishing',Math.max(.4,Math.min(1.6,q.lv/t)),`Your 9-dart takeout level is ${R(q.lv)}. Around ${R(t)} would match your average.`)}}
+  {let h=0,n=0;dl('treble').slice(-6).forEach(x=>{const m=/(\d+) of (\d+) darts/.exec(x.lab||'');if(m){h+=+m[1];n+=+m[2]}});const e=chAt(CHB.tre,L)/100;if(n>=30)put('scoring',(h+25*e)/(n+25)/e,`You've hit ${h} of ${n} darts at trebles lately (${R(100*h/n)}%). Around ${R(100*e)}% is a fair target for your average.`,Z(h,n,e))}
+  if(A!=null&&M!=null){put('scoring',A/L,`Your 01 average (${A.toFixed(1)}) is behind your Cricket (${M.toFixed(2)} MPR).`);put('cricket',M*25/L,`Your Cricket (${M.toFixed(2)} MPR) is behind your 01 average (${A.toFixed(1)}).`)}
+  // the double you miss most, compared with the rest of your own
+  let wd=null;{const E=Object.entries(P.dst||{}).filter(([,x])=>x[1]>=12),T=E.reduce((a,[,x])=>[a[0]+x[0],a[1]+x[1]],[0,0]),av=T[1]?T[0]/T[1]:0;if(E.length>=3&&T[0]>=3){const s=E.map(([d,x])=>[+d,(x[0]+10*av)/(x[1]+10)/av,x]).sort((a,b)=>a[1]-b[1])[0];if(s[1]<.75)wd={d:s[0],n:s[0]===25?'Bull':'D'+s[0],h:s[2][0],t:s[2][1]}}}
+  const age=a=>{const t=Math.max(0,...COA[a].map(k=>{const D=(P.dlog||{})[k]||[];return D.length?D[D.length-1].t||0:0}));return t?(now-t)/864e5:99};
+  const rows=Object.keys(COA).map((a,i)=>{const r=(row[a]||[]).sort((x,y)=>(y[2]>=1.3)-(x[2]>=1.3)||x[0]-y[0])[0],gap=r?Math.max(-.4,Math.min(.6,1-r[0])):0;let need=gap;const weak=gap>.15&&r[2]>=1.3;
+    if(share!=null&&rec.length>=8){if(a==='cricket')need+=share===0?-1:share>=.6?.12:0;else if(share===1)need-=.5}
+    const d=age(a);if(d<.8)need-=.2;else if(d>=7)need+=.03;return {a,need,weak,why:weak?r[1]:'',i}}).sort((x,y)=>y.need-x.need||x.i-y.i);
+  const top=rows[0],known=Object.keys(row).length>0;
+  return {rows,area:top.a,wd,share,known,L,weak:rows.filter(r=>r.weak&&r.need>0),
+    why:top.weak?top.why:share===1&&rec.length>=8?'You mostly play Cricket, so this leans that way.':known?'Nothing stands out as weak right now, so this keeps things balanced.':'Play a few games and this starts picking what you need most.'}}
+function tFocus(){return S.tfocus&&S.tfocus!=='auto'?S.tfocus:weakSpots().area}
+const tAuto=()=>!S.tfocus||S.tfocus==='auto';
+// drills for Today's session: mostly your weakest area, with one from the next one in longer sessions
+function tKeys(n){const ok=k=>k!=='bobs',c=weakSpots(),D=a=>coDrills(a).filter(ok);if(!tAuto())return ['loose',...FOC[S.tfocus].filter(k=>k!=='take'||!isNew())].slice(0,n);
+  const a=D(c.rows[0].a),nx=c.rows.slice(1).filter(r=>r.need>-.3),b=nx.length?D(nx[0].a):[],L=n>=4?[a[0],a[1],b[0],a[2]]:[a[0],c.weak.length>1?b[0]:a[1],b[0],a[1]];return ['loose',...new Set(L.filter(Boolean))].slice(0,n)}
+
+/* ---------- Home: "Picked for you" ---------- weak spots and things you haven't tried, taking turns */
+function picks(){const c=weakSpots(),now=Date.now(),dl=k=>(P.dlog||{})[k]||[],done=k=>dl(k).length||(P.tried||{})[k],mine=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>now-30*864e5),people=mine.filter(x=>(x.opp||[]).length&&!x.opp.includes('bot')),trio=people.some(x=>x.opp.length>1);
+  const area=k=>Object.keys(COA).find(a=>COA[a].includes(k)),weak=[],fresh=[],old=[],rest=[],used={};
+  c.weak.forEach(r=>{let k=coDrills(r.a)[0],why=r.why;const p={k,t:'Work on '+COW[r.a],why};if(r.a==='doubles'&&c.wd){p.k='dbl';p.tgt=c.wd.d;p.why=`${c.wd.n} is your weakest double: ${c.wd.h} of ${c.wd.t}.`}weak.push(p);used[p.k]=1});
+  if(c.wd&&!used.dbl){weak.push({k:'dbl',tgt:c.wd.d,t:'Work on your doubles',why:`${c.wd.n} is your weakest double: ${c.wd.h} of ${c.wd.t}.`});used.dbl=1}
+  const order=c.rows.filter(r=>r.need>-.3).flatMap(r=>coDrills(r.a));
+  order.forEach(k=>{if(used[k])return;const L=dl(k),d=L.length?Math.floor((now-(L[L.length-1].t||0))/864e5):0;if(!done(k))fresh.push({k,t:'Try something new',why:"You haven't played this yet."});else if(L.length&&d>=10)old.push({k,t:'Been a while',why:d>60?'You haven\'t played this in a couple of months.':`Last played ${d} days ago.`});else rest.push({k,t:'Keep it going',why:`Good for ${COW[area(k)]}.`})});
+  TRYG.filter(x=>x.length>1).forEach(([k])=>{const w=k==='battle'?(people.length>=3?'You play people a lot. Battle them on checkouts.':''):trio?'You often play with three or more.':'';if(!done(k)&&w)fresh.unshift({k,t:'Try something new',why:w});else rest.push({k,t:'Something different',why:k==='battle'?'Works against a bot too.':'Good when friends are around.'})});
+  const out=[];fresh.push(...old);while(weak.length||fresh.length){if(weak.length)out.push(weak.shift());if(fresh.length)out.push(fresh.shift())}return out.concat(rest)}
+function tryPick(){const L=picks(),d=dayNo();return L[((L[0]&&/^Work/.test(L[0].t)?d%2:0)+(S.tryN||0))%L.length]}
+function tryCard(){if(!P.me||P.me.guest||welcomeOn()&&!P.dlog)return '';const p=tryPick(),k=p.k,x=TRYG.find(z=>z[0]===k)||[k],nm=(x[1]||DR[k][0])+(p.tgt?` · ${p.tgt===25?'Bull':'D'+p.tgt}`:''),art=TART[k]||(k==='battle'?TART.cc:GART[k]?GART[k]():'').replace(/D16/,p.tgt?(p.tgt===25?'Bull':'D'+p.tgt):'D16');
+  return `<section class="scard tryc"><div class="pch"><h2>${p.t}</h2><button class="btn sm alt" data-a="trynext">Another</button></div><button class="gcard tryb t-dbl" data-a="trygo" data-v="${k}"><span class="gart">${art}</span><span class="gtx"><b>${esc(nm)}</b><span>${esc(x[2]||DR[k][1])}</span><small class="why">${esc(p.why)}</small></span></button></section>`}
+
+/* ---------- Home: Today's task ---------- fits what you play, and ticks itself off */
+function dayNo(){return Math.floor((Date.now()-4*3600e3)/864e5)}
+function dayTask(){const d=dayNo(),t0=d*864e5+4*3600e3,M=(prof(ME_EMAIL).mlog||[]).filter(x=>x.t>=t0),dl=k=>((P.dlog||{})[k]||[]).filter(x=>x.t>=t0),c=weakSpots(),k0=P.dtk&&P.dtk.d===d?P.dtk.k:null;
+  const T={sess:['Finish a 10-min session','train',()=>P.taskDone===d],battle:['Play one Checkout Battle','battles',()=>((P.cc||{}).lastB||0)>=t0],bot:['Beat a bot','play',()=>M.some(x=>x.w&&(x.opp||[]).includes('bot'))],match:['Play one match','play',()=>M.length>0],pz:['Win 3 Cricket puzzles','train',()=>dl('pz').filter(x=>/^Win/.test(x.lab||'')).length>=3]};
+  Object.keys(DMETA).forEach(k=>{if(k!=='pz')T['d:'+k]=[`Finish ${DR[k][0]}`,'train',()=>dl(k).length>0]});
+  // picked once a day, so finishing it doesn't swap it for another
+  let k=k0&&T[k0]?k0:null;if(!k){const L=['sess','battle','bot',...(c.share===0?[]:['pz','d:gate']),'sess','match'].filter(z=>z!=='pz'||!isNew());k=c.weak.length&&d%2?'d:'+coDrills(c.weak[0].a)[0]:L[d%L.length];if(k==='d:pz')k='pz';P.dtk={d,k};saveP()}
+  return {t:T[k][0],go:T[k][1],done:!!T[k][2](),k}}
