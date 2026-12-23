@@ -2,7 +2,7 @@
 // Offered at the end of sign-up; replayable from Settings. S.tour = step index while running.
 const TOUR=[
  {v:'home',t:'Welcome to the clubhouse',b:"Here's a quick look around. About a minute. Tap Next, or Skip any time."},
- {v:'home',q:'.acts .act.play',t:'Start a game',b:'Set up 501, Cricket, Killer or a Chicago series. Pick the game first, then the players.'},
+ {v:'home',q:'.acts .act.play',t:'Start a game',b:'501, Cricket, Chicago, Killer and King of the Hill, all on one page. Play again restarts your last game in one tap.'},
  {v:'home',q:'.acts .act:not(.play):not(.alt)',t:"Today's training",b:'A short session built from your weak spots. It starts with a quick warm-up.'},
  {v:'home',q:'.acts .act.alt',t:'Your bot',b:'A bot matched to your average. Win and it gets a little tougher; lose and it eases off.'},
  {v:'home',q:'.chal',t:'Up for a challenge?',b:'The same bot, half a level stronger. Beat it to climb faster.'},
@@ -25,9 +25,11 @@ function tourDraw(){
   if(!o){o=document.createElement('div');o.id='tour';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o)}
   const el=s.q&&document.querySelector(s.q);let hole='',r=null;
   if(el){r=el.getBoundingClientRect();if(tourDraw.done!==S.tour&&(r.bottom>innerHeight-110||r.top<70)){tourDraw.done=S.tour;tourDraw.moved=1;scrollBy(0,r.top-Math.max(80,(innerHeight-r.height)/3));requestAnimationFrame(()=>{tourDraw.moved=0;tourDraw()})}r=el.getBoundingClientRect()
-    const p=6;hole=`<div class="thole" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px"></div>`}
+    // a target taller than the room left for the tip card: spotlight its top part only, tip card underneath
+    const p=6,room=Math.max(r.top-70,innerHeight-r.bottom-70),tall=room<240,hb=tall?Math.max(r.top+60,Math.min(r.bottom,innerHeight-250)):r.bottom;if(tall)r={left:r.left,top:r.top,width:r.width,height:hb-r.top,bottom:hb,tall:1};
+    hole=`<div class="thole" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px"></div>`}
   // tip card goes on the side of the spotlight with more room
-  const below=!r||r.top+r.height/2<innerHeight/2,pos=!r?'top:50%;transform:translateY(-50%)':below?`top:${Math.min(r.bottom+18,innerHeight-230)}px`:`bottom:${Math.min(innerHeight-r.top+18,innerHeight-230)}px`;
+  const below=!r||r.tall||r.top+r.height/2<innerHeight/2,pos=!r?'top:50%;transform:translateY(-50%)':below?`top:${Math.min(r.bottom+18,innerHeight-230)}px`:`bottom:${Math.min(innerHeight-r.top+18,innerHeight-230)}px`;
   o.className=r?'':'dim';
   o.innerHTML=`${hole}<div class="tcard" style="${pos}"><p class="tstep">${S.tour+1} of ${TOUR.length}</p><h2>${s.t}</h2><p>${s.b}</p><div class="tbtns">${S.tour&&!last?'<button class="btn alt" data-a="tourback">Back</button>':''}${last?'':'<button class="tskip" data-a="tourskip">Skip tour</button>'}<button class="btn" data-a="tournext">${s.end||'Next'}</button></div></div>`;
 }

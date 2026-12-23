@@ -13,3 +13,8 @@ for d in $DEV; do IFS=: read n s <<< "$d"; W=${s%x*}; H=${s#*x}
  while [ $(jobs -r | wc -l) -ge 3 ]; do sleep 1; done
 done; wait
 sed "s#/tmp/aud/mx/#$out/#" "$root/tests/devices/summary.py" | python3 - "$@"
+# Guided tour: every step must find its target, keep the spotlight on screen and not cover it.
+cp "$root/tests/devices/tour.html" "$b/_t_tour.html"
+for spec in "375 667" "390 844" "430 932" "820 1180" "1280 720"; do set -- $spec; echo "== tour $1x$2"
+ rm -rf /tmp/cr_tt; timeout 60 google-chrome --user-data-dir=/tmp/cr_tt --headless=new --no-sandbox --disable-gpu --window-size=$(($1+20)),$(($2+20)) --virtual-time-budget=15000 --dump-dom "http://localhost:8099/_t_tour.html?$1&$2&" 2>/dev/null | python3 "$root/tests/devices/tour_check.py" | grep -v "| ok$" || true
+done
