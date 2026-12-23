@@ -1,5 +1,5 @@
 /* ---------- cloud accounts + sync (Supabase, via database functions only) ---------- */
-const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','streak','freezes','taskDone','coach','ladStart','dblTrack','coHint','crAuto','tapOut','pub','dst','ccCh','tk'];
+const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','streak','freezes','taskDone','coach','ladStart','dblTrack','coHint','crAuto','tapOut','pub','dst','ccCh','tk','tks'];
 function uuid4(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>(x+256).toString(16).slice(1)).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
 function devId(){if(!P.device){P.device=uuid4();saveP()}return P.device}
 async function sbCfg(){

@@ -1,6 +1,6 @@
 // ---------- keep the game in progress across a refresh / app update ----------
 // Only game state is kept (no open sign-in sheets, no typed PINs). Restored for up to 24h.
-const LSS='tps.s',SKEEP=['view','setup','match','entry','coin','choose','speed','coHint','tsize','pstep','cc','ccFrom','dr','drs','dbs','pdD','pdMod','sess','tmin','tfocus'];
+const LSS='tps.s',SKEEP=['view','setup','match','entry','coin','choose','speed','coHint','tsize','pstep','cc','ccFrom','dr','drs','dbs','ccs','ladD','pdD','pdMod','sess','tmin','tfocus'];
 let sT=0;function saveSSoon(){clearTimeout(sT);sT=setTimeout(saveS,400)}
 function saveS(){try{if(!S||!P||!P.me)return;const o={};SKEEP.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});localStorage.setItem(LSS,JSON.stringify({t:Date.now(),who:P.me.email||'',S:o,U:(U||[]).slice(-20)}))}catch(e){}}
 addEventListener('pagehide',saveS);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveS()});

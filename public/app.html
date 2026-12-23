@@ -1640,7 +1640,10 @@ body.kb #app{padding-bottom:calc(var(--kb,0px) + 140px)!important}
 .hub .card.tklog{display:flex;flex-direction:row;flex-wrap:wrap;gap:0;padding-top:10px;padding-bottom:10px}.tklog div{display:flex;align-items:baseline;width:50%;padding:4px 0}.tklog b{width:52px;font:700 22px/1.1 'Barlow Condensed',system-ui,sans-serif}.tklog .ok span{color:var(--brass2)}.tklog .no span{color:var(--mute)}
 .tkbs{display:flex;margin-top:8px}.tkbs .btn{flex:1;margin:0;padding-left:8px;padding-right:8px}.tkbs .btn+.btn{margin-left:8px}.tkres{margin-bottom:12px}
 @media (max-height:450px){.tkv .chnum{flex-direction:row}.tkv .chnum span{display:none}.tkv .chnum b{font-size:44px}.tkv .chnum .tkr,.tkv .chnum em{margin:0 0 0 24px}}
-body .segf.four.tkd{grid-template-columns:repeat(4,minmax(0,1fr))}.tkd button{padding-left:2px;padding-right:2px}
+body .segf.four.tkd{grid-template-columns:repeat(5,minmax(0,1fr))}.tkd button{padding-left:2px;padding-right:2px}
+.tkown{display:flex;margin-bottom:12px}.tkown label{flex:1;display:flex;align-items:center;color:var(--mute)}.tkown label+label{margin-left:16px}.tkown input{flex:1;min-width:0;width:60px;min-height:48px;margin-left:10px;font-size:20px;text-align:center}
+.tkd button{font-size:15px}
+.plan .plset{grid-column:4;grid-row:1/3;min-height:44px;padding:0 12px;font-size:15px}.train2 .plan li{grid-template-columns:28px minmax(0,1fr) auto auto}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3744,7 +3747,8 @@ var __async = (__this, __arguments, generator) => {
   }
   const CHANGELOG = [
     { v: "1.7", d: "Dec 23", t: "New drill: 9-dart takeout", big: [
-      ["9 darts, one number", "Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you."]
+      ["9 darts, one number", "Finish it on a double. Stay at the board, count your darts and tap how many it took. Auto finds your level and moves with you, or pick your own range."],
+      ["Your session, your settings", "On Train, tap Change on Today's session to set up each drill in it."]
     ], small: [] },
     { v: "1.6", d: "Dec 23", t: "New Play flow + friends that work", big: [
       ["Pick a game, then your players", "Tap a game and the players page opens: you're already in, so just tap faces to add friends, a bot or a guest."],
@@ -4459,9 +4463,20 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const COACH = { doubles: "Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.", scoring: "Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.", cricket: "Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.", finishing: "You're leaving finishes on the table. Tonight we pick them up." };
   const DR = { loose: ["Loosen up", "Throw at anything, 3\u20135 min", 3], dbl: ["Doubles practice", "Pick a double or cycle the common ones", 10], sit: ["Situational Cricket", "Win from mid-game vs a bot", 8], gate: ["Three-mark game", "3 marks a turn, 20 to Bull", 5], treble: ["Treble scoring", "33 darts at T20", 6], cc: ["Checkout Challenge", "Solo, first to 5", 6], ladder: ["121 ladder", "10 numbers", 8], take: ["9-dart takeout", "9 darts to finish each number", 10], pz: ["Cricket puzzles", "Take the lead", 5], nine: ["Game of Nine", "3 in a row, 20 to 15", 7], atd: ["Around the doubles", "D1 to Bull", 7], bobs: ["Bob's 27", "D1 to Bull", 10] };
   const FOC = { doubles: ["dbl", "atd", "cc"], scoring: ["treble", "nine", "treble"], cricket: ["pz", "gate", "sit"], finishing: ["cc", "take", "ladder", "atd"] };
+  const DOPT = ["treble", "nine", "dbl", "cc", "take", "ladder"];
+  function dNow(k) {
+    const t = S.drs, s = S.ccs, b = S.dbs, q = tkSet();
+    if (k === "take") return q.t === "auto" ? "Auto \xB7 around " + tkLv() : `${TKN[q.t]} \xB7 ${(TKR[q.t] || [q.lo, q.hi]).join(" to ")}`;
+    if (k === "treble" && t) return `${t.tn} darts at T${t.tt}`;
+    if (k === "nine" && t) return `${t.g9} in a row, 20 to 15`;
+    if (k === "dbl" && b && b.mode === "one") return `Only ${b.tgt === 25 ? "Bull" : "D" + b.tgt}`;
+    if (k === "cc" && s) return `${{ easy: "Easy", 2: "Medium", 3: "Hard", mix: "Mix" }[s.type]}, ${s.rounds ? "first to " + s.rounds : "unlimited"}`;
+    if (k === "ladder") return `Start at ${P.ladStart || 121}, ${S.ladD || 9} darts each`;
+    return DR[k][1];
+  }
   function plan() {
     const f = S.tfocus || "doubles", t = S.tmin || 20, n = t === 10 ? 2 : t === 20 ? 3 : 4, w = t === 10 ? 3 : t === 20 ? 4 : 5, list = ["loose", ...FOC[f].filter((k) => k !== "take" || !isNew())].slice(0, n);
-    return list.map((k, i) => [DR[k][0], `${i ? Math.max(3, Math.round((t - w) / (n - 1))) : w} min`, k === "loose" ? "Throw at anything, no scoring" : DR[k][1], k]);
+    return list.map((k, i) => [DR[k][0], `${i ? Math.max(3, Math.round((t - w) / (n - 1))) : w} min`, k === "loose" ? "Throw at anything, no scoring" : dNow(k), k]);
   }
   const ICON = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', play: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>', train: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', stats: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>' };
   const svgI = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -4557,7 +4572,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const f = S.tfocus || "doubles", t = S.tmin || 20, open = !!S.tadj, pl = plan();
     const hero = `<button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session \xB7 ${t} min</span><b>${esc(FOCUS[f])} focus</b><small>${pl.map((x) => esc(x[0])).join(" \xB7 ")}</small><i aria-hidden="true">\u25B6</i></button>`;
     const adj = `<section class="scard${open ? " open" : ""}"><div class="pch"><h2>Session</h2>${open ? '<button class="btn sm" data-a="tadj">Done</button>' : '<button class="btn sm alt" data-a="tadj">Change</button>'}</div>
-    ${open ? `<p class="lbl">Focus</p>${seg("tfocus", f, Object.entries(FOCUS), "segf four")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<ol class="plan">${pl.map(([a, b, c]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i></li>`).join("")}</ol>` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
+    ${open ? `<p class="lbl">Focus</p>${seg("tfocus", f, Object.entries(FOCUS), "segf four")}<p class="lbl">Time</p>${seg("tmin", t, [[10, "10 min"], [20, "20 min"], [30, "30 min"]], "segf")}<ol class="plan">${pl.map(([a, b, c, k]) => `<li><b>${esc(a)}</b><span>${esc(c)}</span><i>${b}</i>${DOPT.includes(k) ? `<button class="k q plset" data-a="dset" data-v="${k}" aria-label="${esc(a)} settings">Settings</button>` : ""}</li>`).join("")}</ol>` : `<button class="pchips" data-a="tadj" aria-label="Change today's session"><span class="pchip">${esc(FOCUS[f])}</span><span class="pchip">${t} min</span><span class="pchip">${pl.length} drills</span></button>`}</section>`;
     const card = (k, th) => {
       const b = dBest(k);
       return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k] || ""}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b ? `<small>${esc(b)}</small>` : ""}</span></button>`;
@@ -4586,7 +4601,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (k === "take") o = tkSheet();
     if (k === "ladder") o = `<label class="ladst">Start at <input type="number" data-lad="1" inputmode="numeric" min="61" max="170" value="${P.ladStart || 121}" aria-label="Ladder starting number"></label>${seg("ladd", S.ladD || 9, [[3, "3 darts"], [6, "6 darts"], [9, "9 darts"]], "segf")}`;
     return `<div class="scrim" data-a="dclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ds-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ds-t">${DR[k][0]}</h2><button class="k q done" data-a="dclose">Close</button></div>
-  <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="dstart">Start</button></div>`;
+  <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="${S.dsave ? "dclose" : "dstart"}">${S.dsave ? "Save" : "Start"}</button></div>`;
   }
   function dlog(k, v, lab) {
     var _a2, _b2, _c2;
@@ -5484,7 +5499,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const sh = S.sess && (S.sess.up && sessActive() || S.sessMenu) || S.view === "setup" && (S.sheet || S.psheet) || S.view === "game" && (S.pause || S.rules) || S.view === "train" && S.dsheet || S.view === "battles" && (S.bsheet || S.bhow || S.dsh) || (S.view === "stats" || S.view === "profile" || S.view === "settings") && (S.bdsheet || S.pcUrl || S.del || S.rkh) || S.fp || S.view === "friends" && S.fq;
     document.body.style.overflow = sh ? "hidden" : "";
     if (sh) {
-      const f = S.dsh || S.psheet && S.psheet.step === "email" ? null : document.querySelector("#sheet input");
+      const f = S.dsh || S.view === "train" || S.psheet && S.psheet.step === "email" ? null : document.querySelector("#sheet input");
       (_a2 = f || $("#sheet")) == null ? void 0 : _a2.focus({ preventScroll: true });
       if (f && f.value) try {
         f.setSelectionRange(f.value.length, f.value.length);
@@ -6282,17 +6297,20 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       render();
     },
     dopen(v) {
+      S.dsave = false;
       S.dsheet = v;
       render();
     },
     dclose() {
       S.dsheet = null;
+      S.dsave = false;
       render();
     },
     dstart() {
       var _a2;
       const k = S.dsheet;
       S.dsheet = null;
+      S.dsave = false;
       if (k === "loose") {
         const m = S.sess ? S.sess.mins[S.sess.i] : S.lsm || 4;
         S.dr = { k: "loose", m, end: Date.now() + m * 6e4 };
@@ -7956,7 +7974,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -10478,7 +10496,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       }
     }
   });
-  const TKR = { easy: [20, 60], med: [61, 110], hard: [111, 170] }, TKN = { auto: "Auto", easy: "Easy", med: "Medium", hard: "Hard" }, TKMAX = 230, TKLO = 20;
+  const TKR = { easy: [20, 60], med: [61, 110], hard: [111, 170] }, TKN = { auto: "Auto", easy: "Easy", med: "Medium", hard: "Hard", own: "Custom" }, TKMAX = 230, TKLO = 20;
   const TKA = [[15, 20], [25, 26], [35, 52], [45, 80], [55, 120], [65, 160], [80, 205]];
   function tkFrom(a) {
     if (a <= 15) return 20;
@@ -10493,19 +10511,36 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     if (q && q.lv) return Math.round(q.lv);
     return Math.round(tkFrom(avgOf(myBotLv("x"))));
   }
+  function tkSet() {
+    var _a2;
+    return (_a2 = P.tks) != null ? _a2 : P.tks = { n: 10, t: "auto", lo: 41, hi: 120 };
+  }
+  function tkMk(d) {
+    return d.t === "own" ? d.lo + "\u2013" + d.hi : d.t;
+  }
+  function tkNm(m) {
+    return TKN[m] || m;
+  }
+  function tkLow(d) {
+    if (d.t !== "auto" || d.lv < 70) return false;
+    let s = 0;
+    for (let i = d.log.length - 1; i >= 0 && !d.log[i].low; i--) s++;
+    return s === 0 ? false : s >= 4 || Math.random() < 0.25;
+  }
   function tkMin(n) {
     return (n <= 170 && minOut(n) || [0, 0, 0, 0]).length;
   }
   function tkNum(d) {
-    const w = d.lv < 40 ? 6 : 8, [lo, hi] = d.t === "auto" ? [Math.max(12, Math.round(d.lv) - w), Math.min(TKMAX, Math.round(d.lv) + w)] : TKR[d.t];
+    d.low = tkLow(d);
+    const w = d.lv < 40 ? 6 : 8, [lo, hi] = d.low ? [40, Math.round(d.lv) - 20] : d.t === "own" ? [d.lo, d.hi] : d.t === "auto" ? [Math.max(12, Math.round(d.lv) - w), Math.min(TKMAX, Math.round(d.lv) + w)] : TKR[d.t];
     let n, g = 0;
     do
       n = lo + Math.floor(Math.random() * (hi - lo + 1));
     while (d.log.slice(-4).some((x) => x.n === n) && g++ < 20);
     return n;
   }
-  function tkStep(lv, k, first) {
-    return Math.max(TKLO, Math.min(TKMAX - 8, lv + (!k ? -5 : k <= 6 ? 6 : 4) * (first ? 2 : 1)));
+  function tkStep(lv, k, first, low) {
+    return Math.max(TKLO, Math.min(TKMAX - 8, lv + (low ? k ? 1 : -3 : !k ? -5 : k <= 6 ? 6 : 4) * (first ? 2 : 1)));
   }
   function tkSum(d) {
     const o = d.log.filter((x) => x.k);
@@ -10520,11 +10555,10 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     saveP();
   }
   function tkGo() {
-    var _a2;
-    const q = (_a2 = S.tks) != null ? _a2 : S.tks = { n: 10, t: "auto" }, r = tkRun();
+    const q = tkSet(), r = tkRun();
     if (r) tkSave(r.d);
     const m = S.sess && S.sess.mins[S.sess.i];
-    S.dr = { k: "take", t: q.t, tot: m ? Math.max(5, Math.min(20, Math.round(m))) : q.n, lv: tkLv(), log: [], cur: 0 };
+    S.dr = { k: "take", t: q.t, lo: q.lo, hi: q.hi, tot: m ? Math.max(5, Math.min(20, Math.round(m))) : q.n, lv: tkLv(), log: [], cur: 0 };
     S.dr.lv0 = S.dr.lv;
     S.dr.cur = tkNum(S.dr);
     S.view = "dr";
@@ -10546,11 +10580,11 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     q.darts += s.darts;
     q.top = Math.max(q.top || 0, s.top);
     if (d.t === "auto") q.lv = d.lv;
-    const L = ((P.dlog || {}).take || []).filter((x) => x.m === d.t && d.t !== "auto").map((x) => x.v);
+    const L = ((P.dlog || {}).take || []).filter((x) => x.m === tkMk(d) && d.t !== "auto").map((x) => x.v);
     d.best0 = L.length ? Math.max(...L) : null;
-    dlog("take", Math.round(100 * s.hit / s.n), `${s.hit} of ${s.n}${s.hit ? ` \xB7 ${(s.darts / s.hit).toFixed(1)} darts avg \xB7 high ${s.top}` : ""} \xB7 ${TKN[d.t]}`);
+    dlog("take", Math.round(100 * s.hit / s.n), `${s.hit} of ${s.n}${s.hit ? ` \xB7 ${(s.darts / s.hit).toFixed(1)} darts avg \xB7 high ${s.top}` : ""} \xB7 ${tkNm(tkMk(d))}`);
     const e = P.dlog.take[P.dlog.take.length - 1];
-    e.m = d.t;
+    e.m = tkMk(d);
     e.s = s;
     if (d.t === "auto") e.lv = Math.round(d.lv);
     d.sv = { q: q0, t: e.t };
@@ -10573,15 +10607,14 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     return r && r.length ? routeLabel(n, r) : "";
   }
   function tkSheet() {
-    var _a2;
-    const q = (_a2 = S.tks) != null ? _a2 : S.tks = { n: 10, t: "auto" }, r = tkRun();
-    return `${r ? `<button class="btn alt tkres" data-a="tkres">Resume: ${r.d.log.length} of ${r.d.tot} done</button>` : ""}<p class="lbl">Numbers</p>${seg("tkn", q.n, [[5, "5"], [10, "10"], [20, "20"]], "segf")}<p class="lbl">Difficulty</p>${seg("tkt", q.t, Object.entries(TKN), "segf four tkd")}<p class="sub">${q.t === "auto" ? `Starts around ${tkLv()}. Follows how you're doing.` : `Numbers from ${TKR[q.t].join(" to ")}.`}</p>`;
+    const q = tkSet(), r = !S.dsave && tkRun();
+    return `${r ? `<button class="btn alt tkres" data-a="tkres">Resume: ${r.d.log.length} of ${r.d.tot} done</button>` : ""}${S.dsave ? "" : `<p class="lbl">Numbers</p>${seg("tkn", q.n, [[5, "5"], [10, "10"], [20, "20"]], "segf")}`}<p class="lbl">Difficulty</p>${seg("tkt", q.t, Object.entries(TKN), "segf four tkd")}<p class="sub">${q.t === "auto" ? `Starts around ${tkLv()}. Follows how you're doing${tkLv() >= 70 ? ", with some smaller finishes mixed in" : ""}.` : q.t === "own" ? "Any numbers from 2 to 230." : `Numbers from ${TKR[q.t].join(" to ")}.`}</p>${q.t === "own" ? `<div class="tkown"><label>From <input type="number" data-tk="lo" inputmode="numeric" min="2" max="230" value="${q.lo}"></label><label>To <input type="number" data-tk="hi" inputmode="numeric" min="2" max="230" value="${q.hi}"></label></div>` : ""}`;
   }
   function tkView(d) {
     const s = tkSum(d), bt = (a, l, c) => `<button class="btn${c || ""}" data-a="${a}" data-v="take">${l}</button>`, last = d.log[d.log.length - 1];
     if (d.over) {
       const pc = Math.round(100 * s.hit / s.n), l0 = Math.round(d.lv0), l1 = Math.round(d.lv), nh = s.top > d.top0, early = s.n < d.tot;
-      const line = d.t === "auto" ? l1 === l0 ? `Level steady at ${l1}` : l1 > l0 ? `Level ${l0} \u2192 ${l1}. Bigger numbers next time.` : `Level ${l0} \u2192 ${l1}. Easier numbers next time.` : d.best0 == null ? `First time on ${TKN[d.t]}` : pc > d.best0 ? `Your best on ${TKN[d.t]} yet (was ${d.best0}%)` : `Your best on ${TKN[d.t]}: ${d.best0}%`;
+      const line = d.t === "auto" ? l1 === l0 ? `Level steady at ${l1}` : l1 > l0 ? `Level ${l0} \u2192 ${l1}. Bigger numbers next time.` : `Level ${l0} \u2192 ${l1}. Easier numbers next time.` : d.best0 == null ? `First time on ${tkNm(tkMk(d))}` : pc > d.best0 ? `Your best on ${tkNm(tkMk(d))} yet (was ${d.best0}%)` : `Your best on ${tkNm(tkMk(d))}: ${d.best0}%`;
       return `<div class="hub tkend"><h1 class="h">${s.hit} of ${s.n} finished</h1><p class="tkline">${line}</p>
    <section class="card"><div class="tiles2"><div><b>${pc}%</b><span>Finished</span></div><div><b>${s.hit ? (s.darts / s.hit).toFixed(1) : "\u2013"}</b><span>Avg darts per finish</span></div><div${nh ? ' class="nh"' : ""}><b>${s.top || "\u2013"}</b><span>${nh ? d.top0 ? "New highest ever" : "Highest finish" : "Highest this round"}</span></div><div><b>${d.t === "auto" ? l1 : P.tk && P.tk.top || "\u2013"}</b><span>${d.t === "auto" ? "Your level" : "Highest ever"}</span></div></div></section>
    <section class="card tklog">${d.log.map((x) => `<div class="${x.k ? "ok" : "no"}"><b>${x.n}</b><span>${x.k ? x.k + (x.k > 1 ? " darts" : " dart") : "Not in 9"}</span></div>`).join("")}</section>
@@ -10610,11 +10643,18 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   Object.assign(H, {
     tkn(v) {
-      S.tks.n = +v;
+      tkSet().n = +v;
+      saveP();
       render();
     },
     tkt(v) {
-      S.tks.t = v;
+      tkSet().t = v;
+      saveP();
+      render();
+    },
+    dset(v) {
+      S.dsave = true;
+      S.dsheet = v;
       render();
     },
     tkres() {
@@ -10640,8 +10680,8 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       d.at = now;
       const top = Math.max(P.tk && P.tk.top || 0, tkSum(d).top);
       if (k && top && d.cur > top && d.log.length + 1 < d.tot) cel(String(d.cur), "New high");
-      d.log.push({ n: d.cur, k, lv: d.lv });
-      if (d.t === "auto") d.lv = tkStep(d.lv, k, (P.tk && P.tk.n || 0) + d.log.length <= 10);
+      d.log.push({ n: d.cur, k, lv: d.lv, low: d.low });
+      if (d.t === "auto") d.lv = tkStep(d.lv, k, (P.tk && P.tk.n || 0) + d.log.length <= 10, d.low);
       S.ccHint = false;
       if (d.log.length >= d.tot) {
         tkEnd(d);
@@ -10671,6 +10711,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       if (!x) return;
       d.cur = x.n;
       d.lv = x.lv;
+      d.low = x.low;
       d.at = 0;
       S.ccHint = false;
       tkKeep(d);
@@ -10681,6 +10722,21 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const d = S && S.dr;
     if (!d || d.k !== "take" || d.over || S.view !== "dr" || S.sessMenu || kbEd(e.target) || e.repeat) return;
     if (/^\d$/.test(e.key)) H.tkin(e.key);
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (!t.matches || !t.matches("[data-tk]")) return;
+    const q = tkSet(), v = Math.round(+t.value);
+    q[t.dataset.tk] = Math.max(2, Math.min(230, v || (t.dataset.tk === "lo" ? 41 : 120)));
+    if (q.lo > q.hi) {
+      const x = q.lo;
+      q.lo = q.hi;
+      q.hi = x;
+    }
+    saveP();
+    document.querySelectorAll("[data-tk]").forEach((i) => {
+      i.value = q[i.dataset.tk];
+    });
   });
   var qrcode = (function() {
     var qrcode2 = function(typeNumber, errorCorrectionLevel) {
@@ -12142,7 +12198,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       b.click();
     }
   });
-  const LSS = "tps.s", SKEEP = ["view", "setup", "match", "entry", "coin", "choose", "speed", "coHint", "tsize", "pstep", "cc", "ccFrom", "dr", "drs", "dbs", "pdD", "pdMod", "sess", "tmin", "tfocus"];
+  const LSS = "tps.s", SKEEP = ["view", "setup", "match", "entry", "coin", "choose", "speed", "coHint", "tsize", "pstep", "cc", "ccFrom", "dr", "drs", "dbs", "ccs", "ladD", "pdD", "pdMod", "sess", "tmin", "tfocus"];
   let sT = 0;
   function saveSSoon() {
     clearTimeout(sT);
