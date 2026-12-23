@@ -97,6 +97,7 @@ const APPV=CHANGELOG[0].v;
 const VERSION_TAG='tps-'+APPV;
 function whatsNewRow(){const fresh=P.me&&!P.me.guest&&P.seenVer!==APPV&&P.seenVer!==undefined;const c=CHANGELOG[0];
   return fresh?`<section class="scard wn"><div class="pch"><h2>New: ${esc(c.t)}</h2><button class="btn sm alt" data-a="wnx">Got it</button></div><ol class="wnbig sm">${c.big.slice(0,3).map(([t,b])=>`<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join('')}</ol><button class="lrow" data-a="view" data-v="whatsnew"><span><b>See everything new</b></span><em>›</em></button></section>`:`<section class="scard llist"><button class="lrow" data-a="view" data-v="whatsnew"><span><b>What's new</b><small>v${APPV} · ${esc(c.t)}</small></span><em>›</em></button></section>`}
+const BOGEY=[169,168,166,165,163,162,159];
 function vWhatsNew(){if(P.seenVer!==APPV){P.seenVer=APPV;saveP()}
   const rel=(c,k)=>{const body=`<ol class="wnbig">${c.big.map(([t,b])=>`<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join('')}</ol>${c.small&&c.small.length?`<details class="wnmore"><summary>Also in this update <i>${c.small.length}</i></summary><ul>${c.small.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
     const head=`<span class="wnv">v${c.v} · ${esc(c.d)}</span><h2>${esc(c.t)}</h2>`;
