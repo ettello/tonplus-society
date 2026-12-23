@@ -22,3 +22,8 @@ T3.S.view='game';T3.render();key(170);ok(T3.S.match.over&&!T3.S.ask,'darts at do
 T3.begin(T3.newMatch({game:'501',players:['Tester','Pat'],pbot:[null,null],pemail:['t@x.com',''],legs:1,rated:false}));const m4=T3.S.match;m4.pending=null;m4.rem[0]=40;T3.S.view='game';T3.render();key(40);
 ok(!!T3.S.ask&&!d2.window.document.querySelector('[data-a="dd"]'),'off: 40 out asks darts used only');
 d2.window.document.querySelector('[data-a="co"][data-v="2"]').click();ok(T3.S.match.over,'off: one tap on darts used finishes the leg');}
+// Tap the score that's left = checkout
+{const T5=d2.window.__T,D=d2.window.document;T5.P.dblTrack=false;T5.begin(T5.newMatch({game:'501',players:['Tester','Pat'],pbot:[null,null],pemail:['t@x.com',''],legs:1,rated:false}));const m5=T5.S.match;m5.pending=null;m5.rem[0]=170;T5.S.view='game';T5.render();
+const b=D.querySelector('[data-a="tapout"]');ok(!!b&&b.textContent==='170','tap-out: 170 is tappable for the thrower');b.click();ok(T5.S.match.over,'tap-out: tapping 170 checks out');
+T5.begin(T5.newMatch({game:'501',players:['Tester','Pat'],pbot:[null,null],pemail:['t@x.com',''],legs:1,rated:false}));const m6=T5.S.match;m6.pending=null;m6.rem[0]=169;T5.S.view='game';T5.render();ok(!D.querySelector('[data-a="tapout"]'),'tap-out: 169 (no finish) is not tappable');
+m6.rem[0]=501;T5.render();ok(!D.querySelector('[data-a="tapout"]'),'tap-out: 501 is not tappable');}

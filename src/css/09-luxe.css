@@ -404,3 +404,6 @@ body.barx .dcrow button.last{border-radius:8px}
 }
 /* start bar: solid all the way across so nothing peeks out at the sides */
 .startbar{box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+/* tap the score that's left to check out: dotted brass underline marks it as tappable */
+.dcs b.tapout{cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:underline;-webkit-text-decoration-style:dotted;text-decoration-style:dotted;-webkit-text-decoration-color:rgba(201,162,74,.75);text-decoration-color:rgba(201,162,74,.75);text-decoration-thickness:.06em;text-underline-offset:.08em}
+.dcs b.tapout:active{filter:brightness(1.3)}

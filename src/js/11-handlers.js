@@ -239,6 +239,7 @@ const H={
   stab(v){S.dstat=null;S.stab=v;render()},
   trend(v){S.trend=v;render()},
   speed(v){S.speed=v;P.speed=v;saveP();render()},
+  tapout(){const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn(m)||S.entry!==''||m.kind!=='x01')return;const r=m.rem[m.turn];if(r>170||!minOut(r))return;x01Enter(r)},
   dbltk(v){P.dblTrack=v==='on';saveP();render()},
   cohint(v){S.coHint=v==='true';P.coHint=S.coHint;saveP();render()},
   review(v){S.review=v==='1';render();try{scrollTo(0,0)}catch(e){}},
