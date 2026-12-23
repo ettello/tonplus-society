@@ -5,7 +5,7 @@ const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVi
 const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no '+a+' '+v);b.click()};
 const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const k=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 (async()=>{
- c('tab','play');c('pgame','501');c('sheet');c('legs',3);c('sheetx');c('start');c('coinskip');c('first',0);
+ c('tab','play');c('pgame','501');c('sheet');c('legs',3);c('sheetx');c('start');c('first',0);
  k(100);k(60);M().rem[0]=48;c('tab','play');c('myroute',48);ok(/D16 D8/.test(t()),'own route pinned for 48');
  k(48);if(T.S.ask)c('co',2);if(T.S.ask)c('dd',1);await wait(10);if(M().legcard)c('legok',1);
  k(60);M().rem[0]=40;k(40);if(T.S.ask)c('co',1);await wait(10);

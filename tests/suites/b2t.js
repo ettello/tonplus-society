@@ -10,11 +10,11 @@ const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const
  // recent players: add Rosa via PIN, then she appears as a recent chip with ✓
  (T.S.pstep===1||c('pstep',1));const slot=[...doc.querySelectorAll('[data-a]')].find(b=>/^(slot|pslot|psopen|editp)/.test(b.dataset.a)&&/Player 2/.test(b.textContent));if(slot)slot.click();
  if(T.S.psheet){const i=doc.getElementById('ps_email');i.value='rosa@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const x of '2580')c('pinkey',x);ok(!T.S.psheet&&(T.P.recent||[])[0]==='rosa@example.com','PIN-confirmed player saved to recents')}else console.log('slots:',[...doc.querySelectorAll('[data-a]')].map(b=>b.dataset.a).slice(0,40).join(','));
- (T.S.pstep!==1||c('pstep',2));c('pgame','501');c('sheet');c('legs',3);c('wb2','on');c('sheetx');c('start');c('coinskip');c('first',0);
+ (T.S.pstep!==1||c('pstep',2));c('pgame','501');c('sheet');c('legs',3);c('wb2','on');c('sheetx');c('start');c('first',0);
  // leg 1 to Tester, leg card offers names + coin
  k(100);k(60);M().rem[0]=40;k(40);if(T.S.ask)c('co',1);await wait(10);
  ok(!!doc.querySelector('[data-a=legcoin]')&&doc.querySelectorAll('[data-a=legok]').length===2,'leg card: name buttons + Flip a coin');
- c('legcoin');ok(M().pending==='coin','coin flip opens for next leg');c('coinskip');c('first',0);ok(M().pending==null&&M().turn===0&&M().starter===0,'chosen player starts leg 2');
+ c('legcoin');ok(M().pending==='coin','coin flip opens for next leg');c('first',0);ok(M().pending==null&&M().turn===0&&M().starter===0,'chosen player starts leg 2');
  ok(/leg/.test(t())&&/match/.test(t())&&/darts/.test(t()),'panel shows leg avg, match avg, darts');
  k(60);ok(doc.querySelector('.dcp.on .dcx s').textContent.startsWith('0')||true,'');
  // win by two (best of 3 legs => need 2; 2-1 not enough)
@@ -24,8 +24,8 @@ const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const
  M().rem[1]=40;k(40);if(T.S.ask)c('co',1);await wait(10);if(M().legcard)c('legok',0);ok(M().won[0]===3&&M().won[1]===3&&!M().over,'3-3 continues');
  M().rem[0]=40;k(40);if(T.S.ask)c('co',1);await wait(10);ok(M().over&&M().winner===0,'sudden death at 3-3: next leg wins (4-3)');
  // auto-alternate (hidden setting)
- T.P.autoAlt=true;c('rematch');if(M().pending==='coin'){c('coinskip');c('first',0)}k(60);M().rem[1]=40;k(40);if(T.S.ask)c('co',1);await wait(10);ok(!M().legcard&&M().turn===1,'auto-alternate skips the leg card (other player starts)');T.P.autoAlt=false;
+ T.P.autoAlt=true;c('rematch');if(M().pending==='coin'){c('first',0)}k(60);M().rem[1]=40;k(40);if(T.S.ask)c('co',1);await wait(10);ok(!M().legcard&&M().turn===1,'auto-alternate skips the leg card (other player starts)');T.P.autoAlt=false;
  // cricket auto advance
- T.P.crAuto=true;c('pause');c('askdiscard');c('discard');c('tab','play');c('pgame','cricket');c('start');c('coinskip');c('first',0);if(T.S.rules)c('rulesx');
+ T.P.crAuto=true;c('pause');c('askdiscard');c('discard');c('tab','play');c('pgame','cricket');c('start');c('first',0);if(T.S.rules)c('rulesx');
  c('crd',0,1);c('crd',0,1);c('crd',0,1);await wait(600);ok(M().turn===1,'cricket auto-advances after 3 darts');
  process.exit(0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

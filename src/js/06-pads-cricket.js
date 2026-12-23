@@ -54,7 +54,7 @@ function coinPanel(m){
   if(c.st==='pick')return `<div class="pad coinpad"><h2>Who throws first?</h2><p class="sub">Shot closest to the bull, or decided another way? Tap who starts.</p><div class="grid two"><button class="k go" data-a="first" data-v="0">${A}</button><button class="k go" data-a="first" data-v="1">${B}</button></div><button class="k q" data-a="recoin">Use the coin toss</button></div>`;
   if(c.st==='call'){
     if(m.bots[0].every(Boolean))return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} is calling it…</p>${coin}</div>`;
-    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><button class="k q" data-a="coinskip">Throw for the bull instead</button>${hasBot(m)&&!m.bots[0].every(Boolean)?'<button class="k q" data-a="botalt">Skip: take turns, I start</button>':''}</div>`;
+    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><p class="lbl cs-l">Already thrown for the bull? Tap who starts</p><div class="grid two cstart"><button class="k" data-a="first" data-v="0">${A} starts</button><button class="k" data-a="first" data-v="1">${B} starts</button></div>${hasBot(m)&&!m.bots[0].every(Boolean)?'<button class="k q" data-a="botalt">Skip: take turns, I start</button>':''}</div>`;
   }
   if(c.st==='flip')return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} called ${word(c.call)}…</p>${coin}<p class="sub" role="status">Flipping</p></div>`;
   const w=c.call===c.res?0:1,W=esc(m.players[w]),L=esc(m.players[1-w]);
@@ -68,3 +68,7 @@ function serStrip(m){
     const st=lg?(lg.w!=null?esc(m.players[lg.w])+' won':'Tied'):k===sr.n?'Now':k===2?'If tied 1–1':'Up next';
     return `<span class="${k===sr.n&&!m.over?'cur':''}${lg&&lg.w!=null?' won':''}"><b>Game ${k+1}: ${nm}</b>${st}</span>`}).join('')}</div>`;
 }
+// First Cricket game: let the player choose how a turn ends (asked once, then it's in Settings → Matches)
+function crAskSheet(){return `<div class="scrim"></div><div class="sheet crask" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><h2>How should a turn end?</h2><p class="sub">You can change this any time in Settings.</p>
+<button class="btn" data-a="crset" data-v="off"><b>Tap Enter after each turn</b><small>A moment to catch a mis-tap before it counts</small></button>
+<button class="btn alt" data-a="crset" data-v="on" style="margin-top:8px"><b>Move on after the 3rd dart</b><small>Fastest. Undo still fixes mistakes</small></button></div>`}

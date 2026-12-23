@@ -6,7 +6,7 @@ function dev(seed){const vc=new VirtualConsole();vc.on('jsdomError',e=>console.l
 (async()=>{
  // guest quick game + claim
  let g=dev();await wait(50);g.c('obguest');ok(g.T.S.view==='setup'&&g.T.P.me.guest,'Just score a game opens setup as guest');
- (g.T.S.pstep!==1||g.c('pstep',2));g.c('pgame','501');g.c('start');g.c('coinskip');g.c('first',0);if(g.T.S.rules)g.c('rulesx');
+ (g.T.S.pstep!==1||g.c('pstep',2));g.c('pgame','501');g.c('start');g.c('first',0);if(g.T.S.rules)g.c('rulesx');
  const M=()=>g.T.S.match;const k=v=>{for(const ch of String(v))g.c('key',ch);g.c('key','ent')};k(60);M().rem[0]=40;k(60);M().rem[0]=40;k(40);if(g.T.S.ask)g.c('co',1);await wait(20);if(M().legcard)g.c('legok',0);
  ok(M().over&&/Claim this game/.test(g.t()),'guest sees Claim this game at the end');g.c('objoinguest');
  const set=(k,v)=>{const i=g.doc.querySelector(`[data-ob=${k}]`);i.value=v;i.dispatchEvent(new g.w.Event('input',{bubbles:true}))};
@@ -16,18 +16,18 @@ function dev(seed){const vc=new VirtualConsole();vc.on('jsdomError',e=>console.l
  const n=dev({profiles:{},log:[],accounts:{'n@x.com':{name:'Newbie',no:3,pin:'1234',me:true}},me:{email:'n@x.com',name:'Newbie',level:'new',joined:Date.now()}});await wait(50);
  ok(/Welcome to the club/.test(n.t()),'welcome card on new account');ok(/points per 3 darts/.test(n.t()),'plain-English label');ok(/01 rank: play 5 games/.test(n.t()),'placement wording');ok(/Trainee/.test(n.t())&&/L0 · about 12 avg/.test(n.t())&&/301/.test(n.t()),'first game suggests 301 vs Trainee');
  n.c('quickbot');await wait(30);const m=n.T.S.match;ok(m.game==='301'&&m.rated===false&&m.bots[1][0]===11,'quick game: 301, casual, Trainee');
- if(n.T.S.rules)n.c('rulesx');n.c('coinskip');n.c('first',0);ok(!!n.doc.querySelector('.coachtip')&&/Tap what each dart hit/.test(n.t()),'walkthrough step 1 shows');n.c('coachx');n.c('coachx');n.c('coachx');ok(n.T.P.seenWalk&&!n.doc.querySelector('.coachtip'),'walkthrough completes');
- console.log('DBG',m.pending,m.turn,n.T.S.view,!!n.doc.querySelector('.dcw'),n.T.P.pdMode);if(m.pending==='coin'){n.c('coinskip');n.c('first',0)}ok(!!n.doc.querySelector('.pdgrid'),'dart-by-dart pad is on for new players');
+ if(n.T.S.rules)n.c('rulesx');n.c('first',0);ok(!!n.doc.querySelector('.coachtip')&&/Tap what each dart hit/.test(n.t()),'walkthrough step 1 shows');n.c('coachx');n.c('coachx');n.c('coachx');ok(n.T.P.seenWalk&&!n.doc.querySelector('.coachtip'),'walkthrough completes');
+ console.log('DBG',m.pending,m.turn,n.T.S.view,!!n.doc.querySelector('.dcw'),n.T.P.pdMode);if(m.pending==='coin'){n.c('first',0)}ok(!!n.doc.querySelector('.pdgrid'),'dart-by-dart pad is on for new players');
  n.c('pdmod',3);n.c('pdn',20);n.c('pdn',5);n.c('pdn',1);ok(/T20 · S5 · S1/.test(n.t())&&n.doc.querySelector('.dcp.on .dcs b').textContent==='235','darts add up live (301-66=235)');n.c('pdent');ok(m.rem[0]===235,'Enter scores 66');
  for(let i=0;i<40&&m.turn===1;i++)await wait(100);
  m.rem[0]=40;n.T.S.match=m;n.c('tab','play');ok(/Aim: D20/.test(n.t()),'Aim line on a finish: '+(n.t().match(/Aim:[^A-Z]{0,20}/)||[''])[0]);
  n.c('pdn',20);n.c('pdmod',2);n.c('pdn',10);n.c('pdent');await wait(20);ok(m.won[0]===1||m.over,'S20 then D10 checks out 40 (no prompts)');
  // bust explanation
  const n2=dev({profiles:{},log:[],accounts:{'n@x.com':{name:'Newbie',no:3,pin:'1234',me:true}},me:{email:'n@x.com',name:'Newbie',level:'new',joined:Date.now()},seenWalk:1});await wait(50);
- n2.c('tab','play');(n2.T.S.pstep!==1||n2.c('pstep',2));n2.c('pgame','501');n2.c('start');n2.c('coinskip');n2.c('first',0);if(n2.T.S.rules)n2.c('rulesx');const m2=n2.T.S.match;m2.rem[0]=10;n2.c('tab','play');n2.c('pdmod',3);n2.c('pdn',5);n2.c('pdent');await wait(20);ok(m2.rem[0]===10&&/Bust! You went below zero/.test(n2.t()),'bust explained once');
+ n2.c('tab','play');(n2.T.S.pstep!==1||n2.c('pstep',2));n2.c('pgame','501');n2.c('start');n2.c('first',0);if(n2.T.S.rules)n2.c('rulesx');const m2=n2.T.S.match;m2.rem[0]=10;n2.c('tab','play');n2.c('pdmod',3);n2.c('pdn',5);n2.c('pdent');await wait(20);ok(m2.rem[0]===10&&/Bust! You went below zero/.test(n2.t()),'bust explained once');
  // beginner: simple routes, totals mode, cricket banner
  const b=dev({profiles:{},log:[],accounts:{'b@x.com':{name:'Bea',no:3,pin:'1234',me:true}},me:{email:'b@x.com',name:'Bea',level:'beginner',joined:Date.now()}});await wait(50);
- b.c('tab','play');(b.T.S.pstep!==1||b.c('pstep',2));b.c('pgame','cricket');b.c('start');b.c('coinskip');b.c('first',0);if(b.T.S.rules)b.c('rulesx');ok(/Level on points/.test(b.t()),'beginner sees cricket points banner');
+ b.c('tab','play');(b.T.S.pstep!==1||b.c('pstep',2));b.c('pgame','cricket');b.c('start');b.c('first',0);if(b.T.S.rules)b.c('rulesx');ok(/Level on points/.test(b.t()),'beginner sees cricket points banner');
  b.c('crd',0,3);b.c('crent');b.c('crmiss');b.c('crd',0,3);b.c('crd',0,1);ok(true,'');b.c('crent');b.c('crmiss');ok(/You lead by 20|lead by/.test(b.t()),'banner updates with the lead');
  // level up suggestion
  const L=dev({profiles:{'n@x.com':{games:10,wins:2,xPts:900,xDarts:100}},log:[],accounts:{'n@x.com':{name:'Newbie',no:3,pin:'1',me:true}},me:{email:'n@x.com',name:'Newbie',level:'new',joined:0}});await wait(50);

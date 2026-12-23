@@ -189,6 +189,7 @@ const H={
   sharecard(){if(S.match)shareCard(S.match)},
   cardx(){S.cardUrl=null;render()},
   crauto(v){P.crAuto=v==='on';saveP();render()},
+  crset(v){P.crAuto=v==='on';saveP();render()},
   botalt(){const m=S.match;if(!m)return;const hi=m.bots[0][0]?1:0;m.alt=1;P.botAlt=1;saveP();count('feature:bot-alt');H.first(String(hi))},
   botaltset(v){P.botAlt=v==='on'?1:0;saveP();render()},
   autoalt(v){P.autoAlt=v==='on';saveP();render()},
