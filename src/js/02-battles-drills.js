@@ -91,6 +91,7 @@ function vDrill(){const d=S.dr;
   <p class="sub" style="text-align:center;margin:0">How many hit ${lab}?</p>
   <div class="ccbtn dbl4">${[0,1,2,3].map(k=>`<button class="k ${k?'go':''}" data-a="dbin" data-v="${k}">${k?k+' hit'+(k>1?'s':''):'None'}</button>`).join('')}</div>
   ${d.hist.length?'<button class="k q" data-a="dbundo">Undo</button>':''}</div>`}
+ if(d.k==='take')return tkView(d);
  if(d.k==='ladder'){const N=d.dn,n=d.cur;
   if(d.i>=10)return `<div class="hub"><h1 class="h">Ladder · best ${d.best||'none'}</h1><p class="sub">Started at ${d.start} · ${N} darts per number · ${d.outs} of 10 finished</p>
    <section class="card"><div class="ccl">${d.log.map(x=>`<div><b>${x.n}</b><span class="${x.k?'ok':'no'}">${x.k?'Out in '+x.k:'Missed'}</span><span>→ ${x.next}</span></div>`).join('')}</div></section>

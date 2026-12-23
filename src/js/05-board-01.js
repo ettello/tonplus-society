@@ -30,7 +30,7 @@ function trendCard(){const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&x
   return `<section class="card trend"><p class="tline">${line}</p>${svg}</section>`}
 const canPin=()=>['intermediate','expert'].includes(LVL());
 const routeLabel=(r,co)=>(P.myRoutes&&P.myRoutes[r])||co.map(d=>d.l).join(' ');
-const DORDER=['gate','treble','nine','dbl','atd','bobs','cc','ladder','pz','sit'];
+const DORDER=['gate','treble','nine','dbl','atd','bobs','cc','take','ladder','pz','sit'];
 function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';const up=DMETA[k][2],u=DMETA[k][1],last=L[L.length-1].v,vals=L.map(x=>x.v),best=up?Math.max(...vals):Math.min(...vals),l5=vals.slice(-6,-1);
   const avg5=l5.length?(l5.reduce((a,b)=>a+b,0)/l5.length):null,trend=avg5==null?'':(up?last>avg5:last<avg5)?'▲ better than your last 5':(last===avg5?'level with your last 5':'▼ below your last 5');
   return `<div class="dcmp"><div><b>${last}</b><span>this time</span></div><div><b>${best}</b><span>your best${last===best&&L.length>1?' 🎉':''}</span></div><div><b>${avg5==null?'–':(+avg5.toFixed(1))}</b><span>last 5 avg</span></div></div><p class="sub" style="text-align:center">${esc(u)} · ${trend||'first time logged'}</p>`}
@@ -68,6 +68,8 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.7',d:'Dec 23',t:'New drill: 9-dart takeout',big:[
+   ['9 darts, one number','Finish it on a double. Stay at the board, count your darts and tap how many it took. On Auto it gets harder as you get better.']],small:[]},
  {v:'1.6',d:'Dec 23',t:'New Play flow + friends that work',big:[
    ['Pick a game, then your players','Tap a game and the players page opens: you\'re already in, so just tap faces to add friends, a bot or a guest.'],
    ['Add friends in seconds','Show your QR code, or text your link. The new Friends page has search, requests and everyone in one place.'],

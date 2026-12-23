@@ -1630,6 +1630,8 @@ body.kb .sheet{bottom:var(--kb,0px);max-height:calc(var(--vvh,100vh) - 8px);padd
 body.kb #app{padding-bottom:calc(var(--kb,0px) + 140px)!important}
 @media (max-height:660px){body.fit .game.pre .toss{padding-top:0}body.fit .game.pre .coin{width:100px;height:100px}.coin .face b{font-size:38px!important;line-height:1!important}.coin .face{font-size:13px!important}.chgl{min-height:30px;margin-top:-4px}body.fit .game.pre .grt>.pad{gap:6px;padding:8px 12px}}
 @media (max-height:600px){body.fit .game.pre .coin{width:80px;height:80px}.coin .face b{font-size:28px!important}.coin .face{font-size:11px!important}}
+/* 9-dart takeout */
+.tkq{text-align:center;margin:0}.tkv .chpad .k{font-size:28px}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -2104,6 +2106,7 @@ var __async = (__this, __arguments, generator) => {
   <div class="ccbtn dbl4">${[0, 1, 2, 3].map((k) => `<button class="k ${k ? "go" : ""}" data-a="dbin" data-v="${k}">${k ? k + " hit" + (k > 1 ? "s" : "") : "None"}</button>`).join("")}</div>
   ${d.hist.length ? '<button class="k q" data-a="dbundo">Undo</button>' : ""}</div>`;
     }
+    if (d.k === "take") return tkView(d);
     if (d.k === "ladder") {
       const N = d.dn, n = d.cur;
       if (d.i >= 10) return `<div class="hub"><h1 class="h">Ladder \xB7 best ${d.best || "none"}</h1><p class="sub">Started at ${d.start} \xB7 ${N} darts per number \xB7 ${d.outs} of 10 finished</p>
@@ -3566,7 +3569,7 @@ var __async = (__this, __arguments, generator) => {
   }
   const canPin = () => ["intermediate", "expert"].includes(LVL());
   const routeLabel = (r, co) => P.myRoutes && P.myRoutes[r] || co.map((d) => d.l).join(" ");
-  const DORDER = ["gate", "treble", "nine", "dbl", "atd", "bobs", "cc", "ladder", "pz", "sit"];
+  const DORDER = ["gate", "treble", "nine", "dbl", "atd", "bobs", "cc", "take", "ladder", "pz", "sit"];
   function drillCmp(k) {
     const L = P.dlog && P.dlog[k] || [];
     if (!L.length || !DMETA[k]) return "";
@@ -3731,6 +3734,9 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.7", d: "Dec 23", t: "New drill: 9-dart takeout", big: [
+      ["9 darts, one number", "Finish it on a double. Stay at the board, count your darts and tap how many it took. On Auto it gets harder as you get better."]
+    ], small: [] },
     { v: "1.6", d: "Dec 23", t: "New Play flow + friends that work", big: [
       ["Pick a game, then your players", "Tap a game and the players page opens: you're already in, so just tap faces to add friends, a bot or a guest."],
       ["Add friends in seconds", "Show your QR code, or text your link. The new Friends page has search, requests and everyone in one place."],
@@ -4442,8 +4448,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const lvlFor = (r) => lvOfAvg((r - 600) / 15);
   const FOCUS = { doubles: "Doubles", scoring: "Scoring", cricket: "Cricket", finishing: "Checkouts" };
   const COACH = { doubles: "Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.", scoring: "Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.", cricket: "Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.", finishing: "You're leaving finishes on the table. Tonight we pick them up." };
-  const DR = { loose: ["Loosen up", "Throw at anything, 3\u20135 min", 3], dbl: ["Doubles practice", "Pick a double or cycle the common ones", 10], sit: ["Situational Cricket", "Win from mid-game vs a bot", 8], gate: ["Three-mark game", "3 marks a turn, 20 to Bull", 5], treble: ["Treble scoring", "33 darts at T20", 6], cc: ["Checkout Challenge", "Solo, first to 5", 6], ladder: ["121 ladder", "10 numbers", 8], pz: ["Cricket puzzles", "Take the lead", 5], nine: ["Game of Nine", "3 in a row, 20 to 15", 7], atd: ["Around the doubles", "D1 to Bull", 7], bobs: ["Bob's 27", "D1 to Bull", 10] };
-  const FOC = { doubles: ["dbl", "atd", "cc"], scoring: ["treble", "nine", "treble"], cricket: ["pz", "gate", "sit"], finishing: ["cc", "ladder", "atd"] };
+  const DR = { loose: ["Loosen up", "Throw at anything, 3\u20135 min", 3], dbl: ["Doubles practice", "Pick a double or cycle the common ones", 10], sit: ["Situational Cricket", "Win from mid-game vs a bot", 8], gate: ["Three-mark game", "3 marks a turn, 20 to Bull", 5], treble: ["Treble scoring", "33 darts at T20", 6], cc: ["Checkout Challenge", "Solo, first to 5", 6], ladder: ["121 ladder", "10 numbers", 8], take: ["9-dart takeout", "9 darts to finish each number", 8], pz: ["Cricket puzzles", "Take the lead", 5], nine: ["Game of Nine", "3 in a row, 20 to 15", 7], atd: ["Around the doubles", "D1 to Bull", 7], bobs: ["Bob's 27", "D1 to Bull", 10] };
+  const FOC = { doubles: ["dbl", "atd", "cc"], scoring: ["treble", "nine", "treble"], cricket: ["pz", "gate", "sit"], finishing: ["cc", "take", "ladder", "atd"] };
   function plan() {
     const f = S.tfocus || "doubles", t = S.tmin || 20, n = t === 10 ? 2 : t === 20 ? 3 : 4, w = t === 10 ? 3 : t === 20 ? 4 : 5, list = ["loose", ...FOC[f]].slice(0, n);
     return list.map((k, i) => [DR[k][0], `${i ? Math.max(3, Math.round((t - w) / (n - 1))) : w} min`, k === "loose" ? "Throw at anything, no scoring" : DR[k][1], k]);
@@ -4521,18 +4527,19 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     bobs: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="56" text-anchor="middle" class="gnum">27</text></svg>`,
     cc: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><circle cx="60" cy="35" r="24"/><path d="M48 36l8 8 16-17"/></svg>`,
     ladder: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M44 62V8M76 62V8M44 18h32M44 32h32M44 46h32"/></svg>`,
+    take: `<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="52" text-anchor="middle" class="gnum" style="font-size:36px">87\u21920</text></svg>`,
     pz: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M38 20h14a8 8 0 1 1 16 0h14v14a8 8 0 1 1 0 16v14H38V50a8 8 0 1 0 0-16z"/></svg>`,
     gate: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 56L46 14M54 56L70 14M78 56L94 14"/></svg>`,
     sit: `<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M24 54L40 16"/><path d="M50 18L74 52M74 18L50 52"/><path d="M86 35h18M98 27l8 8-8 8"/></svg>`
   };
-  const TGROUPS = [["Warm-up", "Get loose first", ["loose"], "warm"], ["Scoring", "Hit the big numbers", ["treble", "nine"], "score"], ["Doubles & checkouts", "Finish the job", ["dbl", "atd", "bobs", "cc", "ladder"], "dbl"], ["Cricket", "Marks and strategy", ["pz", "gate", "sit"], "cr"]];
+  const TGROUPS = [["Warm-up", "Get loose first", ["loose"], "warm"], ["Scoring", "Hit the big numbers", ["treble", "nine"], "score"], ["Doubles & checkouts", "Finish the job", ["dbl", "atd", "bobs", "cc", "take", "ladder"], "dbl"], ["Cricket", "Marks and strategy", ["pz", "gate", "sit"], "cr"]];
   function dBest(k) {
     var _a2;
     const L = (_a2 = P.dlog) == null ? void 0 : _a2[k], M = DMETA[k];
     if (!M || !L || !L.length) return "";
     const up = M[2], b = (up ? Math.max : Math.min)(...L.map((x) => x.v));
     if (k === "sit") return `${L.filter((x) => x.v).length} won`;
-    const pc = k === "dbl" || k === "treble" || k === "cc";
+    const pc = k === "dbl" || k === "treble" || k === "cc" || k === "take";
     return `Best ${b}${pc ? "%" : k === "nine" || k === "atd" ? " darts" : k === "gate" ? " turns" : ""}`;
   }
   function vTrain() {
@@ -4552,9 +4559,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   ${hero}${adj}${groups}
   </div>${S.dsheet ? drillSheet(S.dsheet) : ""}`;
   }
-  const RULES = { loose: "Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you're warm.", sit: "You're dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.", dbl: "Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.", gate: "Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.", treble: "Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.", cc: "A finish you'd often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you're done.", ladder: "Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.", pz: "A real Cricket board with a situation filled in. Throw your turn and take the points lead.", nine: "Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.", atd: "D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.", bobs: "Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double's value; miss all three and you lose it." };
+  const RULES = { loose: "Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you're warm.", sit: "You're dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.", dbl: "Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.", gate: "Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.", treble: "Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.", cc: "A finish you'd often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you're done.", take: "You get a number and 9 darts to finish it on a double. Count your darts, then tap how many it took.", ladder: "Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.", pz: "A real Cricket board with a situation filled in. Throw your turn and take the points lead.", nine: "Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.", atd: "D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.", bobs: "Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double's value; miss all three and you lose it." };
   function drillSheet(k) {
-    var _a2, _b2, _c2;
+    var _a2, _b2, _c2, _d2;
     const t = (_a2 = S.drs) != null ? _a2 : S.drs = { tt: 20, tn: 33, g9: 3 }, s = (_b2 = S.ccs) != null ? _b2 : S.ccs = { rounds: 5, type: "mix", mode: "solo", opp: "" };
     let o = "";
     if (k === "treble") o = seg("drtt", t.tt, [[20, "T20"], [19, "T19"]], "segf") + seg("drtn", t.tn, [[33, "33 darts"], [66, "66 darts"], [99, "99 darts"]], "segf");
@@ -4566,6 +4573,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     }
     if (k === "loose") o = `<p class="lbl">Length</p>` + seg("lsm", S.lsm || 4, [[3, "3 min"], [4, "4 min"], [5, "5 min"]], "segf");
     if (k === "nine") o = seg("drg9", t.g9, [[3, "3 in a row"], [6, "6 in a row"], [9, "9 in a row"]], "segf");
+    if (k === "take") {
+      const q = (_d2 = S.tks) != null ? _d2 : S.tks = { n: 10, t: "auto" };
+      o = `<p class="lbl">Numbers</p>${seg("tkn", q.n, [[5, "5"], [10, "10"], [20, "20"]], "segf")}<p class="lbl">Difficulty</p>${seg("tkt", q.t, [["auto", "Auto"], ["easy", "Easy"], ["med", "Medium"], ["hard", "Hard"]], "segf four")}<p class="sub">${q.t === "auto" ? `Starts around ${tkLv()}. Goes up when you finish, down when you miss.` : `Numbers from ${TKR[q.t].join(" to ")}.`}</p>`;
+    }
     if (k === "ladder") o = `<label class="ladst">Start at <input type="number" data-lad="1" inputmode="numeric" min="61" max="170" value="${P.ladStart || 121}" aria-label="Ladder starting number"></label>${seg("ladd", S.ladD || 9, [[3, "3 darts"], [6, "6 darts"], [9, "9 darts"]], "segf")}`;
     return `<div class="scrim" data-a="dclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ds-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ds-t">${DR[k][0]}</h2><button class="k q done" data-a="dclose">Close</button></div>
   <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="dstart">Start</button></div>`;
@@ -4579,7 +4590,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (P.dlog[k].length > 200) P.dlog[k].shift();
     saveP();
   }
-  const DMETA = { dbl: ["Doubles practice", "Hit %", 1], sit: ["Situational Cricket", "Won (1) / lost (0)", 1], treble: ["Treble scoring", "Treble %", 1], cc: ["Checkout Challenge", "Checkout %", 1], pz: ["Cricket puzzles", "Puzzle rating", 1], gate: ["Three-mark game", "Turns", 0], nine: ["Game of Nine", "Darts", 0], atd: ["Around the doubles", "Darts", 0], bobs: ["Bob's 27", "Score", 1], ladder: ["121 ladder", "Highest finished", 1] };
+  const DMETA = { dbl: ["Doubles practice", "Hit %", 1], sit: ["Situational Cricket", "Won (1) / lost (0)", 1], treble: ["Treble scoring", "Treble %", 1], cc: ["Checkout Challenge", "Checkout %", 1], take: ["9-dart takeout", "Finish %", 1], pz: ["Cricket puzzles", "Puzzle rating", 1], gate: ["Three-mark game", "Turns", 0], nine: ["Game of Nine", "Darts", 0], atd: ["Around the doubles", "Darts", 0], bobs: ["Bob's 27", "Score", 1], ladder: ["121 ladder", "Highest finished", 1] };
   function vDrillDetail(k) {
     var _a2;
     const [name, unit, up] = DMETA[k], L = (((_a2 = P.dlog) == null ? void 0 : _a2[k]) || []).slice(-30), W = 600, H2 = 140;
@@ -4588,7 +4599,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="hub"><div class="ch"><h1 class="h">${name}</h1><button class="k q" data-a="dstat" data-v="" style="min-height:44px">Back</button></div>
   <section class="card"><div class="tiles2"><div><b>${best != null ? best : "\u2013"}</b><span>Best ${unit.toLowerCase()}</span></div><div><b>${avg2}</b><span>Average, last ${L.length || 0}</span></div></div>
   ${L.length > 1 ? `<p class="lbl">${unit} over time <span class="sub">\xB7 ${up ? "higher" : "lower"} is better</span></p><svg class="chart" style="height:110px" viewBox="0 0 ${W} ${H2}" preserveAspectRatio="none" role="img" aria-label="${name} trend"><polyline points="${pts}" class="line"/></svg>` : '<p class="sub">Play it twice to see a trend.</p>'}</section>
-  <section class="card"><h2>Last 10 sessions</h2>${last.length ? `<div class="mh">${last.map((x) => `<div class="chal"><span><b>${x.v}${k === "treble" || k === "cc" ? "%" : ""}</b><small>${esc(x.lab || "")}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(void 0, { month: "short", day: "numeric" })}</i></div>`).join("")}</div>` : '<p class="sub">No sessions yet.</p>'}</section></div>`;
+  <section class="card"><h2>Last 10 sessions</h2>${last.length ? `<div class="mh">${last.map((x) => `<div class="chal"><span><b>${x.v}${["treble", "cc", "take", "dbl"].includes(k) ? "%" : ""}</b><small>${esc(x.lab || "")}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(void 0, { month: "short", day: "numeric" })}</i></div>`).join("")}</div>` : '<p class="sub">No sessions yet.</p>'}</section></div>`;
   }
   function vDrillStats() {
     var _a2, _b2, _c2, _d2, _e2, _f2, _g2, _h2;
@@ -4601,6 +4612,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="hub"><h1 class="h">Stats</h1>${seg("stab", "drills", [["m", "Matches"], ["drills", "Drills"]], "segf")}<p class="note">Each drill keeps its own stats. They also help pick Today's training.</p>
   ${c("Treble scoring", [[x(tb["20-33"]) + (tb["20-33"] != null ? "%" : ""), "T20 \xB7 33 darts"], [x(tb["20-66"]) + (tb["20-66"] != null ? "%" : ""), "T20 \xB7 66 darts"], [x(tb["20-99"]) + (tb["20-99"] != null ? "%" : ""), "T20 \xB7 99 darts"], [x(tb["19-33"]) + (tb["19-33"] != null ? "%" : ""), "T19 \xB7 33 darts"], [x(tb["19-66"]) + (tb["19-66"] != null ? "%" : ""), "T19 \xB7 66 darts"], [x(tb["19-99"]) + (tb["19-99"] != null ? "%" : ""), "T19 \xB7 99 darts"]], "treble")}
   ${c("Checkout Challenge", [[((_b2 = P.cc) == null ? void 0 : _b2.solo) ? P.cc.solo.pct + "%" : "\u2013", "Best checkout %"], [((_c2 = P.cc) == null ? void 0 : _c2.solo) ? P.cc.solo.avg : "\u2013", "Avg darts per checkout"], [((_e2 = (_d2 = P.cc) == null ? void 0 : _d2.ch) == null ? void 0 : _e2.n) ? `${P.cc.ch.hit}/${P.cc.ch.n}` : "\u2013", "Challenge rounds hit"]], "cc")}
+  ${(() => {
+      const q = P.tk || {};
+      return c("9-dart takeout", [[q.n ? Math.round(100 * q.hit / q.n) + "%" : "\u2013", "Finished, all time"], [q.hit ? (q.darts / q.hit).toFixed(1) : "\u2013", "Avg darts per finish"], [q.top || "\u2013", "Highest finished"], [q.lv ? Math.round(q.lv) : "\u2013", "Auto level"]], "take");
+    })()}
   ${c("Cricket puzzles", [[P.pzr || 1e3, "Puzzle rating"]], "pz")}
   ${c("Three-mark game", [[x(P.gate), "Fewest turns"]], "gate")}
   ${c("Game of Nine", [[x(g9[3]), "Best \xB7 3 in a row"], [x(g9[6]), "Best \xB7 6 in a row"], [x(g9[9]), "Best \xB7 9 in a row"]], "nine")}
@@ -4840,7 +4855,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const s = S && S.sess;
     if (!s) return false;
     const k = s.keys[s.i];
-    if (["treble", "atd", "ladder", "nine", "dbl", "loose"].includes(k)) return S.view === "dr" && ((_a2 = S.dr) == null ? void 0 : _a2.k) === k;
+    if (["treble", "atd", "ladder", "take", "nine", "dbl", "loose"].includes(k)) return S.view === "dr" && ((_a2 = S.dr) == null ? void 0 : _a2.k) === k;
     if (k === "cc") return S.view === "cc" && !!S.cc && !S.cc.battle;
     if (k === "pz" || k === "gate") return S.view === "game" && ((_c2 = (_b2 = S.match) == null ? void 0 : _b2.drill) == null ? void 0 : _c2.k) === k;
     if (k === "bobs") return S.view === "game" && ((_d2 = S.match) == null ? void 0 : _d2.kind) === "bobs";
@@ -6119,6 +6134,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         }
         return;
       }
+      if (v === "take") {
+        tkGo();
+        return;
+      }
       if (v === "ladder") {
         const s = P.ladStart || 121;
         S.dr = { k: v, start: s, cur: s, dn: S.ladD || 9, i: 0, outs: 0, best: 0, log: [] };
@@ -6149,7 +6168,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         dblFinish(d);
         return;
       }
-      if (d.k === "treble" && d.v) {
+      if (d.k === "take") {
+        tkEnd(d);
+      } else if (d.k === "treble" && d.v) {
         d.n = d.v * 3;
         H.tbfin();
       } else H.drx();
@@ -7278,7 +7299,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const k = s.keys[s.i];
       if (k === "cc" && S.cc && !S.cc.over) {
         S.view = "cc";
-      } else if (["treble", "atd", "ladder", "nine", "dbl"].includes(k) && S.dr && S.dr.k === k) {
+      } else if (["treble", "atd", "ladder", "take", "nine", "dbl"].includes(k) && S.dr && S.dr.k === k) {
         S.view = "dr";
       } else if (S.match && !S.match.over && (S.match.drill && S.match.drill.k === k || k === "bobs" && S.match.kind === "bobs")) {
         S.view = "game";
@@ -7928,7 +7949,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "streak", "freezes", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -9206,7 +9227,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     delete P.profiles[e];
     Object.assign(prof(e), keepR);
     const ccB = P.cc && P.cc.battle;
-    ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "streak", "freezes", "taskDone", "ladStart"].forEach((k) => {
+    ["dlog", "cc", "tk", "pzr", "g9", "tb", "gate", "atd", "streak", "freezes", "taskDone", "ladStart"].forEach((k) => {
       delete P[k];
     });
     if (ccB) P.cc = { battle: ccB };
@@ -10416,7 +10437,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       H.chkey("ent");
     }
   });
-  const TRYG = [...["cc", "bobs", "ladder", "atd", "dbl", "treble", "nine", "gate", "pz", "sit"].map((k) => [k]), ["battle", "Checkout Battle", "Same finish, fewest darts wins"], ["killer", "Killer", "Hit your double, then take everyone's lives"], ["koth", "King of the Hill", "One King against two Challengers"]];
+  const TRYG = [...["take", "cc", "bobs", "ladder", "atd", "dbl", "treble", "nine", "gate", "pz", "sit"].map((k) => [k]), ["battle", "Checkout Battle", "Same finish, fewest darts wins"], ["killer", "Killer", "Hit your double, then take everyone's lives"], ["koth", "King of the Hill", "One King against two Challengers"]];
   function tried(k) {
     var _a2;
     ((_a2 = P.tried) != null ? _a2 : P.tried = {})[k] = 1;
@@ -10448,6 +10469,101 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
         H.tab("train");
         H.dopen(k);
       }
+    }
+  });
+  const TKR = { easy: [41, 80], med: [61, 120], hard: [101, 170] }, TKMAX = 230;
+  function tkLv() {
+    return Math.round(P.tk && P.tk.lv || { new: 45, beginner: 60, intermediate: 85, expert: 120 }[LVL()] || 60);
+  }
+  function tkMin(n) {
+    return (n <= 170 && minOut(n) || [0, 0, 0, 0]).length;
+  }
+  function tkNum(d) {
+    const [lo, hi] = d.t === "auto" ? [Math.max(41, Math.round(d.lv) - 8), Math.min(TKMAX, Math.round(d.lv) + 8)] : TKR[d.t];
+    let n, g = 0;
+    do
+      n = lo + Math.floor(Math.random() * (hi - lo + 1));
+    while (d.log.slice(-4).some((x) => x.n === n) && g++ < 20);
+    return n;
+  }
+  function tkStep(lv, k) {
+    return Math.max(45, Math.min(TKMAX - 8, lv + (!k ? -6 : k <= 6 ? 12 : 7)));
+  }
+  function tkSum(d) {
+    const o = d.log.filter((x) => x.k);
+    return { n: d.log.length, hit: o.length, darts: o.reduce((a, x) => a + x.k, 0), top: o.reduce((a, x) => Math.max(a, x.n), 0) };
+  }
+  function tkGo() {
+    var _a2;
+    const q = (_a2 = S.tks) != null ? _a2 : S.tks = { n: 10, t: "auto" };
+    S.dr = { k: "take", t: q.t, tot: q.n, lv: tkLv(), log: [], cur: 0 };
+    S.dr.cur = tkNum(S.dr);
+    S.view = "dr";
+    render();
+    try {
+      scrollTo(0, 0);
+    } catch (e) {
+    }
+  }
+  function tkEnd(d) {
+    var _a2;
+    if (d.over) return;
+    if (!d.log.length) {
+      H.drx();
+      return;
+    }
+    d.over = true;
+    const s = tkSum(d), q = (_a2 = P.tk) != null ? _a2 : P.tk = { n: 0, hit: 0, darts: 0, top: 0 };
+    q.n += s.n;
+    q.hit += s.hit;
+    q.darts += s.darts;
+    q.top = Math.max(q.top || 0, s.top);
+    if (d.t === "auto") q.lv = d.lv;
+    dlog("take", Math.round(100 * s.hit / s.n), `${s.hit} of ${s.n}${s.hit ? ` \xB7 avg ${(s.darts / s.hit).toFixed(1)} darts \xB7 high ${s.top}` : ""} \xB7 ${{ auto: "Auto", easy: "Easy", med: "Medium", hard: "Hard" }[d.t]}`);
+    render();
+  }
+  function tkView(d) {
+    const s = tkSum(d), bt = (a, l, c) => `<button class="btn${c || ""}" data-a="${a}" data-v="take" style="margin-top:8px">${l}</button>`;
+    if (d.over) return `<div class="hub"><h1 class="h">${s.hit} of ${s.n} finished</h1><p class="sub">${d.t === "auto" ? `Next time starts around ${Math.round(d.lv)}` : "9 darts per number"}</p>
+   <section class="card"><div class="tiles2"><div><b>${Math.round(100 * s.hit / s.n)}%</b><span>Finished</span></div><div><b>${s.hit ? (s.darts / s.hit).toFixed(1) : "\u2013"}</b><span>Avg darts per finish</span></div><div><b>${s.top || "\u2013"}</b><span>Highest today</span></div><div><b>${P.tk && P.tk.top || "\u2013"}</b><span>Highest ever</span></div></div></section>
+   <section class="card"><div class="ccl">${d.log.map((x) => `<div><b>${x.n}</b><span class="${x.k ? "ok" : "no"}">${x.k ? x.k + " darts" : "Not in 9"}</span></div>`).join("")}</div></section>
+   ${drillCmp("take")}${bt("drgo", "Go again")}${bt("drnext", "Next drill", " alt")}${bt("drshare", "Share", " alt")}${bt("drx", "Back to Train", " alt")}</div>`;
+    const n = d.cur, mn = tkMin(n);
+    return `<div class="hub cc chv tkv"><div class="ch"><h1 class="h">9-dart takeout</h1><span class="sub">${s.n + 1} of ${d.tot}${s.n ? ` \xB7 ${s.hit} out` : ""}</span><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
+  <section class="card chnum"><span>Finish on a double</span><b>${n}</b><em>9 darts</em><p>Stay at the board and count your darts.</p></section>
+  <p class="lbl tkq">How many darts did it take?</p>
+  <div class="chpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<button class="k hitk" data-a="tkin" data-v="${k}" ${k < mn ? "disabled" : ""} aria-label="${k} darts">${k}</button>`).join("")}</div>
+  <div class="row chrow">${s.n ? '<button class="k q" data-a="tkundo">Undo</button>' : ""}<button class="k miss" data-a="tkin" data-v="0">Not in 9</button></div></div>`;
+  }
+  Object.assign(H, {
+    tkn(v) {
+      S.tks.n = +v;
+      render();
+    },
+    tkt(v) {
+      S.tks.t = v;
+      render();
+    },
+    tkin(v) {
+      const d = S.dr, k = +v;
+      if (!d || d.k !== "take" || d.over || k && k < tkMin(d.cur)) return;
+      d.log.push({ n: d.cur, k, lv: d.lv });
+      if (d.t === "auto") d.lv = tkStep(d.lv, k);
+      if (d.log.length >= d.tot) {
+        tkEnd(d);
+        return;
+      }
+      d.cur = tkNum(d);
+      render();
+    },
+    tkundo() {
+      const d = S.dr;
+      if (!d || d.over) return;
+      const x = d.log.pop();
+      if (!x) return;
+      d.cur = x.n;
+      d.lv = x.lv;
+      render();
     }
   });
   var qrcode = (function() {

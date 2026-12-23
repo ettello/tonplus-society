@@ -77,7 +77,7 @@ Object.assign(H,{
 addEventListener('keydown',e=>{const c=S&&S.cc;if(!c||c.over||S.view!=='cc'||c.battle||!isCh(c.nums[c.i])||kbEd(e.target))return;if(/^\d$/.test(e.key))H.chkey(e.key);else if(e.key==='Backspace')H.chkey('del');else if(e.key==='Enter'){e.preventDefault();H.chkey('ent')}});
 
 /* ---------- Home: "Try something new" ---------- a different minigame each day, ones you haven't played first */
-const TRYG=[...['cc','bobs','ladder','atd','dbl','treble','nine','gate','pz','sit'].map(k=>[k]),['battle','Checkout Battle','Same finish, fewest darts wins'],['killer','Killer','Hit your double, then take everyone\'s lives'],['koth','King of the Hill','One King against two Challengers']];
+const TRYG=[...['take','cc','bobs','ladder','atd','dbl','treble','nine','gate','pz','sit'].map(k=>[k]),['battle','Checkout Battle','Same finish, fewest darts wins'],['killer','Killer','Hit your double, then take everyone\'s lives'],['koth','King of the Hill','One King against two Challengers']];
 function tried(k){(P.tried??={})[k]=1}
 function tryPick(){const done=k=>((P.dlog||{})[k]||[]).length||(P.tried||{})[k],fresh=TRYG.filter(x=>!done(x[0])),L=fresh.length>=2?fresh:TRYG,d=Math.floor((Date.now()-4*3600e3)/864e5);return L[(d+(S.tryN||0))%L.length]}
 function tryCard(){if(!P.me||P.me.guest||welcomeOn()&&!P.dlog)return '';const [k,n,b]=tryPick(),nm=n||DR[k][0],tx=b||DR[k][1],art=TART[k]||(k==='battle'?TART.cc:GART[k]?GART[k]():''),nw=!((P.dlog||{})[k]||[]).length&&!(P.tried||{})[k];
