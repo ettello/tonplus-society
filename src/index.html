@@ -70,6 +70,7 @@
 @include(js/17-trust.js)
 @include(js/18-koth.js)
 @include(js/19-friends.js)
+@include(js/20-challenge.js)
 @include(js/13-boot.js)</script>
 <script>(function(){var last=0;document.addEventListener('touchend',function(e){var now=Date.now();if(now-last<350&&e.changedTouches&&e.changedTouches.length===1){var t=e.target;if(!(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))){e.preventDefault();if(t&&t.click)t.click()}}last=now},{passive:false});document.addEventListener('gesturestart',function(e){e.preventDefault()})})()</script>
 <script>setTimeout(function(){try{var a=document.getElementById('app');if(!a||!/^\s*Loading/.test(a.textContent))return;var q=JSON.parse(localStorage.getItem('tps.errq')||'[]');if(!q.length||!window.fetch)return;localStorage.setItem('tps.errq','[]');var u=navigator.userAgent,m=u.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows)/),o=u.match(/OS (\d+_\d+)/),ua=(m?m[1]:'other')+(o?' OS '+o[1]:'');fetch('/api/config',{cache:'no-store'}).then(function(r){return r.json()}).then(function(c){if(!c||!c.url||!c.key)return;q.slice(0,5).forEach(function(msg){fetch(c.url+'/rest/v1/rpc/report_error',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key,Authorization:'Bearer '+c.key},body:JSON.stringify({p_msg:'[startup] '+msg,p_view:'boot',p_ua:ua,p_ver:'boot'})})})})['catch'](function(){})}catch(e){}},6000)</script>

@@ -26,6 +26,8 @@ var SC=[
  ['drill-treble',1,function(T){T.S.match=null;T.H.drgo('treble')}],
  ['drill-atd',1,function(T){T.S.match=null;T.H.drgo('atd')}],
  ['checkout-challenge',1,function(T){T.S.match=null;T.H.ccgo()}],
+ ['challenge-battle',1,function(T){T.S.match=null;T.S.ccs={rounds:5,type:'mix',mode:'battle',opp:'Salvatore'};T.H.ccgo();T.S.cc.nums[0]='D16'}],
+ ['challenge-twice',1,function(T){T.S.match=null;T.S.ccs={rounds:5,type:'mix',mode:'solo',opp:''};T.H.ccgo();T.S.cc.nums[0]='D16x2'}],
  ['end-screen',0,NM('501',['Anthony','Salvatore'],[null,null],function(T,m){m.legsN=1;m.need=1;m.rem[0]=40;T.x01Out(m,40,2,1)})]
 ];
 var out=[];

@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');
 const root=path.join(__dirname,'..'),out=path.join(__dirname,'.build');fs.mkdirSync(out,{recursive:true});
 let h=require('../scripts/assemble')(root);
-const hook="window.__T={render,begin,mergeProf,throwAt,humanAim,avgOf,sigOf,lvOfAvg,myBotLv,gauss,get S(){return S},get P(){return P},H,checkout,minOut,x01Score,x01Out,rebuild,newMatch,calc,pzGrade,sessActive,simpleOut,get U(){return U},mode,get SB(){return SB},syncNow,get ME(){return ME_EMAIL}};\n";
+const hook="window.__T={ccStats,chMix,seedNums,render,begin,mergeProf,throwAt,humanAim,avgOf,sigOf,lvOfAvg,myBotLv,gauss,get S(){return S},get P(){return P},H,checkout,minOut,x01Score,x01Out,rebuild,newMatch,calc,pzGrade,sessActive,simpleOut,get U(){return U},mode,get SB(){return SB},syncNow,get ME(){return ME_EMAIL}};\n";
 if(!h.includes('window.claude?.hot?.snapshot('))throw Error('hook anchor missing');
 h=h.replace('window.claude?.hot?.snapshot(',hook+'window.claude?.hot?.snapshot(').replace('<script>if("serviceWorker"','<script>if(0&&"serviceWorker"');
 fs.writeFileSync(path.join(out,'src.html'),h);
@@ -12,6 +12,9 @@ const b=spawnSync(process.execPath,[path.join(root,'scripts/build-app.js'),path.
 if(b.status!==0){console.error(b.stdout,b.stderr);process.exit(1)}
 const only=process.argv.slice(2),suites=fs.readdirSync(path.join(__dirname,'suites')).filter(f=>f.endsWith('.js')&&(!only.length||only.includes(f.replace('.js',''))));
 let bad=0,total=0;const t0=Date.now();
+// All js files share one scope: two functions with the same name would silently overwrite each other
+{const seen={};fs.readdirSync(path.join(root,'src/js')).forEach(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8').replace(/^(?:async )?function (\w+)/gm,(m,n)=>{(seen[n]??=[]).push(f)}));
+  const dup=Object.entries(seen).filter(([,v])=>v.length>1);if(dup.length){bad++;console.log('✗ same function name used twice: '+dup.map(([n,v])=>n+' ('+v.join(', ')+')').join(' | '))}}
 for(const f of suites){const r=spawnSync(process.execPath,['--max-old-space-size=1500',path.join(__dirname,'suites',f)],{encoding:'utf8',timeout:300000,env:{...process.env,TPS_APP:path.join(out,'app.html')}});
   const o=(r.stdout||'')+(r.stderr||''),pass=(o.match(/^PASS /gm)||[]).length,fails=o.split('\n').filter(l=>/^(FAIL |CRASH|JSERR)/.test(l));total+=pass;
   const broke=fails.length||r.status!==0&&r.status!==null||r.signal||!pass;

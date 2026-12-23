@@ -12,7 +12,7 @@ const BADGES={
   m9:{lab:'9M',name:'9-mark rounds',n:p=>p.c9||0,cap:p=>`9 marks ×${p.c9||0}`},
   champ:{lab:'W1',name:'Weekly board wins',n:p=>p.champs??(P.champs||0),cap:p=>`Weekly champ ×${p.champs??(P.champs||0)}`}};
 function myBadges(e){const p=prof(e),earned=Object.keys(BADGES).filter(k=>BADGES[k].n(p)>0),pick=(e===ME_EMAIL&&P.badges||[]).filter(k=>earned.includes(k));return (pick.length?pick:earned).slice(0,3)}
-function cardData(e){const p=prof(e),a=P.accounts[e]||{},ml=(p.mlog||[]).filter(x=>x.t>=Date.now()-30*864e5);
+function cardData(e,hum){const p=prof(e),a=P.accounts[e]||{},ml=(hum?humLog(e):p.mlog||[]).filter(x=>x.t>=Date.now()-30*864e5);
   const sum=(k,f)=>ml.filter(f).reduce((q,x)=>q+(x[k]||0),0),xd=sum('darts',x=>x.k==='x01'),cd=sum('cd',x=>x.k==='cricket'),da=sum('dAt',x=>x.k==='x01');
   const r01=p.r01??1000,rcr=p.rcr??1000,top=Math.max(r01,rcr),tn=rankOf(top),nx=nextRank(top),me=e===ME_EMAIL&&P.me;
   const since=(me&&P.me.joined)||a.joined;
@@ -27,7 +27,7 @@ function playerCard(e,fd){const d=fd||cardData(e);
   <div class="pcr">${fd?`<div><span>01 rank</span><b>${d.rk01}</b><i>${d.sub01}</i></div><div><span>Cricket rank</span><b>${d.rkCr}</b><i>${d.subCr}</i></div>`:`<button data-a="rankhelp" data-v="x" aria-label="01 rank: ${d.rk01}. How ranks work"><span>01 rank <em aria-hidden="true">ⓘ</em></span><b>${d.rk01}</b><i>${d.sub01}</i></button><button data-a="rankhelp" data-v="c" aria-label="Cricket rank: ${d.rkCr}. How ranks work"><span>Cricket rank <em aria-hidden="true">ⓘ</em></span><b>${d.rkCr}</b><i>${d.subCr}</i></button>`}</div>
   ${d.fresh?`<p class="pcempty">${d.empty||'Your averages, best leg and checkouts fill in after your first match.'}</p>`:`<div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b${v==='–'?' class="na"':''}>${v}</b><span>${l}</span></div>`).join('')}</div>
   <p class="pcf">${d.foot||'Last 30 days · best checkout and 180s are lifetime'}</p>`}
-  <div class="pcbot"><div class="pcbs">${d.badges.length?d.badges.map(b=>`<div class="pcbd"><i>${b.lab}</i><span class="rib">${esc(b.cap)}</span></div>`).join(''):`<p class="pcnone">${fd?'No badges yet.':'Badges appear as you hit 180s, ton+ checkouts and Cricket feats.'}</p>`}</div>${d.founder?'<div class="pcseal"><span>Founding</span><span>Member</span></div>':''}</div>
+  <div class="pcbot"><div class="pcbs">${d.badges.length?d.badges.map(b=>`<button class="pcbd" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.cap)}" aria-label="${esc(BADGES[b.k].name)}: what is it?"><i>${b.lab}</i><span class="rib">${esc(b.cap)}</span></button>`).join(''):`<p class="pcnone">${fd?'No badges yet.':'Badges appear as you hit 180s, ton+ checkouts and Cricket feats.'}</p>`}</div>${d.founder?'<button class="pcseal" data-a="bdinfo" data-v="founder" aria-label="Founding Member: what is it?"><span>Founding</span><span>Member</span></button>':''}</div>
   </section>`}
 // ---- story image (1080×1920) drawn on canvas so it can be shared as a picture
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}

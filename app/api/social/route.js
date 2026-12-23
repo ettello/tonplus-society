@@ -20,6 +20,16 @@ export async function POST(req) {
       await sendCapped(other, 'duel_tie', { title: `Tied with ${me.name}`, body: 'One checkout decides it. Fewest darts wins.', tag: 'duel-' + d.id, url: '/' });
     return Response.json({ ok: true });
   }
+  // friend requests: only sent if the matching row really exists and was just made
+  if ((b.event === 'friend_new' || b.event === 'friend_ok') && uuid.test(b.id || '') && b.id !== me.id) {
+    const [lo, hi] = [me.id, b.id].sort();
+    const f = (await sb(`friendships?select=from_id,status,created_at&a=eq.${lo}&b=eq.${hi}`))?.[0];
+    if (b.event === 'friend_new' && f && f.status === 'pending' && f.from_id === me.id && Date.now() - Date.parse(f.created_at) < 10 * 60e3)
+      await sendCapped(b.id, 'friend_new', { title: `${me.name} wants to be friends`, body: 'Open Ton+ to accept.', tag: 'friend-' + me.id, url: '/' });
+    if (b.event === 'friend_ok' && f && f.status === 'ok')
+      await sendCapped(b.id, 'friend_ok', { title: `${me.name} accepted`, body: 'You can see each other\'s stats now.', tag: 'friend-' + me.id, url: '/' });
+    return Response.json({ ok: true });
+  }
   if (b.event === 'board' && (b.drill === 'bobs' || b.drill === 'cc')) {
     const wk = (await sb('rpc/_week', { method: 'POST', body: '{}' }).catch(() => null)) || null;
     const week = typeof wk === 'string' ? wk : null;

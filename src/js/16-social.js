@@ -19,7 +19,7 @@ async function boardLoad(drill,force){if(!cloudOK())return;const k='b_'+drill;if
 function compPlay(ctx){count('feature:'+ctx.type);
   if(ctx.tb){S.ccs={rounds:1,type:'mix',mode:'solo',opp:''};S.ccFrom='battles';H.ccgo();Object.assign(S.cc,{fixed:1,nums:seedNums(ctx.tb,1),comp:ctx,chal:ctx.them});render();return}
   if(ctx.drill==='bobs'){const m=newMatch({game:'bobs',mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false});m.comp=ctx;begin(m);return}
-  S.ccs={rounds:10,type:'mix',mode:'solo',opp:''};S.ccFrom='battles';H.ccgo();Object.assign(S.cc,{fixed:10,nums:seedNums(ctx.seed,10),comp:ctx,chal:ctx.them||'this week\'s board'});render()}
+  S.ccs={rounds:10,type:'mix',mode:'solo',opp:''};S.ccFrom='battles';H.ccgo();Object.assign(S.cc,{fixed:10,nums:chMix(seedNums(ctx.seed,10),ctx),comp:ctx,chal:ctx.them||'this week\'s board'});render()}
 async function compDone(ctx,score){if(ctx.sent)return;ctx.sent=1;
   try{if(ctx.type==='board'){const r=await rpc('board_submit',{p_device:devId(),p_drill:ctx.drill,p_score:score});S.compNote=r.improved?`New weekly best: ${score}${ctx.drill==='cc'?' darts':''}. ${r.tries_left} ${r.tries_left===1?'try':'tries'} left.`:`Scored ${score}. Your best stays ${r.best}. ${r.tries_left} ${r.tries_left===1?'try':'tries'} left.`;S['b_'+ctx.drill]=null;social('board',{drill:ctx.drill})}
     else{const r=await rpc('duel_submit',{p_device:devId(),p_id:ctx.id,p_score:score});S.compNote=r.status==='done'?(r.won?`You won your duel with ${ctx.them}!`:`${ctx.them} won your duel.`):r.status==='tiebreak'?`Tied with ${ctx.them}. One checkout decides it: open the duel.`:`Score sent. Waiting for ${ctx.them}.`;if(r.status!=='open')social('duel_done',{id:ctx.id});S.duels=null}
@@ -43,7 +43,7 @@ function boardCard(){if(!cloudOK())return '';const dr=S.bdrill||'bobs';boardLoad
   const me=rows.find(r=>r.me),top=rows.slice(0,10),tries=me?3-me.tries:3;
   return `<section class="card wboard"><div class="ch"><h2>This week's board ${betaTag('board')}</h2><span class="sub">Resets Monday</span></div>
   ${seg('bdrill',dr,[['bobs',"Bob's 27"],['cc','Checkout']],'segf')}
-  <p class="note">${dr==='bobs'?"Highest Bob's 27 score.":'Same 10 finishes for everyone this week. Fewest darts.'} Best of 3 tries.</p>
+  <p class="note">${dr==='bobs'?"Highest Bob's 27 score.":chOn({type:'board'})?'Same 8 finishes and 2 challenge doubles for everyone. Fewest darts.':'Same 10 finishes for everyone this week. Fewest darts.'} Best of 3 tries.</p>
   <ol class="lb2">${!B?'<p class="sub">Loading…</p>':!top.length?'<p class="sub">No scores yet this week. Be the first.</p>':top.map(r=>`<li class="${r.me?'me':''}${r.pos<=3?' top':''}"><span class="pos">${r.pos}</span><b>${esc(r.name)}</b>${r.level?`<i class="lvb">${LVLAB[r.level]||''}</i>`:''}<span class="sc">${r.best}${dr==='cc'?' darts':''}</span></li>`).join('')}${me&&!top.includes(me)?`<li class="me"><span class="pos">${me.pos}</span><b>${esc(me.name)}</b><span class="sc">${me.best}</span></li>`:''}</ol>
   <label class="tg"><span>My level only</span><input type="checkbox" data-a="bmine" ${S.bmine?'checked':''}></label>
   <button class="btn" data-a="boardplay" ${tries>0?'':'disabled'}>${tries>0?`Play · ${tries} ${tries===1?'try':'tries'} left`:'No tries left this week'}</button>
@@ -62,9 +62,9 @@ Object.assign(H,{
   chalnew(){if(!cloudOK()){S.dErr='Sign in to a club account to duel friends.';render();return}S.dsh={drill:'bobs',email:''};render()},
   duelx(){S.dsh=null;render()},dudrill(v){S.dsh.drill=v;render()},dupick(v){S.dsh.email=v;render()},
   async duelsend(){const ds=S.dsh,e=(ds.email||'').trim().toLowerCase();ds.err='';if(!validEmail(e)){ds.err='Enter their email.';render();return}ds.busy=1;render();
-    try{const r=await rpc('duel_create',{p_device:devId(),p_email:e,p_drill:ds.drill});S.dsh=null;S.duels=null;social('duel_new',{id:r.id});count('feature:duel-sent');compPlay({type:'duel',id:r.id,drill:ds.drill,seed:r.seed,them:r.to})}
+    try{const r=await rpc('duel_create',{p_device:devId(),p_email:e,p_drill:ds.drill});S.dsh=null;S.duels=null;social('duel_new',{id:r.id});count('feature:duel-sent');compPlay({type:'duel',at:Date.now(),id:r.id,drill:ds.drill,seed:r.seed,them:r.to})}
     catch(x){ds.busy=0;ds.err=isOff(x)?"You're offline.":x.message;render()}},
-  duelplay(id){const d=(S.duels||[]).find(x=>x.id===id);if(!d)return;S.compNote='';compPlay({type:'duel',id,drill:d.drill,seed:d.seed,them:d.them,tb:d.status==='tiebreak'?d.tb_seed:0})},
+  duelplay(id){const d=(S.duels||[]).find(x=>x.id===id);if(!d)return;S.compNote='';compPlay({type:'duel',at:Date.parse(d.created_at),id,drill:d.drill,seed:d.seed,them:d.them,tb:d.status==='tiebreak'?d.tb_seed:0})},
   bdrill(v){S.bdrill=v;render()},bmine(){S.bmine=!S.bmine;render()},
   async bhide(){const B=S['b_'+(S.bdrill||'bobs')];try{await rpc('board_hide',{p_device:devId(),p_hidden:!(B&&B.hidden)});S.b_bobs=S.b_cc=null}catch(e){}render()},
   boardplay(){const dr=S.bdrill||'bobs';S.compNote='';compPlay({type:'board',drill:dr,seed:hashStr(weekKey()+'|cc')})}
