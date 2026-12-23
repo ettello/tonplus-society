@@ -5,7 +5,7 @@ const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.queryS
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const t=()=>doc.querySelector('#app').textContent.replace(/\s+/g,' ');const pump=()=>{let n=0;while(timers.length&&n<50000){const f=timers.shift();typeof f==='function'&&f();n++}};
 // play a quick 501 vs Dev to create data
 c('tab','play');(T.S.pstep===1||c('pstep',1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const k of '1111')c('pinkey',k);
-c('pstep',2);c('pgame','501');c('start');c('coinskip');c('first',0);const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
+(T.S.pstep!==1||c('pstep',2));c('pgame','501');c('start');c('coinskip');c('first',0);const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 sc(180);sc(100);sc(180);sc(100);sc(141);c('co',3);c('dd',1);pump();
 ok(T.S.match.over,'Match vs Dev finished');
 c('tab','home');c('view','recap');ok(t().includes('Weekly recap')&&t().includes('1–0'),'Recap shows 1–0 this week');ok(t().includes('180s'),'Recap highlights');

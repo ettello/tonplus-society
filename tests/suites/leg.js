@@ -2,7 +2,7 @@ const {JSDOM}=require('jsdom');const fs=require('fs');const html=fs.readFileSync
 const d=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.v3',JSON.stringify({profiles:{},log:[],accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234'}},me:{email:'t@x.com',name:'Tester'}}));w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setTimeout=f=>{timers.push(f);return 1};w.setInterval=()=>0}});
 const w=d.window,doc=w.document,T=w.__T;const c=(a,v)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v));if(!b)throw Error('no '+a+' '+v);b.click()};
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};const M=()=>T.S.match;
-c('tab','play');c('pstep',2);c('pgame','501');c('sheet');c('legs',3);c('sheetx');c('start');c('coinskip');c('first',0);
+c('tab','play');(T.S.pstep!==1||c('pstep',2));c('pgame','501');c('sheet');c('legs',3);c('sheetx');c('start');c('coinskip');c('first',0);
 sc(180);sc(100);sc(180);sc(100);sc(101); // P1 on 40
 ok(M().turn===1&&!doc.querySelector('[data-a="bustk"]'),'P2 (on 201) has no Bust key');
 sc(100); // P2 on 201 -> no bust key since >170

@@ -9,7 +9,7 @@ c('gloss');ok(t().includes('Bogey number')&&t().includes('Three bulls in one tur
 c('pathgo','gate');pump();ok(T.S.match&&T.S.match.drill.k==='gate','Path step 1 starts the warm-up');ok(T.S.rules,'Rules pop up first time for new players');c('rulesx');
 for(let i=0;i<7;i++){c('crd',i,i==6?2:3);if(i==6)c('crd',6,1);c('crent')}ok((T.P.path||0)===1,'Finishing the warm-up completes step 1');
 // cricket coaching
-c('tab','play');c('pstep',2);c('pgame','cricket');c('start');c('coinskip');c('first',0);pump();if(T.S.rules)c('rulesx');
+c('tab','play');(T.S.pstep!==1||c('pstep',2));c('pgame','cricket');c('start');c('coinskip');c('first',0);pump();if(T.S.rules)c('rulesx');
 c('crd',0,1);ok(!!doc.querySelector('.coachtip'),'Coaching tip on first mark: '+(doc.querySelector('.coachtip')||{textContent:''}).textContent.slice(0,60));c('coachx');c('crd',0,2);ok(doc.querySelector('.coachtip')&&doc.querySelector('.coachtip').textContent.includes('closed'),'Tip when first closing a number');
 // 01 route display simple
-c('crent');c('crmiss');c('pause');c('askdiscard');c('discard');c('tab','play');c('pstep',2);c('pgame','501');c('start');c('coinskip');c('first',0);pump();if(T.S.rules)c('rulesx');T.S.match.rem[0]=60;c('tab','play');ok(t().includes('S20 D20'),'Scoreboard shows simple route for 60');
+c('crent');c('crmiss');c('pause');c('askdiscard');c('discard');c('tab','play');(T.S.pstep!==1||c('pstep',2));c('pgame','501');c('start');c('coinskip');c('first',0);pump();if(T.S.rules)c('rulesx');T.S.match.rem[0]=60;c('tab','play');ok(t().includes('S20 D20'),'Scoreboard shows simple route for 60');

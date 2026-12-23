@@ -9,7 +9,7 @@ const pump=(n=2000)=>{for(let i=0;i<n&&timers.length;i++){const f=timers.shift()
 const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent');if(doc.querySelector('[data-a="dd"]')&&!doc.querySelector('[data-a="co"]')&&!(M().rem[M().turn]===+v)){const b=doc.querySelector('[data-a="dd"][data-v="1"]')||doc.querySelector('[data-a="dd"]');b.click()}};
 const M=()=>T.S.match;let fails=0;const ok=(cond,msg)=>{console.log((cond?'PASS ':'FAIL ')+msg);if(!cond)fails++};
 function start(game,opts={}){T.S.match=null;c('tab','home');c('tab','play');while(T.S.setup.players.length>(opts.n||2))c('rmp',T.S.setup.players.length-1);while(T.S.setup.players.length<(opts.n||2))c('addp');
-  if(opts.bots)opts.bots.forEach(i=>c('tbot','s:'+i));c('pstep',2);c('pgame',game);if(opts.legs){T.S.setup.legs=opts.legs;T.S.setup.fmt='bo'}if(opts.din)T.S.setup.din=true;c('start');if(doc.querySelector('[data-a="coinskip"]')){c('coinskip');c('first',0)}}
+  if(opts.bots)opts.bots.forEach(i=>c('tbot','s:'+i));(T.S.pstep!==1||c('pstep',2));c('pgame',game);if(opts.legs){T.S.setup.legs=opts.legs;T.S.setup.fmt='bo'}if(opts.din)T.S.setup.din=true;c('start');if(doc.querySelector('[data-a="coinskip"]')){c('coinskip');c('first',0)}}
 // ---------- 01 rules ----------
 start('501');
 sc(180);sc(100);sc(180);sc(100);sc(101); // P1 left 40, P2 301

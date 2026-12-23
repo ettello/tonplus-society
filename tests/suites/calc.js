@@ -3,7 +3,7 @@ const d=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'htt
 const w=d.window,doc=w.document,T=w.__T;const c=(a,v)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v));if(!b)throw Error('no '+a+' '+v);b.click()};
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const disp=()=>(doc.querySelector('.pad .disp')||doc.querySelector('.dcdisp')).textContent.replace(/\s+/g,' ').trim();
 ok(T.calc('18×3+15+11')===80,'calc 18×3+15+11 = 80');ok(T.calc('60+60−20')===100,'calc with minus');ok(isNaN(T.calc('×')),'bad expr NaN');
-c('tab','play');c('pstep',2);c('pgame','501');c('start');c('coinskip');c('first',0);
+c('tab','play');(T.S.pstep!==1||c('pstep',2));c('pgame','501');c('start');c('coinskip');c('first',0);
 c('key',1);c('key',8);ok(!!doc.querySelector('[data-a="op"][data-v="×"]'),'calculator keys appear when typing');
 c('op','×');c('key',3);c('op','+');c('key',1);c('key',5);c('op','+');c('key',1);c('key',1);
 console.log('  display:',disp());ok(doc.querySelector('.dcp.on .dcs b').textContent==='421','score panel shows 501-80 = 421 live');

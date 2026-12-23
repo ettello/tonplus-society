@@ -26,7 +26,7 @@ const H={
     else{const i=s.players.findIndex((n,k)=>re.test(n)&&!(s.pbot||[])[k]);if(i>=0)s.players[i]=v;else if(s.players.length<4){s.players.push(v);(s.pbot??=[]).push(null)}}
     render();
   },
-  again(){S.setup=clone(P.last);S.pstep=3;render()},
+  again(){S.setup=clone(P.last);S.pstep=2;H.start()},
   start(){
     const s=S.setup;P.last=clone(s);saveP();
     if(s.mode==='teams')s.teams.forEach((t,ti)=>{t.name=t.name.trim()||'Team '+(ti+1);t.members=t.members.map((n,j)=>n.trim()||'Player '+(ti*2+j+1))});
@@ -259,7 +259,7 @@ const H={
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
   quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
   pstep(v){if(+v===2){const s=S.setup;const names=(s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players).map(n=>n.trim().toLowerCase());if(names.some(n=>!n)){S.err='Every player needs a name.';render();return}if(new Set(names).size<names.length){S.err='Each player needs a different name.';render();return}}S.err='';S.pstep=+v;render();try{scrollTo(0,0)}catch(e){}},
-  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v}S.err='';render()},
+  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3){s.players.push('Player '+(s.players.length+1));(s.pbot??=[]).length=s.players.length-1;s.pbot.push(null);(s.pemail??=[]).length=s.players.length-1;s.pemail.push('')}}}S.err='';render()},
   pause(){S.pause=true;render()},
   pausex(){S.pause=false;render()},
   askdiscard(){S.pause='confirm';render()},

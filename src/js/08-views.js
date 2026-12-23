@@ -112,33 +112,32 @@ function ratedWhy(s){
   if(!s.series&&s.hc)return'Handicap games are casual';
   return'';
 }
+const GART={
+  x01:n=>`<svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="56" text-anchor="middle" class="gnum">${n}</text></svg>`,
+  cricket:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M20 56 L40 14"/><path d="M52 18 L76 52 M76 18 L52 52"/><circle cx="100" cy="35" r="17"/><path d="M89 24 L111 46 M111 24 L89 46"/></svg>`,
+  killer:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><circle cx="60" cy="35" r="24"/><circle cx="60" cy="35" r="11"/><path d="M60 3 V20 M60 50 V67 M28 35 H45 M75 35 H92"/><circle cx="60" cy="35" r="2.5" class="gdot"/></svg>`,
+  koth:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 54 L24 20 L44 36 L60 12 L76 36 L96 20 L90 54 Z"/><path d="M32 62 H88"/><circle cx="60" cy="12" r="3" class="gdot"/><circle cx="24" cy="20" r="3" class="gdot"/><circle cx="96" cy="20" r="3" class="gdot"/></svg>`,
+  chicago:()=>`<svg viewBox="0 0 120 70" aria-hidden="true"><g class="gchip"><rect x="10" y="16" width="30" height="38" rx="7"/><rect x="45" y="16" width="30" height="38" rx="7"/><rect x="80" y="16" width="30" height="38" rx="7"/></g><text x="25" y="44" text-anchor="middle" class="gsm">501</text><text x="60" y="44" text-anchor="middle" class="gsm">CR</text><text x="95" y="44" text-anchor="middle" class="gsm">?</text></svg>`};
+const GGROUPS=[['Match play','The classics',[['501','x01','1–4 players'],['301','x01','1–4 players'],['cricket','cricket','1–4 players']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]],['Series','Best of three games',[['chicago','chicago','2 sides']]]];
 function vSetup(){
-  const s=S.setup,st=S.pstep||1,gid=s.series?'501':s.game;
-  const saved=Object.keys(P.profiles).filter(n=>!allNames(s).includes(n));
-  const steps=`<ol class="steps two">${[[2,'Game'],[1,'Players']].map(([k,l])=>`<li class="${k===st?'on':''}"><button data-a="pstep" data-v="${k}">${l}</button></li>`).join('')}</ol>`;
-  const head=`<div class="shead"><h1 class="h">${st===1?"Who's playing?":'Pick a game'}</h1><button class="gear" data-a="sheet" aria-label="Game settings" aria-expanded="${!!S.sheet}">${GEAR}</button></div>${steps}`;
-  if(st===1){
-    const people=s.mode==='teams'
-      ?`<div class="teams">${s.teams.map((t,ti)=>`<div class="team"><input type="text" class="tname" id="tn${ti}" data-tn="${ti}" value="${esc(t.name)}" maxlength="20" aria-label="Team ${ti+1} name">${t.members.map((n,j)=>slotRow(`t:${ti}:${j}`,`Team ${ti+1} player ${j+1}`,n,(t.bots||[])[j],false,0,(t.emails||[])[j])).join('')}</div>`).join('')}</div><p class="note">Teammates alternate turns: Team 1 player 1, Team 2 player 1, Team 1 player 2, Team 2 player 2.</p>`
-      :`<div class="plist">${s.players.map((n,i)=>slotRow(`s:${i}`,`Player ${i+1}`,n,(s.pbot||[])[i],s.players.length>1,i+1,(s.pemail||[])[i])).join('')}</div>${s.players.length<4?'<button class="addp" data-a="addp">Add player or guest</button>':''}`;
-    const la=P.last;
-    return `<div class="setup">${head}
-    ${la?`<button class="drow again" data-a="again"><span><b>Play again</b><small>${esc(la.series?'Chicago series':GAMES[la.game]?.name||'')} · ${esc(allNames(la).join(' vs '))}</small></span><i aria-hidden="true">›</i></button>`:''}
-    <section class="s">${seg('mode',s.mode,[['single','Singles'],['teams','Teams 2v2']],'segf')}</section>
-    <section class="s">${people}
-    <p class="note">Tap a player to add them by email.</p></section>
-    ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
-    </div>${S.psheet?psSheet():''}
-    <div class="startbar"><div class="sum2"><b>${s.mode==='teams'?'2 teams':s.players.length+(s.players.length===1?' player':' players')}</b><span>${allNames(s).map(esc).join(', ')}</span></div><button class="btn" data-a="pstep" data-v="2">Done</button></div>
-    ${S.sheet?sheet():''}`;
-  }
-  const tile=(id,name,blurb,on)=>`<button class="tile" data-a="pgame" data-v="${id}" aria-pressed="${on}"><b>${name}</b><span>${blurb}</span></button>`;
-  return `<div class="setup">${head}
-  <button class="drow pls" data-a="pstep" data-v="1"><span><b>${esc(allNames(s).join(' vs '))}</b><small>${s.mode==='teams'?'Teams 2v2':'Players'} · tap to change</small></span><i aria-hidden="true">›</i></button>
-  <section class="s"><div class="gtiles">${MATCH_GAMES.map(id=>tile(id,GAMES[id].name,GAMES[id].blurb,!s.series&&s.game===id)).join('')}${tile('chicago','Chicago','Best of 3: 501, Cricket, choice',!!s.series)}</div></section>
-  ${(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;return `<section class="s ratedbox"><h2>Rating</h2>${why?`<div class="segf"><button disabled>Rated</button><button aria-pressed="true">Casual</button></div><p class="note">${esc(why)}.</p>`:`${seg('rated',on,[[true,'Rated'],[false,'Casual']],'segf')}<p class="note">${on?'Your result moves your rating. Quitting counts as a loss.':'Stats still count; your rating doesn\'t move and you can quit freely.'}</p>`}</section>`})()}
+  const s=S.setup,gid=s.series?'501':s.game,open=S.pstep===1,la=P.last;
+  const names=allNames(s);
+  const head=`<div class="shead"><h1 class="h">Play</h1><button class="gear glab" data-a="sheet" aria-label="Game settings" aria-expanded="${!!S.sheet}">${GEAR}<span>Game settings</span></button></div>`;
+  const again=la?`<button class="pagain" data-a="again"><span class="pa1">Play again</span><b>${esc(la.series?'Chicago series':GAMES[la.game]?.name||'')}</b><small>${esc(allNames(la).join(' vs '))}</small><i aria-hidden="true">▶</i></button>`:'';
+  const people=s.mode==='teams'
+    ?`<div class="teams">${s.teams.map((t,ti)=>`<div class="team"><input type="text" class="tname" id="tn${ti}" data-tn="${ti}" value="${esc(t.name)}" maxlength="20" aria-label="Team ${ti+1} name">${t.members.map((n,j)=>slotRow(`t:${ti}:${j}`,`Team ${ti+1} player ${j+1}`,n,(t.bots||[])[j],false,0,(t.emails||[])[j])).join('')}</div>`).join('')}</div><p class="note">Teammates alternate turns: Team 1 player 1, Team 2 player 1, Team 1 player 2, Team 2 player 2.</p>`
+    :`<div class="plist">${s.players.map((n,i)=>slotRow(`s:${i}`,`Player ${i+1}`,n,(s.pbot||[])[i],s.players.length>1,i+1,(s.pemail||[])[i])).join('')}</div>${s.players.length<4?'<button class="addp" data-a="addp">Add player or guest</button>':''}`;
+  const chips=names.map((n,i)=>{const bot=s.mode==='teams'?null:(s.pbot||[])[i];return `<span class="pchip">${esc(n)}${bot?' <small>Bot</small>':''}</span>`}).join(s.mode==='teams'?'':'<i>vs</i>');
+  const pcard=`<section class="pcard${open?' open':''}"><div class="pch"><h2>Players</h2>${open?'<button class="btn sm" data-a="pstep" data-v="2">Done</button>':'<button class="btn sm alt" data-a="pstep" data-v="1">Change</button>'}</div>
+    ${open?`${seg('mode',s.mode,[['single','Singles'],['teams','Teams 2v2']],'segf')}${people}<p class="note">Tap a player to add them by email.</p>`:`<button class="pchips" data-a="pstep" data-v="1" aria-label="Change players">${s.mode==='teams'?s.teams.map(t=>`<span class="pchip">${esc(t.name)}</span>`).join('<i>vs</i>'):chips}</button>`}</section>`;
+  const card=(id,art,tag)=>{const on=id==='chicago'?!!s.series:!s.series&&s.game===id,g=id==='chicago'?{name:'Chicago',blurb:'501, then Cricket, then your pick'}:GAMES[id];
+    const warn=id==='koth'&&on&&(s.mode==='teams'||s.players.length!==3)?'<em class="gwarn">Needs exactly 3 players</em>':'';
+    return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}" aria-pressed="${on}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small>${warn}</span>${on?'<i class="gok" aria-hidden="true">✓</i>':''}</button>`};
+  const groups=GGROUPS.map(([t,sub,list])=>`<section class="ggrp"><div class="ggh"><h2>${t}</h2><span>${sub}</span></div><div class="grow n${list.length}">${list.map(x=>card(...x)).join('')}</div></section>`).join('');
+  const rated=(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;return `<section class="ratedrow"><span class="rl">Rating</span>${why?`<div class="segf"><button disabled>Rated</button><button aria-pressed="true">Casual</button></div><p class="note">${esc(why)}.</p>`:`${seg('rated',on,[[true,'Rated'],[false,'Casual']],'segf')}<p class="note">${on?'Your result moves your rating. Quitting counts as a loss.':'Stats still count; your rating doesn\'t move.'}</p>`}</section>`})();
+  return `<div class="setup play2">${head}${again}${pcard}${groups}${rated}
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
-  </div>
+  </div>${S.psheet?psSheet():''}
   <div class="startbar"><div class="sum"><b>${s.series?'Chicago best of 3':GAMES[gid].name}</b><span>${optList(s).join(' · ')}</span></div><button class="btn" data-a="start">Start</button></div>
   ${S.sheet?sheet():''}`;
 }
