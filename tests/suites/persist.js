@@ -27,3 +27,7 @@ d2.window.document.querySelector('[data-a="co"][data-v="2"]').click();ok(T3.S.ma
 const b=D.querySelector('[data-a="tapout"]');ok(!!b&&b.textContent==='170','tap-out: 170 is tappable for the thrower');b.click();ok(T5.S.match.over,'tap-out: tapping 170 checks out');
 T5.begin(T5.newMatch({game:'501',players:['Tester','Pat'],pbot:[null,null],pemail:['t@x.com',''],legs:1,rated:false}));const m6=T5.S.match;m6.pending=null;m6.rem[0]=169;T5.S.view='game';T5.render();ok(!D.querySelector('[data-a="tapout"]'),'tap-out: 169 (no finish) is not tappable');
 m6.rem[0]=501;T5.render();ok(!D.querySelector('[data-a="tapout"]'),'tap-out: 501 is not tappable');}
+// Shared device: a saved game never carries over to someone else
+{const ls2={...ls};const st=JSON.parse(ls2['tps.s']);st.who='someone@else.com';ls2['tps.s']=JSON.stringify(st);
+const d3=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w3){for(const k in ls2)w3.localStorage.setItem(k,ls2[k]);w3.scrollTo=()=>{};w3.Element.prototype.scrollIntoView=()=>{};w3.speechSynthesis={speak(){},cancel(){}};w3.SpeechSynthesisUtterance=function(){};w3.setTimeout=()=>1;w3.setInterval=()=>0}});
+{const m3=d3.window.__T.S.match;ok(!m3||m3.sample,'shared device: another player\'s saved game is not restored')};}

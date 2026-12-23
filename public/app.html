@@ -7992,6 +7992,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     ME = "";
     ME_EMAIL = "";
     saveP0();
+    try {
+      localStorage.removeItem("tps.s");
+    } catch (x) {
+    }
     S.ob = { step: why === "deleted" ? 0 : "si", email: why === "elsewhere" ? e : "", pin: "", country: "US", mkt: false, gavg: 60, note: why === "elsewhere" ? "You signed in on another device, so this one was signed out. Sign in again to use it here." : why === "auto" ? "Signed out after an hour without activity." : why === "deleted" ? "Your account has been deleted. Thanks for playing." : "" };
     S.view = "welcome";
     S.match = null;
@@ -9221,7 +9225,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       SKEEP.forEach((k) => {
         if (S[k] !== void 0) o[k] = S[k];
       });
-      localStorage.setItem(LSS, JSON.stringify({ t: Date.now(), S: o, U: (U || []).slice(-20) }));
+      localStorage.setItem(LSS, JSON.stringify({ t: Date.now(), who: P.me.email || "", S: o, U: (U || []).slice(-20) }));
     } catch (e) {
     }
   }
@@ -9249,7 +9253,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     } else {
       seed();
       const ls = loadS();
-      if (ls && P.me) {
+      if (ls && P.me && ls.who === (P.me.email || "")) {
         const keep2 = ["game", "setup", "dr", "cc"].includes(ls.S.view);
         SKEEP.forEach((k) => {
           if (k in ls.S && (k !== "view" || keep2)) S[k] = ls.S[k];
