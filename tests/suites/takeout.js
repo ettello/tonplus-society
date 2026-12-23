@@ -2,26 +2,36 @@ const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);let t0=Date.now(),step=1000;
 const boot=st=>{const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));return new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.Date.now=()=>(t0+=step);w.localStorage.setItem('tps.v3',st);w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setInterval=()=>0}}).window};
 let w=boot(JSON.stringify({profiles:{},log:[],accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234',me:true}},me:{email:'t@x.com',name:'Tester',level:'intermediate'}})),doc=w.document,T=w.__T;
-const has=(a,v)=>[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v)),c=(a,v)=>{const b=has(a,v);if(!b)throw Error('no '+a+' '+v);b.click()},tx=()=>doc.querySelector('#app').textContent,D=()=>T.S.dr,J=x=>JSON.stringify(x);
+const has=(a,v)=>[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>v===undefined||b.dataset.v==String(v)),c=(a,v)=>{const b=has(a,v);if(!b)throw Error('no '+a+' '+v);b.click()},ty=n=>{for(const q of String(n))c('vtkey',q);c('vtkey','ent')},big=()=>doc.querySelector('.vtc b').textContent,K9=k=>{T.H.tkin(k)},tx=()=>doc.querySelector('#app').textContent,D=()=>T.S.dr,J=x=>JSON.stringify(x);
 // setup sheet
 T.H.tab('train');c('dopen','take');const st=+(/Starts around (\d+)/.exec(tx())||[])[1];ok(/9 darts to finish each/.test(tx())&&/If you bust/.test(tx())&&st>=40&&st<=110,'on Train, with the bust rule and a start from my 01 level: '+st);c('tkn',5);c('dstart');
 ok(D().tot===5&&Math.abs(D().cur-st)<=8,'first number near that level: '+D().cur);D().cur=87;D().lv=87;D().lv0=87;T.render();
-ok(has('tkin',1).disabled&&!has('tkin',2).disabled===(T.minOut(87).length<=2)&&!has('tkin',9).disabled,'impossible dart counts are greyed out');
-c('cchint');ok(/T\d|D\d/.test(doc.querySelector('.chnum em').textContent)&&!has('cchint'),'Show route: '+doc.querySelector('.chnum em').textContent);
-// taps
-c('tkin',9);ok(D().lv===95&&/Last: 87 in 9/.test(tx())&&!doc.querySelector('.chnum em'),'finished: harder (double steps at first), shows the last result, route hidden again');ok(doc.querySelectorAll('.tkp .ok').length===1&&doc.querySelectorAll('.tkp i').length===5,'progress bar');
-c('tkundo');ok(D().cur===87&&D().lv===87&&!D().log.length&&!T.tkRun(),'undo puts it back');
-step=10;c('tkin',9);const n1=D().log.length;c('tkin',9);ok(n1===1&&D().log.length===1,'a double tap only counts once');step=1000;D().low=false;c('tkin',0);ok(D().lv===85&&/missed/.test(tx()),'missed: eases off');
+T.S.dr.vs=null;T.render();
+ok(big()==='87'&&/T\d+|S\d+/.test(doc.querySelector('.vtc em').textContent)&&/Turn 1/.test(tx()),'the number, its route and three turns: '+doc.querySelector('.vtc em').textContent);T.S.coHint=false;T.render();c('cchint');ok(/D\d|Bull/.test(doc.querySelector('.vtc em').textContent),'with route hints off, Show route still works');T.S.coHint=true;
+// a normal game of 01, three turns
+c('vtkey',4);ok(big()==='83','typing shows what would be left');c('vtkey',7);ok(big()==='40'&&/D20/.test(doc.querySelector('.vtc em').textContent),'and the route from there');c('vtkey','del');c('vtkey',7);c('vtkey','ent');ok(big()==='40'&&D().vs.t.length===1&&/Started on 87/.test(tx()),'47 off 87 leaves 40');
+c('vtkey',4);c('vtkey',1);ok(big()==='Bust','41 off 40 would bust');c('vtkey','ent');ok(big()==='40'&&D().vs.t[1].b===1&&/Bust/.test(doc.querySelector('.vtt').textContent),'a bust goes back to 40 and uses the turn');
+c('vtundo');ok(D().vs.t.length===1&&big()==='40','Back takes the last turn off');c('vtq',26);ok(big()==='14','quick scores work');c('vtundo');
+T.H.vtkey('1');T.H.vtkey('7');T.H.vtkey('9');T.H.vtkey('ent');ok(D().vs.t.length===1&&/isn't possible/.test(doc.body.textContent),'179 is refused');
+c('vtout');ok(/Checked out/.test(tx())&&!has('vtco',1).disabled,'tap the number to check out');c('vtcox');ok(!has('vtco'),'cancel');ty(40);c('vtco',2);
+ok(D().log[0].k===5&&D().lv===99&&/Last: 87 in 5/.test(tx())&&D().vs.t.length===0,'second turn, 2 darts: finished in 5, harder number next');ok(doc.querySelectorAll('.tkp .ok').length===1&&doc.querySelectorAll('.tkp i').length===5,'progress bar');
+c('vtundo');ok(D().cur===87&&D().lv===87&&!D().log.length&&big()==='40'&&!T.tkRun(),'undo goes back to 40 with the first turn kept');c('vtout');c('vtco',3);
+// misses, bogey numbers and double taps
+D().cur=170;D().low=false;D().vs=null;T.render();c('vtq',100);c('vtbust');ok(D().log.length===1&&D().vs.t.length===2,'two turns gone, still on it');step=10;c('vtundo');step=1000;D().vs=null;T.render();c('vtq',26);const lv0=D().lv;T.H.vtkey('0');T.H.vtkey('ent');ok(D().vs.t.length===2&&big()==='144','a turn with nothing scored');ty(26);
+ok(D().log.length===2&&D().log[1].k===0&&D().log[1].left===118&&D().lv<lv0&&/Last: 170 missed, 118 left/.test(tx()),'not done in 9: eases off, says what was left');c('vtundo');ok(D().cur===170&&big()==='144'&&D().vs.t.length===2,'undo gives the last turn back');
+D().vs=null;T.render();ty(1);T.H.vtkey('0');T.H.vtkey('ent');ok(D().log.length===2&&/can't be finished in 3/.test(doc.body.textContent),'169 left with one turn to go: straight on to the next number');
+D().low=false;D().cur=180;D().vs=null;T.render();ok(doc.querySelector('.vtc em.none')&&/Miss/.test(doc.querySelector('.dctop').textContent),'over 170: no route, Miss instead of Bust');step=10;c('vtq',100);c('vtq',26);ok(D().vs.t.length===1&&big()==='80','a double tap only counts once');step=1000;
+{const kd=k=>doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));kd('2');kd('0');kd('Enter');ok(big()==='60'&&D().vs.t.length===2,'works from a keyboard');kd('Backspace');ok(big()==='80','Backspace undoes the turn')}
 // close the app mid-round and come back
-const saved=w.localStorage.getItem('tps.v3'),cur=D().cur;w=boot(saved);doc=w.document;T=w.__T;T.H.tab('train');c('dopen','take');ok(/Resume: 2 of 5 done/.test(tx()),'app closed mid-round: offers Resume');c('tkres');ok(D().cur===cur&&D().log.length===2,'and it carries on at the same number');
-c('tkin',5);D().cur=141;c('tkin',8);ok(/New high/.test(doc.body.textContent),'new highest finish is celebrated');c('tkin',9);
-ok(D().over&&/4 of 5 finished/.test(tx())&&/80%/.test(tx())&&/7\.8/.test(tx())&&/Level 87 → \d+\. Bigger/.test(tx()),'result: 80%, 7.8 darts per finish, level change');ok(T.P.dlog.take.length===1&&T.P.dlog.take[0].v===80&&T.P.tk.n===5&&T.P.tk.hit===4&&T.P.tk.top===141&&!T.P.tkr,'saved once');
+const saved=w.localStorage.getItem('tps.v3'),cur=D().cur;w=boot(saved);doc=w.document;T=w.__T;T.H.tab('train');c('dopen','take');ok(/Resume: 2 of 5 done/.test(tx()),'app closed mid-round: offers Resume');c('tkres');ok(D().cur===cur&&D().log.length===2&&big()==='80'&&D().vs.t.length===1,'and it carries on mid-number');
+K9(5);D().cur=141;K9(8);ok(/New high/.test(doc.body.textContent),'new highest finish is celebrated');K9(9);
+ok(D().over&&/4 of 5 finished/.test(tx())&&/80%/.test(tx())&&/7\.0/.test(tx())&&/Level 87 → \d+\./.test(tx()),'result: 80%, 7.5 darts per finish, level change');ok(T.P.dlog.take.length===1&&T.P.dlog.take[0].v===80&&T.P.tk.n===5&&T.P.tk.hit===4&&T.P.tk.top===180&&!T.P.tkr,'saved once');
 // fix a mis-tap on the very last number
-c('tkundo');ok(!D().over&&D().log.length===4&&!T.P.dlog.take.length&&!T.P.tk&&/5 of 5/.test(tx()),'Fix last number takes the round back out of the stats');c('tkin',0);ok(/3 of 5 finished/.test(tx())&&T.P.tk.n===5&&T.P.tk.hit===3&&T.P.dlog.take.length===1,'and saves the right result');
+c('tkundo');ok(!D().over&&D().log.length===4&&!T.P.dlog.take.length&&!T.P.tk&&/5 of 5/.test(tx()),'Fix last number takes the round back out of the stats');K9(0);ok(/3 of 5 finished/.test(tx())&&T.P.tk.n===5&&T.P.tk.hit===3&&T.P.dlog.take.length===1,'and saves the right result');
 // ending early
 const before=J(T.P.tk);c('drgo','take');ok(Math.abs(D().cur-T.P.tk.lv)<=8,'Go again starts at the new level');c('drend');ok(T.S.view==='train'&&J(T.P.tk)===before,'ending before any number saves nothing');
-T.P.tks={n:10,t:'easy'};T.H.drgo('take');c('tkin',9);c('tkin',0);c('drend');ok(D().over&&/First time on Easy/.test(tx())&&T.P.dlog.take[1].v===50&&T.P.tk.n===7,'ending early counts what you played');c('tkundo');ok(!D().over&&D().log.length===2&&T.P.tk.n===5,'pressed End by accident: Keep playing');c('drend');
-T.H.drgo('take');c('tkin',9);T.H.tab('stats');T.H.tab('train');T.H.drgo('take');ok(T.P.tk.n===8&&D().log.length===0,'starting over instead of resuming still counts the old round');while(!D().over)T.H.tkin(9);ok(/Your best on Easy yet \(was 100%\)|Your best on Easy: 100%/.test(tx()),'Easy is only compared with Easy');
+T.P.tks={n:10,t:'easy'};T.H.drgo('take');K9(9);K9(0);c('drend');ok(D().over&&/First time on Easy/.test(tx())&&T.P.dlog.take[1].v===50&&T.P.tk.n===7,'ending early counts what you played');c('tkundo');ok(!D().over&&D().log.length===2&&T.P.tk.n===5,'pressed End by accident: Keep playing');c('drend');
+T.H.drgo('take');K9(9);T.H.tab('stats');T.H.tab('train');T.H.drgo('take');ok(T.P.tk.n===8&&D().log.length===0,'starting over instead of resuming still counts the old round');while(!D().over)T.H.tkin(9);ok(/Your best on Easy yet \(was 100%\)|Your best on Easy: 100%/.test(tx()),'Easy is only compared with Easy');
 let shared='';w.navigator.share=x=>{shared=x.text};c('drshare','take');ok(/10 of 10 finished, 9\.0 darts on average/.test(shared),'share text: '+shared);
 // ranges and Auto
 let bad=0;for(const [t,lo,hi] of [['easy',20,60],['med',61,110],['hard',111,170]]){T.P.tks={n:20,t};T.H.drgo('take');while(!D().over){if(D().cur<lo||D().cur>hi)bad++;T.H.tkin(9)}}ok(!bad,'Easy, Medium and Hard stay in range');

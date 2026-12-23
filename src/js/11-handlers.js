@@ -227,12 +227,12 @@ const H={
     P.me.goal={avg:o.gavg,mpr:o.gmpr??2.5};if(o.self&&o.self!=='?')P.me.selfAvg=o.self;if(o.mself&&o.mself!=='?')P.me.selfMpr=o.mself;saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
   startover(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
-  ccgo(){S.bsheet=false;S.chE='';const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
+  ccgo(){S.bsheet=false;S.chE='';vtClr();const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
   ccin(v){const c=S.cc;ccHist(c);c.res[c.turn].push(+v);
     if(c.battle&&c.turn===0){c.turn=1;S.chE='';S.ccHint=false;render();return}
     ccGoOn(c)},
-  ccundo(){const c=S.cc,h=c.hist.pop();if(!h)return;Object.assign(c,JSON.parse(h));render()},
+  ccundo(){const c=S.cc,h=c.hist.pop();if(!h)return;vtClr();Object.assign(c,JSON.parse(h));render()},
   ccend(){const c=S.cc;if(c.battle&&c.turn===1){c.res[0].pop()}c.turn=0;if(!c.res[0].length){S.view=S.ccFrom||'train';S.cc=null;render();return}c.over=true;ccSave(c);render()},
   ccx(){S.cc=null;S.view=S.ccFrom||'train';render()},
   dstat(v){S.dstat=v||null;render();try{scrollTo(0,0)}catch(e){}},

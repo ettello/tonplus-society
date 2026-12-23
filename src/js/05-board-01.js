@@ -68,7 +68,8 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
- {v:'1.11',d:'Dec 23',t:'Deep check',big:[
+ {v:'1.11',d:'Dec 23',t:'9-dart takeout keeps score for you',big:[
+   ['No more counting','Type each turn like a normal game of 01. You see what\'s left, the route and your 3 turns, and it counts the darts. Checkout Challenge does the same when it gives you 9 darts at a number.'],
    ['Steadier all round','We played through every corner of the app thousands of times and fixed what broke, like odd screens after leaving a match or a session early.'],
    ['Copy and share always answer','If your browser blocks sharing, you now get the text copied, or a message saying it could not.']],small:['The coin toss fits every phone screen','You can set your experience level without an account','Moving an old account now brings its drill history','Checkout Challenge on Easy shows the right label']},
  {v:'1.10',d:'Dec 23',t:'Achievements, and your own training session',big:[

@@ -31,6 +31,8 @@ var SC=[
  ['challenge-twice',1,function(T){T.S.match=null;T.S.ccs={rounds:5,type:'mix',mode:'solo',opp:''};T.H.ccgo();T.S.cc.nums[0]='D16x2'}],
  ['achievements',0,function(T){T.S.match=null;T.S.dr=null;Object.assign(T.P.profiles[T.ME]||{},{t100:212,t180:4,bestAvg:63.4,hiOut:124,hiBot:6,xDarts:21000});T.H.achopen()}],
  ['takeout',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.log=[{n:141,k:9,lv:85}];T.S.dr.cur=170;T.S.ccHint=false}],
+ ['takeout-turn',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.log=[{n:141,k:9,lv:85}];T.S.dr.cur=170;T.S.dr.vs={n:170,rem:70,t:[{v:100,b:0,r:170},{v:0,b:1,r:70}]};T.S.vtE=''}],
+ ['takeout-co',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.cur=170;T.S.dr.vs={n:170,rem:70,t:[{v:100,b:0,r:170}]};T.S.vtAsk=1}],
  ['end-screen',0,NM('501',['Anthony','Salvatore'],[null,null],function(T,m){m.legsN=1;m.need=1;m.rem[0]=40;T.x01Out(m,40,2,1)})]
 ];
 var out=[];

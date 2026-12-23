@@ -34,9 +34,10 @@ function chOn(ctx){return ctx.type==='board'?weekKey()>='2026-12-28':ctx.at>=CHN
 function chMix(nums,ctx){if(!chOn(ctx))return nums;const r=rng((ctx.seed^0x5bd1e995)>>>0),a=1+Math.floor(r()*4),b=6+Math.floor(r()*4),x=Math.floor(r()*CHCOM.length),y=(x+1+Math.floor(r()*(CHCOM.length-1)))%CHCOM.length,o=nums.slice();o[a]='D'+CHCOM[x];o[b]='D'+CHCOM[y];return o}
 function chSave(c){const me=c.res[0];if(c.battle)return;if(!c.fixed){const now=me.filter((_,k)=>!isCh(c.nums[k])).map(x=>x?1:0);P.cc.rec=[...(P.cc.rec||[]),...now].slice(-20)}
   me.forEach((x,k)=>{const n=c.nums[k];if(!isCh(n))return;const s=P.cc.ch??={n:0,hit:0,darts:0};s.n++;if(!x)return;s.hit++;s.darts+=x;if(chTake(n))return;const d=chDbl(n);dstPut(d==='Bull'?25:+d.slice(1),/x2/.test(n)?2:1,x)})}
-function chView(c,n){if(c.battle)return chbView(c,n);const tk=chTake(n),tw=/x2/.test(n),d=tk?n.slice(1):chDbl(n),e=S.chE||'',nine=ch9(c,n),name=d==='Bull'?'the bull':'double '+d.slice(1);
+function chView(c,n){if(c.battle)return chbView(c,n);if(chTake(n)){const v=ccV(c);return `<div class="hub cc chv tkv"><div class="ch"><h1 class="h">Challenge round</h1><span class="sub">${c.fixed?`${c.i+1} of ${c.fixed}`:'Round '+(c.i+1)}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>${vtCard(v,v.t.length?'':'Finish it on a double')}${vtPad(v,c.hist.length>0)}</div>`}
+  const tw=/x2/.test(n),d=chDbl(n),e=S.chE||'',nine=ch9(c,n),name=d==='Bull'?'the bull':'double '+d.slice(1);
   return `<div class="hub cc chv"><div class="ch"><h1 class="h">Challenge round</h1><span class="sub">${c.fixed?`${c.i+1} of ${c.fixed}`:'Round '+(c.i+1)}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>
-  <section class="card chnum"><span>${tk?'Take out':'Hit'}</span><b>${d}</b>${tw?'<em>Twice, any order</em>':tk?'<em>9 darts</em>':''}<p>${tk?`Stay at the board. Finish ${d} on a double inside 9 darts, and count them.`:tw?`You're on fire. Hit ${name} two times; misses in between are fine. Count every dart.`:`Stay at the board until you hit ${name}. Count every dart${nine?', up to 9':''}.`}</p></section>
+  <section class="card chnum"><span>Hit</span><b>${d}</b>${tw?'<em>Twice, any order</em>':''}<p>${tw?`You're on fire. Hit ${name} two times; misses in between are fine. Count every dart.`:`Stay at the board until you hit ${name}. Count every dart${nine?', up to 9':''}.`}</p></section>
   <div class="chin"><span>Darts it took</span><b aria-live="polite">${e||'–'}</b></div>
   <div class="chpad">${[1,2,3,4,5,6,7,8,9,'del',0,'ent'].map(k=>`<button class="k${k==='ent'?' go':k==='del'?' q':''}" data-a="chkey" data-v="${k}" ${k==='ent'&&!chOkE(n,e,nine)?'disabled':''} ${k==='del'?'aria-label="Delete digit"':''}>${k==='ent'?'Enter':k==='del'?'Del':k}</button>`).join('')}</div>
   <div class="row chrow">${c.res[0].length||c.turn?'<button class="k q" data-a="ccundo">Undo</button>':''}<button class="k q" data-a="chskip">${nine?'Not in 9 darts':"Skip, didn't hit it"}</button></div></div>`}
@@ -44,7 +45,7 @@ function chOkE(n,e,nine){const lo=chTake(n)?(minOut(+n.slice(1))||[0,0,0,0]).len
 
 /* ----- battle version: take turns, no counting, no waiting around ----- */
 function chb(c){if(!c.chb||c.chb.k!==c.i){const f=c.nums.slice(0,c.i).filter(isCh).length%2;c.chb={k:c.i,d:chDbl(c.nums[c.i]),first:f,turn:f,t:[0,0],h:null,won:null,st:null,ask:0,msg:''}}return c.chb}
-function ccHist(c){c.hist.push(JSON.stringify({i:c.i,turn:c.turn,res:c.res,nums:c.nums,cw:c.cw||[],chb:c.chb||null}))}
+function ccHist(c){c.hist.push(JSON.stringify({i:c.i,turn:c.turn,res:c.res,nums:c.nums,cw:c.cw||[],chb:c.chb||null,vs:c.vs||null}))}
 function chbView(c){const b=chb(c),P2=c.players,p=b.turn,nm=esc(P2[p]),oth=esc(P2[1-p]),last=b.h===1,big=b.d==='Bull'?'the bull':b.d;
   const head=`<div class="hub cc chv chbv"><div class="ch"><h1 class="h">${b.st!=null?'Double or nothing':'Challenge round'}</h1><span class="sub">Round ${c.i+1}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>
   <p class="chsc"><span class="${b.won==null&&p===0?'on':''}">${esc(P2[0])}</span><b>${ccStats(c,0).won}–${ccStats(c,1).won}</b><span class="${b.won==null&&p===1?'on':''}">${esc(P2[1])}</span></p>`;
@@ -56,10 +57,10 @@ function chbView(c){const b=chb(c),P2=c.players,p=b.turn,nm=esc(P2[p]),oth=esc(P
 function chbNewD(c){const b=c.chb,used=b.used=(b.used||[]).concat(b.d),L=CHCOM.map(x=>'D'+x).concat('D6','D14','D2').filter(x=>!used.includes(x));b.d=L.length?L[Math.floor(Math.random()*L.length)]:'D16';b.t=[0,0];b.h=null;b.ask=0}
 // Close the round: w = winner or null, p = points
 function chbDone(c,w,p){const b=c.chb;(c.cw??=[])[c.i]={w:p?w:null,p};c.nums[c.i]=b.d;[0,1].forEach(i=>c.res[i].push(p&&w===i?1:0));c.chb=null;c.turn=0;ccGoOn(c)}
-function ccGoOn(c){c.turn=0;c.i++;S.ccHint=false;S.chE='';if(c.fixed?c.i>=c.fixed:c.rounds&&(c.battle?Math.max(ccStats(c,0).won,ccStats(c,1).won):ccStats(c,0).hits)>=c.rounds){c.over=true;ccSave(c)}else if(!c.nums[c.i])c.nums.push(ccNext(c));render()}
+function ccGoOn(c){vtClr();c.vs=null;c.turn=0;c.i++;S.ccHint=false;S.chE='';if(c.fixed?c.i>=c.fixed:c.rounds&&(c.battle?Math.max(ccStats(c,0).won,ccStats(c,1).won):ccStats(c,0).hits)>=c.rounds){c.over=true;ccSave(c)}else if(!c.nums[c.i])c.nums.push(ccNext(c));render()}
 Object.assign(H,{
   chset(v){P.ccCh=v==='on';saveP();render()},
-  chkey(v){const c=S.cc,n=c&&c.nums[c.i];if(!c||c.over||c.battle||!isCh(n))return;const nine=ch9(c,n),e=S.chE||'';if(v==='del')S.chE=e.slice(0,-1);else if(v==='ent'){if(chOkE(n,e,nine)){count('feature:challenge-round');S.chE='';H.ccin(+e)}return}else if(nine)S.chE=v==='0'?'':v;else S.chE=(e+v).replace(/^0+/,'').slice(0,2);
+  chkey(v){const c=S.cc,n=c&&c.nums[c.i];if(!c||c.over||c.battle||!isCh(n)||chTake(n))return;const nine=ch9(c,n),e=S.chE||'';if(v==='del')S.chE=e.slice(0,-1);else if(v==='ent'){if(chOkE(n,e,nine)){count('feature:challenge-round');S.chE='';H.ccin(+e)}return}else if(nine)S.chE=v==='0'?'':v;else S.chE=(e+v).replace(/^0+/,'').slice(0,2);
     const b=document.querySelector('.chin b'),g=document.querySelector('.chpad .go');if(b&&g){b.textContent=S.chE||'–';g.disabled=!chOkE(n,S.chE,nine)}else render()},
   chskip(){S.chE='';H.ccin(0)},
   chbhit(v){const c=S.cc;if(!c||c.over||!isCh(c.nums[c.i]))return;const b=chb(c);if(b.won!=null||b.ask)return;ccHist(c);const p=b.turn,hit=+v===1;b.t[p]++;b.msg='';
@@ -74,7 +75,7 @@ Object.assign(H,{
   chbnew(){const c=S.cc,b=c&&c.chb;if(!b)return;ccHist(c);chbNewD(c);b.turn=b.first;b.msg='New double. Fresh start.';render()},
   chbkeep(){const b=S.cc&&S.cc.chb;if(b){b.ask=0;render()}}
 });
-addEventListener('keydown',e=>{const c=S&&S.cc;if(!c||c.over||S.view!=='cc'||c.battle||!isCh(c.nums[c.i])||kbEd(e.target))return;if(/^\d$/.test(e.key))H.chkey(e.key);else if(e.key==='Backspace')H.chkey('del');else if(e.key==='Enter'){e.preventDefault();H.chkey('ent')}});
+addEventListener('keydown',e=>{const c=S&&S.cc;if(!c||c.over||S.view!=='cc'||c.battle||!isCh(c.nums[c.i])||chTake(c.nums[c.i])||kbEd(e.target))return;if(/^\d$/.test(e.key))H.chkey(e.key);else if(e.key==='Backspace')H.chkey('del');else if(e.key==='Enter'){e.preventDefault();H.chkey('ent')}});
 
 // minigames Home can suggest (picked in 27-coach.js)
 const TRYG=[...['take','cc','bobs','ladder','atd','dbl','treble','nine','gate','pz','sit'].map(k=>[k]),['battle','Checkout Battle','Same finish, fewest darts wins'],['killer','Killer','Hit your double, then take everyone\'s lives'],['koth','King of the Hill','One King against two Challengers']];
