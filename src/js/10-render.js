@@ -1,4 +1,4 @@
-function render(){
+function render(){saveSSoon();
   document.body.classList.toggle('lg',S.tsize==='l');
   const V={whatsnew:vWhatsNew,fb:vFb,gloss:vGloss,recap:vRecap,welcome:vWelcome,dr:vDrill,battles:vBattles,cc:vCC,match:vMatch,setup:vSetup,players:vPlayers,home:vHome,train:vTrain,stats:vStats,profile:vProfile,settings:vSettings};$('#app').innerHTML=(V[S.view]||vGame)()+((S.view==='stats'&&S.stab!=='drills'||S.view==='profile')?pcOverlays():'')+(S.sess&&((S.sess.up&&sessActive())||S.sessMenu)?sessSheet():'');tickTimer();
   const tab={whatsnew:'home',fb:'home',gloss:'home',recap:'home',dr:'train',battles:'battles',cc:S.ccFrom||'train',home:'home',setup:'play',game:'play',train:'train',stats:'stats',players:'stats',match:'stats'}[S.view];document.body.dataset.view=S.view;wake(isLive());const fitW=(S.view==='game'&&!!S.match&&!S.match.over&&!S.review)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done));document.body.classList.toggle('fit',fitW&&!OLD);document.body.classList.toggle('ofit',fitW&&!!OLD);

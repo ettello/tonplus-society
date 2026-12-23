@@ -118,7 +118,7 @@ const GART={
   killer:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><circle cx="60" cy="35" r="24"/><circle cx="60" cy="35" r="11"/><path d="M60 3 V20 M60 50 V67 M28 35 H45 M75 35 H92"/><circle cx="60" cy="35" r="2.5" class="gdot"/></svg>`,
   koth:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 54 L24 20 L44 36 L60 12 L76 36 L96 20 L90 54 Z"/><path d="M32 62 H88"/><circle cx="60" cy="12" r="3" class="gdot"/><circle cx="24" cy="20" r="3" class="gdot"/><circle cx="96" cy="20" r="3" class="gdot"/></svg>`,
   chicago:()=>`<svg viewBox="0 0 120 70" aria-hidden="true"><g class="gchip"><rect x="10" y="16" width="30" height="38" rx="7"/><rect x="45" y="16" width="30" height="38" rx="7"/><rect x="80" y="16" width="30" height="38" rx="7"/></g><text x="25" y="44" text-anchor="middle" class="gsm">501</text><text x="60" y="44" text-anchor="middle" class="gsm">CR</text><text x="95" y="44" text-anchor="middle" class="gsm">?</text></svg>`};
-const GGROUPS=[['Match play','The classics',[['501','x01','1–4 players'],['301','x01','1–4 players'],['cricket','cricket','1–4 players']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]],['Series','Best of three games',[['chicago','chicago','2 sides']]]];
+const GGROUPS=[['Match play','The classics',[['501','x01','1–4 players'],['301','x01','1–4 players'],['cricket','cricket','1–4 players'],['chicago','chicago','Best of 3 · 2 sides']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]]];
 function vSetup(){
   const s=S.setup,gid=s.series?'501':s.game,open=S.pstep===1,la=P.last;
   const names=allNames(s);
@@ -134,7 +134,10 @@ function vSetup(){
     const warn=id==='koth'&&on&&(s.mode==='teams'||s.players.length!==3)?'<em class="gwarn">Needs exactly 3 players</em>':'';
     return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}" aria-pressed="${on}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small>${warn}</span>${on?'<i class="gok" aria-hidden="true">✓</i>':''}</button>`};
   const groups=GGROUPS.map(([t,sub,list])=>`<section class="ggrp"><div class="ggh"><h2>${t}</h2><span>${sub}</span></div><div class="grow n${list.length}">${list.map(x=>card(...x)).join('')}</div></section>`).join('');
-  const rated=(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;return `<section class="ratedrow"><span class="rl">Rating</span>${why?`<div class="segf"><button disabled>Rated</button><button aria-pressed="true">Casual</button></div><p class="note">${esc(why)}.</p>`:`${seg('rated',on,[[true,'Rated'],[false,'Casual']],'segf')}<p class="note">${on?'Your result moves your rating. Quitting counts as a loss.':'Stats still count; your rating doesn\'t move.'}</p>`}</section>`})();
+  const rated=(()=>{const why=ratedWhy(s),on=!why&&s.rated!==false;
+    const ic=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" class="ck"/></svg>':why?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01" class="ck"/></svg>';
+    const sub=why?esc(why):on?'Counts toward your rating and rank. Quitting counts as a loss.':'Just for fun: stats still count, your rating stays put.';
+    return `<button class="ratedtog${on?' on':''}${why?' locked':''}" data-a="rated" data-v="${!on}" ${why?'disabled':''} role="switch" aria-checked="${on}"><span class="rt-ic">${ic}</span><span class="rt-tx"><b>${on?'Rated match':'Casual match'}</b><small>${sub}</small></span><span class="rt-sw" aria-hidden="true"><i></i></span></button>`})();
   return `<div class="setup play2">${head}${again}${pcard}${groups}${rated}
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}
   </div>${S.psheet?psSheet():''}
