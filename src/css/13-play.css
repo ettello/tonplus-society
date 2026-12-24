@@ -90,3 +90,7 @@ body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
 @media (max-height:450px){.tkv .dctop{height:36px}.tkv .vtc b{font-size:28px}.tkv .vtc em{margin:0 0 0 20px}.tkv .vtc{padding:0 12px!important}}
 .tkv .dck .k.opk{font-size:clamp(20px,3.4vh,40px);line-height:1}
 @media (max-height:450px) and (min-width:560px){body.fit .hub.tkv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px 10px!important}.tkv>.ch,.tkv>.tkp{grid-column:1/-1}.tkv>.vtc{grid-column:1;grid-row:3;flex-direction:column!important}.tkv>.vtt{grid-column:1;grid-row:4}.tkv>.pad{grid-column:2;grid-row:3/5;align-self:stretch;padding:6px!important}.tkv .vtc b{font-size:58px!important}.tkv .vtc em{margin:4px 0 0!important}body.fit .tkv .dck{grid-template-rows:repeat(4,minmax(0,1fr))!important;flex:1}.vtt small{display:block;margin:0}.vtt b{display:block}.vtt div{padding:3px 2px}}
+/* Treble scoring: seven choices on one row */
+body .segf.tbn{display:grid!important;grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr))}.tbn button{padding-left:0;padding-right:0}.tbs{margin:10px 0}.tbs div{padding-left:2px;padding-right:2px}.tbs div+div{margin-left:5px}
+body.fit .hub{width:100%}
+@media (max-height:600px){body.fit .hub.cc .ccnum{padding-top:6px;padding-bottom:6px}body.fit .hub.cc .ccnum b{font-size:clamp(44px,11vh,64px)}}

@@ -1,0 +1,20 @@
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.TPS_APP,'utf8');
+const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
+const boot=st=>new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.localStorage.setItem('tps.v3',st);w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setInterval=()=>0}}).window;
+const boot0=()=>{const w=boot(JSON.stringify({profiles:{'t@x.com':{games:9,mlog:[]}},log:[],survey:'sent',dlog:{},tb:{'20-33':12,'20-99':18},accounts:{'t@x.com':{name:'Tester',no:3,pin:'1234',me:true}},me:{email:'t@x.com',name:'Tester',level:'intermediate'},seenVer:'9'}));return w};
+const w=boot0(),T=w.__T,doc=w.document,q=s=>doc.querySelector(s),qa=s=>[...doc.querySelectorAll(s)],tap=(a,v)=>{const e=qa(`[data-a="${a}"]`).find(x=>v==null||x.dataset.v===String(v));if(!e)throw Error('no '+a+' '+v);e.click()},tx=()=>q('#app').textContent,D=()=>T.S.dr;
+T.H.tab('train');T.H.dopen('treble');T.render();
+ok(qa('[data-a=drtt]').map(b=>b.textContent).join()==='20,19,18,17,16,15,All','seven choices in a row');ok(qa('[data-a=drtn]').length===3&&!q('[data-a=drtr]'),'one number: pick the darts');
+tap('drtt',17);tap('dstart');ok(D().t===17&&D().n===33&&/T17/.test(tx()),'T17 works');for(let i=0;i<11;i++)tap('tbin',i<4?1:0);ok(/12% trebles/.test(tx())&&T.P.tb['17-33']===12,'T17 result and best saved');
+T.H.drx();T.H.dopen('treble');T.render();tap('drtt',0);ok(qa('[data-a=drtr]').map(b=>b.textContent).join()==='1,3,5'&&!q('[data-a=drtn]')&&/Start · 54 darts/.test(q('#sheet').textContent),'All: pick the rounds, 3 by default');
+tap('dstart');ok(D().n===54&&/Round 1 of 3/.test(tx())&&q('.ccnum b').textContent==='T20','starts at T20, round 1 of 3');
+tap('tbin',2);tap('tbin',0);ok(/Round 3 of 3/.test(tx())&&q('.ccnum b').textContent==='T20','still T20 for round 3');tap('tbin',1);ok(/Round 1 of 3/.test(tx())&&q('.ccnum b').textContent==='T19'&&qa('.tbs b')[0].textContent==='3','then T19, T20 shows 3');
+tap('tbundo');ok(q('.ccnum b').textContent==='T20'&&/Round 3 of 3/.test(tx()),'undo goes back to the last number');tap('tbin',1);
+for(let i=3;i<18;i++){if(i===17)ok(q('.ccnum b').textContent==='T15'&&/Round 3 of 3/.test(tx()),'last one is T15');tap('tbin',i===17?3:0)}
+ok(/11% trebles/.test(tx())&&/20 to 15 · 6 of 54 darts/.test(tx())&&qa('.tbs b').map(b=>b.textContent).join()==='3,0,0,0,0,3','result with a count for each number: '+qa('.tbs b').map(b=>b.textContent).join());ok(T.P.tb['all-54']===11,'best saved');
+tap('drgo','treble');tap('tbin',3);tap('drend');ok(/100% trebles/.test(tx())&&/3 of 3 darts/.test(tx())&&T.P.tb['all-3']==null&&qa('.tbs b')[1].textContent==='–','ending early shows a result but sets no best');
+T.S.drs.tr=1;T.H.drgo('treble');T.render();ok(D().n===18&&/1 round each/.test(tx()),'1 round each');T.S.drs.tr=3;T.H.drgo('treble');for(let i=0;i<6;i++)T.H.tbin(1);T.H.drend();ok(T.P.tb['all-18']==null,'3 rounds cut at 18 darts is not a 1 round best');
+T.H.drx();T.H.tab('stats');T.H.stab&&T.H.stab('drills');T.render();ok(/18%\s*T20 best/.test(tx())&&/12%\s*T17 best/.test(tx())&&/11%\s*20 to 15 best/.test(tx())&&!/T16 best/.test(tx()),'stats show what you have played');
+T.P.tplan=[{k:'treble',m:6}];T.S.tadj=false;T.H.tab('train');ok(/20 to 15, 3 rounds each/.test(tx())||T.plan()[0][2]==='20 to 15, 3 rounds each','session list says it too');
+T.S.dr={k:'treble',t:20,n:33,v:1,h:[1]};T.S.view='dr';T.render();ok(/Darts 3 of 33/.test(tx()),'a round saved before the update still opens');
+process.exit(0);

@@ -59,6 +59,13 @@ const mk=n=>n>=3?'Ⓧ':n===2?'X':n===1?'/':'';
 function pzBoard(z){return `<table class="pzb2"><thead><tr><th>You <b>${z.you.p}</b></th><th></th><th>Them <b>${z.opp.p}</b></th></tr></thead><tbody>${[20,19,18,17,16,15,25].map(n=>`<tr><td>${mk(z.you.m[n]||0)}</td><td class="n">${n===25?'Bull':n}</td><td>${mk(z.opp.m[n]||0)}</td></tr>`).join('')}</tbody></table>`}
 function dExtra(k,prog){const L=(P.dlog&&P.dlog[k])||[],M=DMETA[k];let best='';if(L.length&&M){const v=L.map(x=>x.v);const b=(M[2]?Math.max:Math.min)(...v);best=/%/.test(M[1])?`Your best: ${b}%`:`Your best: ${b} ${M[1].toLowerCase()}`}
   return `<div class="dprog"><div class="dbar"><i style="width:${Math.round(Math.max(0,Math.min(1,prog))*100)}%"></i></div>${best?`<span>${esc(best)}</span>`:''}</div>`}
+// Treble scoring: one number, or 20 down to 15 with the same number of rounds at each
+const TBN=[20,19,18,17,16,15];
+function tbAt(d){return d.t||TBN[Math.min(5,Math.floor(d.v/d.r))]}
+function tbName(d){return d.t?'T'+d.t:'20 to 15'}
+function tbStrip(d,done){return `<div class="vtt tbs" role="img" aria-label="Trebles at each number">${TBN.map((n,i)=>{const h=d.h.slice(i*d.r,(i+1)*d.r),on=!done&&n===tbAt(d);return `<div class="${on?'on':h.length?'ok':''}"><small>T${n}</small><b>${h.length?h.reduce((a,b)=>a+b,0):'–'}</b></div>`}).join('')}</div>`}
+// best rate at each number, any length; only what's been played
+function tbTiles(tb){const o=[...TBN.map(n=>[n,'T'+n]),['all','20 to 15']].map(([k,l])=>[Math.max(...Object.keys(tb).filter(x=>x.split('-')[0]===String(k)).map(x=>tb[x])),l]).filter(x=>x[0]>=0).map(x=>[x[0]+'%',x[1]+' best']);return o.length?o:[['–','Best treble rate']]}
 function vDrill(){const d=S.dr;
  if(d.k==='loose'){const left=d.end-Date.now(),done=d.over||left<=0,ss=S.sess,nx=ss&&ss.keys[ss.i+1];
   return `<div class="hub loose"><h1 class="h">${done?'Warmed up':'Loosen up'}</h1><p class="sub">${done?'Arm feels good? On to the real work.':'Throw at anything on the board. No scoring, no pressure: just find your rhythm.'}</p>
@@ -66,11 +73,11 @@ function vDrill(){const d=S.dr;
    ${done?(ss?'':`<button class="btn" data-a="tab" data-v="train">Back to Train</button>`):`<button class="btn" data-a="lsdone">I'm warm${nx?': next drill':''}</button><button class="btn alt" data-a="lsadd" style="margin-top:8px">+1 minute</button>`}
    ${done&&ss?`<button class="btn" data-a="sessnext">${nx?'Next: '+DR[nx][0]:'Finish session'}</button>`:''}</div>`}
  if(d.k==='treble'){const N=d.n,done=d.v*3>=N,hits=d.h.reduce((a,b)=>a+b,0),thrown=Math.min(d.v*3,N),pct=thrown?Math.round(100*hits/thrown):0,left=N-thrown,last=Math.min(3,left);
-  if(done){const best=P.tb?.[d.t+'-'+N];return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">T${d.t} · ${hits} of ${N} darts${best!=null?` · best ${best}%`:''}</p>
-   <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>
+  if(done){const best=d.cut?null:P.tb?.[(d.t||'all')+'-'+N];return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">${tbName(d)} · ${hits} of ${N} darts${best!=null?` · best ${best}%`:''}</p>
+   <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>${d.t?'':tbStrip(d,1)}
    ${drillCmp('treble')}<button class="btn" data-a="drgo" data-v="treble">Go again</button><button class="btn alt" data-a="drnext" data-v="treble" style="margin-top:8px">Next drill</button><button class="btn alt" data-a="drshare" data-v="treble" style="margin-top:8px">Share</button><button class="btn alt" data-a="drx" style="margin-top:8px">Back to Train</button></div>`}
-  return `<div class="hub cc"><div class="ch"><h1 class="h">T${d.t}</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
-  ${dExtra('treble',thrown/N)}<section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles · ${pct}%</em></section>${d.h.length?`<div class="drecent" aria-label="Last visits">${d.h.slice(-5).map(x=>`<span class="${x?'hit':''}">${x} T</span>`).join('')}</div>`:''}
+  return `<div class="hub cc"><div class="ch"><h1 class="h">${d.t?'T'+d.t:'20 to 15'}</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
+  ${dExtra('treble',thrown/N)}${d.t?`<section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles · ${pct}%</em></section>`:`<section class="card ccnum"><span>${d.r>1?`Round ${d.v%d.r+1} of ${d.r}`:'1 round each'}</span><b aria-live="polite">T${tbAt(d)}</b><em>${hits} treble${hits===1?'':'s'} · ${pct}%</em></section>${tbStrip(d)}`}${d.t&&d.h.length?`<div class="drecent" aria-label="Last visits">${d.h.slice(-5).map(x=>`<span class="${x?'hit':''}">${x} T</span>`).join('')}</div>`:''}
   <p class="lbl" style="text-align:center">How many trebles this visit?</p>
   <div class="ccbtn four">${[0,1,2,3].filter(k=>k<=last).map(k=>`<button class="k ${k?'go':''}" data-a="tbin" data-v="${k}">${k}</button>`).join('')}</div>
   ${d.v?'<button class="k q" data-a="tbundo">Undo</button>':''}</div>`}
@@ -121,23 +128,6 @@ function vDrill(){const d=S.dr;
    :`<button class="k go" data-a="g9" data-v="1">In the ${cur}</button><button class="k" data-a="g9" data-v="0">Outside</button>`}</div>
   ${d.hist.length?'<button class="k q" data-a="g9undo">Undo</button>':''}</div>`}
 }
-function drillsCard(){const t=S.drs??={tt:20,tn:33,g9:3};
- return `<section class="card"><div class="ch"><h2>Treble scoring</h2><span class="sub">Scoring</span></div>
-  <p class="sub">Pick T20 or T19 and throw. Count the trebles; you get your treble rate at the end.</p>
-  ${seg('drtt',t.tt,[[20,'T20'],[19,'T19']],'segf')}${seg('drtn',t.tn,[[33,'33 darts'],[66,'66 darts'],[99,'99 darts']],'segf')}
-  <button class="btn" data-a="drgo" data-v="treble">Start</button></section>
- <section class="card"><div class="ch"><h2>Cricket puzzles</h2><span class="pill2">Rating ${P.pzr||1000}</span></div>
-  <p class="sub">A random Cricket situation on a real board. Throw your turn and take the points lead. Lose the race and you'll see what went wrong and the best play. Keeps going until you stop.</p>
-  <button class="btn" data-a="pzgo">Play puzzles</button></section>
- <section class="card"><div class="ch"><h2>Three-mark game</h2><span class="sub">Cricket</span></div>
-  <p class="sub">Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and it's back to the 20s.</p>
-  <button class="btn" data-a="gatego">Start</button></section>
- <section class="card"><div class="ch"><h2>Game of Nine</h2><span class="sub">Grouping</span></div>
-  <p class="sub">Hit the 20 wedge (any single, double or treble) the set number of darts in a row, then 19, down to 15. A dart outside the wedge resets that number to zero. Finish with a bull in 3 turns in a row.</p>
-  ${seg('drg9',t.g9,[[3,'3 in a row'],[6,'6 in a row'],[9,'9 in a row']],'segf')}
-  <button class="btn" data-a="drgo" data-v="nine">Start</button></section>`}
-
-
 /* ---------- Cricket drills played on a real board: Puzzles (random scenarios) and Three-mark game ---------- */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 function pzGen(target){

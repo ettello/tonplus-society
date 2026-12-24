@@ -1666,6 +1666,10 @@ body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
 @media (max-height:450px){.tkv .dctop{height:36px}.tkv .vtc b{font-size:28px}.tkv .vtc em{margin:0 0 0 20px}.tkv .vtc{padding:0 12px!important}}
 .tkv .dck .k.opk{font-size:32.64px;font-size:clamp(20px,3.4vh,40px);line-height:1}
 @media (max-height:450px) and (min-width:560px){body.fit .hub.tkv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px 10px!important}.tkv>.ch,.tkv>.tkp{grid-column:1/-1}.tkv>.vtc{grid-column:1;grid-row:3;flex-direction:column!important}.tkv>.vtt{grid-column:1;grid-row:4}.tkv>.pad{grid-column:2;grid-row:3/5;align-self:stretch;padding:6px!important}.tkv .vtc b{font-size:58px!important}.tkv .vtc em{margin:4px 0 0!important}body.fit .tkv .dck{grid-template-rows:repeat(4,minmax(0,1fr))!important;flex:1}.vtt small{display:block;margin:0}.vtt b{display:block}.vtt div{padding:3px 2px}}
+/* Treble scoring: seven choices on one row */
+body .segf.tbn{display:grid!important;grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr))}.tbn button{padding-left:0;padding-right:0}.tbs{margin:10px 0}.tbs div{padding-left:2px;padding-right:2px}.tbs div+div{margin-left:5px}
+body.fit .hub{width:100%}
+@media (max-height:600px){body.fit .hub.cc .ccnum{padding-top:6px;padding-bottom:6px}body.fit .hub.cc .ccnum b{font-size:64px;font-size:clamp(44px,11vh,64px)}}
 </style>
 <style>/* friend bots */
 .fbr{display:flex;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.fbc .lbl+.fbr,.fbc .sub+.fbr{border-top:0}.fbr .ftx{flex:1;min-width:0}.fbr .ftx b{display:block;font-size:17px}.fbr .ftx small{display:block;color:var(--mute);font-size:14px;line-height:1.35}.fbr .btn.sm{margin:0 0 0 12px;flex:none;width:auto}.fbr em{font-style:normal;font-weight:600;color:var(--brass2);margin-left:12px}
@@ -2152,6 +2156,23 @@ var __async = (__this, __arguments, generator) => {
     }
     return `<div class="dprog"><div class="dbar"><i style="width:${Math.round(Math.max(0, Math.min(1, prog)) * 100)}%"></i></div>${best ? `<span>${esc(best)}</span>` : ""}</div>`;
   }
+  const TBN = [20, 19, 18, 17, 16, 15];
+  function tbAt(d) {
+    return d.t || TBN[Math.min(5, Math.floor(d.v / d.r))];
+  }
+  function tbName(d) {
+    return d.t ? "T" + d.t : "20 to 15";
+  }
+  function tbStrip(d, done) {
+    return `<div class="vtt tbs" role="img" aria-label="Trebles at each number">${TBN.map((n, i) => {
+      const h = d.h.slice(i * d.r, (i + 1) * d.r), on2 = !done && n === tbAt(d);
+      return `<div class="${on2 ? "on" : h.length ? "ok" : ""}"><small>T${n}</small><b>${h.length ? h.reduce((a, b) => a + b, 0) : "\u2013"}</b></div>`;
+    }).join("")}</div>`;
+  }
+  function tbTiles(tb) {
+    const o = [...TBN.map((n) => [n, "T" + n]), ["all", "20 to 15"]].map(([k, l]) => [Math.max(...Object.keys(tb).filter((x) => x.split("-")[0] === String(k)).map((x) => tb[x])), l]).filter((x) => x[0] >= 0).map((x) => [x[0] + "%", x[1] + " best"]);
+    return o.length ? o : [["\u2013", "Best treble rate"]];
+  }
   function vDrill() {
     var _a2, _b2, _c2;
     const d = S.dr;
@@ -2165,13 +2186,13 @@ var __async = (__this, __arguments, generator) => {
     if (d.k === "treble") {
       const N = d.n, done = d.v * 3 >= N, hits = d.h.reduce((a, b) => a + b, 0), thrown = Math.min(d.v * 3, N), pct = thrown ? Math.round(100 * hits / thrown) : 0, left2 = N - thrown, last = Math.min(3, left2);
       if (done) {
-        const best = (_a2 = P.tb) == null ? void 0 : _a2[d.t + "-" + N];
-        return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">T${d.t} \xB7 ${hits} of ${N} darts${best != null ? ` \xB7 best ${best}%` : ""}</p>
-   <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>
+        const best = d.cut ? null : (_a2 = P.tb) == null ? void 0 : _a2[(d.t || "all") + "-" + N];
+        return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">${tbName(d)} \xB7 ${hits} of ${N} darts${best != null ? ` \xB7 best ${best}%` : ""}</p>
+   <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>${d.t ? "" : tbStrip(d, 1)}
    ${drillCmp("treble")}<button class="btn" data-a="drgo" data-v="treble">Go again</button><button class="btn alt" data-a="drnext" data-v="treble" style="margin-top:8px">Next drill</button><button class="btn alt" data-a="drshare" data-v="treble" style="margin-top:8px">Share</button><button class="btn alt" data-a="drx" style="margin-top:8px">Back to Train</button></div>`;
       }
-      return `<div class="hub cc"><div class="ch"><h1 class="h">T${d.t}</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
-  ${dExtra("treble", thrown / N)}<section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles \xB7 ${pct}%</em></section>${d.h.length ? `<div class="drecent" aria-label="Last visits">${d.h.slice(-5).map((x) => `<span class="${x ? "hit" : ""}">${x} T</span>`).join("")}</div>` : ""}
+      return `<div class="hub cc"><div class="ch"><h1 class="h">${d.t ? "T" + d.t : "20 to 15"}</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
+  ${dExtra("treble", thrown / N)}${d.t ? `<section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles \xB7 ${pct}%</em></section>` : `<section class="card ccnum"><span>${d.r > 1 ? `Round ${d.v % d.r + 1} of ${d.r}` : "1 round each"}</span><b aria-live="polite">T${tbAt(d)}</b><em>${hits} treble${hits === 1 ? "" : "s"} \xB7 ${pct}%</em></section>${tbStrip(d)}`}${d.t && d.h.length ? `<div class="drecent" aria-label="Last visits">${d.h.slice(-5).map((x) => `<span class="${x ? "hit" : ""}">${x} T</span>`).join("")}</div>` : ""}
   <p class="lbl" style="text-align:center">How many trebles this visit?</p>
   <div class="ccbtn four">${[0, 1, 2, 3].filter((k) => k <= last).map((k) => `<button class="k ${k ? "go" : ""}" data-a="tbin" data-v="${k}">${k}</button>`).join("")}</div>
   ${d.v ? '<button class="k q" data-a="tbundo">Undo</button>' : ""}</div>`;
@@ -2236,24 +2257,6 @@ var __async = (__this, __arguments, generator) => {
   <div class="ccbtn">${bull ? `<button class="k go" data-a="g9bull" data-v="1">Hit a bull this turn</button><button class="k" data-a="g9bull" data-v="0">No bull</button>` : `<button class="k go" data-a="g9" data-v="1">In the ${cur}</button><button class="k" data-a="g9" data-v="0">Outside</button>`}</div>
   ${d.hist.length ? '<button class="k q" data-a="g9undo">Undo</button>' : ""}</div>`;
     }
-  }
-  function drillsCard() {
-    var _a2;
-    const t = (_a2 = S.drs) != null ? _a2 : S.drs = { tt: 20, tn: 33, g9: 3 };
-    return `<section class="card"><div class="ch"><h2>Treble scoring</h2><span class="sub">Scoring</span></div>
-  <p class="sub">Pick T20 or T19 and throw. Count the trebles; you get your treble rate at the end.</p>
-  ${seg("drtt", t.tt, [[20, "T20"], [19, "T19"]], "segf")}${seg("drtn", t.tn, [[33, "33 darts"], [66, "66 darts"], [99, "99 darts"]], "segf")}
-  <button class="btn" data-a="drgo" data-v="treble">Start</button></section>
- <section class="card"><div class="ch"><h2>Cricket puzzles</h2><span class="pill2">Rating ${P.pzr || 1e3}</span></div>
-  <p class="sub">A random Cricket situation on a real board. Throw your turn and take the points lead. Lose the race and you'll see what went wrong and the best play. Keeps going until you stop.</p>
-  <button class="btn" data-a="pzgo">Play puzzles</button></section>
- <section class="card"><div class="ch"><h2>Three-mark game</h2><span class="sub">Cricket</span></div>
-  <p class="sub">Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and it's back to the 20s.</p>
-  <button class="btn" data-a="gatego">Start</button></section>
- <section class="card"><div class="ch"><h2>Game of Nine</h2><span class="sub">Grouping</span></div>
-  <p class="sub">Hit the 20 wedge (any single, double or treble) the set number of darts in a row, then 19, down to 15. A dart outside the wedge resets that number to zero. Finish with a bull in 3 turns in a row.</p>
-  ${seg("drg9", t.g9, [[3, "3 in a row"], [6, "6 in a row"], [9, "9 in a row"]], "segf")}
-  <button class="btn" data-a="drgo" data-v="nine">Start</button></section>`;
   }
   const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = (a) => a[Math.floor(Math.random() * a.length)];
   function pzGen(target) {
@@ -3866,6 +3869,9 @@ var __async = (__this, __arguments, generator) => {
     return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map((n) => `<th>${esc(n)}</th>`).join("")}<th>Won by</th></tr></thead><tbody>${R.map((r) => `<tr><td>${r.n}</td>${r.per.map((x, p) => `<td class="${r.w === p ? "lw" : ""}">${x.avg.toFixed(1)}<small> \xB7 ${x.d} darts${x.t180 ? ` \xB7 ${x.t180}\xD7180` : ""}${x.t140 ? ` \xB7 ${x.t140}\xD7140+` : ""}${x.t100 ? ` \xB7 ${x.t100}\xD7100+` : ""}</small></td>`).join("")}<td>${r.w != null ? esc(m.players[r.w]) + ` <small>(${r.out})</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>`;
   }
   const CHANGELOG = [
+    { v: "1.12", d: "Dec 24", t: "More trebles to train", big: [
+      ["Treble scoring, 20 to 15", "Pick any treble from 20 to 15, or All to work down through every number with 1, 3 or 5 rounds at each. You see how many you hit at each one."]
+    ], small: ["Drill stats show your best rate at each treble", "Drill results fill the screen on phones"] },
     { v: "1.11", d: "Dec 23", t: "9-dart takeout keeps score for you", big: [
       ["No more counting", "Type each turn like a normal game of 01. You see what's left, the route and your 3 turns, and it counts the darts. Checkout Challenge does the same when it gives you 9 darts at a number."],
       ["Steadier all round", "We played through every corner of the app thousands of times and fixed what broke, like odd screens after leaving a match or a session early."],
@@ -4600,13 +4606,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   const lvlFor = (r) => lvOfAvg((r - 600) / 15);
   const FOCUS = { doubles: "Doubles", scoring: "Scoring", cricket: "Cricket", finishing: "Checkouts" };
   const COACH = { doubles: "Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.", scoring: "Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.", cricket: "Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.", finishing: "You're leaving finishes on the table. Tonight we pick them up." };
-  const DR = { loose: ["Loosen up", "Throw at anything, 3\u20135 min", 3], dbl: ["Doubles practice", "Pick a double or cycle the common ones", 10], sit: ["Situational Cricket", "Win from mid-game vs a bot", 8], gate: ["Three-mark game", "3 marks a turn, 20 to Bull", 5], treble: ["Treble scoring", "33 darts at T20", 6], cc: ["Checkout Challenge", "Solo, first to 5", 6], ladder: ["121 ladder", "10 numbers", 8], take: ["9-dart takeout", "9 darts to finish each number", 10], pz: ["Cricket puzzles", "Take the lead", 5], nine: ["Game of Nine", "3 in a row, 20 to 15", 7], atd: ["Around the doubles", "D1 to Bull", 7], bobs: ["Bob's 27", "D1 to Bull", 10] };
+  const DR = { loose: ["Loosen up", "Throw at anything, 3\u20135 min", 3], dbl: ["Doubles practice", "Pick a double or cycle the common ones", 10], sit: ["Situational Cricket", "Win from mid-game vs a bot", 8], gate: ["Three-mark game", "3 marks a turn, 20 to Bull", 5], treble: ["Treble scoring", "One treble, or 20 to 15", 6], cc: ["Checkout Challenge", "Solo, first to 5", 6], ladder: ["121 ladder", "10 numbers", 8], take: ["9-dart takeout", "9 darts to finish each number", 10], pz: ["Cricket puzzles", "Take the lead", 5], nine: ["Game of Nine", "3 in a row, 20 to 15", 7], atd: ["Around the doubles", "D1 to Bull", 7], bobs: ["Bob's 27", "D1 to Bull", 10] };
   const FOC = { doubles: ["dbl", "atd", "cc"], scoring: ["treble", "nine", "treble"], cricket: ["pz", "gate", "sit"], finishing: ["cc", "take", "ladder", "atd"] };
   const DOPT = ["treble", "nine", "dbl", "cc", "take", "ladder"];
   function dNow(k) {
     const t = S.drs, s = S.ccs, b = S.dbs, q = tkSet();
     if (k === "take") return q.t === "auto" ? "Auto \xB7 around " + tkLv() : `${TKN[q.t]} \xB7 ${(TKR[q.t] || [q.lo, q.hi]).join(" to ")}`;
-    if (k === "treble" && t) return `${t.tn} darts at T${t.tt}`;
+    if (k === "treble" && t) return t.tt ? `${t.tn} darts at T${t.tt}` : `20 to 15, ${t.tr || 3} round${(t.tr || 3) > 1 ? "s" : ""} each`;
     if (k === "nine" && t) return `${t.g9} in a row, 20 to 15`;
     if (k === "dbl" && b && b.mode === "one") return `Only ${b.tgt === 25 ? "Bull" : "D" + b.tgt}`;
     if (k === "cc" && s) return `${{ easy: "Easy", 2: "Medium", 3: "Hard", mix: "Mix" }[s.type]}, ${s.rounds ? "first to " + s.rounds : "unlimited"}`;
@@ -4725,12 +4731,12 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   ${hero}${adj}${groups}
   </div>${S.dsheet ? drillSheet(S.dsheet) : S.tadd ? tAddSheet() : ""}`;
   }
-  const RULES = { loose: "Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you're warm.", sit: "You're dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.", dbl: "Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.", gate: "Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.", treble: "Throw at T20 or T19. Count your trebles each visit. You get your treble rate at the end.", cc: "A finish you'd often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you're done.", take: "9 darts to finish each number on a double. Type each turn's score like a normal game and it counts down for you. If you bust, you go back to where that turn started.", ladder: "Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.", pz: "A real Cricket board with a situation filled in. Throw your turn and take the points lead.", nine: "Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.", atd: "D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.", bobs: "Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double's value; miss all three and you lose it." };
+  const RULES = { loose: "Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you're warm.", sit: "You're dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.", dbl: "Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.", gate: "Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.", treble: "Count your trebles each turn. You get your treble rate at the end.", cc: "A finish you'd often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you're done.", take: "9 darts to finish each number on a double. Type each turn's score like a normal game and it counts down for you. If you bust, you go back to where that turn started.", ladder: "Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.", pz: "A real Cricket board with a situation filled in. Throw your turn and take the points lead.", nine: "Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.", atd: "D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.", bobs: "Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double's value; miss all three and you lose it." };
   function drillSheet(k) {
     var _a2, _b2, _c2;
     const t = (_a2 = S.drs) != null ? _a2 : S.drs = { tt: 20, tn: 33, g9: 3 }, s = (_b2 = S.ccs) != null ? _b2 : S.ccs = { rounds: 5, type: "mix", mode: "solo", opp: "" };
     let o = "";
-    if (k === "treble") o = seg("drtt", t.tt, [[20, "T20"], [19, "T19"]], "segf") + seg("drtn", t.tn, [[33, "33 darts"], [66, "66 darts"], [99, "99 darts"]], "segf");
+    if (k === "treble") o = `<p class="lbl">Treble</p>${seg("drtt", t.tt, [...TBN.map((n) => [n, n]), [0, "All"]], "segf tbn")}<p class="lbl">${t.tt ? "Darts" : "Rounds at each"}</p>${t.tt ? seg("drtn", t.tn, [[33, "33"], [66, "66"], [99, "99"]], "segf") : seg("drtr", t.tr || 3, [[1, "1"], [3, "3"], [5, "5"]], "segf")}`;
     if (k === "cc") o = `<p class="lbl">First to</p>${seg("ccr", s.rounds, [[3, "3"], [5, "5"], [10, "10"], [0, "Unlimited"]], "segf four")}<p class="lbl">Finishes</p>${seg("cct", s.type, [["easy", "Easy \u226440"], ["2", "Medium"], ["3", "Hard"], ["mix", "Mix"]], "segf four")}${chSeg()}`;
     if (k === "dbl") {
       const ds = (_c2 = S.dbs) != null ? _c2 : S.dbs = { mode: "cycle", tgt: 16 };
@@ -4742,7 +4748,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (k === "take") o = tkSheet();
     if (k === "ladder") o = `<label class="ladst">Start at <input type="number" data-lad="1" inputmode="numeric" min="61" max="170" value="${P.ladStart || 121}" aria-label="Ladder starting number"></label>${seg("ladd", S.ladD || 9, [[3, "3 darts"], [6, "6 darts"], [9, "9 darts"]], "segf")}`;
     return `<div class="scrim" data-a="dclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ds-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ds-t">${DR[k][0]}</h2><button class="k q done" data-a="dclose">Close</button></div>
-  <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="${S.dsave ? "dclose" : "dstart"}">${S.dsave ? "Save" : "Start"}</button></div>`;
+  <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="${S.dsave ? "dclose" : "dstart"}">${S.dsave ? "Save" : k === "treble" && !t.tt ? `Start \xB7 ${(t.tr || 3) * 18} darts` : "Start"}</button></div>`;
   }
   function dlog(k, v, lab) {
     var _a2, _b2, _c2;
@@ -4774,7 +4780,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     }, x = (v) => v == null ? "\u2013" : v;
     const pb = (_a2 = P.profiles[ME_EMAIL]) == null ? void 0 : _a2.bob27, tb = P.tb || {}, g9 = P.g9 || {};
     return `<div class="hub"><h1 class="h">Stats</h1>${stabSeg("drills")}<p class="note">Each drill keeps its own stats. They also help pick Today's training.</p>
-  ${c("Treble scoring", [[x(tb["20-33"]) + (tb["20-33"] != null ? "%" : ""), "T20 \xB7 33 darts"], [x(tb["20-66"]) + (tb["20-66"] != null ? "%" : ""), "T20 \xB7 66 darts"], [x(tb["20-99"]) + (tb["20-99"] != null ? "%" : ""), "T20 \xB7 99 darts"], [x(tb["19-33"]) + (tb["19-33"] != null ? "%" : ""), "T19 \xB7 33 darts"], [x(tb["19-66"]) + (tb["19-66"] != null ? "%" : ""), "T19 \xB7 66 darts"], [x(tb["19-99"]) + (tb["19-99"] != null ? "%" : ""), "T19 \xB7 99 darts"]], "treble")}
+  ${c("Treble scoring", tbTiles(tb), "treble")}
   ${c("Checkout Challenge", [[((_b2 = P.cc) == null ? void 0 : _b2.solo) ? P.cc.solo.pct + "%" : "\u2013", "Best checkout %"], [((_c2 = P.cc) == null ? void 0 : _c2.solo) ? P.cc.solo.avg : "\u2013", "Avg darts per checkout"], [((_e2 = (_d2 = P.cc) == null ? void 0 : _d2.ch) == null ? void 0 : _e2.n) ? `${P.cc.ch.hit}/${P.cc.ch.n}` : "\u2013", "Challenge rounds hit"]], "cc")}
   ${c("9-dart takeout", [], "take").replace('<div class="tiles2"></div>', `<div class="tiles2">${tkTiles(P.tk || {})}</div>`)}
   ${c("Cricket puzzles", [[P.pzr || 1e3, "Puzzle rating"]], "pz")}
@@ -6313,6 +6319,10 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       S.drs.tn = +v;
       render();
     },
+    drtr(v) {
+      S.drs.tr = +v;
+      render();
+    },
     drg9(v) {
       S.drs.g9 = +v;
       render();
@@ -6349,7 +6359,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
         }
         return;
       }
-      S.dr = v === "atd" ? { k: v, ti: 0, darts: 0, v: [], hist: [] } : v === "treble" ? { k: v, t: t.tt, n: t.tn, v: 0, h: [] } : v === "puzzle" ? { k: v, i: Math.floor(Math.random() * PZ.length), st: 0 } : { k: v, n: t.g9, ti: 0, c: 0, darts: 0, bs: 0, bt: 0, used: {}, hist: [] };
+      S.dr = v === "atd" ? { k: v, ti: 0, darts: 0, v: [], hist: [] } : v === "treble" ? t.tt ? { k: v, t: t.tt, n: t.tn, v: 0, h: [] } : { k: v, t: 0, r: t.tr || 3, n: (t.tr || 3) * 18, v: 0, h: [] } : v === "puzzle" ? { k: v, i: Math.floor(Math.random() * PZ.length), st: 0 } : { k: v, n: t.g9, ti: 0, c: 0, darts: 0, bs: 0, bt: 0, used: {}, hist: [] };
       S.view = "dr";
       render();
       try {
@@ -6371,6 +6381,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       if (d.k === "take") {
         tkEnd(d);
       } else if (d.k === "treble" && d.v) {
+        d.cut = !d.t && d.v * 3 < d.n;
         d.n = d.v * 3;
         H.tbfin();
       } else H.drx();
@@ -6384,9 +6395,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     tbfin() {
       var _a2;
-      const d = S.dr, hits = d.h.reduce((a, b) => a + b, 0), pct = Math.round(100 * hits / Math.min(d.v * 3, d.n)), k = d.t + "-" + d.n;
-      dlog("treble", pct, `T${d.t} \xB7 ${hits} of ${Math.min(d.v * 3, d.n)} darts`);
-      if ([33, 66, 99].includes(d.n)) {
+      const d = S.dr, hits = d.h.reduce((a, b) => a + b, 0), pct = Math.round(100 * hits / Math.min(d.v * 3, d.n)), k = (d.t || "all") + "-" + d.n;
+      dlog("treble", pct, `${tbName(d)} \xB7 ${hits} of ${Math.min(d.v * 3, d.n)} darts`);
+      if (d.t ? [33, 66, 99].includes(d.n) : !d.cut) {
         (_a2 = P.tb) != null ? _a2 : P.tb = {};
         if (P.tb[k] == null || pct > P.tb[k]) P.tb[k] = pct;
         saveP();
