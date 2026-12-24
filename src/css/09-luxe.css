@@ -7,13 +7,14 @@
 .pc-regular{background:linear-gradient(150deg,#7a4e2c 0%,#4a2d18 55%,#2a190d 100%);border:1.5px solid rgba(233,176,122,.45);color:#f6e9dc;--pcs:#d8bfa8;--pca:#e9b07a;--pcl:rgba(233,176,122,.45);--pco:#d39a62;--pcr:#8c5a2c;--pci:#24140a}
 .pc-captain{background:linear-gradient(150deg,#9a7726 0%,#5c4512 55%,#33260a 100%);border:1.5px solid rgba(246,220,146,.55);color:#fff6df;--pcs:#e6d6a8;--pca:#f6dc92;--pcl:rgba(246,220,146,.55);--pco:#f0d48a;--pcr:#a8862f;--pci:#2b2006}
 .pc-chairman{background:linear-gradient(150deg,#262626 0%,#111 55%,#000 100%);border:1.5px solid rgba(230,201,131,.7);color:#f7efdb;--pcs:#bfb49a;--pca:#e6c983;--pcl:rgba(230,201,131,.7);--pco:#e6c983;--pcr:#9c7a2e;--pci:#141005}
+.pc-legend{background:linear-gradient(150deg,#7c1c2b 0%,#430d17 55%,#23060b 100%);border:1.5px solid rgba(240,212,138,.75);color:#fff3dd;--pcs:#e3bfb4;--pca:#f3d88f;--pcl:rgba(240,212,138,.6);--pco:#f0d48a;--pcr:#a8862f;--pci:#2b2006}
 .pct{display:flex;justify-content:space-between;align-items:center}
 .pcb{font:700 20px/1 'Cormorant Garamond',Georgia,serif;color:var(--pca)}
 .pcno{font:600 15px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:2px;color:var(--pcs)}
 .pcard .pcn{margin:6px 0 0;font:700 38px/1 'Cormorant Garamond',Georgia,serif;overflow-wrap:anywhere}
 .pcard .pcm{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--pcs);min-height:18px}
 .pcc{border:1px solid var(--pcl);border-radius:4px;padding:0 5px;font-weight:600;font-size:11px;letter-spacing:1px}
-.pcr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pcr div{border:1px solid var(--pcl);border-radius:12px;padding:8px 12px;display:grid}
 .pcr span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--pcs)}
 .pcr b{font:700 23px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--pca);margin-top:2px}
@@ -148,7 +149,7 @@ body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
 .pcr button span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--pcs)}.pcr button em{font-style:normal;opacity:.7;letter-spacing:0}
 .pcr button b{font:700 23px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--pca);margin-top:2px;font-variant-numeric:lining-nums}.pcr button i{font-style:normal;font-size:12px;color:var(--pcs)}
 .ladder{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.ladder li{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
-.ladder b{font:700 20px/1 'Cormorant Garamond',Georgia,serif;min-width:96px}.ladder span{color:var(--mute);font-size:14px;flex:1}.ladder li.here{border-color:var(--brass);background:rgba(201,161,74,.1)}.ladder em{font-style:normal;color:var(--brass2);font-size:13px;font-weight:600}
+.ladder b{font-variant-numeric:lining-nums!important;font:700 20px/1 'Cormorant Garamond',Georgia,serif;min-width:96px}.ladder span{color:var(--mute);font-size:14px;flex:1}.ladder li.here{border-color:var(--brass);background:rgba(201,161,74,.1)}.ladder em{font-style:normal;color:var(--brass2);font-size:13px;font-weight:600}
 /* struck-metal badge coins */
 .pcbd i,.bdrow i{position:relative;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 32%),radial-gradient(circle,var(--pco,#c9a14a) 52%,var(--pcr,#8f6d24) 100%)!important;
   box-shadow:inset 0 0 0 2px var(--pcr,#8f6d24),inset 0 0 0 5px rgba(255,255,255,.22),inset 0 0 0 6.5px var(--pcr,#8f6d24),inset 0 -6px 10px rgba(0,0,0,.25),0 5px 12px rgba(0,0,0,.45)!important;
@@ -556,3 +557,5 @@ html:not(.oldsafari) .hub.home>*{flex:none!important}
 .today.hday span{font-size:12.5px!important}
 .hnums .avgs2 b{font-size:clamp(30px,8vw,40px)!important}
 .hnums .avgs2 button{padding:4px 0!important}
+
+.pcr button,.pcr div{padding:8px 9px;align-content:start;min-width:0}.pcr span,.pcr button span{letter-spacing:.8px;white-space:nowrap}.pcr b{white-space:nowrap}.pcr b,.pcr button b{font-size:21px}@media(max-width:350px){.pcbd .rib{padding:2px 3px;font-size:11px!important}.pcr{gap:6px}.pcr button,.pcr div{padding:8px 6px}.pcr span,.pcr button span{letter-spacing:0;font-size:10px}.pcr b,.pcr button b{font-size:16px}.achm small{font-size:11px!important}.stb button{font-size:13px!important}}

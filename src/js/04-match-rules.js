@@ -28,7 +28,8 @@ const rot=(m,p)=>{m.mi[p]=(m.mi[p]+1)%m.members[p].length};
 const lvlOf=(m,i,j)=>m.bots?m.bots[i][j]:null;
 const botTurn=m=>!!(m&&!m.over&&!m.pending&&!m.legcard&&lvlOf(m,m.turn,m.mi[m.turn]));
 const out=(m,t)=>(m.kind==='killer'&&m.lives[t]<=0)||(m.kind==='bobs'&&m.bs[t]<=0);
-function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;const fe=f=>{if(!m.drill)for(const st of both(m,m.turn))st[f]=(st[f]||0)+1};if(k>=9)fe('c9');
+const shanghai=td=>td.length===3&&td.map(x=>x.m).sort().join('')==='123'&&new Set(td.map(x=>String(x.l).replace(/^\D+/,''))).size===1&&/\d/.test(td[0].l);
+function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.l);m.tmk=0;const fe=f=>{if(!m.drill)for(const st of both(m,m.turn))st[f]=(st[f]||0)+1};if(k>=9)fe('c9');if(shanghai(m.td))fe('cSh');
   if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('3B','Three bulls')}
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
   else if(k)call(k+(k===1?' mark':' marks'),'score')}
@@ -53,7 +54,7 @@ function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n=
   <div class="legpick">${m.players.map((x,i)=>`<button class="btn${i===def?'':' alt'}" data-a="legok" data-v="${i}">${esc(x)}${i===def?'<small>next in turn</small>':''}</button>`).join('')}</div>
   ${n===2?'<button class="btn alt" data-a="legcoin" style="margin-top:8px">Flip a coin</button>':''}</div>`}
 function legWon(m,p){if(m.koth){kothLeg(m,p);return}
-  m.won[p]++;
+  m.won[p]++;(m.wl??=[]).push(p);
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   if(m.fmt==='sets'){
     m.legSet[p]++;
@@ -68,8 +69,6 @@ function legWon(m,p){if(m.koth){kothLeg(m,p);return}
   rot(m,p);m.legNo++;m.starter=(m.starter+1)%m.players.length;startLeg(m);
   if(!QUIET&&!m.bots.every(b=>b.every(Boolean))&&!P.autoAlt&&!m.alt)m.legcard={p,leg:m.legNo-1};
 }
-const RK=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
-const rkOf=r=>RK.filter(x=>r>=x[0]).pop()[1],rkNext=r=>RK.find(x=>x[0]>r);
 function botRating(m,l){return m.kind==='cricket'?Math.round(600+375*mprOf(l)):600+15*avgOf(l)}
 function farm(m,i,o){const me=m.emails[i][0],op=m.emails[o][0],since=Date.now()-864e5;const n=((prof(me).mlog)||[]).filter(x=>x.t>since&&x.opp&&x.opp.includes(op)).length;return n>=5?0.5:1}
 function rateMatch(m,loser){
@@ -94,8 +93,8 @@ function rateMatch(m,loser){
     pr[key]=after;pr[nk]=n+1;res[i]={before,after,placed:false};
   });
   m.rchg=res;saveP();
-  const up=Object.entries(res).find(([i,r])=>(r.placed)||(r.before!=null&&rkOf(r.after)!==rkOf(r.before)&&r.after>r.before));
-  if(up&&!QUIET)S.rankup={name:m.players[up[0]],rank:rkOf(up[1].after),rating:up[1].after,placed:!!up[1].placed,fmt:m.kind==='cricket'?'Cricket':'01'};
+  const up=Object.entries(res).find(([i,r])=>r.placed);
+  if(up&&!QUIET)S.rankup={name:m.players[up[0]],rank:up[1].after.toLocaleString(),fmt:m.kind==='cricket'?'Cricket':'01'};
 }
 /* ---------- Your bot: matched to how you play ----------
    Every game counts, against people and bots, and longer games count more. Recent form leads: the last 12 games carry about half
@@ -119,6 +118,8 @@ function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||tea
 const BSTY={x01:{score:{n:'Heavy scorer',a:.94,d:1.14},all:{n:'All-rounder',a:1,d:1},fin:{n:'Strong finisher',a:1.06,d:.86}},cricket:{top:{n:'Strong on 20s',a:.93,d:1.055},all:{n:'All-rounder',a:1,d:1},low:{n:'Strong closer',a:1.06,d:.95}}};
 function styOf(m,i,j){const f=fbOf(m,i,j);if(f)return {n:'Plays like '+f.n,a:1,d:1};const T=BSTY[m.kind];if(!T||!m.cfg)return null;const ks=Object.keys(T),c=(m.cfg.sty??={}),id=i+':'+j;if(!T[c[id]])c[id]=ks[Math.floor(Math.random()*ks.length)];return T[c[id]]}
 function botPress(m,p,lv){const o=m.players.map((_,i)=>i).filter(i=>i!==p);let hot=false;if(m.kind==='x01')hot=o.some(i=>m.rem[i]<=60&&m.rem[i]>0);else if(m.kind==='cricket')hot=o.some(i=>CR.filter((_,t)=>m.mk[i][t]<3).length<=1&&m.cp[i]>=m.cp[p]);return hot?1.12-.006*lvN(lv):1}
+// won from two or more legs behind (two sides only)
+function cameBack(m,p){let d=0,lo=0;(m.players.length===2&&m.wl||[]).forEach(w=>{d+=w===p?1:-1;lo=Math.min(lo,d)});return lo<=-2}
 function finish(m,p,note){
   if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];if(m.comp&&m.kind==='bobs')compDone(m.comp,m.bs[0]);
@@ -132,14 +133,14 @@ function finish(m,p,note){
   m.members.forEach((mem,i)=>mem.forEach((n,j)=>{
     if(lvlOf(m,i,j))return;
     const em2=(m.emails&&m.emails[i][j])||'';if(!em2)return;P.accounts[em2]??={name:n};
-    const pr=prof(em2),st=m.ms[i][j];pr.games++;if(p===i)pr.wins++;
+    const pr=prof(em2),st=m.ms[i][j];pr.games++;if(p===i){pr.wins++;if(cameBack(m,i))pr.cBk=(pr.cBk||0)+1}
     if(m.kind==='x01'){pr.xPts+=st.pts;pr.xDarts+=st.darts;if(st.darts)pr.bestAvg=Math.max(pr.bestAvg,+(st.pts/st.darts*3).toFixed(1));pr.hiOut=Math.max(pr.hiOut,st.out);pr.t180+=st.t180}
     if(m.kind==='x01'){pr.dAt=(pr.dAt||0)+(st.dAt||0);pr.dHit=(pr.dHit||0)+(st.dHit||0);pr.t140=(pr.t140||0)+st.t140;pr.t100=(pr.t100||0)+st.t100}
     if(p===i&&m.players.length===2&&!team(m,0)&&!team(m,1)&&(m.kind==='x01'||m.kind==='cricket')&&!m.hc&&!m.custom){const bl=lvlOf(m,1-i,0);if(bl&&bl!==11&&!fbHas(m))pr.hiBot=Math.max(pr.hiBot||0,BT.indexOf(btOf(bl)))}
     if(m.kind==='cricket'&&st.cd>=30&&m.players.length>1)pr.hiMpr=Math.max(pr.hiMpr||0,+(st.marks/st.cd*3).toFixed(2));
-    if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cHt','c9'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
+    if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cHt','c9','cSh'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
     if(m.kind==='x01'&&st.xTon)pr.xTon=(pr.xTon||0)+st.xTon;
-    if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d}})}
+    if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d;if(m.game==='501'&&!m.custom&&!(m.hc&&m.hc[i]))pr.leg5=pr.leg5?Math.min(pr.leg5,x.d):x.d}})}
     if(m.kind==='x01'&&!QUIET){pr.qs=pr.qs||{};m.acts.forEach(a=>{if(a.t==='s'&&a.p===i&&a.who===n&&typeof a.res==='number'&&a.v>0&&a.v<180&&a.v!==100&&a.v!==140)pr.qs[a.v]=(pr.qs[a.v]||0)+1})}
     if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));const fr=fbRec(m,i);if(fr)(pr.mlog||[]).slice(-90,-80).forEach(x=>{delete x.f});(pr.mlog??=[]).push({...(m.din?{di:1}:{}),...(fr?{f:fr}:{}),t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
     if(m.kind==='bobs'&&!team(m,i)&&(pr.bob27==null||m.bs[i]>pr.bob27)){pr.bob27=m.bs[i];m.newPB.push(n)}

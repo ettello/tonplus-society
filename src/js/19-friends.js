@@ -23,7 +23,7 @@ function frShow(){if(S.view==='setup'&&S.pstep===1&&!S.psheet){const l=document.
   if(S.fp){fpDraw();return}if((S.view==='profile'||S.view==='home'||S.view==='friends')&&!document.getElementById('sheet')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))render()}
 async function frAsk(e){const r=await rpc('friend_request',{p_device:devId(),p_email:e});if(r.new){count('feature:friend-ask');social(r.status==='ok'?'friend_ok':'friend_new',{id:r.id})}if(r.status!=='none')await frLoad(true);return r}
 function frAcct(e){const f=friendList().find(x=>x.e===e);if(!P.accounts[e]&&f)P.accounts[e]={name:f.n,no:f.no,remote:1}}
-function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':p.r01!=null?`${rkOf(p.r01)} · ${p.r01}`:p.rcr!=null?`Cricket ${rkOf(p.rcr)} · ${p.rcr}`:'Not rated yet'}
+function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':[u&&CLUB[u.rk]||'',p.r01!=null?`01 ${p.r01.toLocaleString()}`:p.rcr!=null?`Cricket ${p.rcr.toLocaleString()}`:''].filter(Boolean).join(' · ')||'Not rated yet'}
 function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;if(r.crest)P.accounts[e].crest=r.crest;if('stats' in r)(P.pubs??={})[e]={cc:r.country,since:r.since,stats:r.stats||null}}
 function pinFresh(e){const a=P.accounts[e];return !!a&&Date.now()-((P.pinOk||{})[e]||0)<72e5&&(!a.remote||!!confirmTok(e))}
 function crestOf(e){return crestSvg((P.accounts[e]||{}).crest||'shield')}
@@ -98,17 +98,17 @@ function pubShow(k){return (P.pub||{})[k]??(k!=='pub_form')}
 // What other members can see about you. Never includes emails or who you played.
 function pubBlob(){const p=prof(ME_EMAIL),sh={card:pubShow('pub_card'),ranks:pubShow('pub_ranks'),best:pubShow('pub_best'),form:pubShow('pub_form')},o={sh};if(!sh.card)return o;
   const d=cardData(ME_EMAIL,1),L=humLog(ME_EMAIL),v=vsSum(L),n=(x,k)=>x==null?null:+x.toFixed(k);
-  Object.assign(o,{pl:[(p.r01pl&&p.r01pl.g)||0,(p.rcrpl&&p.rcrpl.g)||0],games:v.n,wins:v.w,bd:myBadges(ME_EMAIL),ct:{t180:p.t180||0,xTon:p.xTon||0,hiOut:p.hiOut||0,cHt:p.cHt||0,c9:p.c9||0,champs:P.champs||0}});
+  Object.assign(o,{pl:[(p.r01pl&&p.r01pl.g)||0,(p.rcrpl&&p.rcrpl.g)||0],games:v.n,wins:v.w,md:myMeds(),ct:{t180:p.t180||0,xTon:p.xTon||0,hiOut:p.hiOut||0,cHt:p.cHt||0,c9:p.c9||0,champs:P.champs||0}});
   if(sh.best)Object.assign(o,{avg:n(v.avg,2),mpr:n(v.mpr,2),co:n(v.co,0),hiOut:p.hiOut||0,t180:p.t180||0,leg:p.bestLeg||0,m30:[d.avg,d.mpr,d.co]});
-  o.an=acTot();
+  o.an=acTot();if(sh.ranks){o.tc=acTiers();o.rk=clubIx(o.tc)}
   if(sh.form)o.form=L.slice(-10).map(x=>x.w?1:0);
   return o}
-function fpData(e){const a=P.accounts[e]||{},p=P.profiles[e]||{},u=(P.pubs||{})[e]||{},st=u.stats||{},sh=st.sh||{card:!!u.stats,ranks:true,best:true,form:false},ct=st.ct||{t180:st.t180||0,hiOut:st.hiOut||0,champs:0},m=st.m30,rk=sh.card&&sh.ranks,top=rk?Math.max(p.r01??1000,p.rcr??1000):1000,tn=rankOf(top),f2=v=>v==null?'–':(+v).toFixed(2);
-  const R=(r,i)=>!rk?['Hidden','']:r==null?['Placement',`${(st.pl||[])[i]||0} of 5 games`]:[rankOf(r),r.toLocaleString()],A=R(p.r01,0),B=R(p.rcr,1),all=Object.keys(BADGES).filter(k=>BADGES[k].n(ct)>0);
-  return {st,sh,all,ct,name:frName(e),no:a.no?String(a.no).padStart(4,'0'):null,cc:u.cc&&u.cc!=='XX'?u.cc:'',since:u.since?new Date(u.since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,rk01:A[0],sub01:A[1],rkCr:B[0],subCr:B[1],t:TIER[tn],tn,
+function fpData(e){const a=P.accounts[e]||{},p=P.profiles[e]||{},u=(P.pubs||{})[e]||{},st=u.stats||{},sh=st.sh||{card:!!u.stats,ranks:true,best:true,form:false},ct=st.ct||{t180:st.t180||0,hiOut:st.hiOut||0,champs:0},m=st.m30,rk=sh.card&&sh.ranks,ci=rk&&CLUB[st.rk]?st.rk:-1,tn=ci>=0?CLUB[ci]:rk?'–':'Hidden',f2=v=>v==null?'–':(+v).toFixed(2);
+  const R=(r,i)=>!rk?['Hidden','']:r==null?['–',`${(st.pl||[])[i]||0} of 5 games`]:[r.toLocaleString(),''],A=R(p.r01,0),B=R(p.rcr,1);
+  return {st,sh,name:frName(e),no:a.no?String(a.no).padStart(4,'0'):null,cc:u.cc&&u.cc!=='XX'?u.cc:'',since:u.since?new Date(u.since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,rk01:A[0],sub01:A[1],rkCr:B[0],subCr:B[1],t:TIER[ci<0?'Member':tn],tn,
     fresh:!sh.card||!sh.best||!st.games,empty:!sh.card?`${esc(frName(e))} keeps their profile private.`:!sh.best?'Stats are hidden.':'No matches yet.',
     avg:m?m[0]:f2(st.avg),mpr:m?m[1]:f2(st.mpr),co:m?m[2]:'–',leg:st.leg||'–',hi:st.hiOut||'–',t180:st.t180||0,foot:m?'':'All-time numbers',
-    badges:(st.bd||all.slice(0,3)).filter(k=>BADGES[k]&&BADGES[k].n(ct)>0).map(k=>({k,lab:BADGES[k].lab,cap:BADGES[k].cap(ct)})),founder:a.no&&a.no<=100}}
+    badges:sh.card?fpMeds(st,ct).slice(0,3):[],founder:a.no&&a.no<=100}}
 function fpBody(){const F=S.fp,e=F.e,d=fpData(e),known=!!(P.pubs||{})[e],h=(prof(ME_EMAIL).mlog||[]).filter(x=>(x.opp||[]).includes(e)),w=h.filter(x=>x.w).length,l=h.length-w,nm=esc(d.name.split(' ')[0]),st=d.st;
   return `<div class="shead"><h2 id="fp-t">${esc(d.name)}</h2><button class="k q done" data-a="fpx">Close</button></div>
   ${F.gone?'<p class="cnote">You\'re no longer friends.</p>':!known?`<p class="sub fpw">${F.err?esc(F.err):'Loading profile…'}</p>`:playerCard(e,d)+(F.err?`<p class="note" style="text-align:center">${esc(F.err)}</p>`:'')}
@@ -116,7 +116,7 @@ function fpBody(){const F=S.fp,e=F.e,d=fpData(e),known=!!(P.pubs||{})[e],h=(prof
   ${fbCard(e)}
   <section class="fps"><p class="lbl">You vs ${nm}</p>${h.length?`<div class="h2h"><div><b>${w}</b><span>You</span></div><i>${w===l?'All square':w>l?'You lead':nm+' leads'}<small>${h.length} ${h.length===1?'match':'matches'}</small></i><div><b>${l}</b><span>${nm}</span></div></div>`:'<p class="sub">No matches against each other yet.</p>'}</section>
   ${known&&st.sh&&d.sh.card&&st.games?`<section class="fps"><p class="lbl">Record against people</p><p class="frec"><b>${st.wins||0}–${st.games-(st.wins||0)}</b> · ${Math.round(100*(st.wins||0)/st.games)}% wins</p>${st.form&&st.form.length?`<div class="fform" aria-label="Last ${st.form.length} matches">${st.form.map(x=>`<i class="${x?'w':''}">${x?'W':'L'}</i>`).join('')}</div>`:''}</section>`:''}
-  ${known&&d.sh.card?`<section class="fps"><p class="lbl">Badges${st.an?` <span class="sub">· ${st.an[0]} of ${st.an[1]} medals</span>`:''}</p><div class="bdl">${Object.keys(BADGES).map(k=>{const has=d.all.includes(k);return `<button class="bdrow${has?'':' off'}" data-a="bdinfo" data-v="${k}" data-c="${has?esc(BADGES[k].cap(d.ct)):''}"><i>${BADGES[k].lab}</i><span><b>${BADGES[k].name}</b><small>${has?esc(BADGES[k].cap(d.ct)):'Not earned yet'}</small></span></button>`}).join('')}</div></section>`:''}
+  ${known&&d.sh.card&&(st.an||d.badges.length)?`<section class="fps"><p class="lbl">Medals${st.an?` <span class="sub">· ${st.an[0]} of ${st.an[1]}</span>`:''}</p>${st.tc?`<div class="achm">${MED.map(([n,c],i)=>`<span><i class="acd ${c}"></i>${st.tc[i]|0}<small>${n}</small></span>`).join('')}</div>`:''}<div class="bdl">${d.badges.map(b=>`<button class="bdrow" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}"><i class="${b.mt}${b.lab.length>4?' sm':''}">${esc(b.lab)}</i><span><b>${esc(b.name)}</b><small>${esc(b.det)}</small></span></button>`).join('')}</div></section>`:''}
   <button class="fpl pfg" data-a="frdel">${F.rm?`Tap again to remove ${nm}`:'Remove friend'}</button>`}
 function fpSheet(){return `<div class="scrim fpsc" data-a="fpx"></div><div class="sheet pssh fpsh" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fp-t" tabindex="-1"><div class="grab"></div><div id="fpb">${fpBody()}</div></div>`}
 function fpDraw(){const b=document.getElementById('fpb');if(b&&S.fp){b.innerHTML=fpBody();oldFix()}}
@@ -139,11 +139,10 @@ function vsSum(L){const q=(k,f)=>L.reduce((a,x)=>a+(x.k===f?x[k]||0:0),0),xd=q('
 function vsCard(){const row=(t,s,v)=>`<div class="vsum"><p class="lbl">${t}</p>${v.n?`<div class="tiles2"><div><b>${v.w}–${v.n-v.w}</b><span>Won–lost</span></div><div><b>${Math.round(100*v.w/v.n)}%</b><span>Wins</span></div><div><b>${v.avg==null?'–':v.avg.toFixed(2)}</b><span>01 average</span></div><div><b>${v.mpr==null?'–':v.mpr.toFixed(2)}</b><span>Cricket MPR</span></div></div>`:`<p class="sub">${s}</p>`}</div>`;
   return `<section class="card vscard"><h2>Your record</h2>${row('Against people','No games against people yet.',vsSum(humLog(ME_EMAIL)))}${row('Against bots · only you see this','No bot games yet.',vsSum(botLog(ME_EMAIL)))}</section>`}
 
-/* ----- tap a badge: what it is and how to get it ----- */
-const BDTXT={t180:'Three treble 20s in one turn: 180, the highest score you can throw.',ton:'A Ton+ checkout: finishing a leg of 01 from 100 or more in one turn.',ht:'Three bulls in one turn of Cricket. Outer and inner bulls both count. Some players call it a Hat Trick.',m9:'Nine marks in one turn of Cricket: three trebles on open numbers. It doesn\'t get better than that.',champ:'Finishing first on the weekly board, Bob\'s 27 or Checkout. The board resets every Monday.',founder:'One of the first 100 members of Ton+ Society. You can\'t earn it later.'};
+/* ----- tap a medal on a card: what it is and how to get it ----- */
 Object.assign(H,{
-  bdinfo(k,b){H.bdinfox();const B=BADGES[k],c=b&&b.dataset.c;count('feature:badge-info');
-    document.body.insertAdjacentHTML('beforeend',`<div class="bpsc" data-a="bdinfox"></div><div class="bpop" role="dialog" aria-modal="true" aria-labelledby="bp-t" tabindex="-1">${B?`<div class="bdrow bpcoin"><i>${B.lab}</i></div>`:''}<h2 id="bp-t">${B?B.name:'Founding Member'}</h2><p>${BDTXT[k]||''}</p>${B?`<p class="bpct">${c?esc(c):'Not earned yet'}</p>`:''}<button class="btn" data-a="bdinfox">Got it</button></div>`);
+  bdinfo(k,b){H.bdinfox();const a=acBy(k),c=b&&b.dataset.c,mt=b&&b.querySelector('i')&&b.querySelector('i').className||'';count('feature:badge-info');
+    document.body.insertAdjacentHTML('beforeend',`<div class="bpsc" data-a="bdinfox"></div><div class="bpop" role="dialog" aria-modal="true" aria-labelledby="bp-t" tabindex="-1">${a?`<div class="bdrow bpcoin"><i class="${mt}">${esc(a.l)}</i></div>`:''}<h2 id="bp-t">${a?esc(a.n):'Founding Member'}</h2><p>${a?esc(a.d):"One of the first 100 members of Ton+ Society. You can't earn it later."}</p>${a&&c?`<p class="bpct">${esc(c)}</p>`:''}<button class="btn" data-a="bdinfox">Got it</button></div>`);
     const p=document.querySelector('.bpop');BPB=b;p.focus({preventScroll:true})},
   bdinfox(){document.querySelectorAll('.bpsc,.bpop').forEach(x=>x.remove());if(BPB&&BPB.isConnected&&BPB.focus)BPB.focus({preventScroll:true});BPB=null}
 });

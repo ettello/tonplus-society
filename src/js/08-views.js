@@ -62,7 +62,7 @@ function sheet(){
   o+=opt('Bots','','Tap Bot next to any player to make that slot a bot, then set its level. Level 1 averages about 20 (0.80 MPR) and Level 10 about 100 (4.00 MPR). Levels 1–3 close numbers in order, 4–6 never fall behind on points, and 7–10 play advanced strategy: score first, take the lead, then cover. Use one for a solo match, a partner in 2v2, or make a whole team bots.');
   return `<div class="scrim" data-a="sheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="sh-t">${s.series?'Chicago series':GAMES[gid].name} settings</h2><button class="k q done" data-a="sheetx">Done</button></div>${o}</div>`;
 }
-function miniBadge(e){const ac=P.accounts[e]||{name:frName(e)},pr=P.profiles[e]||{};const r1=pr.r01!=null?`${rkOf(pr.r01)} · ${pr.r01}`:pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?`${rkOf(pr.rcr)} · ${pr.rcr}`:pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
+function miniBadge(e){const ac=P.accounts[e]||{name:frName(e)},pr=P.profiles[e]||{};const r1=pr.r01!=null?pr.r01.toLocaleString():pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?pr.rcr.toLocaleString():pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
   return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no||0).padStart(4,'0')}${(ac.no||999)<=100?' · Founding Member':''}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`}
 function slotStatus(email){const e=(email||'').trim().toLowerCase();return !e?'guest':P.accounts[e]?'found':validEmail(e)?'new':'typing'}
 function hcSuggest(s){
@@ -106,9 +106,6 @@ function ME_S(){const p=prof(ME_EMAIL),s={...SAMPLE};
 const SAMPLE={rating:1384,crating:1466,avg:52.4,avgD:2.1,mpr:2.31,mprD:0.12,davg:44.8,f9:58.9,co:31,t100:34,t140:9,t180:2,streak:6,today:45,freezes:2,
   hist:[1000,1032,1061,1049,1098,1140,1126,1185,1210,1236,1229,1262,1301,1288,1322,1349,1340,1371,1384],
   crHit:[[20,38],[19,34],[18,29],[17,31],[16,27],[15,30],[25,14]]};
-const RANKS=[[0,'Guest'],[1000,'Member'],[1200,'Regular'],[1500,'Captain'],[1800,'Chairman']];
-const rankOf=r=>RANKS.filter(x=>r>=x[0]).pop()[1];
-const nextRank=r=>RANKS.find(x=>x[0]>r);
 const lvlFor=r=>lvOfAvg((r-600)/15);
 const FOCUS={doubles:'Doubles',scoring:'Scoring',cricket:'Cricket',finishing:'Checkouts'};
 const COACH={doubles:"Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.",scoring:"Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.",cricket:"Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.",finishing:"You're leaving finishes on the table. Tonight we pick them up."};
@@ -126,7 +123,7 @@ const svgI=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" strok
 const sampleNote='<p class="snote">Sample numbers. Your real match stats fill these in as you play.</p>';
 function ring(v,max,label){const r=26,c=2*Math.PI*r,f=Math.min(1,v/max);return `<svg class="ring" viewBox="0 0 64 64" aria-label="${label}"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
 function vHome(){
-  const s=ME_S(),rk=rankOf(s.rating),nx=nextRank(s.rating),lv=lvlFor(s.rating),f=tFocus(),t=S.tmin||20;
+  const s=ME_S(),lv=lvlFor(s.rating),f=tFocus(),t=S.tmin||20;
   const live=S.match&&!S.match.over&&!S.match.sample;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
   const monday=new Date().getDay()===1;
@@ -145,15 +142,15 @@ function vHome(){
     </section>`})()}
   ${P.me&&!P.me.guest&&!isNew()?(()=>{const u=lvStep(myBotLv('x'),1);return `<button class="chal" data-a="quickbot" data-v="up"><span><small>Up for a challenge?</small><b>${btOf(u)} · L${LV(u)}</b><i>About ${Math.round(avgOf(u))} avg, a little better than you</i></span><em>Play</em></button>`})():''}
   ${(S.chal??[]).filter(c=>c.dir==='in').map(c=>`<button class="chal" data-a="tab" data-v="battles" style="width:100%;text-align:left;display:flex;flex-direction:row;justify-content:space-between;align-items:center"><span><b>${esc(c.who)} challenged you</b><small>${esc(c.st)}</small></span><i class="pill2">Play</i></button>`).join('')}
-  ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${bcHome()}${frHome()}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rank. Bots count too.</li><li><b>Train:</b> finish Today's task on Home to keep your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
+  ${P.me&&P.me.guest?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats, get a rank and train.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':''}${bcHome()}${frHome()}${lvlUpCard()}${welcomeCard()}${P.me?.level==='new'?pathCard():''}${P.newTips&&!welcomeOn()?`<section class="card tips"><div class="ch"><h2>Getting started</h2><button class="k q" data-a="tipsx" style="min-height:36px">Got it</button></div><ul class="howto"><li><b>Play:</b> pick players, pick a game, and the app keeps score. The <b>i</b> button explains each game.</li><li><b>Placement:</b> your first 5 rated games set your rating. Bots count too.</li><li><b>Train:</b> finish Today's task on Home to keep your streak going. Start with the Three-mark game.</li></ul><button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px">Darts terms explained</button></section>`:''}
   <section class="hero scard hnums">
-    <div class="htop"><div class="pch"><h2>Your numbers</h2><button class="btn sm alt" data-a="view" data-v="stats">Stats</button></div><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 · ${rk} ${s.rating.toLocaleString()}`:`01 rank: play 5 games · ${pp.r01pl?.g||0}/5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket · ${rankOf(s.crating)} ${s.crating.toLocaleString()}`:`Cricket rank: play 5 games · ${pp.rcrpl?.g||0}/5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle · ${rankOf(P.cc?.rating||1000)} ${(P.cc?.rating||1000).toLocaleString()}</button></div></div>
+    <div class="htop"><div class="pch"><h2>Your numbers</h2><button class="btn sm alt" data-a="view" data-v="stats">Stats</button></div><div class="ranks2"><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.r01!=null?`01 rating ${s.rating.toLocaleString()}`:`01 rating: play 5 games · ${pp.r01pl?.g||0}/5`})()}</button><button class="rank" data-a="view" data-v="stats">${(()=>{const pp=prof(ME_EMAIL);return pp.rcr!=null?`Cricket rating ${s.crating.toLocaleString()}`:`Cricket rating: play 5 games · ${pp.rcrpl?.g||0}/5`})()}</button><button class="rank" data-a="tab" data-v="battles">Battle rating ${(P.cc?.rating||1000).toLocaleString()}</button>${P.me&&!P.me.guest?`<button class="rank" data-a="achopen">Club rank ${clubOf()}</button>`:''}</div></div>
     <div class="avgs2">
       <button data-a="view" data-v="stats"><span>01 average${plain()?' <small>(points per 3 darts)</small>':''}</span><b>${s.avg}</b>${s.avgD?`<em>▲ ${s.avgD}</em>`:''}</button>
       <i></i>
       <button data-a="view" data-v="stats"><span>Cricket MPR${plain()?' <small>(marks per 3 darts)</small>':''}</span><b>${s.mpr}</b>${s.mprD?`<em>▲ ${s.mprD}</em>`:''}</button>
     </div>
-    <p class="win30">Last 30 days of matches${nx?` · 01: ${nx[0]-s.rating} to ${nx[1]}`:''}</p>
+    <p class="win30">Last 30 days of matches</p>
   </section>
   <section class="today hday" aria-label="Today">
     ${(()=>{const k=dayTask();return `<button data-a="tab" data-v="${k.go}"><b class="n">${k.done?'✓':'○'}</b><span>${k.t}<br><small>${k.done?'Done for today':"Today's task"}</small></span></button>`})()}
@@ -246,7 +243,7 @@ function vRecap(){const W=wk(0),L=wk(1),f=(v,d=2)=>v==null?'–':(+v).toFixed(d)
   return `<div class="hub"><div class="ch"><h1 class="h">Weekly recap</h1><span class="sub">${range}</span></div>
   <section class="card"><h2>Matches</h2><div class="recap"><div><b>${W.n}</b><span>played</span></div><div><b>${W.w}–${W.n-W.w}</b><span>won–lost</span></div><div><b>${days}</b><span>days you threw</span></div></div></section>
   <section class="card"><h2>Averages vs last week</h2><div class="tiles2"><div><b>${f(W.avg)} ${dl(W.avg,L.avg)}</b><span>01 average</span></div><div><b>${f(W.mpr)} ${dl(W.mpr,L.mpr)}</b><span>Cricket MPR</span></div><div><b>${W.co==null?'–':f(W.co,0)+'%'} ${dl(W.co,L.co,0)}</b><span>Checkout %</span></div><div><b>${W.dAt}</b><span>darts at doubles</span></div></div></section>
-  <section class="card"><h2>Ratings</h2><div class="tiles2"><div><b>${rd(pm.r01,r0.r01)}</b><span>01 · ${pm.r01!=null?rankOf(pm.r01):'placing'}</span></div><div><b>${rd(pm.rcr,r0.rcr)}</b><span>Cricket · ${pm.rcr!=null?rankOf(pm.rcr):'placing'}</span></div></div></section>
+  <section class="card"><h2>Ratings</h2><div class="tiles2"><div><b>${rd(pm.r01,r0.r01)}</b><span>01${pm.r01!=null?'':' · placing'}</span></div><div><b>${rd(pm.rcr,r0.rcr)}</b><span>Cricket${pm.rcr!=null?'':' · placing'}</span></div></div></section>
   <section class="card"><h2>Highlights</h2><div class="tiles2"><div><b>${W.hi||'–'}</b><span>best turn</span></div><div><b>${W.out||'–'}</b><span>best checkout</span></div><div><b>${W.t180}</b><span>180s</span></div><div><b>${W.drills.length}</b><span>drills finished</span></div></div>
     <p class="sub"><b>Best moment:</b> ${esc(best)}</p></section>
   ${W.drills.length?`<section class="card"><h2>Training</h2><ul class="howto">${Object.entries(byDrill).map(([k,n])=>`<li>${DR[k]?DR[k][0]:k}: ${n} session${n>1?'s':''}</li>`).join('')}</ul></section>`:''}

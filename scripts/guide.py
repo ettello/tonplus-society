@@ -29,16 +29,16 @@ S=[
  [('friends','Add friends by code, link or email.','The Friends page with My QR code and Send a link'),('hill','Mike’s the King. Jamie and Dana want him off.','A King of the Hill game with Mike against Jamie and Dana')]),
 ('progress','Track your progress','See yourself getting better.','Every game you score goes into your stats, so there’s nothing extra to fill in.',
  [('The numbers that matter','Averages, checkout percentage, best leg and best finish.'),
-  ('A rank for each game','One for 01 and one for Cricket. They move as you win and lose.'),
-  ('34 achievements','134 medals in all, from Bronze to Black. It shows which ones you’re closest to.'),
+  ('A club rank to climb','Ten medals of a tier makes you that rank, from Member up to Legend. Your 01 and Cricket ratings move as you win and lose.'),
+  ('36 achievements','160 medals in all, some of them hidden. It shows which ones you’re closest to.'),
   ('Every match kept','Go back through who you played and how it went.')],
- [('stats','Your membership card, with your real numbers on it.','A stats card with averages, checkout percentage, best leg and 180s'),('medals','What you’ve earned, and what’s nearly yours.','The Achievements page showing 50 of 134 medals')]),
+ [('stats','Your membership card, with your real numbers on it.','A stats card with averages, checkout percentage, best leg and 180s'),('medals','What you’ve earned, and what’s nearly yours.','The Achievements page showing the club rank Regular and 48 of 160 medals')]),
 ]
 QA=[('What does it cost?','Nothing. It’s free to use.'),
-('Do I need an account?','You can try a game as a guest. A free account keeps your stats, gives you a rank and opens up training and friends. It takes an email and a 4-digit PIN.'),
+('Do I need an account?','You can try a game as a guest. A free account keeps your stats, gives you a club rank and opens up training and friends. It takes an email and a 4-digit PIN.'),
 ('Does it work without signal?','Yes. Once you’ve opened it on your phone you can keep scoring offline, and it catches up when you’re back online.'),
 ('Can I use a tablet?','Yes. It runs in the browser, so an iPad by the board works as a scoreboard.'),
-('What can other people see?','Your name, your ranks and your match results. Never your email or your PIN.')]
+('What can other people see?','Your name, your ranks and medals, and your match results. Never your email or your PIN.')]
 def sec(i,s):
     k,nav,h,p,f,im=s
     return f'''<section class="step {'cream' if i%2==0 else 'night'}" id="{k}"><div class="in">

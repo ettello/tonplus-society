@@ -68,6 +68,10 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.13',d:'Dec 24',t:'New achievement tiers',big:[
+   ['Member to Legend','Every achievement now has the same five tiers: Member, Regular, Captain, Chairman and Legend. Captain means better than most players, whichever one you look at. Everyone was recounted the same way, so some medals moved.'],
+   ['Your medals make your club rank','Earn 10 medals of a tier and that\'s your rank. 01 and Cricket now show a rating number instead of a rank name.'],
+   ['Pick 3 medals for your card','They replace badges. Your friends see them on your profile.']],small:['Two new achievements: Comeback and Shanghai','Hidden medals are ranked by how hard they are','Quick Leg and Perfect Leg now count 501 only']},
  {v:'1.12',d:'Dec 24',t:'More trebles to train',big:[
    ['Treble scoring, 20 to 15','Pick any treble from 20 to 15, or All to work down through every number with 1, 3 or 5 rounds at each. You see how many you hit at each one.']],small:['Drill stats show your best rate at each treble','Drill results fill the screen on phones']},
  {v:'1.11',d:'Dec 23',t:'9-dart takeout keeps score for you',big:[
