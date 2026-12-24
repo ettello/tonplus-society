@@ -43,7 +43,7 @@ const ACH=[
  {id:'rc',g:'club',l:'CR',n:'Cricket Rating',d:'The highest Cricket rating you\'ve reached.',s:[1000,1250,1500,1750,2000],v:()=>rtBest('rcr'),go:'cricket',z:700,rk:1},
  {id:'champ',g:'club',l:'W1',n:'Weekly Champ',d:'Finish first on a weekly board. The boards reset every Monday.',s:[1,3,10,25,52],v:()=>P.champs||0,go:'battles',u:'wins'},
  {id:'fish',g:'sec',tr:3,l:'170',n:'The Big Fish',d:'Check out 170, the biggest finish there is.',h:'The biggest one in the sea.',s:[1],v:p=>p.hiOut>=170?1:0},
- {id:'bnb',g:'sec',tr:0,l:'26',n:'Bed and Breakfast',d:'Score 26 ten times. It happens to everyone.',h:'A very common, very annoying score.',s:[1],v:p=>((p.qs||{})[26]||0)>=10?1:0},
+ {id:'bnb',g:'sec',tr:0,l:'26',n:'Breakfast',d:'Score 26 ten times. It happens to everyone.',h:'A very common, very annoying score.',s:[1],v:p=>((p.qs||{})[26]||0)>=10?1:0},
  {id:'nel',g:'sec',tr:1,l:'111',n:'Nelson',d:'Score exactly 111 in one turn.',h:'Three ones in a row.',s:[1],v:p=>(p.qs||{})[111]?1:0},
  {id:'nine',g:'sec',tr:4,l:'9',n:'Perfect Leg',d:'A nine-dart leg of 501. It can\'t be done faster.',h:'It can\'t be done any faster.',s:[1],v:p=>p.leg5===9?1:0},
  {id:'owl',g:'sec',tr:0,l:'ZZ',n:'Night Owl',d:'Finish a match between midnight and 4am.',h:'Some darts are better after midnight.',s:[1],v:p=>(p.mlog||[]).some(x=>new Date(x.t).getHours()<4)?1:0}];
