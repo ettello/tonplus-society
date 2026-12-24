@@ -4,7 +4,7 @@
    Skill goals follow one ladder, a 30 / 45 / 60 / 75 / 95 average. Everyday counts go up by ten each time.
    v(p) reads a number the app already keeps, so nothing here is made up and past play counts.
    lo:1 = lower is better. tr = the one tier a hidden medal is worth.
-   P.ach = {v:2, g:{id:[time earned per step]}, n: medals not looked at yet, rk: club rank last seen, nt: show the "new tiers" note}. */
+   P.ach = {v:2, g:{id:[time earned per step]}, n: medals not looked at yet, rk: club rank last seen, mx: best rank ever, sk: the average behind it (32-rank.js), nt: show the "new tiers" note}. */
 const MED=[['Member','mt0'],['Regular','mt1'],['Captain','mt2'],['Chairman','mt3'],['Legend','mt4']];
 const dlN=k=>((P.dlog||{})[k]||[]),dlBest=k=>dlN(k).reduce((a,x)=>Math.max(a,+x.v||0),0),pcv=v=>v+'%',nmv=v=>v.toLocaleString();
 const rtBest=k=>Math.max(prof(ME_EMAIL)[k]||0,...(P.rh||[]).map(x=>x[k]||0));
@@ -54,26 +54,22 @@ function acNow(a){const v=a.v(prof(ME_EMAIL))||0;return {v,i:a.s.filter(s=>a.lo?
 // medals earned for one achievement (kept even if a rank drops later), and progress to the next
 function acSt(a){const c=acNow(a),i=Math.max(c.i,((P.ach&&P.ach.g[a.id])||[]).length),nx=a.s[i];let fr=nx==null?1:!c.v?0:a.lo?nx/c.v:(c.v-(a.z||0))/(nx-(a.z||0));return {v:c.v,i,nx,fr:Math.max(0,Math.min(nx==null?1:.99,fr))}}
 const acMed=(a,i)=>MED[a.tr??Math.min(i,4)];
-// how many medals of each tier, and the club rank they add up to: ten of a tier and that's what you are
-const CLUBN=10;
+// how many medals of each tier
 function acTiers(){const h=[0,0,0,0,0];ACH.forEach(a=>{const n=Math.min(acSt(a).i,a.s.length);for(let i=0;i<n;i++)h[a.tr??i]++});return h}
-function clubIx(h){h=h||acTiers();for(let k=4;k>=0;k--)if(h[k]>=CLUBN)return k+1;return 0}
-const CLUB=['Guest',...MED.map(m=>m[0])],clubOf=()=>CLUB[clubIx()];
 // Quick Leg is for 501 only. Older profiles kept one best leg for every 01 game, so read it back from the saved matches.
 function leg5Seed(p){if(p.leg5||!p.bestLeg)return;let b=0,other=0;(P.matches||[]).forEach(x=>{if(x.kind!=='x01'||!x.acts)return;const is=/^501(?! \(custom)/.test(x.title||'');if(!is){other=1;return}const me=(x.players||[])[x.side],L={};x.acts.forEach(a=>{L[a.who]=(L[a.who]||0)+(a.t==='o'?a.k||3:3);if(a.t==='o'){if(a.who===me)b=b?Math.min(b,L[me]):L[me];for(const k in L)delete L[k]}})});p.leg5=other?b||0:p.bestLeg;if(!p.leg5)delete p.leg5}
 // v1.13: new goals. Everyone is recounted the same way; a date stays only where the goal didn't change
 function acRecount(A){const g={};ACH.forEach(a=>{const h=(A.g||{})[a.id]||[],o=ACO[a.id];let v=a.v(prof(ME_EMAIL))||0,n;if(a.g==='sec'){g[a.id]=h.length&&(a.id==='owl'||v)?[h[0]]:v?[0]:[];return}
     if(o&&h.length){const w=o[Math.min(h.length,o.length)-1];v=!v?w:a.lo?Math.min(v,w):Math.max(v,w)}n=a.s.filter(s=>a.lo?v>0&&v<=s:v>=s).length;g[a.id]=a.s.slice(0,n).map(s=>{const i=o?o.indexOf(s):-1;return i>=0&&h[i]||0})});
-  if(Object.values(A.g||{}).some(h=>h.length))A.nt=1;A.g=g;A.v=2;A.n=0;A.rk=clubIx()}
+  if(Object.values(A.g||{}).some(h=>h.length))A.nt=1;A.g=g;A.v=2;A.n=0}
 function acTot(){let e=0,t=0;ACH.forEach(a=>{e+=acSt(a).i;t+=a.s.length});return [e,t]}
 // runs on every draw, but only works when something that matters has changed
 let ACSIG='';
 function acTick(){if(!P.me||P.me.guest)return;const p=prof(ME_EMAIL),sig=[ME_EMAIL,p.games,p.xDarts,p.cDarts,p.r01,p.rcr,p.bob27,P.atd,P.pzr,P.champs,P.tk&&P.tk.n,P.stk&&P.stk.best,P.cc&&P.cc.battle&&P.cc.battle.w,Object.keys(P.dlog||{}).map(k=>P.dlog[k].length)].join('|');if(sig===ACSIG)return;ACSIG=sig;
-  const first=!P.ach;leg5Seed(p);const A=P.ach??={g:{},n:0,v:2},nw=[];if(A.v!==2){acRecount(A);saveP()}ACH.forEach(a=>{const n=acNow(a).i,h=A.g[a.id]||[];if(n<=h.length)return;for(let i=h.length;i<n;i++)h.push(first?0:Date.now());A.g[a.id]=h;nw.push([a,n-1])});if(!nw.length)return;const rk0=A.rk||0;A.rk=clubIx();
-  if(first){A.n=0;saveP();return}A.n=(A.n||0)+nw.length;(S.achNew??=[]).push(...nw.map(x=>x[0].id));count('feature:medal');const m=S.match;if(m&&m.over&&S.view==='game')m.meds=(m.meds||[]).concat(nw.map(([a,i])=>[a.id,i]));saveP();if(A.rk>rk0){if(m&&m.over&&S.view==='game')S.rankup={name:ME,rank:CLUB[A.rk],club:1};else cel(CLUB[A.rk],"You're a "+CLUB[A.rk]+' of the club now');return}
-  if(!CEL)cel(nw.length>1?String(nw.length):nw[0][0].l,nw.length>1?'New medals':`${acMed(...nw[0])[0]} · ${nw[0][0].n}`)}
+  const first=!P.ach;leg5Seed(p);const A=P.ach??={g:{},n:0,v:2},nw=[];if(A.v!==2){acRecount(A);saveP()}ACH.forEach(a=>{const n=acNow(a).i,h=A.g[a.id]||[];if(n<=h.length)return;for(let i=h.length;i<n;i++)h.push(first?0:Date.now());A.g[a.id]=h;nw.push([a,n-1])});if(!nw.length)return;
+  if(first){A.n=0;saveP();return}A.n=(A.n||0)+nw.length;(S.achNew??=[]).push(...nw.map(x=>x[0].id));count('feature:medal');const m=S.match;if(m&&m.over&&S.view==='game')m.meds=(m.meds||[]).concat(nw.map(([a,i])=>[a.id,i]));saveP();if(!CEL)cel(nw.length>1?String(nw.length):nw[0][0].l,nw.length>1?'New medals':`${acMed(...nw[0])[0]} · ${nw[0][0].n}`)}
 // a deleted match takes its medals with it (ranks keep theirs, a delete never touches the best rank)
-function acTrim(){if(!P.ach)return;ACH.forEach(a=>{const h=P.ach.g[a.id];if(!h||!a.v.length||a.id==='owl')return;const n=acNow(a).i;if(h.length>n)h.length=n});P.ach.rk=clubIx();ACSIG='';saveP()}
+function acTrim(){if(!P.ach)return;ACH.forEach(a=>{const h=P.ach.g[a.id];if(!h||!a.v.length||a.id==='owl')return;const n=acNow(a).i;if(h.length>n)h.length=n});ACSIG='';saveP()}
 // ---- drawing
 function acCoin(a,st,big){const M=st.i?acMed(a,st.i-1)[1]:'no',lg=a.l.length>4?' sm':'',hid=a.g==='sec'&&!st.i,C=2*Math.PI*46;return `<span class="acc ${M}${big?' big':''}${lg}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="tr"/>${st.nx!=null&&st.fr>0?`<circle cx="50" cy="50" r="46" class="pr" stroke-dasharray="${(C*st.fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}</svg><i>${hid?'?':esc(a.l)}</i></span>`}
 // five dots, one filled per tier reached
@@ -102,12 +98,6 @@ function achSheet(){const a=acBy(S.achd);if(!a)return '';const st=acSt(a),hid=a.
   ${a.g==='sec'?(st.i?`<p class="sub" style="text-align:center"><b>${acMed(a,0)[0]} medal</b> · ${D[0]?'found '+new Date(D[0]).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}):'you had already done this'}</p>`:''):`<ol class="achst">${a.s.map((s,i)=>{const m=acMed(a,i),ok=i<st.i,nx=i===st.i;return `<li class="${ok?'ok':nx?'nx':''}"><i class="acd${ok?' on':''}">${ok?'✓':''}</i><span><b>${m[0]}</b><small>${acF(a,s)}${a.lo?' or fewer':a.u&&!a.f?' '+(s===1?a.u.replace(/es$/,a.u==='matches'?'':'es').replace(/s$/,''):a.u):''}</small></span><em>${ok?(D[i]?new Date(D[i]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Earned'):nx?(st.v&&!a.rk?Math.floor(100*st.fr)+'%':'Next'):''}</em></li>`}).join('')}</ol>`}
   ${go?`<button class="btn" data-a="achgo">${go}</button>`:''}${st.i?`<button class="btn alt" data-a="achshare" style="margin-top:8px">Share this medal</button><button class="k q achsh" data-a="bdpick" data-v="${a.id}">${myMeds().some(x=>x[0]===a.id)?'On your card ✓':'Show it on my card'}</button>`:''}</div>`}
 // You page
-// club rank, how far to the next one, and how many of each tier
-function clubBox(h,sub){const k=clubIx(h),nx=MED[k];return `<section class="card achh"><button class="clb" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank <em aria-hidden="true">ⓘ</em></span><b>${CLUB[k]}</b><small>${sub}</small></button>${nx?`<i class="fbm"><i style="width:${10*Math.min(10,h[k])}%"></i></i><p class="clt">${h[k]} of ${CLUBN} ${nx[0]} medals to make ${nx[0]}</p>`:''}<div class="achm">${MED.map(([n],i)=>`<span>${h[i]}<small>${n}</small></span>`).join('')}</div></section>`}
-function clubSheet(){const h=acTiers(),k=clubIx(h);return `<div class="scrim" data-a="rkhx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rk-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rk-t">How club rank works</h2><button class="k q done" data-a="rkhx">Close</button></div>
-  <p class="cnote">Earn ${CLUBN} medals of a tier and that's your rank. You keep it for good.</p>
-  <ol class="ladder">${MED.map(([n],i)=>`<li class="${k===i+1?'here':''}"><b>${n}</b><span>${['Your first nights at the board','A steady league player','Better than most','One of the best around','Pro level'][i]}</span><em>${h[i]>=CLUBN?(k===i+1?'You':'✓'):h[i]+' of '+CLUBN}</em></li>`).reverse().join('')}</ol>
-  <p class="note">Your 01 and Cricket ratings are separate. They go up and down with every rated match.</p></div>`}
 // the three medals on your card: the ones you picked, or your best
 const BDOLD={t180:'t180',ton:'xton',ht:'bulls',m9:'m9',champ:'champ'};
 function myMeds(){const got=ACH.map(a=>[a.id,Math.min(acSt(a).i,a.s.length)-1]).filter(x=>x[1]>=0),T=x=>acBy(x[0]).tr??x[1],pk=(P.show||(P.badges||[]).map(k=>BDOLD[k])).map(k=>got.find(x=>x[0]===k)).filter(Boolean);
@@ -117,8 +107,8 @@ function medCoin([id,i],v){const a=acBy(id);if(!a)return null;const m=acMed(a,i)
 function fpMeds(st,ct){if(st.md)return st.md.slice(0,3).map(x=>medCoin([x[0],Math.max(0,Math.min(4,x[1]|0))])).filter(Boolean);
   return ['t180','xton','bulls','m9','champ'].map(id=>{const a=acBy(id),v=id==='champ'?ct.champs||0:a.v(ct)||0,n=a.s.filter(s=>v>=s).length;return n?medCoin([id,n-1],v):null}).filter(Boolean)}
 function medSheet(){const cur=myMeds().map(x=>x[0]),L=ACH.map(a=>[a,acSt(a)]).filter(x=>x[1].i),T=([a,s])=>a.tr??s.i-1;L.sort((x,y)=>T(y)-T(x));
-  return `<div class="scrim" data-a="bdclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bd-t">Show off 3 medals</h2><button class="k q done" data-a="bdclose">Done</button></div>
-  <p class="sub">They sit on your card, where your friends see them.</p>${L.length?`<div class="bdl">${L.map(([a,st])=>{const on=cur.includes(a.id),m=acMed(a,st.i-1);return `<button class="bdrow${on?' on':''}" data-a="bdpick" data-v="${a.id}" aria-pressed="${on}"><i class="${m[1]}${a.l.length>4?' sm':''}">${esc(a.l)}</i><span><b>${esc(a.n)}</b><small>${m[0]}</small></span></button>`}).join('')}</div>`:'<p class="cnote">No medals yet. Your first match will fix that.</p>'}</div>`}
+  return `<div class="scrim" data-a="bdclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bd-t">Customize your card</h2><button class="k q done" data-a="bdclose">Done</button></div>
+  ${trimPick()}<p class="lbl">Medals to show off · pick 3</p>${L.length?`<div class="bdl">${L.map(([a,st])=>{const on=cur.includes(a.id),m=acMed(a,st.i-1);return `<button class="bdrow${on?' on':''}" data-a="bdpick" data-v="${a.id}" aria-pressed="${on}"><i class="${m[1]}${a.l.length>4?' sm':''}">${esc(a.l)}</i><span><b>${esc(a.n)}</b><small>${m[0]}</small></span></button>`}).join('')}</div>`:'<p class="cnote">No medals yet. Your first match will fix that.</p>'}</div>`}
 function achCard(){const [e,t]=acTot(),n=acNear()[0];return `<section class="scard achp"><div class="pch"><h2>Achievements</h2><button class="btn sm alt" data-a="achopen">See all</button></div><div class="achn"><b>${e}</b><span>of ${t} medals · ${clubOf()}</span></div><i class="fbm"><i style="width:${(100*e/t).toFixed(1)}%"></i></i>${n?`<p class="lbl">${n[1].fr?'Closest':'First up'}</p>${acRow(n)}`:''}</section>`}
 // end of a match
 function achEnd(m){return (m.meds||[]).length?`<section class="achm2"><p class="lbl">New medal${m.meds.length>1?'s':''}</p><div class="achl">${m.meds.slice(0,4).map(([id,i])=>{const a=acBy(id);return `<button data-a="achopen" data-v="${id}">${acCoin(a,{i:i+1,nx:null,fr:1})}<b>${esc(a.n)}</b><small>${acMed(a,i)[0]}</small></button>`}).join('')}</div>${m.meds.length>4?`<p class="note">and ${m.meds.length-4} more in Stats</p>`:''}</section>`:''}

@@ -28,12 +28,6 @@ ok(g2.xton.length===2&&g2.xton[1]===D3&&g2.owl[0]===D3&&g2.rx.length===2,'same g
 q.T.H.tab('stats');q.c('stab','ach');ok(/New tiers, fresh count/.test(q.tx()),'one note explains it');q.c('achnt');ok(!/fresh count/.test(q.tx())&&!Q.P.ach.nt,'and goes away');
 const once=JSON.stringify(g2);Q.render();Q.acTick();ok(JSON.stringify(Q.P.ach.g)===once,'never recounted twice');
 q=boot({games:0});ok(!q.T.P.ach||q.T.P.ach.v===2&&!q.T.P.ach.nt,'new members never see the note');
-// club rank = ten medals of a tier
-ok(T.clubIx([9,0,0,0,0])===0&&T.clubIx([10,9,0,0,0])===1&&T.clubIx([20,12,10,3,0])===3&&T.clubIx([30,30,30,30,10])===5,'ten medals of a tier make the rank');
-q=boot({games:12,wins:5,t100:30,t140:2,t180:1,bestAvg:44,hiOut:60,legsWon:9,cMarks:200,cDarts:300,xDarts:900,hiMpr:1.3,cHt:1});Q=q.T;const h=Q.acTiers();ok(Q.clubIx()===1&&h[0]>=10&&h[1]<10,'a dozen matches makes a Member: '+h.join(', '));
-q.T.H.tab('stats');q.c('stab','ach');ok(/Club rank/.test(q.tx())&&new RegExp(h[1]+' of 10 Regular medals').test(q.tx()),'the page shows how far to the next rank');q.c('rankhelp','r');ok(/Earn 10 medals of a tier/.test(q.doc.body.textContent)&&/Legend/.test(q.doc.querySelector('.ladder').textContent),'and how it works');q.c('rkhx');
-// ranking up in a match shows the big screen, once
-{const p=Q.P.profiles['t@x.com'];Object.assign(p,{t100:200,t140:12,t180:10,bestAvg:46,bestLeg:22,leg5:22,hiOut:90,xTon:6,cMarks:1500,hiMpr:1.9,xDarts:9000,cHt:5});const m=Q.newMatch({game:'501',players:['Tester','x'],pbot:[null,1],pemail:['t@x.com',''],legs:1,rated:false});m.pending=null;Q.S.match=m;Q.S.view='game';m.rem[0]=40;Q.x01Out(m,40,1,1);Q.render();const el=q.doc.querySelector('.rankup');ok(el&&/made you a\s*Regular/.test(el.textContent),'new rank announced: '+(el&&el.textContent.slice(0,60)));Q.H.rankok();Q.render();ok(!q.doc.querySelector('.rankup'),'only once')}
 // comeback and shanghai
 {const M=(w)=>({players:['a','b'],wl:w});ok(T.cameBack(M([1,1,0,0,0]),0)&&!T.cameBack(M([1,0,1,0,0]),0)&&!T.cameBack(M([1,1,0,0,0]),1),'comeback needs two legs down');
 const m=Q.newMatch({game:'501',players:['Tester','x'],pbot:[null,1],pemail:['t@x.com',''],legs:5,rated:false});m.pending=null;for(const w of [1,1,0,0,0]){m.legcard=null;m.turn=w;m.rem[w]=40;Q.x01Out(m,40,1,1)}ok(m.over&&Q.P.profiles['t@x.com'].cBk===1,'a real 3–2 from 0–2 counts');

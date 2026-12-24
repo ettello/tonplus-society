@@ -23,7 +23,7 @@ function frShow(){if(S.view==='setup'&&S.pstep===1&&!S.psheet){const l=document.
   if(S.fp){fpDraw();return}if((S.view==='profile'||S.view==='home'||S.view==='friends')&&!document.getElementById('sheet')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))render()}
 async function frAsk(e){const r=await rpc('friend_request',{p_device:devId(),p_email:e});if(r.new){count('feature:friend-ask');social(r.status==='ok'?'friend_ok':'friend_new',{id:r.id})}if(r.status!=='none')await frLoad(true);return r}
 function frAcct(e){const f=friendList().find(x=>x.e===e);if(!P.accounts[e]&&f)P.accounts[e]={name:f.n,no:f.no,remote:1}}
-function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':[u&&CLUB[u.rk]||'',p.r01!=null?`01 ${p.r01.toLocaleString()}`:p.rcr!=null?`Cricket ${p.rcr.toLocaleString()}`:''].filter(Boolean).join(' · ')||'Not rated yet'}
+function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':[rkName(e),p.r01!=null?`01 ${p.r01.toLocaleString()}`:p.rcr!=null?`Cricket ${p.rcr.toLocaleString()}`:''].filter(Boolean).join(' · ')||'Not rated yet'}
 function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;if(r.crest)P.accounts[e].crest=r.crest;if('stats' in r)(P.pubs??={})[e]={cc:r.country,since:r.since,stats:r.stats||null}}
 function pinFresh(e){const a=P.accounts[e];return !!a&&Date.now()-((P.pinOk||{})[e]||0)<72e5&&(!a.remote||!!confirmTok(e))}
 function crestOf(e){return crestSvg((P.accounts[e]||{}).crest||'shield')}
@@ -100,12 +100,12 @@ function pubBlob(){const p=prof(ME_EMAIL),sh={card:pubShow('pub_card'),ranks:pub
   const d=cardData(ME_EMAIL,1),L=humLog(ME_EMAIL),v=vsSum(L),n=(x,k)=>x==null?null:+x.toFixed(k);
   Object.assign(o,{pl:[(p.r01pl&&p.r01pl.g)||0,(p.rcrpl&&p.rcrpl.g)||0],games:v.n,wins:v.w,md:myMeds(),ct:{t180:p.t180||0,xTon:p.xTon||0,hiOut:p.hiOut||0,cHt:p.cHt||0,c9:p.c9||0,champs:P.champs||0}});
   if(sh.best)Object.assign(o,{avg:n(v.avg,2),mpr:n(v.mpr,2),co:n(v.co,0),hiOut:p.hiOut||0,t180:p.t180||0,leg:p.bestLeg||0,m30:[d.avg,d.mpr,d.co]});
-  o.an=acTot();if(sh.ranks){o.tc=acTiers();o.rk=clubIx(o.tc)}
+  o.an=acTot();o.tm=trIx();if(sh.ranks){o.tc=acTiers();o.rk=clubIx()}
   if(sh.form)o.form=L.slice(-10).map(x=>x.w?1:0);
   return o}
 function fpData(e){const a=P.accounts[e]||{},p=P.profiles[e]||{},u=(P.pubs||{})[e]||{},st=u.stats||{},sh=st.sh||{card:!!u.stats,ranks:true,best:true,form:false},ct=st.ct||{t180:st.t180||0,hiOut:st.hiOut||0,champs:0},m=st.m30,rk=sh.card&&sh.ranks,ci=rk&&CLUB[st.rk]?st.rk:-1,tn=ci>=0?CLUB[ci]:rk?'–':'Hidden',f2=v=>v==null?'–':(+v).toFixed(2);
   const R=(r,i)=>!rk?['Hidden','']:r==null?['–',`${(st.pl||[])[i]||0} of 5 games`]:[r.toLocaleString(),''],A=R(p.r01,0),B=R(p.rcr,1);
-  return {st,sh,name:frName(e),no:a.no?String(a.no).padStart(4,'0'):null,cc:u.cc&&u.cc!=='XX'?u.cc:'',since:u.since?new Date(u.since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,rk01:A[0],sub01:A[1],rkCr:B[0],subCr:B[1],t:TIER[ci<0?'Member':tn],tn,
+  return {st,sh,name:frName(e),no:a.no?String(a.no).padStart(4,'0'):null,cc:u.cc&&u.cc!=='XX'?u.cc:'',since:u.since?new Date(u.since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,rk01:A[0],sub01:A[1],rkCr:B[0],subCr:B[1],t:TIER[ci<0?'Member':tn],tn,tm:TRIM[st.tm]?st.tm:0,
     fresh:!sh.card||!sh.best||!st.games,empty:!sh.card?`${esc(frName(e))} keeps their profile private.`:!sh.best?'Stats are hidden.':'No matches yet.',
     avg:m?m[0]:f2(st.avg),mpr:m?m[1]:f2(st.mpr),co:m?m[2]:'–',leg:st.leg||'–',hi:st.hiOut||'–',t180:st.t180||0,foot:m?'':'All-time numbers',
     badges:sh.card?fpMeds(st,ct).slice(0,3):[],founder:a.no&&a.no<=100}}

@@ -51,7 +51,7 @@ function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></d
 function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r01','rcr','r01pl','rcrpl'].forEach(k=>{if(old[k]!=null)keepR[k]=old[k]});delete P.profiles[e];Object.assign(prof(e),keepR);
   const ccB=P.cc&&P.cc.battle;
   ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','stk','taskDone','dtk','ach','ladStart'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
-  P.myBot=null;P.botN=null;P.badges=null;P.show=null;P.champs=null;
+  P.myBot=null;P.botN=null;P.badges=null;P.show=null;P.trim=null;P.champs=null;
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}
 Object.assign(H,{
@@ -77,7 +77,7 @@ Object.assign(H,{
       wipeMyStats();S.rst=null;count('feature:stats-reset');CEL={big:'Fresh start',sub:'Your stats are reset'};S.view='home';render();if(cloudOK())try{await syncNow()}catch(x){}}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":(/pin/i.test(x.message||'')?'That PIN is not right.':x.message);render()}},
   async delgo(){const d=S.del;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
-    try{await rpc('delete_me',{p_device:devId(),p_pin:d.pin});const e=ME_EMAIL;delete P.profiles[e];delete P.accounts[e];P.myBot=null;P.badges=null;P.show=null;P.champs=null;P.survey=null;S.del=null;count('feature:account-deleted');localSignOut('deleted')}
+    try{await rpc('delete_me',{p_device:devId(),p_pin:d.pin});const e=ME_EMAIL;delete P.profiles[e];delete P.accounts[e];P.myBot=null;P.badges=null;P.show=null;P.trim=null;P.champs=null;P.survey=null;S.del=null;count('feature:account-deleted');localSignOut('deleted')}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}}
 });
 document.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-sv]')&&S.sv)S.sv[t.dataset.sv]=t.value;if(t.matches('[data-del]')&&S.del)S.del[t.dataset.del]=t.value;if(t.matches('[data-rst]')&&S.rst)S.rst[t.dataset.rst]=t.value;if(t.matches('[data-wd]')&&S.wd)S.wd[t.dataset.wd]=t.value;if(t.matches('[data-mg]')&&S.mg)S.mg[t.dataset.mg]=t.value});

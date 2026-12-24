@@ -8,14 +8,14 @@ const TIER={
   Legend:  {c:'legend',  g:['#7c1c2b','#430d17','#23060b'],ink:'#fff3dd',sub:'#e3bfb4',acc:'#f3d88f',line:'rgba(240,212,138,.7)',coin:'#f0d48a',ring:'#a8862f',cink:'#2b2006',bar:'#f3d88f'}};
 function cardData(e,hum){const p=prof(e),a=P.accounts[e]||{},ml=(hum?humLog(e):p.mlog||[]).filter(x=>x.t>=Date.now()-30*864e5);
   const sum=(k,f)=>ml.filter(f).reduce((q,x)=>q+(x[k]||0),0),xd=sum('darts',x=>x.k==='x01'),cd=sum('cd',x=>x.k==='cricket'),da=sum('dAt',x=>x.k==='x01');
-  const r01=p.r01??1000,rcr=p.rcr??1000,me=e===ME_EMAIL&&P.me,h=me?acTiers():[0,0,0,0,0],ci=clubIx(h),tn=CLUB[ci];
+  const r01=p.r01??1000,rcr=p.rcr??1000,me=e===ME_EMAIL&&P.me,ci=rkIxOf(e),tn=CLUB[ci];
   const since=(me&&P.me.joined)||a.joined;
   return {name:a.name||(me&&P.me.name)||'Member',no:a.no?String(a.no).padStart(4,'0'):null,since:since?new Date(since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,cc:((me&&P.me.country)||a.country||'').toUpperCase(),
-    r01,rcr,rk01:p.r01==null?'–':r01.toLocaleString(),rkCr:p.rcr==null?'–':rcr.toLocaleString(),sub01:p.r01==null?`${(p.r01pl&&p.r01pl.g)||0} of 5 games`:'',subCr:p.rcr==null?`${(p.rcrpl&&p.rcrpl.g)||0} of 5 games`:'',h,ci,fresh:!(p.games>0),tn,t:TIER[tn],
+    r01,rcr,rk01:p.r01==null?'–':r01.toLocaleString(),rkCr:p.rcr==null?'–':rcr.toLocaleString(),sub01:p.r01==null?`${(p.r01pl&&p.r01pl.g)||0} of 5 games`:'',subCr:p.rcr==null?`${(p.rcrpl&&p.rcrpl.g)||0} of 5 games`:'',ci,tm:me?trIx():0,fresh:!(p.games>0),tn,t:TIER[tn],
     avg:xd?(sum('pts',x=>x.k==='x01')/xd*3).toFixed(2):'–',mpr:cd?(sum('marks',x=>x.k==='cricket')/cd*3).toFixed(2):'–',co:da?Math.round(100*sum('dHit',x=>x.k==='x01')/da)+'%':'–',
     leg:p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:me?myMeds().map(x=>medCoin(x,acSt(acBy(x[0])).v)):[],founder:a.no&&a.no<=100}}
 function playerCard(e,fd){const d=fd||cardData(e);
-  return `<section class="pcard pc-${d.t.c}" aria-label="${esc(d.name)}'s player card">
+  return `<section class="pcard pc-${d.t.c}${d.tm?' tm'+d.tm:''}" aria-label="${esc(d.name)}'s player card">
   <div class="pct"><span class="pcb">Ton+ Society</span>${d.no?`<span class="pcno">No. ${d.no}</span>`:''}</div>
   <p class="pcn">${esc(d.name)}</p><p class="pcm">${d.cc?`<span class="pcc">${esc(d.cc)}</span>`:''}${d.since?`Member since ${d.since}`:''}</p>
   <div class="pcr">${[['r','Club rank',d.tn||'–',''],['x','01 rating',d.rk01,d.sub01],['c','Cricket',d.rkCr,d.subCr]].map(([k,l,v,u])=>{const x=`<span>${l}</span><b>${v}</b>${u?`<i>${u}</i>`:''}`;return fd?`<div>${x}</div>`:`<button data-a="rankhelp" data-v="${k}" aria-label="${l}: ${v}. How it works">${x}</button>`}).join('')}</div>
@@ -37,6 +37,7 @@ function drawStory(e){const d=cardData(e),t=d.t,W=1080,H=1920,cv=document.create
   const x=180,y=340,w=720,h=1008,sc=2;g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=100;g.shadowOffsetY=40;rr(g,x,y,w,h,44);
   const gr=g.createLinearGradient(x,y,x+w*.75,y+h);gr.addColorStop(0,t.g[0]);gr.addColorStop(.55,t.g[1]);gr.addColorStop(1,t.g[2]);g.fillStyle=gr;g.fill();g.restore();
   rr(g,x,y,w,h,44);g.strokeStyle=t.line;g.lineWidth=3;g.stroke();
+  trDraw(g,d.tm,x,y,w,h,t.line);
   const L=x+44,R=x+w-44;
   T('Ton+ Society',L,y+84,F(700,40,'s'),t.acc);if(d.no){g.font=F(600,30,'c');T(`No. ${d.no}`,R,y+80,F(600,30,'c'),t.sub,'right')}
   T(d.name,L,y+186,F(700,72,'s'),t.ink);
@@ -48,13 +49,12 @@ function drawStory(e){const d=cardData(e),t=d.t,W=1080,H=1920,cv=document.create
   if(d.founder){const cx=R-62,cy=y+h-150;g.setLineDash([6,6]);g.beginPath();g.arc(cx,cy,60,0,7);g.strokeStyle=t.acc;g.lineWidth=3;g.stroke();g.setLineDash([]);T('FOUNDING',cx,cy-4,F(600,17),t.acc,'center');T('MEMBER',cx,cy+22,F(600,17),t.acc,'center')}
   // rank progress
   const py=1460;T(d.tn,180,py,F(700,56,'s'),t.acc);
-  const nx=MED[d.ci];if(nx){const n=d.h[d.ci];T(`${n} of ${CLUBN} medals to ${nx[0]}`,900,py,F(400,32),'#c9bfa6','right');rr(g,180,py+40,720,20,10);g.fillStyle='#2a2416';g.fill();rr(g,180,py+40,720*Math.max(.03,n/CLUBN),20,10);g.fillStyle=t.bar;g.fill()}
-  else T('Top rank in the Society',900,py,F(400,32),'#c9bfa6','right');
+  const sk=skillOf(e),pg=rkProg(sk,d.ci).p;{T(sk.a?`Playing like a ${Math.round(sk.a)} average`:rkNote(sk,d.ci),900,py,F(400,32),'#c9bfa6','right');rr(g,180,py+40,720,20,10);g.fillStyle='#2a2416';g.fill();rr(g,180,py+40,720*Math.max(.03,pg),20,10);g.fillStyle=t.bar;g.fill()}
   return cv}
 async function shareMyCard(){count('feature:share-player-card');const cv=drawStory(ME_EMAIL);const name='tonplus-player-card.png';
   try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My Ton+ Society card'});return}}catch(e){if(e&&e.name==='AbortError')return}
   S.pcUrl=cv.toDataURL('image/png');render()}
-function pcExtras(){return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Medals</button></div>`}
+function pcExtras(){return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Customize</button></div>`}
 function pcOverlays(){return (S.rkh?rankSheet():'')+(S.bdsheet?medSheet():'')+(S.pcUrl?`<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>`:'')}
 Object.assign(H,{
   sharepc(){shareMyCard()},

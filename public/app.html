@@ -1716,6 +1716,19 @@ body.fit .hub{width:100%}
 .achm2{margin:14px 0;padding:10px 12px;border:1px solid rgba(230,201,131,.5);border-radius:16px;background:rgba(0,0,0,.2)}.achm2 .achl{justify-content:center}
 .stb button{font-size:15px;padding-left:4px;padding-right:4px}.stb.dot button:last-child:after,.navdot:after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--brass2);vertical-align:middle}
 button.navdot{position:relative}button.navdot:after{position:absolute;right:26%;top:8px;margin:0}
+/* club rank box, card styles */
+.clc{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.clr{margin:4px 0 0;color:var(--mute);font-size:14px}
+.skl{list-style:none;padding:0}.skl b{min-width:128px!important;font-size:18px!important}.skl em{font-size:17px!important}
+.skd{margin:0 0 14px}.skd summary{min-height:44px;display:flex;align-items:center;color:var(--brass2);cursor:pointer}.skd summary::after{content:'▾';margin-left:8px}.skm{list-style:none;margin:0;padding:0}.skm li{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line)}
+.rkend{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.rkend .rl,.rkend .rv,.rkend .sub{display:block}.rkend .meter{display:block;margin:10px 0}.rkend .rv em{margin-left:8px}
+.etile .ern{display:block;color:var(--brass2);margin:0}.ru2{margin:14px 0 0;color:var(--ink)}.ru2 b{color:var(--brass2)}
+.pcard{z-index:0}.pcard::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:.32}
+.tm1::before{background:repeating-linear-gradient(114deg,transparent 0,transparent 13px,var(--pcl) 13px,var(--pcl) 14px)}
+.tm2::before{background:repeating-linear-gradient(45deg,transparent 0,transparent 15px,var(--pcl) 15px,var(--pcl) 16px),repeating-linear-gradient(135deg,transparent 0,transparent 15px,var(--pcl) 15px,var(--pcl) 16px)}
+.tm3::before{opacity:.16!important;background:repeating-conic-gradient(from 180deg at 100% 0,var(--pcl) 0 4.5deg,transparent 0 9deg)}
+.tm4::before{background:repeating-radial-gradient(circle at 100% 0,transparent 0,transparent 25px,var(--pcl) 25px,var(--pcl) 26px)}
+.trs{display:flex;margin:0 -4px 14px}.trb{flex:1;min-width:0;margin:0 4px;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:center}.trb i.pcard{display:block;height:58px;padding:0;border-radius:10px;box-shadow:none}.trb.on i.pcard{outline:2px solid var(--brass2);outline-offset:2px}.trb b{display:block;margin-top:8px;font-size:13px;font-weight:600;white-space:nowrap}.trb small{display:block;font-size:12px;color:var(--mute)}.trb:disabled{opacity:.5}
+.pcact .btn.alt{padding-left:10px;padding-right:10px}@media(max-width:350px){.pcact .btn.alt{padding-left:4px;padding-right:4px;font-size:15px}}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3887,7 +3900,8 @@ var __async = (__this, __arguments, generator) => {
   const CHANGELOG = [
     { v: "1.13", d: "Dec 24", t: "New achievement tiers", big: [
       ["Member to Legend", "Every achievement now has the same five tiers: Member, Regular, Captain, Chairman and Legend. Captain means better than most players, whichever one you look at. Everyone was recounted the same way, so some medals moved."],
-      ["Your medals make your club rank", "Earn 10 medals of a tier and that's your rank. 01 and Cricket now show a rating number instead of a rank name."],
+      ["Club rank shows how you play now", "Your recent 01 and Cricket games, your longer record and your skill medals become one average, and that sets your rank. It fades slowly if you stop playing."],
+      ["New ranks unlock card styles", "Regular, Captain, Chairman and Legend each unlock one. Pick yours under You, then Customize."],
       ["Pick 3 medals for your card", "They replace badges. Your friends see them on your profile."]
     ], small: ["Two new achievements: Comeback and Shanghai", "Hidden medals are ranked by how hard they are", "Quick Leg and Perfect Leg now count 501 only"] },
     { v: "1.12", d: "Dec 24", t: "More trebles to train", big: [
@@ -4266,9 +4280,13 @@ var __async = (__this, __arguments, generator) => {
       const s = m.st[i];
       return m.kind === "x01" ? [avg(s), "3-dart avg"] : m.kind === "cricket" ? [mpr(s), "MPR"] : m.kind === "killer" ? [Math.max(0, m.lives[i]), "lives left"] : [m.bs[i], "final score"];
     };
+    const rn = (i) => {
+      const e = !team(m, i) && !lvlOf(m, i, 0) && m.emails && m.emails[i] && m.emails[i][0], r = e && rkName(e);
+      return r ? `<small class="ern">${r}</small>` : "";
+    };
     const tiles = m.players.map((n, i) => {
       const [k, l] = key(i);
-      return `<div class="etile${i === w && !solo ? " w" : ""}"><span>${sname(m, i)}${i === w && !solo ? " <em>Winner</em>" : ""}</span><b>${esc(k)}</b><small>${l}${m.need > 1 ? ` \xB7 ${m.won[i]} leg${m.won[i] === 1 ? "" : "s"}` : ""}</small></div>`;
+      return `<div class="etile${i === w && !solo ? " w" : ""}"><span>${sname(m, i)}${i === w && !solo ? " <em>Winner</em>" : ""}</span>${rn(i)}<b>${esc(k)}</b><small>${l}${m.need > 1 ? ` \xB7 ${m.won[i]} leg${m.won[i] === 1 ? "" : "s"}` : ""}</small></div>`;
     }).join("");
     let cols, row;
     if (m.kind === "x01") {
@@ -4299,10 +4317,11 @@ var __async = (__this, __arguments, generator) => {
     return `<div class="end" role="status"><p class="eg">${GAMES[m.game].name}${m.series ? ` \xB7 Chicago game ${m.series.n + 1}` : ""} \xB7 Game over</p><h1 class="etitle">${title}</h1>${sub.length ? `<p class="esub">${sub.join(" \xB7 ")}</p>` : ""}${serHtml}${pb}
   ${m.rchg ? Object.entries(m.rchg).map(([i, r]) => {
       var _a2;
-      if (r.placing) return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} \xB7 ${m.kind === "cricket" ? "Cricket" : "01"} rating</span><span class="pill2">Placement</span></div><p class="rv"><b>${r.placing} of 5</b></p><div class="meter"><i style="width:${r.placing * 20}%"></i></div><p class="sub">Your rating and rank appear after 5 rated games, based on your average across all five.</p></div>`;
-      const nx = rkNext(r.after), lo = RK.filter((x) => r.after >= x[0]).pop()[0], pct = nx ? Math.round((r.after - lo) / (nx[0] - lo) * 100) : 100, d = r.after - ((_a2 = r.before) != null ? _a2 : r.after);
-      return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} \xB7 ${m.kind === "cricket" ? "Cricket" : "01"} rating</span><span class="rank">${rkOf(r.after)}</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed ? "<em>Placed</em>" : `<em class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : ""}${d}</em>`}</p><div class="meter"><i style="width:${pct}%"></i></div><p class="sub">${nx ? `${nx[0] - r.after} to ${nx[1]}` : "Top rank"}${r.placed ? " \xB7 placed from your average over 5 rated games" : ""}</p></div>`;
+      if (r.placing) return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} \xB7 ${m.kind === "cricket" ? "Cricket" : "01"} rating</span><span class="pill2">Placement</span></div><p class="rv"><b>${r.placing} of 5</b></p><div class="meter"><i style="width:${r.placing * 20}%"></i></div><p class="sub">Your rating appears after 5 rated games, based on your average across all five.</p></div>`;
+      const d = r.after - ((_a2 = r.before) != null ? _a2 : r.after);
+      return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} \xB7 ${m.kind === "cricket" ? "Cricket" : "01"} rating</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed ? "<em>Placed</em>" : `<em class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : ""}${d}</em>`}</p>${r.placed ? '<p class="sub">Placed from your average over 5 rated games</p>' : ""}</div>`;
     }).join("") : ""}
+  ${rkEnd(m)}
   <div class="etiles">${tiles}</div>
   ${achEnd(m)}
   <div class="ebtns">${fbEnd(m)}${btns}</div>${S.bc ? bcSheet() : ""}
@@ -5653,6 +5672,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (S.psheet && (S.view !== "setup" || !spotKeys().includes(S.psheet.key))) S.psheet = null;
     try {
       acTick();
+      rkTick();
     } catch (e) {
       window.onerror && window.onerror("acTick: " + e.message, "", 0, 0);
     }
@@ -5702,13 +5722,13 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       }
     }
     render.ov = ov;
-    if (S.rankup && S.view === "game" && !document.querySelector(".rankup")) {
+    if (S.rankup && (S.view === "game" || S.rankup.club) && !document.querySelector(".rankup")) {
       const r = S.rankup;
       const el = document.createElement("div");
       el.className = "rankup";
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
-      el.innerHTML = `<div class="crest"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 6l50 18v40c0 34-22 58-50 70C32 122 10 98 10 64V24z" fill="#123d29" stroke="#e6c983" stroke-width="4"/><circle cx="60" cy="66" r="26" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="12" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="4" fill="#e6c983"/></svg></div><p class="ru1">${r.club ? "Ton+ Society has made you a" : `Placement complete. Your ${r.fmt} rating:`}</p><h2>${esc(r.rank)}</h2><p class="sub">${esc(r.name)}</p>${r.name === ME ? '<button class="btn" data-a="rankshare">Share my new card</button><button class="btn alt" data-a="rankok" style="margin-top:8px">Continue</button>' : '<button class="btn" data-a="rankok">Continue</button>'}`;
+      el.innerHTML = `<div class="crest"><svg viewBox="0 0 120 140" aria-hidden="true"><path d="M60 6l50 18v40c0 34-22 58-50 70C32 122 10 98 10 64V24z" fill="#123d29" stroke="#e6c983" stroke-width="4"/><circle cx="60" cy="66" r="26" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="12" fill="none" stroke="#c9a14a" stroke-width="4"/><circle cx="60" cy="66" r="4" fill="#e6c983"/></svg></div><p class="ru1">${r.club ? "Ton+ Society has made you a" : `Placement complete. Your ${r.fmt} rating:`}</p><h2>${esc(r.rank)}</h2><p class="sub">${esc(r.name)}</p>${r.un && r.un !== "Plain" ? `<p class="ru2">New card style unlocked: <b>${r.un}</b></p>` : ""}${r.name === ME ? '<button class="btn" data-a="rankshare">Share my new card</button><button class="btn alt" data-a="rankok" style="margin-top:8px">Continue</button>' : '<button class="btn" data-a="rankok">Continue</button>'}`;
       document.body.appendChild(el);
       0;
     }
@@ -8189,7 +8209,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     U = [];
     QUIET = false;
   }
-  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk", "myBot", "botN", "tplan", "ach", "show"];
+  const SYNCK = ["dlog", "cc", "pzr", "g9", "tb", "gate", "atd", "path", "pathHide", "rh", "seenRules", "newTips", "routes", "stk", "taskDone", "coach", "ladStart", "dblTrack", "coHint", "crAuto", "tapOut", "pub", "dst", "ccCh", "tk", "tks", "dtk", "myBot", "botN", "tplan", "ach", "show", "trim"];
   function uuid4() {
     try {
       if (crypto.randomUUID) return crypto.randomUUID();
@@ -8817,7 +8837,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     var _a2, _b2;
     const p = prof(e), a = P.accounts[e] || {}, ml = (hum ? humLog(e) : p.mlog || []).filter((x) => x.t >= Date.now() - 30 * 864e5);
     const sum = (k, f) => ml.filter(f).reduce((q, x) => q + (x[k] || 0), 0), xd = sum("darts", (x) => x.k === "x01"), cd = sum("cd", (x) => x.k === "cricket"), da = sum("dAt", (x) => x.k === "x01");
-    const r01 = (_a2 = p.r01) != null ? _a2 : 1e3, rcr = (_b2 = p.rcr) != null ? _b2 : 1e3, me = e === ME_EMAIL && P.me, h = me ? acTiers() : [0, 0, 0, 0, 0], ci = clubIx(h), tn = CLUB[ci];
+    const r01 = (_a2 = p.r01) != null ? _a2 : 1e3, rcr = (_b2 = p.rcr) != null ? _b2 : 1e3, me = e === ME_EMAIL && P.me, ci = rkIxOf(e), tn = CLUB[ci];
     const since = me && P.me.joined || a.joined;
     return {
       name: a.name || me && P.me.name || "Member",
@@ -8830,8 +8850,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       rkCr: p.rcr == null ? "\u2013" : rcr.toLocaleString(),
       sub01: p.r01 == null ? `${p.r01pl && p.r01pl.g || 0} of 5 games` : "",
       subCr: p.rcr == null ? `${p.rcrpl && p.rcrpl.g || 0} of 5 games` : "",
-      h,
       ci,
+      tm: me ? trIx() : 0,
       fresh: !(p.games > 0),
       tn,
       t: TIER[tn],
@@ -8847,7 +8867,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function playerCard(e, fd) {
     const d = fd || cardData(e);
-    return `<section class="pcard pc-${d.t.c}" aria-label="${esc(d.name)}'s player card">
+    return `<section class="pcard pc-${d.t.c}${d.tm ? " tm" + d.tm : ""}" aria-label="${esc(d.name)}'s player card">
   <div class="pct"><span class="pcb">Ton+ Society</span>${d.no ? `<span class="pcno">No. ${d.no}</span>` : ""}</div>
   <p class="pcn">${esc(d.name)}</p><p class="pcm">${d.cc ? `<span class="pcc">${esc(d.cc)}</span>` : ""}${d.since ? `Member since ${d.since}` : ""}</p>
   <div class="pcr">${[["r", "Club rank", d.tn || "\u2013", ""], ["x", "01 rating", d.rk01, d.sub01], ["c", "Cricket", d.rkCr, d.subCr]].map(([k, l, v, u]) => {
@@ -8921,6 +8941,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     g.strokeStyle = t.line;
     g.lineWidth = 3;
     g.stroke();
+    trDraw(g, d.tm, x, y, w, h, t.line);
     const L = x + 44, R = x + w - 44;
     T("Ton+ Society", L, y + 84, F(700, 40, "s"), t.acc);
     if (d.no) {
@@ -8972,17 +8993,16 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     }
     const py = 1460;
     T(d.tn, 180, py, F(700, 56, "s"), t.acc);
-    const nx = MED[d.ci];
-    if (nx) {
-      const n = d.h[d.ci];
-      T(`${n} of ${CLUBN} medals to ${nx[0]}`, 900, py, F(400, 32), "#c9bfa6", "right");
+    const sk = skillOf(e), pg = rkProg(sk, d.ci).p;
+    {
+      T(sk.a ? `Playing like a ${Math.round(sk.a)} average` : rkNote(sk, d.ci), 900, py, F(400, 32), "#c9bfa6", "right");
       rr(g, 180, py + 40, 720, 20, 10);
       g.fillStyle = "#2a2416";
       g.fill();
-      rr(g, 180, py + 40, 720 * Math.max(0.03, n / CLUBN), 20, 10);
+      rr(g, 180, py + 40, 720 * Math.max(0.03, pg), 20, 10);
       g.fillStyle = t.bar;
       g.fill();
-    } else T("Top rank in the Society", 900, py, F(400, 32), "#c9bfa6", "right");
+    }
     return cv;
   }
   function shareMyCard() {
@@ -9005,7 +9025,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     });
   }
   function pcExtras() {
-    return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Medals</button></div>`;
+    return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Customize</button></div>`;
   }
   function pcOverlays() {
     return (S.rkh ? rankSheet() : "") + (S.bdsheet ? medSheet() : "") + (S.pcUrl ? `<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>` : "");
@@ -9491,6 +9511,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     P.botN = null;
     P.badges = null;
     P.show = null;
+    P.trim = null;
     P.champs = null;
     if (Array.isArray(P.log)) P.log = P.log.filter((x) => {
       const j = JSON.stringify(x);
@@ -9710,6 +9731,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
           P.myBot = null;
           P.badges = null;
           P.show = null;
+          P.trim = null;
           P.champs = null;
           P.survey = null;
           S.del = null;
@@ -10008,7 +10030,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   function frRank(e) {
     const p = P.profiles[e] || {}, u = ((P.pubs || {})[e] || {}).stats;
-    return u && u.sh && !(u.sh.card && u.sh.ranks) ? "Ranks hidden" : [u && CLUB[u.rk] || "", p.r01 != null ? `01 ${p.r01.toLocaleString()}` : p.rcr != null ? `Cricket ${p.rcr.toLocaleString()}` : ""].filter(Boolean).join(" \xB7 ") || "Not rated yet";
+    return u && u.sh && !(u.sh.card && u.sh.ranks) ? "Ranks hidden" : [rkName(e), p.r01 != null ? `01 ${p.r01.toLocaleString()}` : p.rcr != null ? `Cricket ${p.rcr.toLocaleString()}` : ""].filter(Boolean).join(" \xB7 ") || "Not rated yet";
   }
   function memberIn(e, r) {
     var _a2;
@@ -10265,9 +10287,10 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     Object.assign(o, { pl: [p.r01pl && p.r01pl.g || 0, p.rcrpl && p.rcrpl.g || 0], games: v.n, wins: v.w, md: myMeds(), ct: { t180: p.t180 || 0, xTon: p.xTon || 0, hiOut: p.hiOut || 0, cHt: p.cHt || 0, c9: p.c9 || 0, champs: P.champs || 0 } });
     if (sh.best) Object.assign(o, { avg: n(v.avg, 2), mpr: n(v.mpr, 2), co: n(v.co, 0), hiOut: p.hiOut || 0, t180: p.t180 || 0, leg: p.bestLeg || 0, m30: [d.avg, d.mpr, d.co] });
     o.an = acTot();
+    o.tm = trIx();
     if (sh.ranks) {
       o.tc = acTiers();
-      o.rk = clubIx(o.tc);
+      o.rk = clubIx();
     }
     if (sh.form) o.form = L.slice(-10).map((x) => x.w ? 1 : 0);
     return o;
@@ -10288,6 +10311,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       subCr: B[1],
       t: TIER[ci < 0 ? "Member" : tn],
       tn,
+      tm: TRIM[st.tm] ? st.tm : 0,
       fresh: !sh.card || !sh.best || !st.games,
       empty: !sh.card ? `${esc(frName(e))} keeps their profile private.` : !sh.best ? "Stats are hidden." : "No matches yet.",
       avg: m ? m[0] : f2(st.avg),
@@ -12023,7 +12047,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     var _a2;
     return MED[(_a2 = a.tr) != null ? _a2 : Math.min(i, 4)];
   };
-  const CLUBN = 10;
   function acTiers() {
     const h = [0, 0, 0, 0, 0];
     ACH.forEach((a) => {
@@ -12033,12 +12056,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     });
     return h;
   }
-  function clubIx(h) {
-    h = h || acTiers();
-    for (let k = 4; k >= 0; k--) if (h[k] >= CLUBN) return k + 1;
-    return 0;
-  }
-  const CLUB = ["Guest", ...MED.map((m) => m[0])], clubOf = () => CLUB[clubIx()];
   function leg5Seed(p) {
     if (p.leg5 || !p.bestLeg) return;
     let b = 0, other = 0;
@@ -12084,7 +12101,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     A.g = g;
     A.v = 2;
     A.n = 0;
-    A.rk = clubIx();
   }
   function acTot() {
     let e = 0, t = 0;
@@ -12116,8 +12132,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       nw.push([a, n - 1]);
     });
     if (!nw.length) return;
-    const rk0 = A.rk || 0;
-    A.rk = clubIx();
     if (first) {
       A.n = 0;
       saveP();
@@ -12129,11 +12143,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const m = S.match;
     if (m && m.over && S.view === "game") m.meds = (m.meds || []).concat(nw.map(([a, i]) => [a.id, i]));
     saveP();
-    if (A.rk > rk0) {
-      if (m && m.over && S.view === "game") S.rankup = { name: ME, rank: CLUB[A.rk], club: 1 };
-      else cel(CLUB[A.rk], "You're a " + CLUB[A.rk] + " of the club now");
-      return;
-    }
     if (!CEL) cel(nw.length > 1 ? String(nw.length) : nw[0][0].l, nw.length > 1 ? "New medals" : `${acMed(...nw[0])[0]} \xB7 ${nw[0][0].n}`);
   }
   function acTrim() {
@@ -12144,7 +12153,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       const n = acNow(a).i;
       if (h.length > n) h.length = n;
     });
-    P.ach.rk = clubIx();
     ACSIG = "";
     saveP();
   }
@@ -12222,17 +12230,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     }).join("")}</ol>`}
   ${go ? `<button class="btn" data-a="achgo">${go}</button>` : ""}${st.i ? `<button class="btn alt" data-a="achshare" style="margin-top:8px">Share this medal</button><button class="k q achsh" data-a="bdpick" data-v="${a.id}">${myMeds().some((x) => x[0] === a.id) ? "On your card \u2713" : "Show it on my card"}</button>` : ""}</div>`;
   }
-  function clubBox(h, sub) {
-    const k = clubIx(h), nx = MED[k];
-    return `<section class="card achh"><button class="clb" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank <em aria-hidden="true">\u24D8</em></span><b>${CLUB[k]}</b><small>${sub}</small></button>${nx ? `<i class="fbm"><i style="width:${10 * Math.min(10, h[k])}%"></i></i><p class="clt">${h[k]} of ${CLUBN} ${nx[0]} medals to make ${nx[0]}</p>` : ""}<div class="achm">${MED.map(([n], i) => `<span>${h[i]}<small>${n}</small></span>`).join("")}</div></section>`;
-  }
-  function clubSheet() {
-    const h = acTiers(), k = clubIx(h);
-    return `<div class="scrim" data-a="rkhx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rk-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rk-t">How club rank works</h2><button class="k q done" data-a="rkhx">Close</button></div>
-  <p class="cnote">Earn ${CLUBN} medals of a tier and that's your rank. You keep it for good.</p>
-  <ol class="ladder">${MED.map(([n], i) => `<li class="${k === i + 1 ? "here" : ""}"><b>${n}</b><span>${["Your first nights at the board", "A steady league player", "Better than most", "One of the best around", "Pro level"][i]}</span><em>${h[i] >= CLUBN ? k === i + 1 ? "You" : "\u2713" : h[i] + " of " + CLUBN}</em></li>`).reverse().join("")}</ol>
-  <p class="note">Your 01 and Cricket ratings are separate. They go up and down with every rated match.</p></div>`;
-  }
   const BDOLD = { t180: "t180", ton: "xton", ht: "bulls", m9: "m9", champ: "champ" };
   function myMeds() {
     const got = ACH.map((a) => [a.id, Math.min(acSt(a).i, a.s.length) - 1]).filter((x) => x[1] >= 0), T = (x) => {
@@ -12260,8 +12257,8 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       return (_a2 = a.tr) != null ? _a2 : s.i - 1;
     };
     L.sort((x, y) => T(y) - T(x));
-    return `<div class="scrim" data-a="bdclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bd-t">Show off 3 medals</h2><button class="k q done" data-a="bdclose">Done</button></div>
-  <p class="sub">They sit on your card, where your friends see them.</p>${L.length ? `<div class="bdl">${L.map(([a, st]) => {
+    return `<div class="scrim" data-a="bdclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bd-t">Customize your card</h2><button class="k q done" data-a="bdclose">Done</button></div>
+  ${trimPick()}<p class="lbl">Medals to show off \xB7 pick 3</p>${L.length ? `<div class="bdl">${L.map(([a, st]) => {
       const on2 = cur.includes(a.id), m = acMed(a, st.i - 1);
       return `<button class="bdrow${on2 ? " on" : ""}" data-a="bdpick" data-v="${a.id}" aria-pressed="${on2}"><i class="${m[1]}${a.l.length > 4 ? " sm" : ""}">${esc(a.l)}</i><span><b>${esc(a.n)}</b><small>${m[0]}</small></span></button>`;
     }).join("")}</div>` : '<p class="cnote">No medals yet. Your first match will fix that.</p>'}</div>`;
@@ -12397,6 +12394,205 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       });
     }
   });
+  const SKM = {
+    avg: { w: 3, t: [24, 31.2, 38, 46.5, 54, 60, 67, 75.5, 86, 97, 110] },
+    mpr: { w: 3, t: [0.85, 1.1, 1.2, 1.4, 1.85, 2, 2.35, 2.75, 3.1, 3.45, 3.95] },
+    leg: { w: 2, lo: 1, t: [45, 36, 31, 26, 22, 20, 18, 16, 14.3, 12.8, 11] },
+    treb: { w: 2, t: [3, 5, 7, 9, 12, 15, 19, 24, 29, 36, 45] },
+    dbls: { w: 2, t: [4, 7, 10, 13, 17, 20, 24, 30, 34, 40, 48] },
+    atd: { w: 1.5, lo: 1, t: [800, 577, 333, 236, 180, 137, 105, 87, 72, 56, 45] },
+    bob: { w: 1, t: [-60, -50, -40, -30, -20, -10, 1, 129, 323, 441, 650] },
+    out: { w: 0.5, t: [40, 54, 60, 72, 84, 94, 103, 112, 120, 130, 150] }
+  };
+  const RKT = [0, 0, 45, 60, 75, 90], RKG = 5;
+  const DAY = 864e5, skConv = (m) => m > LVM[10] ? LVT[10] * m / LVM[10] : lvTab(LVT, lvInv(LVM, m));
+  function skEst(id, v) {
+    const k = SKM[id];
+    if (!k || !v) return null;
+    const t = k.lo ? k.t.map((x) => -x) : k.t;
+    return !k.lo && v > t[10] ? Math.min(110, LVT[10] * v / t[10]) : lvTab(LVT, lvInv(t, k.lo ? -v : v));
+  }
+  function skMeds(e) {
+    const p = prof(e), me = e === ME_EMAIL;
+    return Object.keys(SKM).map((id) => {
+      const a = acBy(id);
+      if (!me && !a.v.length) return null;
+      const v = a.v(p), q = skEst(id, v);
+      return q == null ? null : { id, a, v, q, w: SKM[id].w };
+    }).filter(Boolean);
+  }
+  function skRust(T, now) {
+    let r = 0, l = null;
+    const gap = (a, b) => Math.max(0, (b - a) / DAY - 14) / 7;
+    T.forEach((t) => {
+      if (l != null) r = Math.min(15, r + gap(l, t));
+      r *= 0.7;
+      l = t;
+    });
+    return l == null ? 0 : Math.min(15, r + gap(l, now));
+  }
+  let SKC = {};
+  function skillOf(e) {
+    const p = prof(e), me = e === ME_EMAIL, ml = (p.mlog || []).filter((x) => x.k === "x01" ? x.darts >= 9 && !x.di : x.k === "cricket" && x.cd >= 9), now = Date.now(), n = ml.length;
+    if (n < RKG) return { n, k: 0 };
+    const key = [n, ml[n - 1].t, Math.floor(now / DAY), p.bestAvg, p.leg5, p.hiOut, p.hiMpr, p.bob27, me ? [P.atd, dlN("treble").length, dlN("dbl").length].join() : ""].join("|");
+    if (SKC[e] && SKC[e].key === key) return SKC[e];
+    const one = (c) => {
+      const L = ml.filter((x) => x.k === "cricket" === c), v = (x) => c ? [x.marks, x.cd] : [x.pts, x.darts];
+      let S2 = 0, N = 0, A = 0, B = 0;
+      for (let i = L.length - 1, j = 0; i >= 0; i--, j++) {
+        const [q, d] = v(L[i]), w = Math.min(1, 150 / d) * Math.pow(0.5, j / 12);
+        S2 += q * w;
+        N += d * w;
+        if (L[i].t > now - 365 * DAY) {
+          A += q;
+          B += d;
+        }
+      }
+      if (!N) return null;
+      const f = c ? skConv : (x) => x, r = f(S2 / N * 3);
+      return { r, l: B ? f(A / B * 3) : r, w: N / (N + 150) * Math.pow(0.5, (now - L[L.length - 1].t) / DAY / 90), c: L.length };
+    };
+    const X = one(false), C = one(true), F = [X, C].filter(Boolean), W = F.reduce((a2, x) => a2 + x.w, 0) || 1, mix = (k) => F.reduce((a2, x) => a2 + x[k] * x.w, 0) / W, form = mix("r"), long = mix("l"), M = skMeds(e).map((x) => {
+      const g = x.a.g === "cr" ? C : x.a.g === "pr" ? null : X;
+      return x.a.g === "pr" ? x : __spreadProps(__spreadValues({}, x), { w: x.w * Math.min(1, (g ? g.c : 0) / 10) });
+    }).filter((x) => x.w > 0), mw = M.reduce((a2, x) => a2 + x.w, 0), med = mw ? M.reduce((a2, x) => a2 + x.q * x.w, 0) / mw : null, mk2 = med == null ? 0 : 0.3 * Math.min(1, mw / 5), raw = form * (1 - mk2) * 5 / 7 + long * (1 - mk2) * 2 / 7 + (med || 0) * mk2, T = [...(p.mlog || []).map((x) => x.t), ...me ? Object.keys(DMETA).flatMap((k) => dlN(k).map((x) => x.t)) : []].sort((a2, b) => a2 - b), rust = skRust(T, now), a = Math.max(1, raw - rust);
+    return SKC[e] = { key, n, a, raw, form, long, med, M, rust, X, C, k: rkAt(a) };
+  }
+  const rkAt = (a) => {
+    let k = 1;
+    while (k < 5 && a >= RKT[k + 1]) k++;
+    return k;
+  };
+  const rkHold = (a, was) => {
+    const k = rkAt(a);
+    return was === k + 1 && a >= RKT[was] - 1.5 ? was : k;
+  };
+  const CLUB = ["Guest", ...MED.map((m) => m[0])], clubIx = () => P.ach && P.ach.rk || 0, clubOf = () => CLUB[clubIx()];
+  function rkIxOf(e) {
+    if (e === ME_EMAIL) return P.me && !P.me.guest ? clubIx() : 0;
+    const u = ((P.pubs || {})[e] || {}).stats;
+    if (u && u.sh && !(u.sh.card && u.sh.ranks)) return 0;
+    if (u && u.rk != null) return CLUB[u.rk] ? u.rk : 0;
+    return P.profiles[e] ? skillOf(e).k : 0;
+  }
+  const rkName = (e) => {
+    const k = rkIxOf(e);
+    return k ? CLUB[k] : "";
+  };
+  function rkProg(s, k) {
+    if (!s.a) return { p: s.n / RKG };
+    if (k >= 5) return { p: 1 };
+    const lo = k <= 1 ? 20 : RKT[k], hi = RKT[k + 1];
+    return { p: Math.max(0, Math.min(1, (s.a - lo) / (hi - lo))), left: Math.max(0.1, hi - s.a) };
+  }
+  function rkNote(s, k) {
+    const g = rkProg(s, k);
+    return !s.a ? `${RKG - s.n} more match${RKG - s.n === 1 ? "" : "es"} and you get your rank` : k >= 5 ? "Top rank in the Society" : `${g.left < 1 ? "Under a point" : Math.round(g.left) === 1 ? "1 point" : Math.round(g.left) + " points"} to ${CLUB[k + 1]}`;
+  }
+  function rkTick() {
+    const A = P.ach, m = S.match;
+    if (!A || !P.me || P.me.guest || S.view === "game" && m && !m.over) return;
+    const s = skillOf(ME_EMAIL), was = A.rk || 0, k = s.k ? rkHold(s.a, was) : 0;
+    if (A.rkv !== 1) {
+      A.rkv = 1;
+      A.rk = k;
+      A.mx = k;
+      A.sk = s.a || 0;
+      saveP();
+      return;
+    }
+    const b = A.sk || 0, mv = Math.abs((s.a || 0) - b) > 0.05;
+    if (mv && m && m.over && S.view === "game" && !m.cr) m.cr = [b, s.a || 0, k];
+    if (mv) A.sk = +(s.a || 0).toFixed(2);
+    if (k === was) {
+      if (mv) saveP();
+      return;
+    }
+    A.rk = k;
+    SB.dirty = true;
+    if (k > was) {
+      if (k > (A.mx || 0)) {
+        A.mx = k;
+        S.rankup = { name: ME, rank: CLUB[k], club: 1, un: TRIM[k - 1][0] };
+        count("feature:rank-up");
+      } else cel(CLUB[k], "Back where you belong");
+    }
+    saveP();
+  }
+  const TRIM = [["Plain", ""], ["Pinstripe", "tm1"], ["Check", "tm2"], ["Sunburst", "tm3"], ["Rings", "tm4"]];
+  const trMax = () => Math.max(0, (P.ach && P.ach.mx || 0) - 1), trIx = () => {
+    var _a2;
+    return Math.min(trMax(), (_a2 = P.trim) != null ? _a2 : 9);
+  };
+  function trDraw(g, i, x, y, w, h, c) {
+    if (!i) return;
+    g.save();
+    rr(g, x, y, w, h, 44);
+    g.clip();
+    g.strokeStyle = c;
+    g.fillStyle = c;
+    g.lineWidth = 2;
+    const ln = (a, b, d, e) => {
+      g.beginPath();
+      g.moveTo(a, b);
+      g.lineTo(d, e);
+      g.stroke();
+    };
+    g.globalAlpha = 0.3;
+    if (i === 1) for (let q = -h; q < w; q += 30) ln(x + q, y + h, x + q + h * 0.45, y);
+    if (i === 2) for (let q = -h; q < w + h; q += 44) {
+      ln(x + q, y + h, x + q + h, y);
+      ln(x + q - h, y, x + q, y + h);
+    }
+    if (i === 3) {
+      g.globalAlpha = 0.13;
+      const cx = x + w, cy = y;
+      for (let k = 0; k < 20; k += 2) {
+        const a = Math.PI / 2 + k * Math.PI / 40, b = a + Math.PI / 40;
+        g.beginPath();
+        g.moveTo(cx, cy);
+        g.lineTo(cx + 1600 * Math.cos(a), cy + 1600 * Math.sin(a));
+        g.lineTo(cx + 1600 * Math.cos(b), cy + 1600 * Math.sin(b));
+        g.fill();
+      }
+    }
+    if (i === 4) for (let r = 52; r < 1300; r += 52) {
+      g.beginPath();
+      g.arc(x + w, y, r, 0, 7);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function trimPick() {
+    const mx = trMax(), cur = trIx();
+    return `<p class="lbl">Card style</p><div class="trs">${TRIM.map(([n, c], i) => `<button class="trb${i === cur ? " on" : ""}" data-a="trim" data-v="${i}" ${i > mx ? "disabled" : ""} aria-pressed="${i === cur}"><i class="pcard pc-${CLUB[Math.max(1, clubIx())].toLowerCase()} ${c}"></i><b>${n}</b><small>${i > mx ? CLUB[i + 1] : i === cur ? "On" : "&nbsp;"}</small></button>`).join("")}</div>`;
+  }
+  function clubBox(h, sub) {
+    const s = skillOf(ME_EMAIL), k = clubIx();
+    return `<section class="card achh"><button class="clb" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank <em aria-hidden="true">\u24D8</em></span><b>${CLUB[k]}</b>${s.a ? `<small>You're playing like a ${Math.round(s.a)} average</small>` : ""}</button><i class="fbm"><i style="width:${(100 * rkProg(s, k).p).toFixed(1)}%"></i></i><p class="clt">${rkNote(s, k)}</p>${s.rust >= 1 ? `<p class="clr">Time away has cost you ${Math.round(s.rust)} point${Math.round(s.rust) === 1 ? "" : "s"}. A few matches bring it back.</p>` : ""}<p class="clc">${sub}</p><div class="achm">${MED.map(([n], i) => `<span>${h[i]}<small>${n}</small></span>`).join("")}</div></section>`;
+  }
+  function clubSheet() {
+    const s = skillOf(ME_EMAIL), k = clubIx(), r = (l, w, v) => `<li><b>${l}</b><span>${w}</span><em>${v}</em></li>`, f = (v) => v.toFixed(1);
+    return `<div class="scrim" data-a="rkhx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rk-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rk-t">How club rank works</h2><button class="k q done" data-a="rkhx">Close</button></div>
+  <p class="cnote">${s.a ? `You're playing like a <b>${f(s.a)}</b> average. That makes you a ${CLUB[k]}.` : `You get a rank after ${RKG} matches of 01 or Cricket. You've played ${s.n}.`}</p>
+  ${s.a ? `<ul class="ladder skl">${r("Recent games", "Counts most", f(s.form))}${r("Last 12 months", "Counts a little", f(s.long))}${s.med != null ? r("Skill medals", "Count a bit more", f(s.med)) : ""}${s.rust >= 0.1 ? r("Time away", "Matches bring it back", "\u2212" + f(s.rust)) : ""}</ul>${s.M.length ? `<details class="skd"><summary>What each medal says about you</summary><ul class="skm">${s.M.slice().sort((x, y) => y.w - x.w).map((x) => `<li><span>${esc(x.a.n)} \xB7 ${esc(acF(x.a, x.v))}</span><b>${Math.round(x.q)}</b></li>`).join("")}</ul></details>` : ""}` : ""}
+  <ol class="ladder">${MED.map(([n], i) => `<li class="${k === i + 1 ? "here" : ""}"><b>${n}</b><span>${i ? `${RKT[i + 1]} average` : `${RKG} matches`}</span><em>${k === i + 1 ? "You" : ""}</em></li>`).reverse().join("")}</ol>
+  <p class="note">Cricket is turned into an average, so both games count. After two weeks without playing, your rank slowly fades.</p></div>`;
+  }
+  function rkEnd(m) {
+    if (!m.cr || !P.me || P.me.guest) return "";
+    const [b, a, k] = m.cr, s = skillOf(ME_EMAIL), d = a - b;
+    return `<button class="rchg rkend" data-a="rankhelp" data-v="r"><span class="rl"><span>Your club rank</span></span><span class="rv"><b>${CLUB[k]}</b>${b ? ` <em class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : "\u2212"}${Math.abs(d).toFixed(1)}</em>` : ""}</span><span class="meter"><i style="width:${(100 * rkProg(s, k).p).toFixed(1)}%"></i></span><span class="sub">${a ? `Playing like a ${Math.round(a)} average \xB7 ` : ""}${rkNote(s, k)}</span></button>`;
+  }
+  Object.assign(H, { trim(v) {
+    v = +v;
+    if (v > trMax()) return;
+    P.trim = v;
+    SB.dirty = true;
+    saveP();
+    render();
+  } });
   var qrcode = (function() {
     var qrcode2 = function(typeNumber, errorCorrectionLevel) {
       var PAD0 = 236, PAD1 = 17, _typeNumber = typeNumber, _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel], _modules = null, _moduleCount = 0, _dataCache = null, _dataList = [], _this = {}, makeImpl = function(test, maskPattern) {
@@ -13603,7 +13799,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     if (lvl && (S.setup.fbn || {})[nm2]) mid = `<div class="spot bot">${face("bot", nm2)}<span class="ftx"><b>${esc(nm2)}</b><small>Plays like ${esc(S.setup.fbn[nm2].n)}</small></span></div>`;
     else if (lvl) mid = `<div class="spot bot">${face("bot", btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>Bot L${LV(lvl)} \xB7 ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl === 11 ? "disabled" : ""}>\u2212</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl >= 10 ? "disabled" : ""}>+</button></div>`;
     else if (open) mid = `<button class="spot open" data-a="psopen" data-v="${k}"><span class="pfc none">?</span><span class="ftx"><b>Open spot</b><small>Tap a face, or play as a guest</small></span></button>`;
-    else mid = `<button class="spot${e ? " ok" : ""}" data-a="psopen" data-v="${k}">${face(e || nm2, nm2)}<span class="ftx"><b>${esc(nm2)}</b><small>${e === ME_EMAIL ? "You" : e ? `\u2713 ${esc(frRank(e))}` : "Guest \xB7 no stats"}</small></span></button>`;
+    else mid = `<button class="spot${e ? " ok" : ""}" data-a="psopen" data-v="${k}">${face(e || nm2, nm2)}<span class="ftx"><b>${esc(nm2)}</b><small>${e === ME_EMAIL ? clubIx() ? "You \xB7 " + clubOf() : "You" : e ? `\u2713 ${esc(frRank(e))}` : "Guest \xB7 no stats"}</small></span></button>`;
     return `<div class="spotr"><span class="pn">${n}</span>${mid}${open ? `<button class="pill" data-a="tbot" data-v="${k}">Bot</button>` : ""}${x}</div>`;
   }
   function pickTiles() {
@@ -13611,7 +13807,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const fr = frSorted().map((f) => f.e), rec = (P.recent || []).filter((e) => P.accounts[e] && e !== ME_EMAIL && !isFriend(e) && !/@tonplus\.local$/.test(e));
     const all = [...fr, ...rec].filter((e) => !inG.has(e) && frMatch(e, q)), cap = S.pall || q ? 60 : 8, show = all.slice(0, cap);
     const t = (a, v, ic, n, sm, c) => `<button class="ptile${c ? " " + c : ""}" data-a="${a}" ${v != null ? `data-v="${esc(v)}"` : ""} ${dis}>${ic}<b>${esc(n)}</b>${sm ? `<small>${sm}</small>` : ""}</button>`;
-    return `${ME_EMAIL && P.me && !P.me.guest && !inG.has(ME_EMAIL) && !q ? t("pface", ME_EMAIL, face(ME_EMAIL, ME), ME, "You", "me") : ""}${show.map((e) => t("pface", e, face(e, frName(e)), frName(e), pinFresh(e) ? "Ready \u2713" : "")).join("")}${q && !show.length ? '<p class="sub">No one by that name.</p>' : ""}${all.length > cap ? `<button class="ptile" data-a="pall"><span class="pfc none">+${all.length - cap}</span><b>More</b></button>` : ""}
+    return `${ME_EMAIL && P.me && !P.me.guest && !inG.has(ME_EMAIL) && !q ? t("pface", ME_EMAIL, face(ME_EMAIL, ME), ME, clubIx() ? "You \xB7 " + clubOf() : "You", "me") : ""}${show.map((e) => t("pface", e, face(e, frName(e)), frName(e), (pinFresh(e) ? "\u2713 " : "") + rkName(e))).join("")}${q && !show.length ? '<p class="sub">No one by that name.</p>' : ""}${all.length > cap ? `<button class="ptile" data-a="pall"><span class="pfc none">+${all.length - cap}</span><b>More</b></button>` : ""}
   ${q ? "" : fbTiles(inG, dis)}${q ? "" : t("pbot", null, `<span class="pfc none">${ICB}</span>`, "Bot", "") + t("pguest", null, '<span class="pfc none">?</span>', "Guest", "") + t("pnew", null, '<span class="pfc none">@</span>', "By email", "")}`;
   }
   const ICB = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16h5"/></svg>';

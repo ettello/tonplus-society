@@ -25,3 +25,16 @@
 .achm2{margin:14px 0;padding:10px 12px;border:1px solid rgba(230,201,131,.5);border-radius:16px;background:rgba(0,0,0,.2)}.achm2 .achl{justify-content:center}
 .stb button{font-size:15px;padding-left:4px;padding-right:4px}.stb.dot button:last-child:after,.navdot:after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--brass2);vertical-align:middle}
 button.navdot{position:relative}button.navdot:after{position:absolute;right:26%;top:8px;margin:0}
+/* club rank box, card styles */
+.clc{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.clr{margin:4px 0 0;color:var(--mute);font-size:14px}
+.skl{list-style:none;padding:0}.skl b{min-width:128px!important;font-size:18px!important}.skl em{font-size:17px!important}
+.skd{margin:0 0 14px}.skd summary{min-height:44px;display:flex;align-items:center;color:var(--brass2);cursor:pointer}.skd summary::after{content:'▾';margin-left:8px}.skm{list-style:none;margin:0;padding:0}.skm li{display:flex;justify-content:space-between;padding:8px 2px;border-top:1px solid var(--line)}
+.rkend{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}.rkend .rl,.rkend .rv,.rkend .sub{display:block}.rkend .meter{display:block;margin:10px 0}.rkend .rv em{margin-left:8px}
+.etile .ern{display:block;color:var(--brass2);margin:0}.ru2{margin:14px 0 0;color:var(--ink)}.ru2 b{color:var(--brass2)}
+.pcard{z-index:0}.pcard::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:.32}
+.tm1::before{background:repeating-linear-gradient(114deg,transparent 0,transparent 13px,var(--pcl) 13px,var(--pcl) 14px)}
+.tm2::before{background:repeating-linear-gradient(45deg,transparent 0,transparent 15px,var(--pcl) 15px,var(--pcl) 16px),repeating-linear-gradient(135deg,transparent 0,transparent 15px,var(--pcl) 15px,var(--pcl) 16px)}
+.tm3::before{opacity:.16!important;background:repeating-conic-gradient(from 180deg at 100% 0,var(--pcl) 0 4.5deg,transparent 0 9deg)}
+.tm4::before{background:repeating-radial-gradient(circle at 100% 0,transparent 0,transparent 25px,var(--pcl) 25px,var(--pcl) 26px)}
+.trs{display:flex;margin:0 -4px 14px}.trb{flex:1;min-width:0;margin:0 4px;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:center}.trb i.pcard{display:block;height:58px;padding:0;border-radius:10px;box-shadow:none}.trb.on i.pcard{outline:2px solid var(--brass2);outline-offset:2px}.trb b{display:block;margin-top:8px;font-size:13px;font-weight:600;white-space:nowrap}.trb small{display:block;font-size:12px;color:var(--mute)}.trb:disabled{opacity:.5}
+.pcact .btn.alt{padding-left:10px;padding-right:10px}@media(max-width:350px){.pcact .btn.alt{padding-left:4px;padding-right:4px;font-size:15px}}
