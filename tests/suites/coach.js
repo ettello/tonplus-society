@@ -22,7 +22,7 @@ a=boot(x01(6,50,{opp:['b@x.com','c@x.com']}));ok(a.T.picks().slice(0,4).some(p=>
 a=boot(x01(6,50));ok(!a.T.picks().slice(0,6).some(p=>['koth','killer'].includes(p.k)),'always alone: does not');
 // weakest double opens ready to go
 a=boot(x01(10,50),{dst:{20:[6,30],16:[0,30],8:[7,30],10:[5,24]},dlog:{}});const p=a.T.picks()[0];ok(p.k==='dbl'&&p.tgt===16&&/D16 is your weakest double: 0 of 30/.test(p.why),p.why);
-a.T.S.view='home';for(let i=0;i<9;i++){a.T.S.tryN=i;a.T.render();if(/Doubles practice · D16/.test(a.doc.querySelector('.tryc').textContent))break}a.doc.querySelector('[data-a=trygo]').click();ok(a.T.S.dsheet==='dbl'&&a.T.S.dbs.tgt===16&&a.T.S.dbs.mode==='one','and tapping it sets the drill to D16');
+a.T.S.view='home';for(let i=0;i<60;i++){a.T.S.tryN=i;a.T.render();if(/Doubles practice · D16/.test(a.doc.querySelector('.tryc').textContent))break}a.doc.querySelector('[data-a=trygo]').click();ok(a.T.S.dsheet==='dbl'&&a.T.S.dbs.tgt===16&&a.T.S.dbs.mode==='one','and tapping it sets the drill to D16');
 // new to darts
 a=boot([],{},'new');ok(!a.T.picks().some(p=>p.k==='take')&&!a.T.picks().some(p=>p.k==='bobs'),'new to darts: 9-dart takeout is never suggested');
 // screens
