@@ -956,11 +956,8 @@ body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
 .pcr button b{font:700 23px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--pca);margin-top:2px;font-variant-numeric:lining-nums}.pcr button i{font-style:normal;font-size:12px;color:var(--pcs)}
 .ladder{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.ladder li{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 .ladder b{font-variant-numeric:lining-nums!important;font:700 20px/1 'Cormorant Garamond',Georgia,serif;min-width:96px}.ladder span{color:var(--mute);font-size:14px;flex:1}.ladder li.here{border-color:var(--brass);background:rgba(201,161,74,.1)}.ladder em{font-style:normal;color:var(--brass2);font-size:13px;font-weight:600}
-/* struck-metal badge coins */
-.pcbd i,.bdrow i{position:relative;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 32%),radial-gradient(circle,var(--pco,#c9a14a) 52%,var(--pcr,#8f6d24) 100%)!important;
-  box-shadow:inset 0 0 0 2px var(--pcr,#8f6d24),inset 0 0 0 5px rgba(255,255,255,.22),inset 0 0 0 6.5px var(--pcr,#8f6d24),inset 0 -6px 10px rgba(0,0,0,.25),0 5px 12px rgba(0,0,0,.45)!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.35);letter-spacing:.5px}
-.pcbd i::after{content:'';position:absolute;top:9px;left:9px;right:9px;bottom:9px;border-radius:50%;border:1px dashed rgba(0,0,0,.18)}
+/* medal coins on cards and lists: see 15-achieve.css */
+.pcbd i,.bdrow i{position:relative;letter-spacing:.3px}
 .pcbd .rib{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.28);border:1px solid var(--pcl);color:var(--pcs);font-size:10.5px;white-space:nowrap}
 
 body[data-view=welcome] header .hic{display:none!important}
@@ -1697,23 +1694,21 @@ body.fit .hub{width:100%}
 .acc i{position:absolute;left:9px;top:9px;right:9px;bottom:9px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 19px/1 'Barlow Condensed',system-ui,sans-serif;font-style:normal;letter-spacing:.01em}
 .acc.big{width:132px;height:132px}.acc.big i{left:16px;top:16px;right:16px;bottom:16px;font-size:36px}
 .acc.no i{background:#0a1a13;border:1px dashed rgba(230,201,131,.35);color:#8fa398}
-.acc.mt0 i,.acd.mt0{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,0.6) 0,rgba(255,255,255,0) 34%),radial-gradient(circle,#36a873 50%,#0f5a3e 100%);color:#04200f}
-.acc.mt1 i,.acd.mt1{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,0.65) 0,rgba(255,255,255,0) 34%),radial-gradient(circle,#d08f58 50%,#8a5227 100%);color:#2a1507}
-.acc.mt2 i,.acd.mt2{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,0.8) 0,rgba(255,255,255,0) 34%),radial-gradient(circle,#ecc765 50%,#a87c22 100%);color:#2b2006}
-.acc.mt3 i,.acd.mt3{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,0.35) 0,rgba(255,255,255,0) 34%),radial-gradient(circle,#2c2c2c 50%,#050505 100%);color:#f0d48a;box-shadow:inset 0 0 0 2px #c9a14a}
-.acc.mt4 i,.acd.mt4{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,0.55) 0,rgba(255,255,255,0) 34%),radial-gradient(circle,#b02a3c 50%,#4a0c16 100%);color:#ffe9b0;box-shadow:inset 0 0 0 2px #f0d48a}
+.acc.mt0 i,.acc.mt1 i,.acc.mt2 i,.acc.mt3 i{background:#0d2118;border:1.5px solid var(--brass2);color:var(--brass2)}
+.acc.mt4 i{background:var(--brass2);border:1.5px solid var(--brass2);color:#14100a}
+.pips{display:flex;justify-content:center;height:6px;margin-top:8px}.pips u{width:6px;height:6px;margin:0 2px;border-radius:50%;border:1px solid rgba(230,201,131,.45);text-decoration:none}.pips u.on{background:var(--brass2);border-color:var(--brass2)}
 .acc.sm i{font-size:14px}.acc.big.sm i{font-size:29px}
-.pcbd .mt0,.bdrow .mt0{--pco:#36a873;--pcr:#0f5a3e;--pci:#04200f}.pcbd .mt1,.bdrow .mt1{--pco:#d08f58;--pcr:#8a5227;--pci:#2a1507}.pcbd .mt2,.bdrow .mt2{--pco:#ecc765;--pcr:#a87c22;--pci:#2b2006}.pcbd .mt3,.bdrow .mt3{--pco:#2c2c2c;--pcr:#c9a14a;--pci:#f0d48a}.pcbd .mt4,.bdrow .mt4{--pco:#b02a3c;--pcr:#e6c983;--pci:#ffe9b0}
-.pcbd i,.bdrow i{color:var(--pci,#1d1606)!important}.pcbd i.sm,.bdrow i.sm{font-size:14px!important}
+.pcbd i,.bdrow i{background:rgba(0,0,0,.2)!important;border:1.5px solid var(--pca,#e6c983);box-shadow:none!important;color:var(--pca,#e6c983)!important}.pcbd i.mt4,.bdrow i.mt4{background:var(--pca,#e6c983)!important;color:#14100a!important}
+.pcbd i.sm,.bdrow i.sm{font-size:14px!important}
 .clb{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit}.clb span{display:block;color:var(--mute);font-size:14px}.clb em{font-style:normal;opacity:.7}.clb b{display:block;font:700 42px/1.05 'Cormorant Garamond',Georgia,serif;color:var(--brass2)}.clb small{display:block;margin-top:2px;color:var(--mute);font-size:15px}.clt{margin:8px 0 0;font-size:15px}
 .achnt p{margin:6px 0 12px;color:var(--mute);line-height:1.4}.achsh{display:block;width:100%;margin-top:8px;min-height:44px}
-.acd{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%}.acd.no{background:#0a1a13;border:1px dashed rgba(230,201,131,.4)}
+.acd{display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(230,201,131,.35);color:var(--brass2);font:700 13px/1 'Barlow',system-ui,sans-serif}.acd.on{border-color:var(--brass2)}
 .achn{display:flex;align-items:baseline}.achn b{font:700 46px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2);margin-right:10px}.achn span{color:var(--mute);font-size:17px}.achh .fbm,.achp .fbm{margin-top:10px}
-.achm{display:flex;justify-content:space-between;margin-top:14px}.achm span{flex:1;text-align:center;font:700 20px/1.1 'Barlow Condensed',system-ui,sans-serif}.achm .acd{display:block;margin:0 auto 5px;width:24px;height:24px}.achm small{display:block;margin-top:2px;font:500 13px/1.2 'Barlow',system-ui,sans-serif;color:var(--mute)}
+.achm{display:flex;justify-content:space-between;margin-top:14px}.achm span{flex:1;text-align:center;font:700 20px/1.1 'Barlow Condensed',system-ui,sans-serif}.achm small{display:block;margin-top:2px;font:500 13px/1.2 'Barlow',system-ui,sans-serif;color:var(--mute)}
 .acr{display:flex;align-items:center;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}.pch+.acr,.lbl+.acr{border-top:0}.acr .acc{flex:none;width:58px;height:58px;margin:0 14px 0 0}.acr .acc i{left:7px;top:7px;right:7px;bottom:7px;font-size:16px}.acr .ftx{flex:1;min-width:0}.acr b{display:block;font-size:17px}.acr small{display:block;color:var(--mute);font-size:14px}
 .acg{margin-top:20px}.acg .ggh{display:flex;align-items:baseline}.acg .ggh span{flex:1;min-width:0}.acg .ggh em{font-style:normal;font-weight:600;color:var(--brass2)}
 .acgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(min-width:700px){.acgr{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.actl{position:relative;padding:14px 6px 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#12281e,#0a1912);color:var(--ink);text-align:center;font:inherit}.actl b{display:block;margin-top:9px;font:600 15px/1.15 'Barlow',system-ui,sans-serif;min-height:35px}.actl small{display:block;margin-top:3px;color:var(--mute);font-size:13px;line-height:1.25}.actl.off b{color:#b9c7bf}
+.actl{position:relative;padding:14px 6px 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,#12281e,#0a1912);color:var(--ink);text-align:center;font:inherit}.actl b{display:block;margin-top:8px;font:600 15px/1.15 'Barlow',system-ui,sans-serif;min-height:35px}.actl small{display:block;margin-top:3px;color:var(--mute);font-size:13px;line-height:1.25}.actl.off b{color:#b9c7bf}
 .actl em{position:absolute;right:7px;top:7px;padding:2px 7px;border-radius:999px;background:var(--brass2);color:#1a1206;font:700 11px/1.3 'Barlow',system-ui,sans-serif}
 .achl{display:flex}.achl button{flex:1;max-width:25%;min-width:0;padding:4px 2px;border:0;background:none;color:var(--ink);text-align:center;font:inherit}.achl .acc{width:60px;height:60px}.achl .acc i{left:6px;top:6px;right:6px;bottom:6px;font-size:16px}.achl b{display:block;margin-top:6px;font:600 13px/1.15 'Barlow',system-ui,sans-serif}.achl small{color:var(--mute);font-size:12px}
 .achb{text-align:center;margin:6px 0 14px}.achb p{margin:10px 0 0;line-height:1.4}.achy{color:var(--mute)}.achy b{color:var(--brass2);font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;margin-left:4px}
@@ -8952,21 +8947,15 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     T("Last 30 days \xB7 best checkout and 180s are lifetime", L, y + 716, F(400, 20), t.sub);
     d.badges.forEach((b, i) => {
       const cx = L + 60 + i * 164, cy = y + h - 150;
-      const cg = g.createRadialGradient(cx - 18, cy - 20, 4, cx, cy, 58);
-      const mc = ACC[b.mt];
-      cg.addColorStop(0, "#fff6dc");
-      cg.addColorStop(0.35, mc[0]);
-      cg.addColorStop(1, mc[1]);
+      const top = b.mt === "mt4";
       g.beginPath();
-      g.arc(cx, cy, 56, 0, 7);
-      g.fillStyle = cg;
+      g.arc(cx, cy, 54, 0, 7);
+      g.fillStyle = top ? t.acc : "rgba(0,0,0,.2)";
       g.fill();
-      g.lineWidth = 6;
-      g.strokeStyle = mc[1];
-      g.beginPath();
-      g.arc(cx, cy, 53, 0, 7);
+      g.lineWidth = 3;
+      g.strokeStyle = t.acc;
       g.stroke();
-      T(b.lab, cx, cy + 14, F(700, b.lab.length > 4 ? 28 : b.lab.length > 3 ? 34 : 40, "c"), mc[2], "center");
+      T(b.lab, cx, cy + 14, F(700, b.lab.length > 4 ? 28 : b.lab.length > 3 ? 34 : 40, "c"), top ? "#14100a" : t.acc, "center");
       T(b.cap, cx, cy + 96, F(400, 21), t.sub, "center");
     });
     if (d.founder) {
@@ -10320,7 +10309,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   ${fbCard(e)}
   <section class="fps"><p class="lbl">You vs ${nm2}</p>${h.length ? `<div class="h2h"><div><b>${w}</b><span>You</span></div><i>${w === l ? "All square" : w > l ? "You lead" : nm2 + " leads"}<small>${h.length} ${h.length === 1 ? "match" : "matches"}</small></i><div><b>${l}</b><span>${nm2}</span></div></div>` : '<p class="sub">No matches against each other yet.</p>'}</section>
   ${known && st.sh && d.sh.card && st.games ? `<section class="fps"><p class="lbl">Record against people</p><p class="frec"><b>${st.wins || 0}\u2013${st.games - (st.wins || 0)}</b> \xB7 ${Math.round(100 * (st.wins || 0) / st.games)}% wins</p>${st.form && st.form.length ? `<div class="fform" aria-label="Last ${st.form.length} matches">${st.form.map((x) => `<i class="${x ? "w" : ""}">${x ? "W" : "L"}</i>`).join("")}</div>` : ""}</section>` : ""}
-  ${known && d.sh.card && (st.an || d.badges.length) ? `<section class="fps"><p class="lbl">Medals${st.an ? ` <span class="sub">\xB7 ${st.an[0]} of ${st.an[1]}</span>` : ""}</p>${st.tc ? `<div class="achm">${MED.map(([n, c], i) => `<span><i class="acd ${c}"></i>${st.tc[i] | 0}<small>${n}</small></span>`).join("")}</div>` : ""}<div class="bdl">${d.badges.map((b) => `<button class="bdrow" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}"><i class="${b.mt}${b.lab.length > 4 ? " sm" : ""}">${esc(b.lab)}</i><span><b>${esc(b.name)}</b><small>${esc(b.det)}</small></span></button>`).join("")}</div></section>` : ""}
+  ${known && d.sh.card && (st.an || d.badges.length) ? `<section class="fps"><p class="lbl">Medals${st.an ? ` <span class="sub">\xB7 ${st.an[0]} of ${st.an[1]}</span>` : ""}</p>${st.tc ? `<div class="achm">${MED.map(([n], i) => `<span>${st.tc[i] | 0}<small>${n}</small></span>`).join("")}</div>` : ""}<div class="bdl">${d.badges.map((b) => `<button class="bdrow" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}"><i class="${b.mt}${b.lab.length > 4 ? " sm" : ""}">${esc(b.lab)}</i><span><b>${esc(b.name)}</b><small>${esc(b.det)}</small></span></button>`).join("")}</div></section>` : ""}
   <button class="fpl pfg" data-a="frdel">${F.rm ? `Tap again to remove ${nm2}` : "Remove friend"}</button>`;
   }
   function fpSheet() {
@@ -12163,6 +12152,10 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const M = st.i ? acMed(a, st.i - 1)[1] : "no", lg = a.l.length > 4 ? " sm" : "", hid = a.g === "sec" && !st.i, C = 2 * Math.PI * 46;
     return `<span class="acc ${M}${big ? " big" : ""}${lg}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="tr"/>${st.nx != null && st.fr > 0 ? `<circle cx="50" cy="50" r="46" class="pr" stroke-dasharray="${(C * st.fr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ""}</svg><i>${hid ? "?" : esc(a.l)}</i></span>`;
   }
+  function acPips(a, st) {
+    const n = st.i ? a.tr != null ? a.tr + 1 : st.i : 0;
+    return `<span class="pips" aria-hidden="true">${MED.map((_, i) => `<u${i < n ? ' class="on"' : ""}></u>`).join("")}</span>`;
+  }
   function acSub(a, st) {
     if (a.g === "sec") return st.i ? "Found" : "Hidden";
     if (st.nx == null) return "Complete";
@@ -12171,7 +12164,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   function acTile(a) {
     const st = acSt(a), hid = a.g === "sec" && !st.i, nw = (S.achNew || []).includes(a.id);
-    return `<button class="actl${st.i ? "" : " off"}" data-a="achd" data-v="${a.id}" aria-label="${hid ? "Hidden achievement" : esc(a.n) + ", " + (st.i ? acMed(a, st.i - 1)[0] + " medal" : "not earned yet")}">${acCoin(a, st)}<b>${hid ? "???" : esc(a.n)}</b><small>${esc(acSub(a, st))}</small>${nw ? "<em>New</em>" : ""}</button>`;
+    return `<button class="actl${st.i ? "" : " off"}" data-a="achd" data-v="${a.id}" aria-label="${hid ? "Hidden achievement" : esc(a.n) + ", " + (st.i ? acMed(a, st.i - 1)[0] + " medal" : "not earned yet")}">${acCoin(a, st)}${acPips(a, st)}<b>${hid ? "???" : esc(a.n)}</b><small>${esc(acSub(a, st))}</small>${nw ? "<em>New</em>" : ""}</button>`;
   }
   function acNear() {
     const L = ACH.filter((a) => a.g !== "sec" && !a.rk).map((a) => [a, acSt(a)]).filter(([, s]) => s.nx != null && s.fr > 0).sort((x, y) => y[1].fr - x[1].fr).slice(0, 3);
@@ -12225,13 +12218,13 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   <div class="achb">${acCoin(a, st, 1)}<p>${hid ? `Hint: ${esc(a.h)}` : esc(a.d)}</p>${!hid && a.g !== "sec" ? `<p class="achy">You: <b>${st.v ? acF(a, st.v) : a.rk ? "Placement" : "\u2013"}</b></p>` : ""}</div>
   ${a.g === "sec" ? st.i ? `<p class="sub" style="text-align:center"><b>${acMed(a, 0)[0]} medal</b> \xB7 ${D[0] ? "found " + new Date(D[0]).toLocaleDateString(void 0, { month: "long", day: "numeric", year: "numeric" }) : "you had already done this"}</p>` : "" : `<ol class="achst">${a.s.map((s, i) => {
       const m = acMed(a, i), ok = i < st.i, nx = i === st.i;
-      return `<li class="${ok ? "ok" : nx ? "nx" : ""}"><i class="acd ${ok ? m[1] : "no"}"></i><span><b>${m[0]}</b><small>${acF(a, s)}${a.lo ? " or fewer" : a.u && !a.f ? " " + (s === 1 ? a.u.replace(/es$/, a.u === "matches" ? "" : "es").replace(/s$/, "") : a.u) : ""}</small></span><em>${ok ? D[i] ? new Date(D[i]).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" }) : "Earned \u2713" : nx ? st.v && !a.rk ? Math.floor(100 * st.fr) + "%" : "Next" : ""}</em></li>`;
+      return `<li class="${ok ? "ok" : nx ? "nx" : ""}"><i class="acd${ok ? " on" : ""}">${ok ? "\u2713" : ""}</i><span><b>${m[0]}</b><small>${acF(a, s)}${a.lo ? " or fewer" : a.u && !a.f ? " " + (s === 1 ? a.u.replace(/es$/, a.u === "matches" ? "" : "es").replace(/s$/, "") : a.u) : ""}</small></span><em>${ok ? D[i] ? new Date(D[i]).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" }) : "Earned" : nx ? st.v && !a.rk ? Math.floor(100 * st.fr) + "%" : "Next" : ""}</em></li>`;
     }).join("")}</ol>`}
   ${go ? `<button class="btn" data-a="achgo">${go}</button>` : ""}${st.i ? `<button class="btn alt" data-a="achshare" style="margin-top:8px">Share this medal</button><button class="k q achsh" data-a="bdpick" data-v="${a.id}">${myMeds().some((x) => x[0] === a.id) ? "On your card \u2713" : "Show it on my card"}</button>` : ""}</div>`;
   }
   function clubBox(h, sub) {
     const k = clubIx(h), nx = MED[k];
-    return `<section class="card achh"><button class="clb" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank <em aria-hidden="true">\u24D8</em></span><b>${CLUB[k]}</b><small>${sub}</small></button>${nx ? `<i class="fbm"><i style="width:${10 * Math.min(10, h[k])}%"></i></i><p class="clt">${h[k]} of ${CLUBN} ${nx[0]} medals to make ${nx[0]}</p>` : ""}<div class="achm">${MED.map(([n, c], i) => `<span><i class="acd ${c}"></i>${h[i]}<small>${n}</small></span>`).join("")}</div></section>`;
+    return `<section class="card achh"><button class="clb" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank <em aria-hidden="true">\u24D8</em></span><b>${CLUB[k]}</b><small>${sub}</small></button>${nx ? `<i class="fbm"><i style="width:${10 * Math.min(10, h[k])}%"></i></i><p class="clt">${h[k]} of ${CLUBN} ${nx[0]} medals to make ${nx[0]}</p>` : ""}<div class="achm">${MED.map(([n], i) => `<span>${h[i]}<small>${n}</small></span>`).join("")}</div></section>`;
   }
   function clubSheet() {
     const h = acTiers(), k = clubIx(h);
@@ -12283,7 +12276,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       return `<button data-a="achopen" data-v="${id}">${acCoin(a, { i: i + 1, nx: null, fr: 1 })}<b>${esc(a.n)}</b><small>${acMed(a, i)[0]}</small></button>`;
     }).join("")}</div>${m.meds.length > 4 ? `<p class="note">and ${m.meds.length - 4} more in Stats</p>` : ""}</section>` : "";
   }
-  const ACC = { mt0: ["#7fe0ae", "#14704a", "#04200f"], mt1: ["#e9b07a", "#8c5a2c", "#24140a"], mt2: ["#f8e2a0", "#b8892c", "#2b2006"], mt3: ["#4a4a4a", "#0b0b0b", "#f0d48a"], mt4: ["#c4384a", "#4a0c16", "#ffe9b0"] };
+  const ACC = (k) => k === "mt4" ? ["#e6c983", "#14100a"] : ["#0d2118", "#e6c983"];
   function drawMedal(a, i) {
     const W = 1080, H2 = 1350, cv = document.createElement("canvas");
     cv.width = W;
@@ -12301,23 +12294,20 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       g.fillStyle = c2;
       g.textAlign = "center";
       g.fillText(t, x, y);
-    }, m = acMed(a, i), c = ACC[m[1]];
+    }, m = acMed(a, i), c = ACC(m[1]);
     T("Ton+ Society", W / 2, 150, `700 64px ${se}`, "#d8b45a");
-    const gr = g.createRadialGradient(W / 2 - 80, 390, 30, W / 2, 490, 250);
-    gr.addColorStop(0, c[0]);
-    gr.addColorStop(1, c[1]);
     g.beginPath();
     g.arc(W / 2, 490, 230, 0, 7);
-    g.fillStyle = gr;
+    g.fillStyle = c[0];
     g.fill();
-    g.lineWidth = 12;
-    g.strokeStyle = c[1];
+    g.lineWidth = 8;
+    g.strokeStyle = "#e6c983";
     g.stroke();
     g.beginPath();
-    g.arc(W / 2, 490, 196, 0, 7);
-    g.lineWidth = 4;
-    g.strokeStyle = c[2];
-    g.globalAlpha = 0.35;
+    g.arc(W / 2, 490, 204, 0, 7);
+    g.lineWidth = 3;
+    g.strokeStyle = c[1];
+    g.globalAlpha = 0.4;
     g.stroke();
     g.globalAlpha = 1;
     let z = 170;
@@ -12325,7 +12315,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       g.font = `700 ${z}px ${co}`;
       z -= 6;
     } while (g.measureText(a.l).width > 300);
-    T(a.l, W / 2, 490 + z * 0.36, g.font, c[2]);
+    T(a.l, W / 2, 490 + z * 0.36, g.font, c[1]);
     T(m[0].toUpperCase(), W / 2, 820, `700 40px ${sa}`, "#d8b45a");
     let q = 104;
     do {

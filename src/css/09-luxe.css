@@ -150,11 +150,8 @@ body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
 .pcr button b{font:700 23px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--pca);margin-top:2px;font-variant-numeric:lining-nums}.pcr button i{font-style:normal;font-size:12px;color:var(--pcs)}
 .ladder{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.ladder li{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 .ladder b{font-variant-numeric:lining-nums!important;font:700 20px/1 'Cormorant Garamond',Georgia,serif;min-width:96px}.ladder span{color:var(--mute);font-size:14px;flex:1}.ladder li.here{border-color:var(--brass);background:rgba(201,161,74,.1)}.ladder em{font-style:normal;color:var(--brass2);font-size:13px;font-weight:600}
-/* struck-metal badge coins */
-.pcbd i,.bdrow i{position:relative;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 32%),radial-gradient(circle,var(--pco,#c9a14a) 52%,var(--pcr,#8f6d24) 100%)!important;
-  box-shadow:inset 0 0 0 2px var(--pcr,#8f6d24),inset 0 0 0 5px rgba(255,255,255,.22),inset 0 0 0 6.5px var(--pcr,#8f6d24),inset 0 -6px 10px rgba(0,0,0,.25),0 5px 12px rgba(0,0,0,.45)!important;
-  text-shadow:0 1px 0 rgba(255,255,255,.5),0 -1px 0 rgba(0,0,0,.35);letter-spacing:.5px}
-.pcbd i::after{content:'';position:absolute;top:9px;left:9px;right:9px;bottom:9px;border-radius:50%;border:1px dashed rgba(0,0,0,.18)}
+/* medal coins on cards and lists: see 15-achieve.css */
+.pcbd i,.bdrow i{position:relative;letter-spacing:.3px}
 .pcbd .rib{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.28);border:1px solid var(--pcl);color:var(--pcs);font-size:10.5px;white-space:nowrap}
 
 body[data-view=welcome] header .hic{display:none!important}
