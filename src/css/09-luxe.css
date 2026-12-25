@@ -345,24 +345,11 @@ html.oldsafari .grow>.gcard:last-child{margin-right:0}
 .setup.play2>.pagain{width:100%!important;box-sizing:border-box}
 .grow.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:600px){.grow.n4{display:flex}.grow.n4>.gcard{flex-basis:47%}}
-/* ---- Rated / Casual: one switch card ---- */
-.ratedtog{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:2px 0 14px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;box-sizing:border-box}
-.ratedtog.on{border-color:rgba(201,162,74,.7);background:linear-gradient(135deg,rgba(201,162,74,.16),rgba(201,162,74,.04))}
-.ratedtog .rt-ic{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05)}
-.ratedtog.on .rt-ic{background:rgba(201,162,74,.2)}
-.ratedtog .rt-ic svg{width:24px;height:24px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ratedtog.on .rt-ic svg{stroke:var(--brass2)}
-.ratedtog .rt-tx{flex:1;min-width:0}
-.ratedtog .rt-tx b{display:block;font:700 17px/1.2 'Barlow',sans-serif}
-.ratedtog.on .rt-tx b{color:var(--brass2)}
-.ratedtog .rt-tx small{display:block;font-size:13px;line-height:1.3;color:var(--mute);margin-top:2px}
-.ratedtog .rt-sw{flex:none;position:relative;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.12);transition:background .2s}
-.ratedtog .rt-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cfdccf;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .2s}
-.ratedtog.on .rt-sw{background:var(--brass)}
-.ratedtog.on .rt-sw i{transform:translateX(22px);background:#1a1206}
-.ratedtog.locked{cursor:default;opacity:.85}
-.ratedtog.locked .rt-sw{opacity:.4}
-.ratedtog:disabled{color:var(--ink)}
+/* ---- Rated: a switch on the players page ---- */
+.rt-sw{flex:none;position:relative;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.12);transition:background .2s}
+.rt-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cfdccf;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .2s}
+.rtd[aria-checked=true] .rt-sw{background:var(--brass)}.rtd[aria-checked=true] .rt-sw i{transform:translateX(22px);background:#1a1206}
+.lrow.rtd:disabled{color:var(--mute);opacity:1;cursor:default}.rtd:disabled .rt-sw{opacity:.35}
 /* ---- 01 turn history: score left after each turn, last turn highlighted ---- */
 .dcrow button b{font:inherit;color:inherit}
 .dcrow button small.lf{font:600 .42em/1 'Barlow',sans-serif;color:var(--mute);margin:0 .55em;vertical-align:.35em;letter-spacing:.02em}
@@ -460,12 +447,8 @@ html.oldsafari .game>.msg:not(.empty){-webkit-transform:translateX(-50%)}
 .dcp .hint.pin{min-height:30px}
 @media (max-width:300px){body.fit #app{overflow-x:hidden}}
 /* ================= Home / Battles / You / Settings: same language as Play & Train ================= */
-.home .hhead{margin:2px 0 10px}
-.home .hhead .h{font-size:clamp(28px,7vw,38px);line-height:1.05}
-.hacts{margin:0 0 14px}
-.hacts .pagain{width:100%;box-sizing:border-box;margin-bottom:6px}
-.hacts .hcards{margin-top:6px}
-.hacts .gcard .gtx small{color:var(--brass2)}
+.home .hhead{margin:2px 0 0}
+.home .hhead .h{font-size:clamp(28px,7vw,38px);line-height:1.05;margin:0}
 .llist{padding:4px 0!important}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;color:var(--ink);cursor:pointer;box-sizing:border-box}
 .lrow:last-child{border-bottom:0}

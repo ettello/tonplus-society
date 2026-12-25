@@ -26,7 +26,7 @@ function setupFrom(m){const s=freshSetup(),ex=m.cfg||{};Object.assign(s,{game:m.
 
 function vSetup(){return S.pstep===1?vPick():vGames()}
 function vGames(){const la=P.last;
-  const again=la&&(la.series||GAMES[la.game])?`<div class="againw"><button class="pagain" data-a="again"><span class="pa1">Play again</span><b>${esc(gName(la))}</b><small>${esc(allNames(la).join(' vs '))}</small><i aria-hidden="true">▶</i></button><button class="againc" data-a="chglast">Change players</button></div>`:'';
+  const again=la&&(la.series||GAMES[la.game])?`<div class="againw"><button class="pagain" data-a="again"><span class="pa1">Play again</span><b>${esc(gName(la))}</b><small>${esc(vsLine(la))}</small><i aria-hidden="true">▶</i></button><button class="againc" data-a="chglast">Change players</button></div>`:'';
   const card=(id,art,tag)=>{const g=id==='chicago'?{name:'Chicago',blurb:'501, then Cricket, then your pick'}:GAMES[id];
     return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small></span></button>`};
   return `<div class="setup play2"><div class="shead"><h1 class="h">Play</h1><span class="sub">Pick a game</span></div>${again}
@@ -53,17 +53,17 @@ function vPick(){const s=S.setup,gid=gameId(),k=GAMES[gid].kind,teams=s.mode==='
   const need=koth&&n!==3?'King of the Hill needs exactly 3 players.':(gid==='killer'||s.series)&&!teams&&n<2?`${gName(s)} needs at least 2 players.`:'';
   const spots=teams?s.teams.map((t,ti)=>`<div class="team"><input type="text" class="tname" id="tn${ti}" data-tn="${ti}" value="${esc(t.name)}" maxlength="20" aria-label="Team ${ti+1} name">${ks.filter(x=>x.startsWith(`t:${ti}:`)).map((x,j)=>spotRow(x,j+1)).join('')}</div>`).join(''):ks.map((x,i)=>spotRow(x,i+1)).join('');
   const f=s.fmt||'bo',len=koth?seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'):(s.series||isMatchKind(k))&&f==='bo'?'<p class="lbl">Legs: best of</p>'+seg('legs',s.legs,[[1,'1'],[3,'3'],[5,'5'],[7,'7']],'segf'):'';
-  return `<div class="setup play2 pick"><div class="shead pkh"><button class="back" data-a="pstep" data-v="2" aria-label="Back to games">←</button><h1 class="h">${esc(gName(s))}</h1><span class="sub">Who's playing?</span></div>
-  ${koth||!teams&&n<4?'':seg('mode',teams?'teams':'single',[['single','Singles'],['teams','Teams 2v2']],'segf')}
+  return `<div class="setup play2 pick"><div class="shead pkh"><button class="back" data-a="pstep" data-v="2" aria-label="Back to games">←</button><h1 class="h">${esc(gName(s))}</h1>${koth?'<span class="sub">3 players</span>':seg('mode',teams?'teams':'single',[['single','Singles'],['teams','Teams']],'segf pkm')}</div>
   <section class="spots${teams?' teams':''}">${spots}</section>
   <section class="scard ptc"><div class="pch"><h2>Tap to add</h2></div>${many?`<input type="search" class="fsearch" data-pq="1" value="${esc(S.pq||'')}" placeholder="Search players" aria-label="Search players" autocomplete="off">`:''}<div class="ptiles" id="ptiles">${pickTiles()}</div></section>
-  <section class="scard gset">${len}<button class="lrow gear" data-a="sheet" aria-expanded="${!!S.sheet}"><span><b>Match settings</b><small>${esc(optList(s).join(' · '))}</small></span><em>Change</em></button></section>
+  <section class="scard gset">${len}${ratedRow(s)}<button class="lrow gear" data-a="sheet" aria-expanded="${!!S.sheet}"><span><b>Match settings</b><small>${esc(optList(s).join(' · '))}</small></span><em>Change</em></button></section>
   ${S.err||need?`<p class="err" role="alert">${esc(S.err||need)}</p>`:''}</div>${S.psheet?psSheet():''}
-  <div class="startbar"><div class="sum"><b>${esc(gName(s))}</b><span>${esc(allNames(s).join(' vs '))}</span></div><button class="btn" data-a="start" ${need?'disabled':''}>${!teams&&n===1?'Start solo':'Start'}</button></div>
+  <div class="startbar"><div class="sum"><b>${esc(gName(s))}${isRatedSet(s)?' · Rated':''}</b><span>${esc(vsLine(s))}</span></div><button class="btn" data-a="start" ${need?'disabled':''}>${!teams&&n===1?'Start solo':'Start'}</button></div>
   ${S.sheet?sheet():''}`}
-function ratedTog(s){const why=ratedWhy(s),on=!why&&s.rated!==false;
-  const ic=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5" class="ck"/></svg>':why?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01" class="ck"/></svg>';
-  return `<button class="ratedtog${on?' on':''}${why?' locked':''}" data-a="rated" data-v="${!on}" ${why?'disabled':''} role="switch" aria-checked="${on}"><span class="rt-ic">${ic}</span><span class="rt-tx"><b>${on?'Rated match':'Casual match'}</b><small>${why?esc(why):on?'Counts toward your rating. Quitting counts as a loss.':'Just for fun: stats still count, your rating stays put.'}</small></span><span class="rt-sw" aria-hidden="true"><i></i></span></button>`}
+const isRatedSet=s=>!ratedWhy(s)&&s.rated!==false;
+// Rated, on or off, right on the players page. When it can't be, it says why. Party games never are, so they don't ask
+function ratedRow(s){if(!s.series&&!isMatchKind(GAMES[s.game].kind)||gameId()==='koth')return '';const why=ratedWhy(s),on=isRatedSet(s);
+  return `<button class="lrow rtd" data-a="rated" data-v="${!on}" role="switch" aria-checked="${on}" ${why?'disabled':''}><span><b>Rated</b><small>${why||(on?'Counts toward your rating':'Just for fun, stats still count')}</small></span><span class="rt-sw" aria-hidden="true"><i></i></span></button>`}
 
 /* ----- the match menu: ending a game is one tap, rated games still ask who forfeits ----- */
 function gStarted(m){return !!(m.acts&&m.acts.some(a=>a.t!=='kk'&&a.t!=='st'))||m.legNo>1||(m.td||[]).length>0||(m.tlog||[]).length>0||(m.st||[]).some(s=>s.darts||s.cd)}
@@ -79,7 +79,7 @@ Object.assign(H,{
   pnew(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'email',email:'',only:1,added};render();const i=document.getElementById('ps_email');if(i)i.focus({preventScroll:true})},
   pall(){S.pall=1;render()},
   pclr(k){const g=slotGet(S.setup,k);g.bots[g.i]=null;g.em[g.i]='';g.arr[g.i]='';g.arr[g.i]=freeName(S.setup,slotNo(g));render()},
-  chglast(){S.psheet=null;S.setup=clone(P.last);S.pstep=1;S.view='setup';S.sheet=false;frLoad();S.err='';render();try{scrollTo(0,0)}catch(e){}},
+  chglast(){S.psheet=null;S.setup=lastSetup();S.pstep=1;S.view='setup';S.sheet=false;frLoad();S.err='';render();try{scrollTo(0,0)}catch(e){}},
   chgp(){const m=S.match;if(!m)return;count('feature:change-players');if(m.over||!mustForfeit(m)){endGame('players');return}S.pnext='players';S.pause='confirm';render()},
   endg(){const m=S.match;if(!mustForfeit(m)){endGame('end');return}S.pnext='end';S.pause='confirm';render()},
   restart(){const m=S.match;if(!m)return;if(!mustForfeit(m)){endGame('restart');return}S.pnext='restart';S.pause='confirm';render()},

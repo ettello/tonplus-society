@@ -40,19 +40,17 @@ button.navdot{position:relative}button.navdot:after{position:absolute;right:26%;
 .pcact .btn.alt{padding-left:10px;padding-right:10px}@media(max-width:350px){.pcact .btn.alt{padding-left:4px;padding-right:4px;font-size:15px}}
 /* ---------- the simpler app (v1.14) ---------- */
 .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{font-size:14px}.tabs [data-t]{position:relative}
-/* home */
-.hrank{padding:0!important;overflow:hidden}
-.hrk{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px 12px;color:var(--ink);font:inherit;cursor:pointer}
-.hr1{display:block}.hr1 span{display:block;font-size:14px;color:var(--mute)}.hr1 b{display:block;font:700 34px/1.05 'Cormorant Garamond',Georgia,serif;color:var(--brass2);margin-top:2px}
-.hr2{display:block;font-size:16px;margin-top:4px}.hr2 b{font-weight:700;color:var(--brass2)}
-.hrk .fbm{margin:10px 0 7px}.hrk small{display:block;font-size:14px;color:var(--mute)}
-.hst{display:flex;align-items:stretch;border-top:1px solid var(--line)}.hrank .hst:first-child{border-top:0}
-.hst .hsd{flex:none;width:92px;background:none;border:0;border-right:1px solid var(--line);color:var(--ink);padding:10px 6px;text-align:center;cursor:pointer}
-.hst .hsd b{display:block;font:700 28px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.hst .hsd small{display:block;font-size:13px;color:var(--mute);margin-top:3px}
-.hst .lrow{flex:1;min-width:0}
-.hfirst{padding-top:22px;padding-bottom:22px}.hfirst b{font-size:30px}
+/* home: who you are, one big button, today */
+.hline{display:block;max-width:100%;min-height:44px;margin:0 0 -4px;padding:4px 0;background:none;border:0;color:var(--mute);font:500 16px/1.3 'Barlow',system-ui,sans-serif;text-align:left;cursor:pointer}
+.home .hhead .h:last-child{margin-bottom:6px}.hline b{font-weight:600;color:var(--brass2)}.hline b::after{content:" ·";color:var(--mute);font-weight:400}
+.agst{display:flex}.agst .againc{flex:1;min-width:0;border-radius:0}.agst .againc:first-child{border-bottom-left-radius:18px}.agst .againc:last-child{border-bottom-right-radius:18px}.agst .againc+.againc{border-left:0}
+.nrow{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}.nrow:last-child{border-bottom:0}.nrow .lrow{flex:1;min-width:0;border-bottom:0}
+.nx,.nrow .hsd{flex:none;background:none;border:0;cursor:pointer}.nx{width:50px;color:var(--mute);font-size:16px}
+.nrow .hsd{min-width:72px;padding:6px 14px 6px 6px;color:var(--ink);text-align:right}.hsd b{font:700 26px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2);margin-right:5px}.hsd small{font-size:14px;color:var(--mute)}
+.home .hplay{padding:26px 86px 26px 20px}.home .hplay b{font-size:38px;line-height:1}.home .hplay small{font-size:16px;margin-top:8px;white-space:normal}.home .hplay i{right:20px;width:52px;height:52px;margin-top:-26px;font-size:19px}.home .hplay .pa1{margin-bottom:9px}.home .hfirst b{font-size:31px;line-height:1.05}
+.home .againc{min-height:52px;font-size:16px}
 .home>.pagain{width:100%;box-sizing:border-box;margin:0}
-.home>.scard,.home>.card,.home>.hacts{margin:0}.hacts .hcards{margin-bottom:0}
+.home>.scard,.home>.card,.home>.againw{margin:0}
 .lrow{min-height:60px}.lrow small{font-size:14px}.lrow em{max-width:45%;text-align:right}
 /* the card: one score, big */
 .pcrk{display:block;width:100%;text-align:left;background:rgba(0,0,0,.14);border:1px solid var(--pcl);border-radius:12px;padding:10px 14px;color:inherit;font:inherit;box-sizing:border-box;margin:0}
@@ -100,7 +98,7 @@ body .crh .side .pts{margin-top:4px;margin-bottom:4px}
 /* game over: tabs are back, and Rematch waits at the bottom like Start does */
 body.ended[data-view=game]{padding-bottom:var(--tabh,calc(96px + env(safe-area-inset-bottom,0px)))}
 body.ended[data-view=game] .tabs{display:grid}
-body.ended .startbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+body.ended .startbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}body.lg:not([data-view=game]) .startbar,body.lg.ended .startbar{bottom:calc((70px + env(safe-area-inset-bottom,0px))/1.15)}
 .compc{border:1px solid rgba(201,161,74,.55);border-radius:16px;padding:14px;background:#0c1a14}.compc .lbl{margin:0 0 4px}.compc>b{display:block;font-size:19px;line-height:1.3}.compc.won>b{color:var(--brass2)}.compc .row2{margin-top:12px}
 .lb2 .none{display:block;color:var(--mute);background:none;border:0;padding:6px 0}
 

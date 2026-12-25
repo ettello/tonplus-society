@@ -21,13 +21,13 @@ function vGame(){
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
+function vsLine(s){return s.mode==='teams'?s.teams.map(t=>t.members.join(' & ')).join(' vs '):s.players.join(' vs ')}
 function optList(s){
   const gid=s.series?'501':s.game,k=GAMES[gid].kind,a=[];
   if(gid==='koth'){a.push(`First to ${s.kpts||2} points`,`Challengers ${s.kst||501} · King ${(s.kst||501)+100}`)}
-  else if(s.series||isMatchKind(k)){const f=s.fmt||'bo';a.push(f==='sets'?`First to ${s.sets||2} sets`:f==='ft'?`First to ${s.legs}`:s.legs===1?'Single leg':`Best of ${s.legs} legs`)}
+  else if((s.series||isMatchKind(k))&&(s.fmt||'bo')!=='bo')a.push(s.fmt==='sets'?`First to ${s.sets||2} sets`:`First to ${s.legs}`); // best of 1, 3, 5 or 7 is picked right above this line
   if(!s.series&&k==='x01'&&s.cstart>1&&gid!=='koth')a.push('Start '+s.cstart);
   if(!s.series&&s.hc&&isMatchKind(k))a.push('Handicap');
-  a.unshift(!ratedWhy(s)&&s.rated!==false?'Rated':'Casual');
   if(s.series||k==='x01')a.push((s.din?'Double in':'Single in')+' · Double out');
   if(!s.series&&k==='killer')a.push('3 lives each');
   if(!s.series&&k==='bobs')a.push('Start on 27 · D1 to Bull');
@@ -38,8 +38,7 @@ function optList(s){
 function sheet(){
   const s=S.setup,gid=s.series?'501':s.game,k=GAMES[gid].kind;
   const opt=(t,body,note)=>`<div class="opt"><p class="lbl">${t}</p>${body}${note?`<p class="note">${note}</p>`:''}</div>`;
-  let o=gid==='koth'?'':opt('Players',seg('mode',s.mode==='teams'?'teams':'single',[['single','Singles'],['teams','Teams 2v2']],'segf'));
-  o+=ratedTog(s);
+  let o='';
   if(gid==='koth')o+=opt('Points to win',seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'),'Only the King scores: a point for every leg they win.')+opt('Challengers start on',seg('kst',s.kst||501,[[301,'301'],[501,'501'],[701,'701']],'segf'),`The King starts 100 higher, on ${(s.kst||501)+100}.`)+opt('Rules','','Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.');
   if(gid!=='koth'&&(s.series||isMatchKind(k))){const f=s.fmt||'bo';
     o+=opt(s.series?'Match length per game':'Match length',seg('fmt',f,[['bo','Best of'],['ft','First to'],['sets','Sets']],'segf')
@@ -73,12 +72,11 @@ function hcSuggest(s){
 function ratedWhy(s){
   const gid=s.series?'501':s.game,k=GAMES[gid].kind;
   if(fbUsed(s).length)return'Friend bots are just for fun';
-  if(s.mode==='teams')return'2v2 games are casual';
-  if(s.players.length!==2)return'Only 1v1 games are rated';
-  if(s.players.some((n,i)=>!(s.pbot||[])[i]&&!validEmail((s.pemail||[])[i])))return'Players without an email play casual';
+  if(s.mode==='teams'||s.players.length!==2)return'Only for two players, one on one';
+  if(s.players.some((n,i)=>!(s.pbot||[])[i]&&!validEmail((s.pemail||[])[i])))return'Both players need an account';
   if(!s.series&&!isMatchKind(k))return GAMES[gid].name+' is casual';
-  if(!s.series&&k==='x01'&&s.cstart>1)return'Custom starting scores are casual';
-  if(!s.series&&s.hc)return'Handicap games are casual';
+  if(!s.series&&k==='x01'&&s.cstart>1)return'Not with a custom starting score';
+  if(!s.series&&s.hc)return'Not with a handicap';
   return'';
 }
 const GART={
@@ -98,7 +96,7 @@ const DOPT=['treble','nine','dbl','cc','take','ladder']; // drills with settings
 function dNow(k){const t=S.drs,s=S.ccs,b=S.dbs,q=tkSet();if(k==='take')return q.t==='auto'?'Auto · around '+tkLv():`${TKN[q.t]} · ${(TKR[q.t]||[q.lo,q.hi]).join(' to ')}`;
   if(k==='treble'&&t)return t.tt?`${t.tn} darts at T${t.tt}`:`20 to 15, ${t.tr||3} round${(t.tr||3)>1?'s':''} each`;if(k==='nine'&&t)return `${t.g9} in a row, 20 to 15`;if(k==='dbl'&&b&&b.mode==='one')return `Only ${b.tgt===25?'Bull':'D'+b.tgt}`;
   if(k==='cc'&&s)return `${{easy:'Easy',2:'Medium',3:'Hard',mix:'Mix'}[s.type]}, ${s.rounds?'first to '+s.rounds:'unlimited'}`;if(k==='ladder')return `Start at ${P.ladStart||121}, ${S.ladD||9} darts each`;return DR[k][1]}
-function plan(){const own=tOwn();if(own)return own.map(x=>[DR[x.k][0],x.m+' min',x.k==='loose'?'Throw at anything, no scoring':dNow(x.k),x.k]);const t=S.tmin||20,n=t===10?2:t===20?3:4,w=t===10?3:t===20?4:5,list=tKeys(n);
+function plan(min){const own=!min&&tOwn();if(own)return own.map(x=>[DR[x.k][0],x.m+' min',x.k==='loose'?'Throw at anything, no scoring':dNow(x.k),x.k]);const t=min||S.tmin||20,n=t===10?2:t===20?3:4,w=t===10?3:t===20?4:5,list=tKeys(n);
   return list.map((k,i)=>[DR[k][0],`${i?Math.max(3,Math.round((t-w)/(n-1))):w} min`,k==='loose'?'Throw at anything, no scoring':dNow(k),k])}
 // a few matches in: medals, club rank, duels and the weekly board come out. Before that they'd only be in the way
 const GATE=3,played=()=>{const p=prof(ME_EMAIL);return (p.games||0)+(p.solo||0)},settled=()=>!!P.me&&!P.me.guest&&(played()>=GATE||clubIx()>0);
@@ -107,32 +105,33 @@ const firstDay=()=>!played()&&!P.last&&!Object.values(P.dlog||{}).some(x=>x.leng
 const lrow=(a,v,t,d,e='›')=>`<button class="lrow" data-a="${a}"${v?` data-v="${v}"`:''}><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em>${e}</em></button>`;
 function firstHome(){return `<button class="pagain hplay hfirst" data-a="quickbot"><span class="pa1">Start here</span><b>Play your first game</b><small>${isNew()?'A quick 301 against an easy bot':'501 against a bot around your level'}</small><i aria-hidden="true">▶</i></button>
   <section class="scard llist">${lrow('tab','play','Score a game with friends','Pick a game, add players, throw')}${lrow('tab','train','Just practice','Drills for doubles, scoring and Cricket')}${isNew()?lrow('gloss','','Darts terms explained','What a leg, a treble and a checkout are'):''}</section>`}
-// won your last two against bots? then the bot card offers a harder one
+// won your last two against bots? then the bot button offers a harder one
 function botUp(){const L=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&(x.opp||[]).join()==='bot').slice(-2);return !isNew()&&L.length===2&&L.every(x=>x.w)}
-function homeRank(){if(!P.me||P.me.guest)return '';const k=clubIx(),s=skillOf(ME_EMAIL),t=dayTask(),z=stNow();
-  return `<section class="scard hrank">${settled()?`<button class="hrk" data-a="rankhelp" data-v="r"><span class="hr1"><span>Club rank</span><b>${rkL(k)}</b></span>${s.a?`<span class="hr2">Playing like a <b>${Math.round(s.a)}</b> average</span>`:''}<i class="fbm"><i style="width:${(100*rkProg(s,k).p).toFixed(1)}%"></i></i><small>${s.rust>=1?`Time away has cost you ${Math.round(s.rust)} point${Math.round(s.rust)===1?'':'s'}. Play to win ${Math.round(s.rust)===1?'it':'them'} back.`:rkNote(s,k)}</small></button>`:''}
-  <div class="hst">${z.n?`<button class="hsd" data-a="stinfo"><b>${z.n}</b><small>day${z.n===1?'':'s'} in a row</small></button>`:''}<button class="lrow" data-a="tab" data-v="${t.go}"><span><b>${t.t}</b><small>${t.done?'Done for today':z.cov?"Today's task · a freeze saved your streak":z.n?"Today's task":"Today's task · starts a day streak"}</small></span><em>${t.done?'✓':'›'}</em></button></div></section>`}
-function a2hsCard(){if(standalone()||P.a2hsDone&&!S.a2hsHelp||!played())return '';return S.a2hsHelp?'<section class="card"><p class="note" style="margin:0"><b>iPhone or iPad:</b> tap Share (the square with an arrow), then Add to Home Screen.<br><b>Android:</b> tap ⋮, then Install app.</p></section>':`<section class="scard llist">${lrow('a2hs','','Add Ton+ to your home screen','Opens full screen and works offline','Show me')}</section>`}
-// notes that wait their turn: only the first one shows, so Home never stacks up
-function homeNote(){for(const c of [wordCard,lvlUpCard,surveyCard,a2hsCard]){const h=c();if(h)return h}return ''}
+/* ---------- Home ---------- who you are, one big button, then today's task. Whatever else needs you waits its turn on one line above the task */
+function homeLine(){if(!settled())return '';const k=clubIx(),s=skillOf(ME_EMAIL),r=Math.round(s.rust||0);
+  return `<button class="hline" data-a="rankhelp" data-v="r">${k?`<b>${CLUB[k]}</b> `:''}<span>${s.a&&r>=1?`${r} point${r===1?'':'s'} lost to time away`:rkNote(s,k)}</span></button>`}
+// a line you can wave away
+const nrow=(a,v,t,d,x)=>`<div class="nrow">${lrow(a,v,t,d,'')}<button class="nx" data-a="${x}" aria-label="Hide: ${t}">✕</button></div>`;
+function a2hsRow(){return standalone()||P.a2hsDone||!played()?'':nrow('a2hs','','Add Ton+ to your home screen','Opens full screen and works offline','a2hsno')}
+function headsUp(){
+  if(P.me&&P.me.guest)return lrow('objoinguest','','Join free','Keep your stats and get a rank');
+  const d=duelHome();if(d)return d;
+  if(new Date().getDay()===1&&settled()&&P.rcpd!==dayNo())return lrow('view','recap','Your week in darts','Your Monday recap is ready');
+  for(const c of [wordRow,lvlUpRow,surveyRow,a2hsRow]){const h=c();if(h)return h}
+  return ''}
+function todayRow(){if(!P.me||P.me.guest)return '';const t=dayTask(),z=stNow(),row=lrow('todaygo','',t.t,t.done?(z.n?'✓ ':'')+'Done for today':z.cov?"Today's task · a freeze saved your streak":"Today's task",t.done&&!z.n?'✓':z.n?'':'›');
+  return z.n?`<div class="nrow">${row}<button class="hsd" data-a="stinfo"><b>${z.n}</b><small>day${z.n===1?'':'s'}</small></button></div>`:row}
+function homeSheet(){const k=S.hsh,t={sv:"How's the app so far?",lv:"You've got the hang of it",a2:'Add to home screen'}[k];if(!t)return '';
+  return `<div class="scrim" data-a="hshx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="hs-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="hs-t">${t}</h2><button class="k q done" data-a="hshx">Close</button></div>${k==='sv'?surveyBody():k==='lv'?lvlUpBody():'<p><b>iPhone or iPad</b><br>Tap Share (the square with an arrow), then Add to Home Screen.</p><p><b>Android</b><br>Tap ⋮, then Install app.</p>'}</div>`}
 function vHome(){
-  const f=tFocus(),t=S.tmin||20,la=P.last,live=S.match&&!S.match.over&&!S.match.sample,g=P.me&&P.me.guest;
-  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  const join=g?'<section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats and get a rank.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':'';
-  const head=`<div class="shead hhead"><h1 class="h">${greet}${g?'':', '+esc(ME)}</h1></div>${live?`<button class="resume" data-a="view" data-v="game"><span>Match in progress</span><b>${GAMES[S.match.game].name} · tap to resume</b></button>`:''}`;
-  if(firstDay()&&!live)return `<div class="hub home">${head}${firstHome()}${frHome()}${join}</div>`;
-  const fa={doubles:'dbl',scoring:'treble',cricket:'gate',finishing:'cc'}[f]||'dbl',up=botUp(),q=up?lvStep(myBotLv('x'),1):myBotLv('x');
-  return `<div class="hub home">${head}
-    <section class="hacts">
-      ${la?`<div class="againw"><button class="pagain hplay" data-a="again"><span class="pa1">Play again</span><b>${esc(gName(la))}</b><small>${esc(allNames(la).join(' vs '))}</small><i aria-hidden="true">▶</i></button><button class="againc" data-a="chglast">Change players</button></div>`:'<button class="pagain hplay" data-a="tab" data-v="play"><span class="pa1">Play</span><b>New game</b><small>501, Cricket and more</small><i aria-hidden="true">▶</i></button>'}
-      <div class="grow n2 hcards">
-        <button class="gcard t-dbl htrain" data-a="trainstart"><span class="gart">${TART[fa]}</span><span class="gtx"><b>Today's training</b><span>${tOwn()?`Your session · ${tMins()} min`:`${FOCUS[f]} · ${t} min`}</span></span></button>
-        <button class="gcard t-cr hbot" data-a="quickbot"${up?' data-v="up"':''}><span class="gart"><svg viewBox="0 0 120 70" aria-hidden="true"><text x="60" y="54" text-anchor="middle" class="gnum">${Math.round(avgOf(q))}</text></svg></span><span class="gtx"><b>${up?'Up for a challenge?':'Play a bot'}</b><span>${btOf(q)}, averages ${Math.round(avgOf(q))}</span></span></button>
-      </div>
-    </section>
-  ${frHome()}${duelHome()}${bcHome()}${homeRank()}${join}${homeNote()}
-  ${new Date().getDay()===1&&settled()?`<section class="scard llist">${lrow('view','recap','Your weekly recap is ready','Your week in darts')}</section>`:''}
-  </div>`;
+  const la=P.last,live=S.match&&!S.match.over&&!S.match.sample,g=P.me&&P.me.guest,hr=new Date().getHours();
+  const head=`<div class="hhead"><h1 class="h">Good ${hr<12?'morning':hr<18?'afternoon':'evening'}${g?'':', '+esc(ME)}</h1>${homeLine()}</div>`;
+  if(firstDay()&&!live)return `<div class="hub home">${head}${firstHome()}${frHome()}${g?`<section class="scard llist">${headsUp()}</section>`:''}</div>`;
+  const big=(a,v,t,b,d)=>`<button class="pagain hplay" data-a="${a}"${v?` data-v="${v}"`:''}><span class="pa1">${t}</span><b>${b}</b><small>${d}</small><i aria-hidden="true">▶</i></button>`,up=botUp();
+  const bot=`<button class="againc" data-a="quickbot"${up?' data-v="up"':''}>${up?'Try a harder bot':'Play a bot'}</button>`;
+  const hero=live?big('view','game','Match in progress',GAMES[S.match.game].name,esc(S.match.players.join(' vs '))):`<div class="againw">${la?big('again','','Play again',esc(gName(la)),esc(vsLine(la))):big('tab','play','Play','New game','501, Cricket and more')}<div class="agst">${la?'<button class="againc" data-a="chglast">Change players</button>':''}${bot}</div></div>`;
+  const ask=frHome()||bcHome(),list=(ask?'':headsUp())+todayRow();
+  return `<div class="hub home">${head}${hero}${ask}${list?`<section class="scard llist">${list}</section>`:''}</div>${homeSheet()}`;
 }
 const TART={
   loose:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M18 46c14-18 28-18 42 0s28 18 42 0"/><path d="M18 30c14-18 28-18 42 0s28 18 42 0" opacity=".55"/></svg>`,

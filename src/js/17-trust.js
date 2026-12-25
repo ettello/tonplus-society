@@ -5,13 +5,12 @@ async function flagsLoad(){if(!cloudOK())return;try{const f=await rpc('my_flags'
 setTimeout(flagsLoad,4000);
 
 // survey: once, after your 3rd finished match
-function surveyCard(){const pr=P.me&&!P.me.guest?prof(ME_EMAIL):null;if(!pr||played()<3||P.survey)return '';const v=S.sv??={ease:0,conf:'',add:''};
-  return `<section class="card survey"><div class="ch"><h2>Quick question</h2><button class="wchide" data-a="svno">Not now</button></div>
-  <p class="sub">You've played 3 matches. Three quick answers help shape Ton+.</p>
-  <p class="lbl">How easy is scoring?</p><div class="segf five">${[1,2,3,4,5].map(n=>`<button data-a="svease" data-v="${n}" aria-pressed="${v.ease===n}">${n}</button>`).join('')}</div><p class="note svk"><span>1 = hard</span><span>5 = easy</span></p>
+function surveyRow(){return P.me&&!P.me.guest&&played()>=3&&!P.survey?nrow('hsopen','sv',"How's the app so far?",'Three quick questions','svno'):''}
+function surveyBody(){const v=S.sv??={ease:0,conf:'',add:''};
+  return `<p class="lbl">How easy is scoring?</p><div class="segf five">${[1,2,3,4,5].map(n=>`<button data-a="svease" data-v="${n}" aria-pressed="${v.ease===n}">${n}</button>`).join('')}</div><p class="note svk"><span>1 = hard</span><span>5 = easy</span></p>
   <label class="obf"><span>Anything confusing?</span><textarea data-sv="conf" rows="2" placeholder="Optional">${esc(v.conf)}</textarea></label>
   <label class="obf"><span>What would you add?</span><textarea data-sv="add" rows="2" placeholder="Optional">${esc(v.add)}</textarea></label>
-  <button class="btn" data-a="svsend" ${v.ease?'':'disabled'}>Send</button></section>`}
+  <button class="btn" data-a="svsend" ${v.ease?'':'disabled'}>Send</button>`}
 
 function deleteSheet(){const d=S.del;return `<div class="scrim" data-a="delx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="del-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="del-t">Delete my account</h2><button class="k q done" data-a="delx">Cancel</button></div>
   <p class="sub">This permanently removes your account, stats, ratings, duels and board scores. Matches you played with others stay on their records as "Former member". This can't be undone.</p>
@@ -20,7 +19,7 @@ function deleteSheet(){const d=S.del;return `<div class="scrim" data-a="delx"></
   <button class="btn danger" data-a="delgo" ${d.busy?'disabled':''}>${d.busy?'Deleting…':d.sure?'Tap again to delete forever':'Delete my account'}</button></div>`}
 
 // Security word (PIN recovery): set/change from Settings, nudged from Home until it's set
-function wordCard(){if(!cloudOK()||P.hasWord!==false||!ME_EMAIL||P.wordHide)return '';return `<section class="card wordc"><b>Set a security word</b><p class="sub">So you can reset a forgotten PIN yourself, even at the bar.</p><div class="row2"><button class="btn" data-a="wdopen">Set it now</button><button class="btn alt" data-a="wdhide">Later</button></div></section>`}
+function wordRow(){return !cloudOK()||P.hasWord!==false||!ME_EMAIL||P.wordHide?'':nrow('wdopen','','Set a security word','So you can reset a forgotten PIN yourself','wdhide')}
 function wordSheet(){const d=S.wd;return `<div class="scrim" data-a="wdx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="wd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="wd-t">Security word</h2><button class="k q done" data-a="wdx">Cancel</button></div>
   <p class="sub">If you forget your PIN, enter this word on the sign-in screen to choose a new one. Capitals and spaces don't matter.</p>
   <label class="obf"><span>Your 4-digit PIN</span><input data-wd="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
@@ -54,8 +53,8 @@ function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}
 Object.assign(H,{
-  svease(v){S.sv.ease=+v;render()},svno(){P.survey='skipped';saveP();render()},
-  svsend(){const v=S.sv;P.survey='sent';saveP();count('feature:survey');S.sv=null;CEL={big:'Thanks!',sub:'Survey sent'};render();rpc('send_feedback',{p_body:`Survey · scoring ease ${v.ease}/5\nConfusing: ${v.conf||'–'}\nWould add: ${v.add||'–'}`,p_meta:{kind:'survey',ease:v.ease,email:ME_EMAIL||null,level:LVL(),v:VERSION_TAG}}).catch(()=>{})},
+  svease(v){S.sv.ease=+v;render()},svno(){P.survey='skipped';S.hsh=null;saveP();render()},
+  svsend(){const v=S.sv;P.survey='sent';S.hsh=null;saveP();count('feature:survey');S.sv=null;CEL={big:'Thanks!',sub:'Survey sent'};render();rpc('send_feedback',{p_body:`Survey · scoring ease ${v.ease}/5\nConfusing: ${v.conf||'–'}\nWould add: ${v.add||'–'}`,p_meta:{kind:'survey',ease:v.ease,email:ME_EMAIL||null,level:LVL(),v:VERSION_TAG}}).catch(()=>{})},
   delopen(){if(!cloudOK()){S.del={err:'Only club accounts can be deleted here. On this device, use Testing → Reset and start over.'}}else S.del={};render()},
   delx(){S.del=null;render()},
   wdopen(){S.wd={};if(S.view!=='settings'){S.view='settings';S.sp='account'}render()},wdx(){S.wd=null;render()},wdhide(){P.wordHide=Date.now();saveP();render()},

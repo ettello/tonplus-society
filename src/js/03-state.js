@@ -40,6 +40,7 @@ function callerVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-
 function sayNow(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=callerVoice();if(v){u.voice=v;u.lang=v.lang}u.rate=0.95;u.pitch=1;u.volume=P.vol==null?1:P.vol;speechSynthesis.speak(u)}catch(e){}}
 try{speechSynthesis.onvoiceschanged=()=>{if(S&&S.view==='profile')render()}}catch(e){}
 function freshSetup(){return{rated:isNew()?false:undefined,game:'501',mode:'single',players:[ME,'Player 2'],pemail:[ME_EMAIL,''],pbot:[null,null],teams:[{name:'Team 1',members:[ME,'Player 2'],bots:[null,null],emails:[ME_EMAIL,'']},{name:'Team 2',members:['Player 3','Player 4'],bots:[null,null],emails:['','']}],legs:1,din:false,series:false}}
+function lastSetup(){return {...freshSetup(),...clone(P.last)}} // an old save may miss a field
 const newStat=()=>({pts:0,darts:0,hi:0,t100:0,t140:0,t180:0,out:0,marks:0,cd:0});
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newSeries(n,legs){return{games:['501','cricket',null],wins:Array(n).fill(0),n:0,first:null,legs,log:[]}}

@@ -168,8 +168,10 @@ function crLeadMsg(m){if(m.kind!=='cricket'||m.drill||m.over||m.pending||!(isNew
   return `Level on points. ${myOpen.length?`Score on ${myOpen[0]} to take the lead.`:'Close a number to get ahead.'}`}
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const LVUP={new:['beginner',10,30],beginner:['intermediate',25,45]};
-function lvlUpCard(){const L=LVUP[LVL()];if(!L||!P.me||P.me.guest)return '';const pr=prof(ME_EMAIL),a=pr.xDarts?pr.xPts/pr.xDarts*3:0;if(!(played()>=L[1]||played()>=3&&a>=L[2]))return '';if(P.lvlNo&&Date.now()-P.lvlNo<7*864e5)return '';
-  const nm={beginner:'Beginner',intermediate:'Intermediate'}[L[0]];return `<section class="card lvup"><h2>You've got the hang of it</h2><p class="sub">Switch to <b>${nm}</b>? ${L[0]==='beginner'?'You keep simple checkout routes and Cricket tips; scoring goes back to typing totals (you can switch any time).':'Pro checkout routes and tougher bots. Change it any time in Settings.'}</p><div class="pzb"><button class="btn" data-a="lvlset" data-v="${L[0]}">Switch to ${nm}</button><button class="btn alt" data-a="lvlno">Not now</button></div></section>`}
+function lvUpTo(){const L=LVUP[LVL()];if(!L||!P.me||P.me.guest)return '';const pr=prof(ME_EMAIL),a=pr.xDarts?pr.xPts/pr.xDarts*3:0;return (played()>=L[1]||played()>=3&&a>=L[2])&&!(P.lvlNo&&Date.now()-P.lvlNo<7*864e5)?L[0]:''}
+const LVNM={beginner:'Beginner',intermediate:'Intermediate'};
+function lvlUpRow(){const k=lvUpTo();return k?nrow('hsopen','lv',"You've got the hang of it",`Move up to ${LVNM[k]}?`,'lvlno'):''}
+function lvlUpBody(){const k=lvUpTo();return k?`<p>${k==='beginner'?'You keep simple checkout routes and Cricket tips. Scoring goes back to typing totals, and you can switch any time.':'Pro checkout routes and tougher bots. Change it any time in Settings.'}</p><button class="btn" data-a="lvlset" data-v="${k}">Switch to ${LVNM[k]}</button><button class="btn alt" data-a="lvlno">Not now</button>`:''}
 function pdPad(m){const D=S.pdD||(S.pdD=[]),mod=S.pdMod||1,tot=pdTot(),full=D.length>=3;
   const lab=d=>d.v===0?'Miss':d.n===25?(d.m===2?'Bull':'25'):(d.m===3?'T':d.m===2?'D':'S')+d.n;
   const shown=D.length?`${D.map(lab).join(' · ')}<i> = ${tot}</i>`:'';

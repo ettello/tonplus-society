@@ -39,7 +39,7 @@ function duelRow(d){const mine=d.my_score!=null,st=d.status;let txt,act='';
   return `<div class="duel${st==='done'?(d.won?' won':' lost'):''}"><span><b>${esc(d.them)}</b><small>${DNAME[d.drill]} · ${txt}</small></span>${act?`<button class="btn" data-a="duelplay" data-v="${d.id}">${act==='tb'?'Tiebreak':'Play'}</button>`:''}</div>`}
 
 // Home only says so when it's your turn
-function duelHome(){if(!cloudOK()||!P.me||P.me.guest)return '';if(Date.now()-(S.dAt||0)>3e5)duelsLoad();const L=(S.duels||[]).filter(d=>d.status==='open'&&d.my_score==null||d.status==='tiebreak'&&d.my_tb==null);return L.length?`<section class="scard llist">${lrow('tab','battles',L.length>1?`${L.length} duels are waiting for you`:`${esc(L[0].them)} is waiting for you`,L.length>1?'Your turn in each':`${DNAME[L[0].drill]} · ${left(L[0].expires_at)}`,'Play')}</section>`:''}
+function duelHome(){if(!cloudOK()||!P.me||P.me.guest)return '';if(Date.now()-(S.dAt||0)>3e5)duelsLoad();const L=(S.duels||[]).filter(d=>d.status==='open'&&d.my_score==null||d.status==='tiebreak'&&d.my_tb==null);return L.length?`${lrow('tab','battles',L.length>1?`${L.length} duels are waiting for you`:`${esc(L[0].them)} is waiting for you`,L.length>1?'Your turn in each':`${DNAME[L[0].drill]} · ${left(L[0].expires_at)}`,'Play')}`:''}
 function duelsCard(){if(!cloudOK())return `<section class="card"><h2>Duels</h2><p class="sub">Sign in to a club account to duel friends.</p></section>`;
   duelsLoad();const L=S.duels||[],open=L.filter(d=>d.status==='open'||d.status==='tiebreak'),done=L.filter(d=>d.status==='done'||d.status==='expired').slice(0,5);
   return `<section class="card"><div class="ch"><h2>Duels ${betaTag('duels')}</h2><span class="sub">3 days to play</span></div>

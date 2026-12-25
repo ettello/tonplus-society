@@ -31,5 +31,5 @@ function dev(seed){const vc=new VirtualConsole();vc.on('jsdomError',e=>console.l
  b.c('crd',0,3);b.c('crent');b.c('crmiss');b.c('crd',0,3);b.c('crd',0,1);ok(true,'');b.c('crent');b.c('crmiss');ok(/You lead by 20|lead by/.test(b.t()),'banner updates with the lead');
  // level up suggestion
  const L=dev({profiles:{'n@x.com':{games:10,wins:2,xPts:900,xDarts:100}},log:[],accounts:{'n@x.com':{name:'Newbie',no:3,pin:'1',me:true}},me:{email:'n@x.com',name:'Newbie',level:'new',joined:0}});await wait(50);
- ok(/Switch to Beginner/.test(L.t()),'level-up suggestion after 10 games');L.c('lvlset','beginner');ok(L.T.P.me.level==='beginner'&&!/Switch to Beginner/.test(L.t()),'switching works');
+ ok(/Move up to Beginner/.test(L.t()),'level-up suggestion after 10 games');L.c('hsopen','lv');L.c('lvlset','beginner');ok(L.T.P.me.level==='beginner'&&!/Switch to Beginner/.test(L.t()),'switching works');
  process.exit(0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});
