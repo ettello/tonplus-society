@@ -67,12 +67,12 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
- {v:'1.15',d:'Dec 25',t:'Checked end to end',big:[
+ {v:'1.15',d:'Dec 25',t:'Calmer, and checked end to end',big:[
+   ['A calmer Home','One big button to play, and today\'s task. Your club rank sits right under your name. Anything else waits its turn on one line.'],
+   ['Teams and rated, right there','Pick a game and choose Singles or Teams at the top. The Rated switch is under the legs, and tells you when a game can\'t be rated and why.'],
    ['Cricket shows the gap','On your throw, the other player\'s side shows how far they are ahead or behind you, like +16 or −16. It moves with every dart. Their points are still there, just smaller.'],
-   ['Match history that follows you','A match scored on someone else\'s phone now shows up in your history too, turn by turn. So does everything from your old phone when you sign in on a new one.'],
-   ['Game over, what next?','The tabs come back when a game ends, Rematch stays in reach, and a duel or weekly board try tells you how it went right there.'],
-   ['Your bot keeps up','The bot at your level now moves with you in rematches and saved line-ups too.']],
-  small:['Large text no longer pushes scoring buttons off the screen','A training session leads straight into its next drill','Practice on your own no longer counts as a match won','Killer for two fits small phones','No signal at the end of a duel? Your score is sent when you\'re back','Notifications open the page they\'re about','Stronger protection for what friends\' profiles can show']},
+   ['Match history that follows you','A match scored on someone else\'s phone now shows up in your history too, turn by turn. So does everything from your old phone when you sign in on a new one.']],
+  small:['The tabs come back when a game ends, and Rematch stays in reach','A duel or weekly board try tells you how it went right there','The bot at your level moves with you in rematches and saved line-ups too','Large text no longer pushes scoring buttons off the screen','A training session leads straight into its next drill','Practice on your own no longer counts as a match won','Killer for two fits small phones','No signal at the end of a duel? Your score is sent when you\'re back','Notifications open the page they\'re about','Stronger protection for what friends\' profiles can show']},
  {v:'1.14',d:'Dec 25',t:'A simpler Ton+',big:[
    ['Four tabs','Play, Home, Train and You. Battles moved into Play. Stats, medals, friends and settings are all under You.'],
    ['A shorter Home','Play, train, or take on your bot. Below that, your club rank and today\'s task.'],

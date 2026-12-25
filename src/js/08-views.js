@@ -85,7 +85,7 @@ const GART={
   killer:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><circle cx="60" cy="35" r="24"/><circle cx="60" cy="35" r="11"/><path d="M60 3 V20 M60 50 V67 M28 35 H45 M75 35 H92"/><circle cx="60" cy="35" r="2.5" class="gdot"/></svg>`,
   koth:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 54 L24 20 L44 36 L60 12 L76 36 L96 20 L90 54 Z"/><path d="M32 62 H88"/><circle cx="60" cy="12" r="3" class="gdot"/><circle cx="24" cy="20" r="3" class="gdot"/><circle cx="96" cy="20" r="3" class="gdot"/></svg>`,
   chicago:()=>`<svg viewBox="0 0 120 70" aria-hidden="true"><g class="gchip"><rect x="10" y="16" width="30" height="38" rx="7"/><rect x="45" y="16" width="30" height="38" rx="7"/><rect x="80" y="16" width="30" height="38" rx="7"/></g><text x="25" y="44" text-anchor="middle" class="gsm">501</text><text x="60" y="44" text-anchor="middle" class="gsm">CR</text><text x="95" y="44" text-anchor="middle" class="gsm">?</text></svg>`};
-const GGROUPS=[['Match play','The classics',[['501','x01','1–4 players'],['301','x01','1–4 players'],['cricket','cricket','1–4 players'],['chicago','chicago','Best of 3 · 2 sides']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]]];
+const GGROUPS=[['Match play','The classics',[['501','x01','1–4 or teams'],['301','x01','1–4 or teams'],['cricket','cricket','1–4 or teams'],['chicago','chicago','Best of 3 · 2 sides']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]]];
 /* ---------- hub screens (sample numbers until real match data exists) ---------- */
 let ME=P.me?.name||'You';
 const FOCUS={doubles:'Doubles',scoring:'Scoring',cricket:'Cricket',finishing:'Checkouts'};

@@ -12,7 +12,7 @@
 .spots{margin:0 0 14px}.spotr{display:flex;align-items:center;margin-bottom:8px}.spotr .pn{flex:none;width:20px;color:var(--mute);font-weight:600;font-size:14px}
 .spot{flex:1;min-width:0;display:flex;align-items:center;min-height:62px;padding:8px 12px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(201,161,74,.28);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:left;font:inherit}
 .spot.ok{border-color:rgba(230,201,131,.65)}.spot.open{border-style:dashed;background:none}.spot .x{flex:none;width:44px;height:44px;min-height:0;font-size:22px;margin-left:4px;color:var(--ink)}
-.spotr>.pill,.spotr>.x{flex:none;margin-left:8px;min-height:44px}.spotr>.x{width:40px;color:var(--mute)}
+.spotr>.x{flex:none;margin-left:8px;min-height:44px}.spotr>.x{width:40px;color:var(--mute)}
 .spots.teams{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.spots.teams .team{gap:0;padding:4px 12px 4px;border:1px solid var(--line);border-radius:16px}.spots.teams .tname{width:100%;box-sizing:border-box;min-height:44px;padding:0 2px;margin-bottom:4px;background:none;border:0;border-radius:0;color:var(--brass2);font:700 21px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}
 .spots.teams .spot{min-height:54px;padding:5px 10px;border-radius:14px}.spots.teams .spot .pfc{width:38px;height:38px;font-size:16px}
 @media (min-width:700px){.spots.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -22,7 +22,7 @@
 @media (min-width:700px){.ptile{width:calc(12.5% - 8px)}}@media (max-width:330px){.ptile{width:calc(33.33% - 8px)}}
 .fsearch{width:100%;box-sizing:border-box;min-height:48px;margin:0 0 10px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);font:500 16px/1.2 'Barlow',system-ui,sans-serif;-webkit-appearance:none;appearance:none}
 .gset .note{margin:0}.gset .segf{margin-bottom:0}.gset .gear{height:auto!important;border-radius:0!important}
-.haw{display:block;margin:0 auto 14px;font-size:14px}.chgl{display:block;margin:0 auto}
+.chgl{display:block;margin:0 auto}
 /* game menu */
 .menu3{display:flex;margin:12px -4px 6px}.menu3>button{flex:1;margin:0 4px;padding:14px 6px 12px;min-height:88px;border-radius:16px;border:1px solid rgba(201,161,74,.35);background:linear-gradient(160deg,#163325,#0d2018);color:var(--ink);text-align:center;font:inherit}
 .menu3 svg{display:block;width:26px;height:26px;margin:0 auto 8px;fill:none;stroke:var(--brass2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.menu3 b{display:block;font-size:15px;font-weight:600}

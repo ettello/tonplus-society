@@ -38,6 +38,10 @@ var SC=[
  ['takeout-turn',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.log=[{n:141,k:9,lv:85}];T.S.dr.cur=170;T.S.dr.vs={n:170,rem:70,t:[{v:100,b:0,r:170},{v:0,b:1,r:70}]};T.S.vtE=''}],
  ['takeout-co',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.cur=170;T.S.dr.vs={n:170,rem:70,t:[{v:100,b:0,r:170}]};T.S.vtAsk=1}],
  ['drill-done',0,function(T){T.S.match=null;T.S.cc=null;T.H.drgo('dbl');T.S.dr.over=true}],['duel-done',0,NM('bobs',['Anthony'],[null],function(T,m){m.comp={type:'duel',them:'Salvatore',won:true,note:'You beat Salvatore, 45 to 27!'};m.over=true;m.winner=0})],
+ ['home-day1',0,function(T){T.S.match=null;T.S.dr=null;T.S.cc=null;T.P.keep=T.P.last;T.P.last=null;T.P.profiles['a@b.com']=null;delete T.P.profiles['a@b.com'];T.P.dlog={};T.H.view('home')}],
+ ['home-settled',0,function(T){T.P.last=T.P.keep;var p=T.P.profiles['a@b.com'];p.games=30;p.mlog=[];for(var i=0;i<14;i++)p.mlog.push({t:Date.now()-(14-i)*864e5,k:'x01',w:i%2,pts:501,darts:27,opp:['m@x.com']});T.P.stk={n:365,d:T.dayNo()-1,fz:2,best:365,e:'a@b.com'};T.P.dtk={d:T.dayNo(),k:'d:cc',p:null};T.H.view('home')}],
+ ['home-note',0,function(T){T.H.hsopen('sv')}],['home-live',0,function(T){T.S.hsh=null;T.begin(T.newMatch({game:'501',players:['Anthony','Salvatore Benedetto'],pbot:[null,null],pemail:['a@b.com',''],legs:3,rated:false}));T.S.match.pending=null;T.H.view('home')}],
+ ['players-rated',0,function(T){T.S.match=null;T.H.tab('play');T.H.pgame('chicago');T.S.setup.pbot=[null,4];T.S.setup.players=['Anthony','Coordinator']}],
  ['end-screen',0,NM('501',['Anthony','Salvatore'],[null,null],function(T,m){m.legsN=1;m.need=1;m.rem[0]=40;T.x01Out(m,40,2,1)})]
 ];
 var out=[];
@@ -48,11 +52,11 @@ f.onload=function(){setTimeout(function(){var w=f.contentWindow,T=w.__T,d=w.docu
    var se=d.scrollingElement,iw=w.innerWidth,ih=w.innerHeight;
    r.hx=Math.max(0,se.scrollWidth-iw);r.vy=s[1]?Math.max(0,se.scrollHeight-ih):0;
    var vis=function(e){var b=e.getBoundingClientRect();if(b.width<2||b.height<2)return null;var cs=w.getComputedStyle(e);if(cs.visibility==='hidden'||cs.opacity==='0')return null;return b};
-   var app=d.getElementById('app');var els=[].slice.call(d.querySelectorAll('#app button, #app b, #app .dcn, #app .nm2, #app h1, #app h2, #app .pchip, #app small, #app span'));
+   var app=d.getElementById('app');var els=[].slice.call(d.querySelectorAll('#app button, #app b, #app .dcn, #app .nm2, #app h1, #app h2, #app small, #app span'));
    var clip=[],off=[];els.forEach(function(e){var b=vis(e);if(!b)return;if(e.closest('.oldfloat,.sheet,.scrim,.grow'))return;
      if(e.children.length===0&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+2&&e.clientWidth>0){var cs=w.getComputedStyle(e);if(cs.overflow!=='visible'||cs.textOverflow==='ellipsis')clip.push(e.textContent.trim().slice(0,18))}
      if(b.right>iw+1||b.left<-1)off.push(e.tagName.toLowerCase()+':'+e.textContent.trim().slice(0,12))});
-   var inView=function(e){var h=e.closest('.dchist');if(!h)return true;var r=e.getBoundingClientRect(),H2=h.getBoundingClientRect();return r.top>=H2.top-1&&r.bottom<=H2.bottom+1};var btn=[].slice.call(d.querySelectorAll('#app button')).filter(function(e){return vis(e)&&!e.closest('.grow')&&!e.closest('.startbar')&&inView(e)}).map(function(e){return [e,e.getBoundingClientRect()]});
+   var inView=function(e){var h=e.closest('.dchist');if(!h)return true;var r=e.getBoundingClientRect(),H2=h.getBoundingClientRect();return r.top>=H2.top-1&&r.bottom<=H2.bottom+1};var sh=d.querySelector('#app .sheet'),btn=[].slice.call((sh||app).querySelectorAll('button')).filter(function(e){return vis(e)&&!e.closest('.grow')&&!e.closest('.startbar')&&inView(e)}).map(function(e){return [e,e.getBoundingClientRect()]});
    var ov=[];for(var a=0;a<btn.length;a++)for(var b2=a+1;b2<btn.length;b2++){var A=btn[a][1],B=btn[b2][1];if(btn[a][0].contains(btn[b2][0])||btn[b2][0].contains(btn[a][0]))continue;var ix=Math.min(A.right,B.right)-Math.max(A.left,B.left),iy=Math.min(A.bottom,B.bottom)-Math.max(A.top,B.top);if(ix>4&&iy>4)ov.push(btn[a][0].textContent.trim().slice(0,10)+'×'+btn[b2][0].textContent.trim().slice(0,10))}
    var small=s[1]?btn.filter(function(p){return (p[1].height<32||p[1].width<32)&&!p[0].closest('header,.tabs')}).map(function(p){return p[0].textContent.trim().slice(0,8)+'('+Math.round(p[1].width)+'x'+Math.round(p[1].height)+')'}):[];
    r.clip=clip.slice(0,4);r.nclip=clip.length;r.off=off.slice(0,4);r.noff=off.length;r.ov=ov.slice(0,3);r.nov=ov.length;r.small=small.slice(0,3);r.nsmall=small.length;r.view=T.S.view;

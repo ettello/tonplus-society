@@ -9,7 +9,7 @@
 .acc.sm i{font-size:14px}.acc.big.sm i{font-size:29px}
 .pcbd i,.bdrow i{background:rgba(0,0,0,.2)!important;border:1.5px solid var(--pca,#e6c983);box-shadow:none!important;color:var(--pca,#e6c983)!important}.pcbd i.mt4,.bdrow i.mt4{background:var(--pca,#e6c983)!important;color:#14100a!important}
 .pcbd i.sm,.bdrow i.sm{font-size:14px!important}
-.clb{display:block;width:100%;padding:0;border:0;background:none;color:var(--ink);text-align:left;font:inherit}.clb span{display:block;color:var(--mute);font-size:14px}.clb em{font-style:normal;opacity:.7}.clb b{display:block;font:700 42px/1.05 'Cormorant Garamond',Georgia,serif;color:var(--brass2)}.clb small{display:block;margin-top:2px;color:var(--mute);font-size:15px}.clt{margin:8px 0 0;font-size:15px}
+.clt{margin:8px 0 0;font-size:15px}
 .achnt p{margin:6px 0 12px;color:var(--mute);line-height:1.4}.achsh{display:block;width:100%;margin-top:8px;min-height:44px}
 .acd{display:flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(230,201,131,.35);color:var(--brass2);font:700 13px/1 'Barlow',system-ui,sans-serif}.acd.on{border-color:var(--brass2)}
 .achn{display:flex;align-items:baseline}.achn b{font:700 46px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2);margin-right:10px}.achn span{color:var(--mute);font-size:17px}.achh .fbm,.achp .fbm{margin-top:10px}
@@ -70,6 +70,12 @@ details.more>summary{cursor:pointer;font-weight:600;font-size:16px;min-height:28
 /* setup */
 .gset .lrow{padding:10px 0 2px;margin-top:10px;border-top:1px solid var(--line);border-bottom:0}.gset .lrow:first-child{margin-top:0;border-top:0;padding-top:2px}
 html:not(.oldsafari) .gcard.gwide{display:grid;grid-template-columns:112px minmax(0,1fr);width:100%;align-items:stretch;text-align:left}html:not(.oldsafari) .gcard.gwide .gart{height:auto;min-height:76px;border-bottom:0;border-right:1px solid rgba(201,161,74,.25)}html:not(.oldsafari) .gcard.gwide .gtx{align-self:center}
+/* dart by dart: Single, Double and Treble are pressed all night, so they get a full-size key */
+@media (min-height:761px){body.fit .pdmods .k{min-height:clamp(42px,5.4vh,56px)!important}}
+/* small phones with the browser's own bars showing: the logo makes room for the game */
+@media (max-height:620px) and (orientation:portrait){body.fit.nohd header{display:none}}
+/* sheets with something to fill in */
+.sheet .obf{margin-bottom:12px}
 /* joining */
 .obhd{text-align:center}.obhd .obcrest svg{width:58px;height:62px}.obhd .h{margin:4px 0 2px}.obhd .sub{margin:0 0 6px;font-size:16px}
 .obf input,.obf select{font-family:inherit}

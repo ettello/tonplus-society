@@ -8,13 +8,13 @@ header{display:flex;align-items:center;gap:10px 14px;padding:10px max(16px,4vw);
 body{padding-bottom:var(--tabh,calc(96px + env(safe-area-inset-bottom,0px)))}
 body[data-view=game]{padding-bottom:0}body[data-view=game] .tabs{display:none}
 body:not([data-view=game]) .startbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
-.h,.etitle,.card h2,.greet,.coach{font-family:'Cormorant Garamond',Georgia,serif}
+.h,.etitle,.card h2,.coach{font-family:'Cormorant Garamond',Georgia,serif}
 .h{font-weight:700}
 .home{gap:12px}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .act{display:grid;text-align:left;gap:2px;border-radius:18px;padding:14px 16px;min-height:148px;border:0;color:#1a1206;background:linear-gradient(160deg,var(--brass2),var(--brass) 70%);align-content:start}
 .act.alt{background:var(--pan);border:1.5px solid var(--brass);color:var(--ink)}
-.act .k1{font-size:13px;font-weight:600;opacity:.8}.act b{font:700 30px/1.05 'Cormorant Garamond',serif;margin-top:4px}.act span{font-size:14px}
+.act b{font:700 30px/1.05 'Cormorant Garamond',serif;margin-top:4px}.act span{font-size:14px}
 .act em{font-style:normal;font-weight:700;margin-top:auto;padding-top:10px}.act.alt em{color:var(--brass2)}
 .today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .today>*{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:12px 10px;display:grid;justify-items:center;text-align:center;gap:4px;color:var(--ink);position:relative}
@@ -30,7 +30,6 @@ body:not([data-view=game]) .startbar{bottom:calc(70px + env(safe-area-inset-bott
 .steps li::before{content:counter(s) '. '}
 .steps li.on{border-color:var(--brass);color:var(--brass2);font-weight:600}.steps li.done{border-color:#5c7a52}
 .steps button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:28px}
-
 
 .tiles2 em{font-style:normal;font:600 14px Barlow,sans-serif;margin-left:6px;vertical-align:middle}.tiles2 em.up{color:#8fe0b0}.tiles2 em.dn{color:#ff9b8f}
 .tiles2 .weak{outline:1.5px solid #e07a6c;background:#2a1512}.tiles2 .weak b{color:#ffb3a8}
@@ -50,7 +49,7 @@ body .crr .dt.d{color:#8fe0b0}body .crr .dt.t{color:var(--brass2)}.top h1{font-f
 .ser span b{font-family:'Cormorant Garamond',serif;font-size:24px}.ser span.won b::after{color:var(--brass2)}
 .coinpad h2,.res h2,.end .eg{font-family:'Cormorant Garamond',serif}
 .etile b{color:var(--brass2)}.etile.w b{color:#fff}
-body .pill[aria-pressed=true],body .seg button[aria-pressed=true],body .segf button[aria-pressed=true]{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206;border-color:var(--brass)}
+body .seg button[aria-pressed=true],body .segf button[aria-pressed=true]{background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206;border-color:var(--brass)}
 .tile b{font-family:'Cormorant Garamond',serif}
 .pausebtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;align-self:center}
 .pzb{display:grid;gap:10px;margin-top:12px}.pzb .btn{min-height:54px;display:grid;justify-items:center}.pzb .btn small{font-weight:500;font-size:13px;opacity:.75}
@@ -67,12 +66,6 @@ body .btn.alt.quit{color:#ffb3a8;border:1px solid #6b2e27;background:#1e0f0d}.bt
 .rankup .crest{width:140px;animation:crest 1s ease-out}.rankup h2{font:700 clamp(48px,12vw,84px)/1 'Cormorant Garamond',serif;color:var(--brass2);margin:0}
 .rankup .ru1{margin:12px 0 0;font:600 20px 'Cormorant Garamond',serif;color:var(--ink)}.rankup .btn{margin-top:18px;min-width:200px}
 @keyframes crest{0%{opacity:0;transform:scale(.5) rotate(-8deg)}70%{transform:scale(1.08)}100%{opacity:1;transform:none}}
-
-
-
-
-
-
 
 body.lg #app{zoom:1.15}
 .ibtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--brass);background:none;color:var(--brass2);font:700 16px Georgia,serif;margin-left:6px}.drow.again{margin-bottom:12px;border-color:var(--brass)}
@@ -91,11 +84,8 @@ input[type=number]{font:inherit;font-size:16px;background:#06120d;color:var(--in
 .legh{font:700 20px 'Cormorant Garamond',serif;margin:6px 0 2px}
 .tt{width:100%;border-collapse:collapse;font-size:15px}.tt th,.tt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.tt th{color:var(--mute);font-weight:500;font-size:13px}.tt tr.out td{color:var(--brass2);font-weight:600}
 
-
 input[type=email]{font:inherit;font-size:16px;background:#06120d;color:var(--ink);border:1px solid var(--brass);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}input[type=email]::placeholder,input[type=text]::placeholder{color:#7f9a86}
 .found{color:#8fe0b0;font-weight:600}
-
-
 
 .pcrest{width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid var(--brass);display:grid;place-items:center;color:var(--brass2);padding:6px;background:#0a1a13}.pcrest svg{width:100%;height:100%}.pcrest.guest{border-style:dashed;color:var(--mute);font-weight:700}
 .mini{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;border-radius:18px;padding:14px;margin:10px 0;background:linear-gradient(135deg,#1e6845,#0f3a27);border:2px solid var(--brass)}
@@ -119,7 +109,6 @@ input[type=email]{font:inherit;font-size:16px;background:#06120d;color:var(--ink
 .ccl{display:grid;gap:4px}.ccl>div{display:grid;grid-template-columns:4em repeat(auto-fit,minmax(0,1fr));gap:6px;align-items:center}.ccl .ok{color:var(--brass2)}.ccl .no{color:var(--mute)}
 .hub{max-width:780px;margin:0 auto;display:grid;gap:14px}
 .hero{border-radius:22px;padding:clamp(18px,4vw,28px);background:radial-gradient(120% 90% at 0% 0%,#1d5a3d 0%,#0f2a1e 55%,#0a1c14 100%);border:1px solid #3d5a3a;display:grid;gap:10px}
-.greet{margin:0;font-size:clamp(28px,6vw,38px);font-weight:600;line-height:1.05}
 
 .rank{display:inline-block;background:linear-gradient(180deg,var(--brass2),var(--brass));color:#1a1206;border-radius:999px;padding:2px 12px;font-weight:700}
 
@@ -137,12 +126,9 @@ input[type=email]{font:inherit;font-size:16px;background:#06120d;color:var(--ink
 .plan li::before{content:counter(p);grid-row:1/3;width:26px;height:26px;border-radius:50%;border:1px solid var(--brass);color:var(--brass2);display:grid;place-items:center;font-size:13px;font-weight:700}
 .plan b{font-weight:600}.plan span{grid-column:2;font-size:14px;color:var(--mute)}.plan i{grid-column:3;grid-row:1/3;font-style:normal;color:var(--brass2);font-weight:600}
 
-
 .meter{height:8px;border-radius:5px;background:#0a1a13;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--brass),var(--brass2))}
 .chal{display:grid;gap:4px}.chal span{font-weight:600}.chal small{color:var(--mute);font-size:13px}
 
-
-.resume{display:grid;text-align:left;border:1px solid var(--grn);background:#123d29;border-radius:16px;padding:12px 16px;color:var(--ink)}.resume span{font-size:13px;color:#bfe6cf}
 .recap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .recap div,.tiles2 div,.blocks div{background:#0a1a13;border-radius:12px;padding:10px 12px;display:grid}
 .recap b,.tiles2 b{font:700 32px/1.1 'Barlow Condensed',sans-serif;color:var(--brass2)}.recap span,.tiles2 span{font-size:13px;color:var(--mute)}
@@ -159,9 +145,7 @@ input[type=email]{font:inherit;font-size:16px;background:#06120d;color:var(--ink
 .chart .bt{fill:#7f9a86;font-size:12px}
 .chart .line{fill:none;stroke:var(--brass2);stroke-width:3;vector-effect:non-scaling-stroke}.chart .dot{fill:var(--brass2)}
 
-
 .pcard{display:flex;gap:16px;align-items:center;border-radius:22px;padding:18px;background:radial-gradient(120% 90% at 0% 0%,#1d5a3d 0%,#0f2a1e 60%);border:1px solid #3d5a3a}
 .pcard p{margin:2px 0}.av{width:72px;height:72px;flex:none;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 26px 'Cormorant Garamond',serif;color:var(--brass2);background:#0a1a13}
-
 
 .ltime{display:grid;justify-items:center;gap:6px;padding:28px 16px}.ltime b{font:700 72px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.ltime span{color:var(--mute)}
