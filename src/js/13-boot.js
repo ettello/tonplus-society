@@ -21,7 +21,7 @@ function boot(d){
   if(!(d&&d.S)&&S.bootAge>18e5&&(S.view==='game'&&S.match&&S.match.over||S.view==='dr'&&S.dr&&(S.dr.over||S.dr.done)||S.view==='cc'&&S.cc&&S.cc.over)){S.view='home';S.match=null;S.dr=null;S.cc=null}
   delete S.bootAge;
   // a notification can open the page it's about
-  {const g=(location.search.match(/[?&]go=(battles|friends|train|recap|stats)\b/)||[])[1];if(g){if(P.me&&S.view!=='welcome'&&!liveM())S.view=g;try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+  {const g=(location.search.match(/[?&]go=(play|battles|friends|train|recap|stats)\b/)||[])[1];if(g){if(P.me&&S.view!=='welcome'&&!liveM()){S.view=g==='play'?'setup':g;S.pstep=2}try{history.replaceState(null,'',location.pathname)}catch(e){}}}
   if(!P.me){S.view='welcome';S.match=null}
   S.speed=S.speed||sp||'med';
   if(S.coHint==null&&P.coHint!=null)S.coHint=P.coHint;

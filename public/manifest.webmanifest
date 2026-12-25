@@ -1,14 +1,24 @@
 {
+  "id": "/",
   "name": "Ton+ Society",
   "short_name": "Ton+",
+  "description": "Score darts, train your weak spots and climb the club ranks.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#050f0b",
   "theme_color": "#050f0b",
+  "categories": ["sports", "games"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Play a match", "short_name": "Play", "url": "/?go=play", "icons": [{ "src": "/go-play.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Train", "url": "/?go=train", "icons": [{ "src": "/go-train.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Battles", "url": "/?go=battles", "icons": [{ "src": "/go-battles.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Friends", "url": "/?go=friends", "icons": [{ "src": "/go-friends.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

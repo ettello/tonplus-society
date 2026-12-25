@@ -185,7 +185,7 @@ const H={
   botaltset(v){P.botAlt=v==='on'?1:0;saveP();render()},
   autoalt(v){P.autoAlt=v==='on';saveP();render()},
   pdset(v){P.pdMode=v==='on';saveP();render()},
-  a2hs(){P.a2hsDone=1;saveP();S.hsh='a2';render()},a2hsno(){P.a2hsDone=1;saveP();render()},hsopen(v){S.hsh=v;render()},hshx(){S.hsh=null;render()},
+  a2hs(){if(INST){const p=INST;INST=null;try{p.prompt();p.userChoice.then(r=>{if(r&&r.outcome==='accepted'){P.a2hsDone=1;saveP()}render()})}catch(e){}return}P.a2hsDone=1;saveP();S.hsh='a2';render()},buzzset(v,b){P.buzz=b.checked;saveP();if(b.checked)buzz(20)},a2hsno(){P.a2hsDone=1;saveP();render()},hsopen(v){S.hsh=v;render()},hshx(){S.hsh=null;render()},
   // today's task starts right away, no page to look for it on
   todaygo(){const t=dayTask(),k=t.k;if(t.done||k==='match')return H.tab(t.go);if(k==='sess')H.trainstart(tOwn()&&tMins()>=10?0:10);else if(k==='battle'){H.tab('battles');H.bsheet()}else if(k==='bot')H.quickbot();else{H.tab('train');H.dopen(k==='pz'?k:k.slice(2))}},
   lvlset(v){if(!P.me){(P.guestLv=v);saveP();render();return}P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;S.hsh=null;saveP();render()},
@@ -309,7 +309,7 @@ const H={
   match(v){S.mid=+v;S.view='match';render();try{scrollTo(0,0)}catch(e){}},
 
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]?.(b.dataset.v,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.closest('.pad,.crr,.crbtn'))buzz(b.classList.contains('go')?16:9);H[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('input',e=>{
   const t=e.target,s=S.setup;
   if(t.matches('[data-e]')){const g=slotGet(s,t.dataset.e),before=slotStatus(g.em[g.i]);g.em[g.i]=t.value;const now=slotStatus(t.value);

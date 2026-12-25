@@ -83,7 +83,7 @@ function vAch(){const [e,t]=acTot(),near=acNear(),A=(P.ach&&P.ach.g)||{};
   const rec=ACH.flatMap(a=>(A[a.id]||[]).map((d,i)=>[a,i,d])).filter(x=>x[2]).sort((x,y)=>y[2]-x[2]||y[1]-x[1]).filter((x,k,L)=>L.findIndex(z=>z[0]===x[0])===k).slice(0,4),has=acTiers();
   // one row per group; its medals open underneath
   const op=S.achg??ACG[0][0],groups=ACG.map(([g,n,sub])=>{const L=ACH.filter(a=>a.g===g),E=L.reduce((q,a)=>q+acSt(a).i,0),T=L.reduce((q,a)=>q+a.s.length,0),on=op===g;return `<section class="acg${on?' on':''}"><button class="acgh" data-a="achg" data-v="${g}" aria-expanded="${on}"><span><b>${n}</b><small>${sub}</small></span><em>${E}/${T}</em><i aria-hidden="true">›</i></button>${on?`<div class="acgr">${L.map(acTile).join('')}</div>`:''}</section>`}).join('');
-  return `<div class="hub achv">${YOU}<h1 class="h">Medals</h1>
+  return `<div class="hub achv">${pgHead('Medals')}
   ${P.ach&&P.ach.nt?`<section class="scard achnt"><b>New tiers, fresh count</b><p>Every achievement now runs from Member to Legend. We recounted everyone the same way, so some of your medals moved up and some moved down.</p><button class="btn sm" data-a="achnt">Got it</button></section>`:''}
   <section class="card achh"><p class="achn"><b>${e}</b><span>of ${t} medals</span></p><div class="achm">${MED.map(([n],i)=>`<span>${has[i]}<small>${n}</small></span>`).join('')}</div></section>
   ${near.length?`<section class="scard"><div class="pch"><h2>${near[0][1].fr?'Almost there':'Start here'}</h2></div>${near.slice(0,2).map(acRow).join('')}</section>`:''}

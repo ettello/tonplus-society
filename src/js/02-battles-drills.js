@@ -1,5 +1,5 @@
 function vBattles(){const b=(P.cc||{}),r=b.rating||1000,bt=b.battle||{w:0,l:0};
-  return `<div class="hub play2 bat2"><button class="back" data-a="tab" data-v="play">← Play</button><div class="shead"><h1 class="h">Battles</h1><button class="gear glab" data-a="bhow"><span class="bi">i</span><span>How it works</span></button></div>
+  return `<div class="hub play2 bat2">${pgHead('Battles','tab','play','<button class="gear glab" data-a="bhow"><span class="bi">i</span><span>How it works</span></button>')}
   <button class="pagain" data-a="bsheet"><span class="pa1">Checkout Battle</span><b>Start a battle</b><small>Rating ${r.toLocaleString()} · record ${bt.w}–${bt.l}</small><i aria-hidden="true">▶</i></button>
   ${settled()?`<section class="scard llist">${lrow('chalnew','','Challenge a friend',"Same drill for both. Scores stay hidden until you've both played")}</section>${duelsCard()}${boardCard()}`:(S.duels||[]).length?duelsCard():''}
   <details class="card more"><summary>Your battle ratings</summary><div class="tiles2">${[['easy','Easy'],['2','Medium'],['3','Hard'],['mix','Mix']].map(([k,l])=>{const v=(P.cc?.ratings||{})[k];return v==null?`<div class="ur"><b>–</b><span>${l} · Unrated</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`}).join('')}</div></details>

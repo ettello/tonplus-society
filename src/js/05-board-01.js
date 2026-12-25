@@ -67,6 +67,11 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.16',d:'Dec 25',t:'Feels like an app on your phone',big:[
+   ['Back goes back','The Back button or swipe on your phone takes you back one page. It used to close Ton+. In a match it saves the game first.'],
+   ['A scoreboard from the oche','Turn your phone on its side during a match and the scores fill the screen. Turn it upright to score.'],
+   ['Friends in one row','Picking players: swipe through the faces and tap. Legs and Rated stay on the screen.']],
+  small:['Scoring keys buzz lightly on phones that can. Switch it off in Settings, Caller & sound','Android: one tap installs Ton+, and holding the icon jumps to Play, Train, Battles or Friends','Pulling the page down no longer reloads a match','The same back arrow and title on every page','The same on/off switch everywhere']},
  {v:'1.15',d:'Dec 25',t:'Calmer, and checked end to end',big:[
    ['A calmer Home','One big button to play, and today\'s task. Your club rank sits right under your name. Anything else waits its turn on one line.'],
    ['Teams and rated, right there','Pick a game and choose Singles or Teams at the top. The Rated switch is under the legs, and tells you when a game can\'t be rated and why.'],
@@ -150,8 +155,8 @@ const BOGEY=[169,168,166,165,163,162,159];
 function vWhatsNew(){if(P.seenVer!==APPV){P.seenVer=APPV;saveP()}
   const rel=(c,k)=>{const body=`<ol class="wnbig">${c.big.map(([t,b])=>`<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join('')}</ol>${c.small&&c.small.length?`<details class="wnmore"><summary>Also in this update <i>${c.small.length}</i></summary><ul>${c.small.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
     const head=`<span class="wnv">v${c.v} · ${esc(c.d)}</span><h2>${esc(c.t)}</h2>`;
-    return k===0?`<section class="scard wnrel latest">${head}${body}</section>`:`<details class="scard wnrel"><summary>${head}<em>${c.big.length} highlights ›</em></summary>${body}</details>`};
-  return `<div class="hub wn2"><div class="shead"><h1 class="h">What's new</h1><button class="gear glab" data-a="view" data-v="settings"><span>‹ Settings</span></button></div>
+    return k===0?`<section class="scard wnrel latest">${head}${body}</section>`:`<details class="scard wnrel"><summary>${head}<em>${c.big.length} highlight${c.big.length===1?'':'s'} ›</em></summary>${body}</details>`};
+  return `<div class="hub wn2">${pgHead("What's new",'view','settings')}
   ${CHANGELOG.map(rel).join('')}<p class="note" style="text-align:center">Ton+ Society v${APPV}</p></div>`}
 function aimNote(m){const r=m.rem[m.turn],who=`${whoText(m)}<em class="tt"> to throw</em>`;if(!isNew()||botTurn(m))return who;
   if(!m.opened[m.turn])return 'Aim: any double to start';

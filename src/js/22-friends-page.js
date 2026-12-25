@@ -11,9 +11,9 @@ const codeFmt=c=>c.slice(0,4)+'-'+c.slice(4);
 const codeUrl=c=>location.origin+'/?f='+c;
 function frListHtml(){const L=friendList().filter(f=>frMatch(f.e,S.frq)).sort((a,b)=>frName(a.e).localeCompare(frName(b.e)));if(!L.length)return `<p class="sub">${friendList().length?'No friend by that name.':'Nobody yet. Show someone your QR code, or send them your link.'}</p>`;
   let last='';return L.map(f=>{const h=frName(f.e)[0].toUpperCase(),hd=L.length>12&&h!==last?`<p class="lbl az">${esc(h)}</p>`:'';last=h;return hd+frRow(f)}).join('')}
-function vFriends(){if(!canFriend()||!cloudOK())return `<div class="hub"><button class="back" data-a="view" data-v="profile">← You</button><section class="card"><h2>Friends</h2><p class="sub">Sign in to a club account to add friends.</p></section></div>`;
+function vFriends(){if(!canFriend()||!cloudOK())return `<div class="hub">${pgHead('Friends','view','profile')}<section class="card"><p class="sub">Sign in to a club account to add friends.</p></section></div>`;
   const F=S.fr||(S.fr={email:''}),n=friendList().length;
-  return `<div class="hub frpage"><button class="back" data-a="view" data-v="profile">← You</button><div class="shead"><h1 class="h">Friends</h1><span class="sub">${n||''}</span></div>
+  return `<div class="hub frpage">${pgHead('Friends','view','profile',`<span class="sub">${n||''}</span>`)}
   ${frIn().length?`<section class="card frhome"><p class="lbl" style="margin:0">Friend request${frIn().length>1?'s':''}</p>${frInRows()}</section>`:''}
   <section class="card" id="fradd"><h2>Add a friend</h2>
     <div class="fway"><button data-a="fqqr">${FQI.qr}<b>My QR code</b><small>Side by side</small></button><button data-a="fqlink">${FQI.link}<b>Send a link</b><small>By text</small></button>${scanOK()?`<button data-a="fqscan">${FQI.scan}<b>Scan a code</b><small>With your camera</small></button>`:''}</div>

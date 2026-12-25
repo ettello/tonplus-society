@@ -6,7 +6,7 @@ function vGame(){
   {const f=fmtMeta(m);if(f)meta.push(f)}
   if(m.drill)meta.length=0;else meta.push(isRated(m)?'Rated':'Casual');
   if(m.hc)meta.push('Handicap · unrated');else if(m.custom)meta.push('Custom start · unrated');
-  if(m.kind==='x01')meta.push((m.din?'Double in':'Single in')+' · Double out');
+  if(m.kind==='x01'&&m.din)meta.push('Double in'); // single in, double out is what everyone expects
   if(m.kind==='bobs')meta.push('Training');
   if(m.members.some(x=>x.length>1)&&!m.koth)meta.push('Teams');
   if(m.over&&!S.choose&&!S.review)return `<div class="endwrap">${serStrip(m)}${endScreen(m)}</div>`;
@@ -177,13 +177,13 @@ const DMETA={dbl:['Doubles practice','Hit %',1],sit:['Situational Cricket','Won 
 function vDrillDetail(k){if(k==='take')return tkDetail();const [name,unit,up]=DMETA[k],L=(P.dlog?.[k]||[]).slice(-30),W=600,H=140;
   const lo=Math.min(...L.map(x=>x.v)),hi=Math.max(...L.map(x=>x.v)),pad=(hi-lo)||1,pts=L.map((x,i)=>`${(L.length>1?i/(L.length-1)*W:W/2).toFixed(1)},${(H-10-(x.v-lo)/pad*(H-20)).toFixed(1)}`).join(' ');
   const last=L.slice(-10).reverse(),best=L.length?(up?Math.max:Math.min)(...(P.dlog[k]).map(x=>x.v)):null,avg=L.length?(L.reduce((a,x)=>a+x.v,0)/L.length).toFixed(1):'–';
-  return `<div class="hub"><div class="ch"><h1 class="h">${name}</h1><button class="k q" data-a="dstat" data-v="" style="min-height:44px">Back</button></div>
+  return `<div class="hub">${pgHead(name,'dstat','')}
   <section class="card"><div class="tiles2"><div><b>${best??'–'}</b><span>Best ${unit.toLowerCase()}</span></div><div><b>${avg}</b><span>Average, last ${L.length||0}</span></div></div>
   ${L.length>1?`<p class="lbl">${unit} over time <span class="sub">· ${up?'higher':'lower'} is better</span></p><svg class="chart" style="height:110px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${name} trend"><polyline points="${pts}" class="line"/></svg>`:'<p class="sub">Play it twice to see a trend.</p>'}</section>
   <section class="card"><h2>Last 10 sessions</h2>${last.length?`<div class="mh">${last.map(x=>`<div class="chal"><span><b>${x.v}${['treble','cc','take','dbl'].includes(k)?'%':''}</b><small>${esc(x.lab||'')}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</i></div>`).join('')}</div>`:'<p class="sub">No sessions yet.</p>'}</section></div>`}
 function vDrillStats(){if(S.dstat)return vDrillDetail(S.dstat);const c=(t,rows,k)=>`<section class="card dcard" data-a="dstat" data-v="${k}" role="button" tabindex="0"><div class="ch"><h2>${t}</h2><span class="sub">${(P.dlog?.[k]||[]).length} session${(P.dlog?.[k]||[]).length===1?'':'s'} ›</span></div><div class="tiles2">${rows.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>`,x=v=>v==null?'–':v;
   const pb=P.profiles[ME_EMAIL]?.bob27,tb=P.tb||{},g9=P.g9||{};
-  return `<div class="hub">${YOU}<h1 class="h">Stats</h1>${stabSeg('drills')}
+  return `<div class="hub">${pgHead('Stats')}${stabSeg('drills')}
   ${c('Treble scoring',tbTiles(tb),'treble')}
   ${c('Checkout Challenge',[[P.cc?.solo?P.cc.solo.pct+'%':'–','Best checkout %'],[P.cc?.solo?P.cc.solo.avg:'–','Avg darts per checkout'],[P.cc?.ch?.n?`${P.cc.ch.hit}/${P.cc.ch.n}`:'–','Challenge rounds hit']],'cc')}
   ${c('9-dart takeout',[],'take').replace('<div class="tiles2"></div>',`<div class="tiles2">${tkTiles(P.tk||{})}</div>`)}
@@ -204,14 +204,14 @@ function wk(off){const a=weekStart(off),b=off?weekStart(off-1):Infinity,L=(prof(
   return{n:L.length,w:L.filter(z=>z.w).length,avg:sum(x,'darts')?sum(x,'pts')/sum(x,'darts')*3:null,mpr:sum(c,'cd')?sum(c,'marks')/sum(c,'cd')*3:null,
     co:sum(x,'dAt')?100*sum(x,'dHit')/sum(x,'dAt'):null,hi:Math.max(0,...x.map(z=>z.hi||0)),out:Math.max(0,...x.map(z=>z.out||0)),t180:sum(x,'t180'),dAt:sum(x,'dAt'),drills:D,a,b}}
 function vRecap(){const W=wk(0),L=wk(1),f=(v,d=2)=>v==null?'–':(+v).toFixed(d),dl=(a,b,d=2)=>a==null||b==null?'':`<em class="${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${Math.abs(a-b).toFixed(d)}</em>`;
-  const rh=(P.rh||[]).filter(z=>z.t<W.a),r0=rh.length?rh[rh.length-1]:{r01:null,rcr:null},pm=prof(ME_EMAIL),rd=(now,was)=>now==null?'<small class="plc">Placing</small>':`${now}${was!=null?` (${now-was>=0?'+':''}${now-was})`:''}`;
+  const rh=(P.rh||[]).filter(z=>z.t<W.a),r0=rh.length?rh[rh.length-1]:{r01:null,rcr:null},pm=prof(ME_EMAIL),rd=(now,was)=>now==null?'<small class="plc">Placing</small>':`${now.toLocaleString()}${was!=null?` (${now-was>=0?'+':''}${now-was})`:''}`;
   const byDrill={};W.drills.forEach(z=>{byDrill[z.k]=(byDrill[z.k]||0)+1});
   const days=new Set([...(pm.mlog||[]).filter(z=>z.t>=W.a).map(z=>new Date(z.t-4*3600e3).toDateString()),...W.drills.map(z=>new Date(z.t-4*3600e3).toDateString())]).size;
   let best='Nothing yet this week.';if(W.out>=100)best=`A Ton+ checkout: ${W.out}.`;else if(W.t180)best=`${W.t180} × 180.`;else if(W.out)best=`Best checkout: ${W.out}.`;else if(W.hi)best=`Best turn: ${W.hi}.`;
   let work='Play a few matches so we can spot what to work on.';if(W.co!=null&&W.co<30)work=`Doubles: ${f(W.co,0)}% this week. Try the Doubles drill.`;else if(W.mpr!=null&&W.mpr<2)work=`Cricket scoring: ${f(W.mpr)} MPR. Try the Three-mark game.`;else if(W.avg!=null)work=`Scoring: ${f(W.avg)} average. Treble scoring will push it up.`;
   const cw=weakSpots().weak[0];if(cw)work=`${cw.why} Try ${DR[coDrills(cw.a)[0]][0]}.`;
   const range=new Date(W.a).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – today';
-  return `<div class="hub">${YOU}<div class="ch"><h1 class="h">Weekly recap</h1><span class="sub">${range}</span></div>
+  return `<div class="hub">${pgHead('Weekly recap','tab','profile',`<span class="sub">${range}</span>`)}
   <section class="card"><h2>Matches</h2><div class="recap"><div><b>${W.n}</b><span>played</span></div><div><b>${W.w}–${W.n-W.w}</b><span>won–lost</span></div><div><b>${days}</b><span>days you threw</span></div></div></section>
   <section class="card"><h2>Averages vs last week</h2><div class="tiles2"><div><b>${f(W.avg)} ${dl(W.avg,L.avg)}</b><span>01 average</span></div><div><b>${f(W.mpr)} ${dl(W.mpr,L.mpr)}</b><span>Cricket MPR</span></div><div><b>${W.co==null?'–':f(W.co,0)+'%'} ${dl(W.co,L.co,0)}</b><span>Checkout %</span></div><div><b>${W.dAt}</b><span>darts at doubles</span></div></div></section>
   <section class="card"><h2>Ratings</h2><div class="tiles2"><div><b>${rd(pm.r01,r0.r01)}</b><span>01${pm.r01!=null?'':' · placing'}</span></div><div><b>${rd(pm.rcr,r0.rcr)}</b><span>Cricket${pm.rcr!=null?'':' · placing'}</span></div></div></section>
@@ -222,7 +222,8 @@ function vRecap(){const W=wk(0),L=wk(1),f=(v,d=2)=>v==null?'–':(+v).toFixed(d)
   </div>`}
 function pstat(e){const p=prof(e);return{avg:p.xDarts?p.xPts/p.xDarts*3:null,mpr:p.cDarts?p.cMarks/p.cDarts*3:null,co:p.dAt?100*p.dHit/p.dAt:null,r01:p.r01??null,rcr:p.rcr??null,t180:p.t180||0,hiOut:p.hiOut||0,bestAvg:p.bestAvg||0,t140:p.t140||0,games:p.games||0,sample:!!p.sample}}
 const SK=[['avg','01 average',2],['mpr','Cricket MPR',2],['co','Checkout %',0],['r01','01 rating',0],['rcr','Cricket rating',0],['t180','180s',0],['hiOut','Best checkout',0],['bestAvg','Best match avg',1]];
-const YOU='<button class="back" data-a="tab" data-v="profile">← You</button>';
+// every page that isn't a tab starts the same way: a round ← and its name on one line. The phone's own Back uses the same button
+const pgHead=(t,a='tab',v='profile',r='')=>`<div class="shead pkh"><button class="back pgb" data-a="${a}" data-v="${v}" aria-label="Back">←</button><h1 class="h">${t}</h1>${r}</div>`;
 // the separate ratings behind the matches: here for anyone who wants them, nowhere else
 function rateCard(){const p=prof(ME_EMAIL),r=(k,l,v,pl)=>`<button data-a="rankhelp" data-v="${k}"><b>${v==null?'–':v.toLocaleString()}</b><span>${l}<i class="vh"> rating</i></span>${v==null?`<small>${(pl&&pl.g)||0} of 5 games</small>`:''}</button>`;
   return `<section class="scard"><div class="pch"><h2>Match ratings</h2></div><div class="rts">${r('x','01',p.r01,p.r01pl)}${r('c','Cricket',p.rcr,p.rcrpl)}<button data-a="tab" data-v="battles"><b>${(P.cc?.rating||1000).toLocaleString()}</b><span>Battles</span></button></div></section>`}
@@ -233,8 +234,7 @@ function vStats(){
   ${vsPplCard()}
   ${lbCard2()}
 `;
-  return `<div class="hub">${YOU}
-  <h1 class="h">Stats</h1>${stabSeg('m')}
+  return `<div class="hub">${pgHead('Stats')}${stabSeg('m')}
   ${trendCard()}${rateCard()}${vsCard()}
   <button class="advbtn" data-a="advstats" aria-expanded="${!!S.adv}">${S.adv?'Show less':'Leaderboard and all your numbers'}</button>
   ${S.adv?advStats():''}
@@ -249,15 +249,15 @@ function mdelCard(x){if(!x.mid||!P.mdel||!P.mdel[x.mid]||Date.now()-x.at>864e5)r
   return `<section class="card"><h2>Scored wrong?</h2><p class="sub">Within 24 hours you can delete a mis-scored match. ${opp.length?'The other player confirms with their PIN.':''}</p><button class="btn alt" data-a="mdel" data-v="${x.id}">Delete this match</button></section>`}
 function vMatch(){
   const x=(P.matches||[]).find(y=>y.id===S.mid);
-  if(!x)return `<div class="hub"><p class="sub">Match not found.</p><button class="btn alt" data-a="view" data-v="stats">Back to Stats</button></div>`;
+  if(!x)return `<div class="hub">${pgHead('Match','view','stats')}<p class="sub">Match not found.</p></div>`;
   let turns='';
   if(x.acts){const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
     turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="legh">Leg ${li+1}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(a.res==='Bust'?'Bust':a.res==='No double'?'No double':a.v)}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`).join('');}
   else if(x.tlog){const legs={};x.tlog.forEach(t=>{const L=legs[t.leg]??=[],z=L[L.length-1];if(z&&x.players.length>1&&z.who===t.who&&z.l===t.l)return;L.push(t)}); // before 1.15 the winning turn was written down twice
 
     turns=Object.entries(legs).map(([lg,l])=>`<h3 class="legh">Leg ${lg}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(t.l)}</td></tr>`).join('')}</tbody></table></div>`).join('');}
-  return `<div class="hub"><button class="back" data-a="view" data-v="stats">← Stats</button>
-  <section class="card"><div class="ch"><h2>${esc(x.title)}</h2><span class="sub">${esc(x.d)}</span></div><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · legs ${x.won.join('–')} · ${esc(x.fmt)}</p>
+  return `<div class="hub">${pgHead(esc(x.title),'view','stats',`<span class="sub">${esc(x.d)}</span>`)}
+  <section class="card"><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · legs ${x.won.join('–')} · ${esc(x.fmt)}</p>
   <div class="tiles2">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div></section>
   <section class="card"><h2>Every turn</h2>${turns||'<p class="sub">No turns recorded.</p>'}</section>${mdelCard(x)}</div>`;
 }
@@ -287,12 +287,10 @@ function sPage(k){
   if(k==='matches')return `<p class="lbl">Who starts each new leg</p>${seg('autoalt',P.autoAlt?'on':'off',[['off','Ask every leg'],['on','Always alternate']],'segf')}<p class="lbl">Against bots</p>${seg('botaltset',P.botAlt?'on':'off',[['off','Coin toss'],['on','Take turns, I start']],'segf')}
     <p class="lbl">Bot speed</p>${seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf')}
     <p class="lbl">Cricket: next player after 3 darts</p>${seg('crauto',P.crAuto?'on':'off',[['off','Tap Enter'],['on','Automatic']],'segf')}`;
-  if(k==='caller')return `<p class="lbl">Caller</p>${seg('sound',mode(),[['off','Off'],['fin','Finishes only'],['all','Every score']],'segf')}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol==null?1:P.vol)*100)}" onchange="setVol(this.value)"></label><p class="note">Finishes only: "You require 81" when a player is on a finish, and "Game shot" on a checkout. Every score: that plus each turn's score, read plainly.</p>
+  if(k==='caller')return `<p class="lbl">Caller</p>${seg('sound',mode(),[['off','Off'],['fin','Finishes only'],['all','Every score']],'segf')}<label class="vol"><span>Caller volume</span><input type="range" min="10" max="100" step="10" value="${Math.round((P.vol==null?1:P.vol)*100)}" onchange="setVol(this.value)"></label><p class="note">Finishes only: "You require 81" when a player is on a finish, and "Game shot" on a checkout. Every score: that plus each turn's score, read plainly.</p>${canBuzz()?`<label class="tg"><span>Buzz when you tap a score</span><input type="checkbox" data-a="buzzset" ${P.buzz===false?'':'checked'}></label>`:''}
     <p class="lbl">Caller voice</p>${(()=>{let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang))}catch(e){}const cur=callerVoice();return vs.length?`<div class="vrow"><select class="fbt" aria-label="Caller voice" onchange="setVoice(this.value)">${vs.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(v.name.replace(/^(Microsoft|Google) /,'').replace(/ \(.*\)$/,''))} · ${/GB/i.test(v.lang)?'UK':'US'}</option>`).join('')}</select><button class="btn alt" data-a="vtest">Test</button></div><p class="note">Picks the most natural voice on this device. Phones and computers each have their own voices.</p>`:'<p class="note">This device has no built-in voices.</p>'})()}`;
   if(k==='notif')return `${pushSettings()}`;
-  if(k==='display')return `<p class="lbl">New here?</p><a class="rowlink" href="/guide" target="_blank" rel="noopener"><span>App guide<br><small class="sub">What everything does, with a one-minute video</small></span><em>Open</em></a><p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}
-    <p class="lbl">Guided tour</p><button class="btn alt" data-a="tourgo">Take the tour again</button>
-    <p class="lbl">Darts terms</p><button class="k q" data-a="gloss" style="min-height:44px;width:100%">Darts terms explained</button>`;
+  if(k==='display')return `<p class="lbl">Text size</p>${seg('tsize',S.tsize||'n',[['n','Normal'],['l','Large']],'segf')}</section><section class="scard llist"><a class="lrow" href="/guide" target="_blank" rel="noopener"><span><b>App guide</b><small>What everything does, with a one-minute video</small></span><em>›</em></a>${lrow('tourgo','','Take the tour again','Four quick steps')}${lrow('gloss','','Darts terms','Every word explained')}${standalone()?'':lrow('a2hs','','Add Ton+ to your home screen','Opens full screen and works offline',INST?'Install':'›')}`;
   if(k==='pub')return `<p class="sub">Choose what friends see when they open your profile.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k)?'checked':''}></label>`).join('')}`;
   if(k==='account')return `${(()=>{if(!P.me)return '';const t=P.lastSync?Math.round((Date.now()-P.lastSync)/60000):null;const st=/@example\.com$/.test(ME_EMAIL)?'Sample member: stays on this device.':!P.synced?(SB.err?esc(SB.err):'Not backed up yet. Connects when you are online.'):SB.err?esc(SB.err):t==null?'Backed up to your club account.':`Backed up ${t<1?'just now':t+' min ago'}. Your stats follow you to any device you sign in on.`;
     return `<p class="sub">${esc(ME_EMAIL)} · Member #${String((P.accounts[ME_EMAIL]||{}).no||'').padStart(4,'0')}</p><p class="note">${st}</p>${SB.note?`<p class="note">${esc(SB.note)}</p>`:''}
@@ -305,8 +303,8 @@ function sPage(k){
   if(k==='testing')return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="startover">${S.rsure?"Tap again to erase everything here":"Reset and start over"}</button>`;
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
-  if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section>${k==='pub'?myBotCard():''}</div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;
-  return `<div class="hub set2">${YOU}<h1 class="h">Settings</h1><section class="card slist">${SGROUPS.filter(g=>g[0]!=='testing'||P.tester||/[?&]debug=1/.test(location.search)).map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span class="sic" aria-hidden="true">${SICON[k]||''}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
+  if(g)return `<div class="hub">${pgHead(g[1],'sp','')}<section class="card spage">${sPage(k)}</section>${k==='pub'?myBotCard():''}</div>${homeSheet()}${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;
+  return `<div class="hub set2">${pgHead('Settings')}<section class="card slist">${SGROUPS.filter(g=>g[0]!=='testing'||P.tester||/[?&]debug=1/.test(location.search)).map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span class="sic" aria-hidden="true">${SICON[k]||''}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="whatsnew"><span><b>What's new</b><small>v${APPV} · ${esc(CHANGELOG[0].t)}</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section></div>`}
 const SICON={scoring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',matches:'<svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M4 4l6 6M14 14l6 6M20 14v6h-6"/></svg>',caller:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',notif:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',display:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',pub:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',account:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/></svg>',testing:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>'};
 
