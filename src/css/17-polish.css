@@ -37,3 +37,4 @@ body.fit .solohead{grid-template-columns:repeat(3,minmax(0,1fr))}body.fit .sstat
 .etile.w{background:rgba(201,161,74,.12);border-color:var(--brass);box-shadow:none}.etile b{color:var(--ink)}.etile.w b{color:var(--brass2)}.etile.w small{color:var(--mute)}.etile em{background:var(--brass);color:#1a1206}
 @media(max-width:560px){.etiles.many{grid-template-columns:minmax(0,1fr);gap:8px}.etiles.many .etile{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 14px}.etiles.many .etile>*{grid-column:1}.etiles.many .etile b{grid-column:2;grid-row:1/span 3;font-size:42px}}
 a.btn{text-decoration:none;text-align:center}.sheet a.btn{display:block;margin-top:10px}
+.lbks .chip{padding-left:12px;padding-right:12px}

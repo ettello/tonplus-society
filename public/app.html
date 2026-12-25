@@ -1807,6 +1807,7 @@ body.fit .solohead{grid-template-columns:repeat(3,minmax(0,1fr))}body.fit .sstat
 .etile.w{background:rgba(201,161,74,.12);border-color:var(--brass);box-shadow:none}.etile b{color:var(--ink)}.etile.w b{color:var(--brass2)}.etile.w small{color:var(--mute)}.etile em{background:var(--brass);color:#1a1206}
 @media(max-width:560px){.etiles.many{grid-template-columns:minmax(0,1fr);gap:8px}.etiles.many .etile{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 14px}.etiles.many .etile>*{grid-column:1}.etiles.many .etile b{grid-column:2;grid-row:1/span 3;font-size:42px}}
 a.btn{text-decoration:none;text-align:center}.sheet a.btn{display:block;margin-top:10px}
+.lbks .chip{padding-left:12px;padding-right:12px}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -3826,7 +3827,7 @@ var __async = (__this, __arguments, generator) => {
     if (!all.length || !DMETA[k]) return "";
     const md = drMode(k, all[all.length - 1]), L = all.filter((x) => drMode(k, x) === md);
     if (L.length < 2) return `<p class="sub dcl">First time${all.length > 1 ? " with these settings" : ""}. That's the score to beat.</p>`;
-    const up = DMETA[k][2], vals = L.map((x) => x.v), last = vals[vals.length - 1], before = vals.slice(0, -1), top = up ? Math.max(...before) : Math.min(...before), nb = up ? last > top : last < top, l5 = vals.slice(-6, -1), avg2 = l5.reduce((a, b) => a + b, 0) / l5.length, A = +avg2.toFixed(DRU[k] === "%" ? 0 : 1);
+    const up = DMETA[k][2], vals = L.map((x) => x.v), last = vals[vals.length - 1], before = vals.slice(0, -1), top = up ? Math.max(...before) : Math.min(...before), nb = up ? last > top : last < top, l5 = vals.slice(-6, -1), avg2 = l5.reduce((a, b) => a + b, 0) / l5.length, A = Math.round(avg2);
     return `<div class="dcmp"><div${nb ? ' class="nb"' : ""}><b>${drVal(k, last)}</b><span>${nb ? "New best" : "This time"}</span></div><div><b>${drVal(k, top)}</b><span>${nb ? "Old best" : "Your best"}</span></div><div><b>${drVal(k, A)}</b><span>Usual</span></div></div>`;
   }
   function drawCard(m) {
@@ -4885,7 +4886,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function dTiles(k) {
     var _a2;
-    const L = (((_a2 = P.dlog) == null ? void 0 : _a2[k]) || []).map((z) => z.v), hi = Math.max(...L), lo = Math.min(...L), w = L.filter(Boolean).length, avg2 = L.slice(-30), A = +(avg2.reduce((a, b) => a + b, 0) / avg2.length).toFixed(DRU[k] === "%" ? 0 : 1), av = [drVal(k, A), `Average, last ${avg2.length}`], g9 = P.g9 || {}, c = P.cc || {};
+    const L = (((_a2 = P.dlog) == null ? void 0 : _a2[k]) || []).map((z) => z.v), hi = Math.max(...L), lo = Math.min(...L), w = L.filter(Boolean).length, avg2 = L.slice(-30), A = Math.round(avg2.reduce((a, b) => a + b, 0) / avg2.length), av = [drVal(k, A), `Average, last ${avg2.length}`], g9 = P.g9 || {}, c = P.cc || {};
     const T = {
       treble: () => {
         const t = tbTiles(P.tb || {}).filter((x) => x[0] !== "\u2013");
@@ -13919,7 +13920,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       return `<li class="${x.me ? "me" : ""}">${x.e && !x.me ? `<button data-a="fpopen" data-v="${esc(x.e)}" aria-label="${esc(x.n)}'s card">${t}</button>` : t}</li>`;
     };
     return `<section class="card"><h2>Leaderboard</h2>${cloudOK() ? seg("lbw", club ? "club" : "fr", [["fr", "Friends"], ["club", "Whole club"]], "segf") : ""}
-    <div class="chips">${ks.map(([k, l]) => `<button class="chip ${k === LB ? "on" : ""}" data-a="lbk" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="chips lbks">${ks.map(([k, l]) => `<button class="chip ${k === LB ? "on" : ""}" data-a="lbk" data-v="${k}" aria-pressed="${k === LB}">${{ avg: "01 avg", mpr: "MPR", co: "Checkout" }[k] || l}</button>`).join("")}</div>
     ${club && !(S.club && S.club.rows) ? `<p class="sub">${S.club && S.club.err || "Loading\u2026"}</p>` : `<ol class="lb lbx">${lim.map(row).join("")}</ol>`}
     ${all.length > 10 ? `<button class="fpl" data-a="lball">${S.lbAll ? "Show top 10" : `Show all ${all.length}`}</button>` : ""}${!club && cloudOK() && !friendList().length ? '<button class="btn alt" data-a="view" data-v="friends">Add friends to compare</button>' : ""}
     <p class="note">${LB === "rk" ? "How well everyone is playing right now." : "Averages count games against people, not bots."}</p>${cloudOK() ? `<label class="tg"><span>Hide me from club leaderboards<br><small class="sub">Friends still see you. Also covers the weekly board.</small></span><input type="checkbox" data-a="lbhide" ${S.club && S.club.hidden ? "checked" : ""}></label>` : ""}</section>`;

@@ -39,7 +39,7 @@ function drDone(d){return !!d&&(d.over||d.done||d.k==='treble'&&d.v*3>=d.n||d.k=
 // sessions only compare with ones played the same way: 3 in a row with 3 in a row, T20 with T20
 function drMode(k,x){const s=String(x.lab||'').split(' · ');return k==='nine'||k==='treble'?s[0]:k==='ladder'?s.slice(0,2).join():k==='dbl'?s[s.length-1]:k==='cc'?String(x.ty||''):''}
 function drillCmp(k){const all=(P.dlog&&P.dlog[k])||[];if(!all.length||!DMETA[k])return '';const md=drMode(k,all[all.length-1]),L=all.filter(x=>drMode(k,x)===md);if(L.length<2)return `<p class="sub dcl">First time${all.length>1?' with these settings':''}. That's the score to beat.</p>`;
-  const up=DMETA[k][2],vals=L.map(x=>x.v),last=vals[vals.length-1],before=vals.slice(0,-1),top=up?Math.max(...before):Math.min(...before),nb=up?last>top:last<top,l5=vals.slice(-6,-1),avg=l5.reduce((a,b)=>a+b,0)/l5.length,A=+avg.toFixed(DRU[k]==='%'?0:1);
+  const up=DMETA[k][2],vals=L.map(x=>x.v),last=vals[vals.length-1],before=vals.slice(0,-1),top=up?Math.max(...before):Math.min(...before),nb=up?last>top:last<top,l5=vals.slice(-6,-1),avg=l5.reduce((a,b)=>a+b,0)/l5.length,A=Math.round(avg);
   return `<div class="dcmp"><div${nb?' class="nb"':''}><b>${drVal(k,last)}</b><span>${nb?'New best':'This time'}</span></div><div><b>${drVal(k,top)}</b><span>${nb?'Old best':'Your best'}</span></div><div><b>${drVal(k,A)}</b><span>Usual</span></div></div>`}
 // Match result share card: a 1080×1350 image drawn on a canvas
 function drawCard(m){m=kothFlat(m);const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
