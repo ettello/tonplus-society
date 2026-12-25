@@ -99,7 +99,7 @@ function vGloss(){return `<div class="hub">${pgHead('Darts terms','back','')}<se
 function rulesSheet(m){const k=m.drill?(m.drill.k==='pz'?'pz':'gate'):m.koth?'koth':m.kind,txt=m.drill?RULES[k]:GRULES[k];return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div><p>${txt}</p>${m.kind==='cricket'?'<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>':''}${m.kind==='x01'?`<p class="sub">${pdOn(m)?'Tap each dart as it lands. For a double or treble, tap Double or Treble first.':'Add up your three darts, type the total and press Enter.'} Tap a score in the history to fix it, or use Back to undo.</p>`:''}<button class="btn alt" data-a="gloss" style="margin-top:8px">Darts terms explained</button></div>`}
 function mTitle(m){if(m.drill)return m.drill.k==='pz'?'Cricket puzzle':m.drill.k==='sit'?'Situational Cricket':'Three-mark game';return m.kind==='x01'&&m.custom?`${m.startV} (custom)`:GAMES[m.game].name}
 function fmtMeta(m,done){
-  if(m.koth)return done?`First to ${m.koth.need} points`:`First to ${m.koth.need}`;
+  if(m.koth)return done?`First to ${m.koth.need} points`:`Leg ${m.legNo} · first to ${m.koth.need} points`;
   if(!isMatchKind(m.kind))return'';
   if(m.fmt==='sets')return done?`First to ${m.setNeed} sets`:`Set ${m.setNo}, leg ${m.legNo} · first to ${m.setNeed} sets (best of ${m.need*2-1} legs)`;
   if(m.need<=1)return done?'Single leg':'';

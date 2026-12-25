@@ -3,7 +3,7 @@ function vGame(){
   if(!m)return `<div class="empty"><h1 class="h">No game running</h1><button class="btn" data-a="view" data-v="setup">Set up a game</button></div>`;
   const meta=[];
   if(m.series)meta.push(`Chicago best of 3 · game ${m.series.n+1}`);
-  {const f=fmtMeta(m);if(f)meta.push(f)}
+  {const f=!m.koth&&fmtMeta(m);if(f)meta.push(f)} // King of the Hill says how many points on its own line
   if(m.drill||m.kind==='bobs')meta.length=0;else if(isRated(m))meta.push('Rated');else if(!m.koth&&/^(x01|cricket)$/.test(m.kind))meta.push('Casual'); // the others are never rated
   if(m.hc)meta.push('Handicap · unrated');else if(m.custom)meta.push('Custom start · unrated');
   if(m.kind==='x01'&&m.din)meta.push('Double in'); // single in, double out is what everyone expects

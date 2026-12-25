@@ -4515,7 +4515,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return m.kind === "x01" && m.custom ? `${m.startV} (custom)` : GAMES[m.game].name;
   }
   function fmtMeta(m, done) {
-    if (m.koth) return done ? `First to ${m.koth.need} points` : `First to ${m.koth.need}`;
+    if (m.koth) return done ? `First to ${m.koth.need} points` : `Leg ${m.legNo} \xB7 first to ${m.koth.need} points`;
     if (!isMatchKind(m.kind)) return "";
     if (m.fmt === "sets") return done ? `First to ${m.setNeed} sets` : `Set ${m.setNo}, leg ${m.legNo} \xB7 first to ${m.setNeed} sets (best of ${m.need * 2 - 1} legs)`;
     if (m.need <= 1) return done ? "Single leg" : "";
@@ -4527,7 +4527,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const meta = [];
     if (m.series) meta.push(`Chicago best of 3 \xB7 game ${m.series.n + 1}`);
     {
-      const f = fmtMeta(m);
+      const f = !m.koth && fmtMeta(m);
       if (f) meta.push(f);
     }
     if (m.drill || m.kind === "bobs") meta.length = 0;
