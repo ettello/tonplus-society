@@ -106,7 +106,7 @@ const H={
   drtt(v){S.drs.tt=+v;render()},drtn(v){S.drs.tn=+v;render()},drtr(v){S.drs.tr=+v;render()},drg9(v){S.drs.g9=+v;render()},
   drgo(v){const t=S.drs??={tt:20,tn:33,g9:3};S.ccHint=false;if(v==='dbl'){const ds=S.dbs??={mode:'cycle',tgt:16};const list=ds.mode==='one'?[ds.tgt]:[20, 16, 8, 10, 12, 18, 4, 25];const n=ds.n||(ds.mode==='one'?10:2);S.dr={k:'dbl',mode:ds.mode,list,li:0,vis:0,tot:ds.mode==='one'?n:n*list.length,hits:{},darts:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}if(v==='take'){tkGo();return}if(v==='ladder'){const s=P.ladStart||121;S.dr={k:v,start:s,cur:s,dn:S.ladD||9,i:0,outs:0,best:0,log:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}S.dr=v==='atd'?{k:v,ti:0,darts:0,v:[],hist:[]}:v==='treble'?t.tt?{k:v,t:t.tt,n:t.tn,v:0,h:[]}:{k:v,t:0,r:t.tr||3,n:(t.tr||3)*18,v:0,h:[]}:v==='puzzle'?{k:v,i:Math.floor(Math.random()*PZ.length),st:0}:{k:v,n:t.g9,ti:0,c:0,darts:0,bs:0,bt:0,used:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}},
   drx(){S.dr=null;S.view='train';render()},
-  drend(){const d=S.dr;if(d.k==='dbl'){dblFinish(d);return}if(d.k==='take'){tkEnd(d)}else if(d.k==='treble'&&d.v){d.cut=!d.t&&d.v*3<d.n;d.n=d.v*3;H.tbfin()}else H.drx()},
+  drend(){const d=S.dr;if(d.k==='dbl'&&Object.values(d.darts||{}).some(Boolean)){dblFinish(d);return}if(d.k==='take'){tkEnd(d)}else if(d.k==='treble'&&d.v){d.cut=!d.t&&d.v*3<d.n;d.n=d.v*3;H.tbfin()}else H.drx()},
   tbin(v){const d=S.dr;d.h.push(+v);d.v++;if(d.v*3>=d.n)H.tbfin();else render()},
   tbfin(){const d=S.dr,hits=d.h.reduce((a,b)=>a+b,0),pct=Math.round(100*hits/Math.min(d.v*3,d.n)),k=(d.t||'all')+'-'+d.n;dlog('treble',pct,`${tbName(d)} · ${hits} of ${Math.min(d.v*3,d.n)} darts`);if(d.t?[33,66,99].includes(d.n):!d.cut){P.tb??={};if(P.tb[k]==null||pct>P.tb[k])P.tb[k]=pct;saveP()}d.v=Math.ceil(d.n/3);render()},
   tbundo(){const d=S.dr;d.h.pop();d.v--;render()},
@@ -208,13 +208,13 @@ const H={
   // the one question: everything else (averages, targets, bot level) starts from it and is learned from games
   obl(v){const me=P.me;if(!me){S.ob=obNew();render();return}me.level=v;me.goal={avg:{new:40,beginner:50}[v]||60,mpr:{new:1.5,beginner:2}[v]||2.5};P.pdMode=v==='new';S.coHint=P.coHint=true;saveP();syncSoon(1500);S.ob=null;S.setup=freshSetup();S.view='home';count('feature:tour-start');tourGo(0)},
   startover(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
-  ccgo(){S.bsheet=false;S.chE='';vtClr();const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
+  ccgo(){S.bsheet=false;S.chE='';vtClr();const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;const lv=bt&&ccWho(s)==='bot'?myBotLv('x'):null;S.cc={rounds:s.rounds,type:s.type,battle:bt,bot:lv,players:bt?[ME,lv!=null?btOf(lv):(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
   ccin(v){const c=S.cc;ccHist(c);c.res[c.turn].push(+v);
     if(c.battle&&c.turn===0){c.turn=1;S.chE='';S.ccHint=false;render();return}
     ccGoOn(c)},
-  ccundo(){const c=S.cc,h=c.hist.pop();if(!h)return;vtClr();Object.assign(c,JSON.parse(h));render()},
-  ccend(){const c=S.cc;if(c.battle&&c.turn===1){c.res[0].pop()}c.turn=0;if(!c.res[0].length){S.view=S.ccFrom||'train';S.cc=null;render();return}c.over=true;ccSave(c);render()},
+  ccundo(){const c=S.cc;if(!c.hist.length)return;vtClr();do{Object.assign(c,JSON.parse(c.hist.pop()));c.bt=null}while(ccbTurn(c)&&c.hist.length);render()},
+  ccend(){const c=S.cc;c.bt=null;if(c.battle&&c.turn===1){c.res[0].pop()}c.turn=0;if(!c.res[0].length){S.view=S.ccFrom||'train';S.cc=null;render();return}c.over=true;ccSave(c);render()},
   ccx(){S.cc=null;S.view=S.ccFrom||'train';render()},
   dstat(v){S.dstat=v||null;render();try{scrollTo(0,0)}catch(e){}},
   vsf(v){S.vsF=v;render()},lbk(v){S.lbK=v;render()},

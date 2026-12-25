@@ -11,7 +11,7 @@ function chDbl(n){return n.replace('x2','')}
 function chTake(n){return isCh(n)&&n[0]==='N'}
 function chLab(n){return !isCh(n)?n:chTake(n)?n.slice(1)+' in 9':chDbl(n)+(/x2/.test(n)?' twice':'')}
 function ch9(c,n){return !!c.fixed||chTake(n)}
-function chSeg(){return `<p class="lbl">Challenge rounds</p>${seg('chset',P.ccCh===false?'off':'on',[['on','On'],['off','Off']],'segf')}`}
+function chSeg(){return `<label class="tg chtg"><span>Challenge rounds<br><small class="sub">Now and then, one double instead of a finish</small></span><input type="checkbox" data-a="chset" ${P.ccCh===false?'':'checked'}></label>`}
 const CHCOM=[20,16,8,10,12,18,4],CHNEW=Date.parse('2026-12-28T05:00:00Z'); // duels + board switch over at a weekly reset, so nobody's list changes mid-week
 function dstPut(d,h,t){const x=(P.dst??={})[d]??=[0,0];x[0]+=h;x[1]+=t;if(x[1]>300){x[0]=Math.round(x[0]/2);x[1]=Math.round(x[1]/2)}}
 function dstAdd(d){d.list.forEach(x=>{if(d.darts[x])dstPut(x,d.hits[x]||0,d.darts[x])})}
@@ -50,16 +50,17 @@ function chbView(c){const b=chb(c),P2=c.players,p=b.turn,nm=esc(P2[p]),oth=esc(P
   const head=`<div class="hub cc chv chbv"><div class="ch"><h1 class="h">${b.st!=null?'Double or nothing':'Challenge round'}</h1><span class="sub">Round ${c.i+1}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>
   <p class="chsc"><span class="${b.won==null&&p===0?'on':''}">${esc(P2[0])}</span><b>${ccStats(c,0).won}–${ccStats(c,1).won}</b><span class="${b.won==null&&p===1?'on':''}">${esc(P2[1])}</span></p>`;
   const foot=`<div class="row chrow">${c.hist.length?'<button class="k q" data-a="ccundo">Undo</button>':''}${b.won==null?`<button class="k q" data-a="chbskip">${b.st!=null?'Call it off':'Skip round'}</button>`:''}</div></div>`;
+  if(b.won===1&&c.bot!=null)return head+`<section class="card chnum"><span>${esc(P2[1])} hits ${b.d}</span><b class="wd">+1</b><p>${ccbRisk(c)?"It's behind, so it goes double or nothing.":'It takes the point.'}</p></section>${foot}`;
   if(b.won!=null)return head+`<section class="card chnum"><span>${esc(P2[b.won])} hits ${b.d}</span><b class="wd">+1</b><p>Risk it on a new double? Hit it first again and it's worth 2. Lose it and the point is gone.</p></section>
   <div class="chb2"><button class="k go" data-a="chbmove">Take the point</button><button class="k" data-a="chbdon">Double or nothing</button></div>${foot}`;
   return head+`<section class="card chnum"><span>${nm}, 3 darts at</span><b>${b.d}</b>${last?`<em>Last chance: ${oth} hit it</em>`:b.st!=null?`<em>${esc(P2[b.st])} is risking the point</em>`:''}<p>${b.msg||(b.t[0]+b.t[1]?`Turn ${b.t[p]+1} each`:'Take turns. First to hit it wins the round.')}</p></section>
-  <div class="chb2 hm"><button class="k hitk" data-a="chbhit" data-v="1">Hit it</button><button class="k miss" data-a="chbhit" data-v="0">Missed</button></div>${foot}${b.ask?`<div class="bpsc"></div><div class="bpop chask" role="dialog" aria-modal="true" aria-labelledby="ca-t"><h2 id="ca-t">Still on ${b.d}?</h2><p>${b.t[0]} turns each and nobody's hit ${big}. Want a different double?</p><button class="btn" data-a="chbnew">New double</button><button class="btn alt" data-a="chbkeep">Keep going</button><button class="btn alt" data-a="chbskip">${b.st!=null?'Call it off':'Skip round'}</button></div>`:''}`}
+  ${ccbTurn(c)?ccbPanel(c):'<div class="chb2 hm"><button class="k hitk" data-a="chbhit" data-v="1">Hit it</button><button class="k miss" data-a="chbhit" data-v="0">Missed</button></div>'}${foot}${b.ask?`<div class="bpsc"></div><div class="bpop chask" role="dialog" aria-modal="true" aria-labelledby="ca-t"><h2 id="ca-t">Still on ${b.d}?</h2><p>${b.t[0]} turns each and nobody's hit ${big}. Want a different double?</p><button class="btn" data-a="chbnew">New double</button><button class="btn alt" data-a="chbkeep">Keep going</button><button class="btn alt" data-a="chbskip">${b.st!=null?'Call it off':'Skip round'}</button></div>`:''}`}
 function chbNewD(c){const b=c.chb,used=b.used=(b.used||[]).concat(b.d),L=CHCOM.map(x=>'D'+x).concat('D6','D14','D2').filter(x=>!used.includes(x));b.d=L.length?L[Math.floor(Math.random()*L.length)]:'D16';b.t=[0,0];b.h=null;b.ask=0}
 // Close the round: w = winner or null, p = points
 function chbDone(c,w,p){const b=c.chb;(c.cw??=[])[c.i]={w:p?w:null,p};c.nums[c.i]=b.d;[0,1].forEach(i=>c.res[i].push(p&&w===i?1:0));c.chb=null;c.turn=0;ccGoOn(c)}
-function ccGoOn(c){vtClr();c.vs=null;c.turn=0;c.i++;S.ccHint=false;S.chE='';if(c.fixed?c.i>=c.fixed:c.rounds&&(c.battle?Math.max(ccStats(c,0).won,ccStats(c,1).won):ccStats(c,0).hits)>=c.rounds){c.over=true;ccSave(c)}else if(!c.nums[c.i])c.nums.push(ccNext(c));render()}
+function ccGoOn(c){vtClr();c.vs=null;c.bt=null;c.turn=0;c.i++;S.ccHint=false;S.chE='';if(c.fixed?c.i>=c.fixed:c.rounds&&(c.battle?Math.max(ccStats(c,0).won,ccStats(c,1).won):ccStats(c,0).hits)>=c.rounds){c.over=true;ccSave(c)}else if(!c.nums[c.i])c.nums.push(ccNext(c));render()}
 Object.assign(H,{
-  chset(v){P.ccCh=v==='on';saveP();render()},
+  chset(v,b){P.ccCh=b.checked;saveP()},
   chkey(v){const c=S.cc,n=c&&c.nums[c.i];if(!c||c.over||c.battle||!isCh(n)||chTake(n))return;const nine=ch9(c,n),e=S.chE||'';if(v==='del')S.chE=e.slice(0,-1);else if(v==='ent'){if(chOkE(n,e,nine)){count('feature:challenge-round');S.chE='';H.ccin(+e)}return}else if(nine)S.chE=v==='0'?'':v;else S.chE=(e+v).replace(/^0+/,'').slice(0,2);
     const b=document.querySelector('.chin b'),g=document.querySelector('.chpad .go');if(b&&g){b.textContent=S.chE||'–';g.disabled=!chOkE(n,S.chE,nine)}else render()},
   chskip(){S.chE='';H.ccin(0)},

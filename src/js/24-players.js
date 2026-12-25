@@ -77,7 +77,7 @@ function endGame(next){const m=S.match,drill=!!m.drill||m.kind==='bobs';stopBot(
 Object.assign(H,{
   pface(e){const [k,added]=nextSpot();if(!k)return;S.pq='';S.err='';S.psheet={key:k,step:'email',email:'',added};if(e===ME_EMAIL){H.psme();return}H.psrecent(e)},
   pbot(){const [k]=nextSpot();if(k)H.tbot(k)},
-  pguest(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'guest',name:'',added};render()},
+  pguest(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'guest',name:'',added,direct:1};render()},
   pnew(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'email',email:'',only:1,added};render();const i=document.getElementById('ps_email');if(i)i.focus({preventScroll:true})},
   pall(){S.pall=S.pall?0:1;S.pq='';render()},
   pclr(k){const g=slotGet(S.setup,k);g.bots[g.i]=null;g.em[g.i]='';g.arr[g.i]='';g.arr[g.i]=freeName(S.setup,slotNo(g));render()},

@@ -67,6 +67,10 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.17',d:'Dec 25',t:'A bot to battle',big:[
+   ['Nobody around? Battle the bot','Checkout Battles now have a bot that throws its own darts at the same finish, at your level. Just for fun, not rated.'],
+   ['Tap who you\'re battling','The bot, a guest or a friend\'s face. No more typing names.']],
+  small:['Cricket drills: what to do sits under the title instead of covering it','A tidier Account page','The winner of each battle round gets a +1 next to their score','End Doubles practice without throwing and you\'re straight back on Train']},
  {v:'1.16',d:'Dec 25',t:'Feels like an app on your phone',big:[
    ['Back goes back','The Back button or swipe on your phone takes you back one page. It used to close Ton+. In a match it saves the game first.'],
    ['A scoreboard from the oche','Turn your phone on its side during a match and the scores fill the screen. Turn it upright to score.'],

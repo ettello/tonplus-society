@@ -15,7 +15,7 @@ function render(){saveSSoon();
   try{stTick()}catch(e){window.onerror&&window.onerror('stTick: '+e.message,'',0,0)}
   if(CEL){const c=CEL;CEL=null;const el=document.createElement('div');el.className='cel';el.setAttribute('role','status');el.innerHTML=`<b>${esc(c.big)}</b><span>${esc(c.sub)}</span>`;document.body.appendChild(el);setTimeout(()=>el.remove(),1700)}
   if(SAY.length){const t=SAY.join('. ');SAY=[];if(mode()!=='off')sayNow(t)}
-  if(S.view==='welcome'){const pn=frPendNote();if(pn&&!document.querySelector('.pendn')){const ob=document.querySelector('#app .ob');if(ob)ob.insertAdjacentHTML('afterbegin',pn)}}fitVars();oldFix();document.querySelectorAll('.dchist').forEach(e=>{e.scrollTop=e.scrollHeight});maybeBot();tourDraw();kbSoon();sideDraw();bkSoon();
+  if(S.view==='welcome'){const pn=frPendNote();if(pn&&!document.querySelector('.pendn')){const ob=document.querySelector('#app .ob');if(ob)ob.insertAdjacentHTML('afterbegin',pn)}}fitVars();oldFix();document.querySelectorAll('.dchist').forEach(e=>{e.scrollTop=e.scrollHeight});maybeBot();tourDraw();kbSoon();sideDraw();bkSoon();ccBot();
 }
 
 /* ---------- actions ---------- */

@@ -1734,6 +1734,19 @@ a.lrow,.rowlink{text-decoration:none}.rowlink{text-align:left}.rowlink small{tex
 .ptk{display:flex;margin:4px -4px 0}.ptk button{flex:1 1 auto;min-width:0;min-height:48px;margin:0 4px;padding:0 4px;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid rgba(201,161,74,.35);background:none;color:var(--ink);font:600 15px/1 'Barlow',system-ui,sans-serif;white-space:nowrap}
 .ptk button:disabled{opacity:.35}.ptk svg{flex:none;width:20px;height:20px;margin-right:7px;fill:none;stroke:var(--brass2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html:not(.oldsafari) .ptk button:active{background:rgba(201,161,74,.13)}
+/* what a drill asks of you sits under its name, not on top of it */
+.game>.msg.drl:not(.empty){position:static;-webkit-transform:none!important;transform:none;max-width:none;padding:2px 10px!important;border:0;background:none;box-shadow:none;color:var(--brass2);font-size:15px;text-align:center;white-space:normal}
+/* folded parts open with the same arrow as everything else */
+details.more>summary,details.adv>summary,.skd summary{list-style:none;display:flex;align-items:center;justify-content:space-between}details.more>summary::-webkit-details-marker,details.adv>summary::-webkit-details-marker,.skd summary::-webkit-details-marker{display:none}
+details.more>summary::after,details.adv>summary::after,.skd summary::after{content:'›'!important;flex:none;margin-left:12px;font-weight:700;color:var(--brass2);-webkit-transform:rotate(90deg);transform:rotate(90deg)}details[open].more>summary::after,details[open].adv>summary::after,details[open].skd>summary::after{-webkit-transform:rotate(-90deg);transform:rotate(-90deg)}
+.game .chgl{min-height:44px;margin-top:-4px;margin-bottom:-6px}
+@media (orientation:landscape) and (max-height:500px){body.fit #app .hub.cc::after{content:'Turn your phone upright to score';position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#07130e;color:#e9cf8c;font:700 24px/1.3 'Cormorant Garamond',serif}}
+.chtg{margin:12px 0 14px;border-bottom:0}.sheet .segf button{padding-left:4px;padding-right:4px}.sheet .segf.tkd button{padding-left:1px;padding-right:1px}
+/* a bot in battles: its darts sit where your buttons are */
+.ccbp span{display:flex;align-items:center;justify-content:center;min-height:64px;border:1px solid var(--line);border-radius:14px;font:600 20px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.ccbp .in{color:var(--ink)}.ccbp .ok{color:var(--brass2);border-color:var(--brass)}.ccbp .no{color:#f0a39a}
+body.fit .hub.cc .ccbp span{min-height:72px;min-height:clamp(48px,8vh,72px)}
+.ccsb .big2 i{margin-left:8px;font:600 18px/1 'Barlow Condensed',system-ui,sans-serif;font-style:normal;color:#8fd6a8;vertical-align:middle}
+.sheet .btn[data-a=ccgo],.sheet .btn[data-a=dstart]{position:-webkit-sticky;position:-webkit-sticky;position:sticky;bottom:0;z-index:2;width:100%;box-shadow:0 0 0 6px #0b1913,0 26px 0 6px #0b1913,0 -10px 18px 6px rgba(11,25,19,.85)}.sheet .btn[data-a=ccgo]{margin-top:4px}.sheet .ptrow+.note,.sheet .duelt+input+.note{margin-top:0}.sheet .duelt+input{width:100%;box-sizing:border-box;margin-top:8px;min-height:48px}
 /* the scoreboard: phone on its side */
 #side{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;box-sizing:border-box;padding:0 0px 0 0px;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:#050f0b;color:var(--ink);font-family:'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
 #side .sb{flex:1;min-height:0;display:flex}
@@ -2003,17 +2016,14 @@ var __async = (__this, __arguments, generator) => {
     const z = isCh(c.nums[k]) ? 999 : 9, x = a || z, y = b || z;
     return x === y ? -1 : x < y ? 0 : 1;
   }
-  function ccCard(bat) {
+  function ccCard() {
     var _a2;
-    const s = (_a2 = S.ccs) != null ? _a2 : S.ccs = { rounds: 5, type: isNew() || isBeg() ? "easy" : "mix", mode: "solo", opp: "" };
-    s.mode = bat ? "battle" : "solo";
-    return `<section class="card"><div class="ch"><h2>${bat ? "Checkout Battle" : "Checkout Challenge"}</h2><span class="sub">${bat ? "Rated" : "Training"}</span></div>
-  <p class="sub">${bat ? "Head to head on the same numbers. One visit each; fewer darts takes the round." : "A random finish you'd often be left on. One visit (3 darts) to take it out."}</p>
-  <p class="lbl">First to</p>${seg("ccr", s.rounds, [[3, "3"], [5, "5"], [10, "10"], [0, "Unlimited"]], "segf four")}
-  <p class="lbl">Finishes</p>${seg("cct", s.type, [["easy", "Easy \u226440"], ["2", "Medium"], ["3", "Hard"], ["mix", "Mix"]], "segf four")}${chSeg()}
-  ${s.mode === "battle" ? `<p class="lbl">Opponent</p><input data-cc="opp" value="${esc(s.opp)}" placeholder="Name, email, or Bot" aria-label="Opponent" style="width:100%;min-height:48px;margin-bottom:10px">` : ""}
-  <button class="btn" data-a="ccgo">Start</button>
-</section>`;
+    const s = (_a2 = S.ccs) != null ? _a2 : S.ccs = { rounds: 5, type: isNew() || isBeg() ? "easy" : "mix", mode: "battle", opp: "" };
+    s.mode = "battle";
+    return `<p class="sub">Same finish for both of you, one turn each. Fewer darts takes the round.</p>${ccOpp(s)}
+  <p class="lbl">First to</p>${seg("ccr", s.rounds, [[3, "3"], [5, "5"], [10, "10"], [0, "Endless"]], "segf")}
+  <p class="lbl">Finishes</p>${seg("cct", s.type, [["easy", "Easy \u226440"], ["2", "Medium"], ["3", "Hard"], ["mix", "Mix"]], "segf")}${chSeg()}
+  <button class="btn" data-a="ccgo">Start</button>`;
   }
   function vBattles() {
     const b = P.cc || {}, r = b.rating || 1e3, bt = b.battle || { w: 0, l: 0 };
@@ -2030,9 +2040,9 @@ var __async = (__this, __arguments, generator) => {
     <li><b>Winning a round:</b> fewest darts to check out takes it. A miss loses to any checkout. Same darts, or both miss, and nobody scores.</li>
     <li><b>Challenge rounds:</b> now and then you both get one double instead. Take turns, 3 darts each. First to hit it wins the round, and whoever threw second gets a last chance to match.</li>
     <li><b>Double or nothing:</b> the winner can risk the point on a new double. Hit it first again for 2; lose it and the point is gone. You can skip any time.</li>
-    <li><b>Winning the battle:</b> first to the rounds you pick (3, 5 or 10), or play unlimited and stop when you like.</li>
-    <li><b>Rating:</b> it starts at 1000 and moves with every battle. No handicaps. Battles against a bot are just for fun and unrated.</li>
-    <li><b>Duels:</b> challenge a member to Bob's 27 or the Checkout Challenge. You both play the same drill (same finishes), and their score stays hidden until you've played. 3 days to play; a tie goes to one checkout, fewest darts wins.</li><li><b>Weekly board:</b> everyone's best of 3 tries. Resets Monday at midnight Eastern. Top 3 are named in Monday's recap.</li></ul></div>` : ""}${S.bsheet ? `<div class="scrim" data-a="bsheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>Checkout Battle</h2><button class="k q done" data-a="bsheetx">Close</button></div>${ccCard(true).replace('<section class="card">', "<div>").replace(/<div class="ch">.*?<\/div>/, "").replace(/<\/section>$/, "</div>")}</div>` : ""}`;
+    <li><b>Winning the battle:</b> first to the rounds you pick (3, 5 or 10), or play endless and stop when you like.</li>
+    <li><b>Rating:</b> it starts at 1000 and moves with every battle. No handicaps. Battles against the bot are just for fun: it throws at your level and nothing is rated.</li>
+    <li><b>Duels:</b> challenge a member to Bob's 27 or the Checkout Challenge. You both play the same drill (same finishes), and their score stays hidden until you've played. 3 days to play; a tie goes to one checkout, fewest darts wins.</li><li><b>Weekly board:</b> everyone's best of 3 tries. Resets Monday at midnight Eastern. Top 3 are named in Monday's recap.</li></ul></div>` : ""}${S.bsheet ? `<div class="scrim" data-a="bsheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>Checkout Battle</h2><button class="k q done" data-a="bsheetx">Close</button></div>${ccCard()}</div>` : ""}`;
   }
   function sessLead(k) {
     const s = S.sess;
@@ -2045,15 +2055,15 @@ var __async = (__this, __arguments, generator) => {
     return `<div class="drb">${l}${b(go, "Go again", !l)}${l || k === "cc" ? "" : b("drnext", "Next drill")}${k === "cc" ? "" : b("drshare", "Share")}${b(out2, lab)}</div>`;
   }
   function vCC() {
-    const c = S.cc, N = c.players, fin = c.over, R = c.rounds;
+    const c = S.cc, N = c.players, fin = c.over, R = c.rounds, up = ccbTurn(c), lw = c.battle && !fin && c.i ? ccWin(c, c.i - 1) : -1;
     const sb = `<div class="ccsb">${N.map((n2, i) => {
       const t = ccStats(c, i);
-      return `<div class="${!fin && c.turn === i ? "on" : ""}"><b>${esc(n2)}</b>${c.battle ? `<span class="big2">${t.won}</span><small>rounds won</small>` : ""}<span>${t.hits}/${t.att} \xB7 ${t.pct}%</span><small>avg ${t.avg} darts per checkout</small></div>`;
+      return `<div class="${!fin && c.turn === i ? "on" : ""}"><b>${esc(n2)}</b>${c.battle ? `<span class="big2">${t.won}${lw === i ? `<i>+${c.cw && c.cw[c.i - 1] ? c.cw[c.i - 1].p : 1}</i>` : ""}</span><small>rounds won</small>` : ""}<span>${t.hits}/${t.att} \xB7 ${t.pct}%</span><small>avg ${t.avg} darts per checkout</small></div>`;
     }).join("")}</div>`;
     if (fin) {
       const t = N.map((_, i) => ccStats(c, i));
       const w = c.battle ? t[0].won === t[1].won ? "Tied battle" : `${esc(N[t[0].won > t[1].won ? 0 : 1])} wins` : "Session complete";
-      return `<div class="hub"><h1 class="h">${w}</h1><p class="sub">Checkout Challenge \xB7 ${c.res[0].length} round${c.res[0].length === 1 ? "" : "s"} \xB7 ${{ easy: "Easy", 2: "2-dart", 3: "3-dart", mix: "Mixed" }[c.type]} finishes${c.rd ? ` \xB7 ${{ easy: "Easy", 2: "2-dart", 3: "3-dart", mix: "Mix" }[c.type]} battle rating ${c.rd[0]} \u2192 <b>${c.rd[1]}</b> (${c.rd[1] >= c.rd[0] ? "+" : ""}${c.rd[1] - c.rd[0]})` : ""}</p>${c.comp ? compCard(c.comp) : ""}${sb}
+      return `<div class="hub"><h1 class="h">${w}</h1><p class="sub">Checkout Challenge \xB7 ${c.res[0].length} round${c.res[0].length === 1 ? "" : "s"} \xB7 ${{ easy: "Easy", 2: "2-dart", 3: "3-dart", mix: "Mixed" }[c.type]} finishes${c.rd ? ` \xB7 ${{ easy: "Easy", 2: "2-dart", 3: "3-dart", mix: "Mix" }[c.type]} battle rating ${c.rd[0]} \u2192 <b>${c.rd[1]}</b> (${c.rd[1] >= c.rd[0] ? "+" : ""}${c.rd[1] - c.rd[0]})` : c.bot != null ? " \xB7 just for fun, not rated" : ""}</p>${c.comp ? compCard(c.comp) : ""}${sb}
     <section class="card"><h2>Rounds</h2><div class="ccl">${c.nums.slice(0, c.res[0].length).map((n2, k) => `<div><b>${chLab(n2)}</b>${N.map((_, i) => {
         const x = c.res[i][k], cw = c.cw && c.cw[k];
         if (cw) return `<span class="${cw.p && cw.w === i ? "ok" : ""}">${cw.p && cw.w === i ? "+" + cw.p : "\u2013"}</span>`;
@@ -2064,9 +2074,9 @@ var __async = (__this, __arguments, generator) => {
     const n = c.nums[c.i];
     if (isCh(n)) return chView(c, n);
     const o = minOut(n).length;
-    return `<div class="hub cc"><div class="ch"><h1 class="h">Round ${c.i + 1}</h1><span class="sub">${c.fixed ? `of ${c.fixed} \xB7 ${c.comp && c.comp.type === "board" ? "this week's board" : `duel with ${esc(c.chal)}`}` : R ? `First to ${R}` : "Unlimited"}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>${sb}
-  <section class="card ccnum"><span>${c.battle ? esc(N[c.turn]) + " to throw" : "Take it out"}</span><b>${n}</b>${S.ccHint ? `<em>${checkout(n).map((d) => d.l).join(" ")}</em>` : `<button class="k q" data-a="cchint" style="min-height:40px">Show route</button>`}</section>
-  <div class="ccbtn">${[1, 2, 3].map((k) => `<button class="k go" data-a="ccin" data-v="${k}" ${k < o ? "disabled" : ""}>Out in ${k}</button>`).join("")}<button class="k" data-a="ccin" data-v="0">Missed</button></div>
+    return `<div class="hub cc"><div class="ch"><h1 class="h">Round ${c.i + 1}</h1><span class="sub">${c.fixed ? `of ${c.fixed} \xB7 ${c.comp && c.comp.type === "board" ? "this week's board" : `duel with ${esc(c.chal)}`}` : R ? `First to ${R}` : "Endless"}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>${sb}
+  <section class="card ccnum"><span>${c.battle ? esc(N[c.turn]) + " to throw" : "Take it out"}</span><b>${n}</b>${S.ccHint ? `<em>${checkout(n).map((d) => d.l).join(" ")}</em>` : up ? "" : `<button class="k q" data-a="cchint" style="min-height:44px">Show route</button>`}</section>
+  ${up ? ccbPanel(c) : `<div class="ccbtn">${[1, 2, 3].map((k) => `<button class="k go" data-a="ccin" data-v="${k}" ${k < o ? "disabled" : ""}>Out in ${k}</button>`).join("")}<button class="k" data-a="ccin" data-v="0">Missed</button></div>`}
   ${c.res[0].length || c.turn ? '<button class="k q" data-a="ccundo">Undo</button>' : ""}</div>`;
   }
   function ccSave(c) {
@@ -2080,7 +2090,7 @@ var __async = (__this, __arguments, generator) => {
     if (c.comp) {
       compDone(c.comp, c.res[0].reduce((a, x) => a + Math.min(x || 9, 9), 0) + 9 * Math.max(0, (c.fixed || 0) - c.res[0].length));
     }
-    if (c.battle) count("feature:battle-" + c.type);
+    if (c.battle) count("feature:battle-" + (c.bot != null ? "bot" : c.type));
     if (!c.battle && !c.fixed) {
       const t0 = ccStats(c, 0);
       if (t0.att) dlog("cc", t0.pct, `${t0.hits}/${t0.att} \xB7 avg ${t0.avg} darts`);
@@ -2091,7 +2101,7 @@ var __async = (__this, __arguments, generator) => {
     }
     const t = ccStats(c, 0);
     if (!c.battle && t.att >= 10 && (!P.cc.solo || t.pct > P.cc.solo.pct)) P.cc.solo = t;
-    if (c.battle) {
+    if (c.battle && c.bot == null) {
       const b = (_c2 = (_b2 = P.cc).battle) != null ? _c2 : _b2.battle = { w: 0, l: 0 };
       const a = ccStats(c, 0).won, z = ccStats(c, 1).won;
       if (a !== z) {
@@ -3905,6 +3915,16 @@ var __async = (__this, __arguments, generator) => {
   }
   const CHANGELOG = [
     {
+      v: "1.17",
+      d: "Dec 25",
+      t: "A bot to battle",
+      big: [
+        ["Nobody around? Battle the bot", "Checkout Battles now have a bot that throws its own darts at the same finish, at your level. Just for fun, not rated."],
+        ["Tap who you're battling", "The bot, a guest or a friend's face. No more typing names."]
+      ],
+      small: ["Cricket drills: what to do sits under the title instead of covering it", "A tidier Account page", "The winner of each battle round gets a +1 next to their score", "End Doubles practice without throwing and you're straight back on Train"]
+    },
+    {
       v: "1.16",
       d: "Dec 25",
       t: "Feels like an app on your phone",
@@ -4495,7 +4515,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return m.kind === "x01" && m.custom ? `${m.startV} (custom)` : GAMES[m.game].name;
   }
   function fmtMeta(m, done) {
-    if (m.koth) return done ? `First to ${m.koth.need} points` : `Leg ${m.legNo} \xB7 first to ${m.koth.need} points`;
+    if (m.koth) return done ? `First to ${m.koth.need} points` : `First to ${m.koth.need}`;
     if (!isMatchKind(m.kind)) return "";
     if (m.fmt === "sets") return done ? `First to ${m.setNeed} sets` : `Set ${m.setNo}, leg ${m.legNo} \xB7 first to ${m.setNeed} sets (best of ${m.need * 2 - 1} legs)`;
     if (m.need <= 1) return done ? "Single leg" : "";
@@ -4510,8 +4530,9 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const f = fmtMeta(m);
       if (f) meta.push(f);
     }
-    if (m.drill) meta.length = 0;
-    else meta.push(isRated(m) ? "Rated" : "Casual");
+    if (m.drill || m.kind === "bobs") meta.length = 0;
+    else if (isRated(m)) meta.push("Rated");
+    else if (!m.koth && /^(x01|cricket)$/.test(m.kind)) meta.push("Casual");
     if (m.hc) meta.push("Handicap \xB7 unrated");
     else if (m.custom) meta.push("Custom start \xB7 unrated");
     if (m.kind === "x01" && m.din) meta.push("Double in");
@@ -4527,7 +4548,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   ${(() => {
       var _a2, _b2, _c2;
       const t = m.msg || (((_a2 = m.drill) == null ? void 0 : _a2.k) === "gate" && !m.drill.done ? `Round ${m.drill.ti + 1}: hit 3 marks on ${nm(m.drill.ti)} this turn.` : ((_b2 = m.drill) == null ? void 0 : _b2.k) === "sit" && !m.over && m.drill.cur ? `You started down ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]}. Win it from here.` : ((_c2 = m.drill) == null ? void 0 : _c2.k) === "pz" && !m.drill.fail && m.drill.cur ? `You trail ${m.drill.cur.cp[0]}\u2013${m.drill.cur.cp[1]}. Take the lead this turn.` : crLeadMsg(m));
-      return `<div class="msg${t ? "" : " empty"}" role="status">${t ? esc(t) : "&nbsp;"}</div>`;
+      return `<div class="msg${t ? "" : " empty"}${m.drill ? " drl" : ""}" role="status">${t ? esc(t) : "&nbsp;"}</div>`;
     })()}
   ${pre ? `<div class="vsline">${m.players.map((n) => `<b>${esc(fn(m, n))}</b>`).join("<i>vs</i>")}</div>` : ""}${crLive ? `${m.drill ? drillPanel(m) : ""}<div class="crw${m.players.length === 1 ? " solo" : m.players.length > 2 ? " wide n" + m.players.length : ""}">${crBoard(m)}</div>` : dcLive ? `<div class="dcw">${dcBoard(m)}</div>` : `<div class="gbd${m.players.length > 2 ? " many n" + m.players.length : ""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause ? pauseSheet(m) : ""}${m.kind === "cricket" && !m.over && !m.pending && !m.drill && P.crAuto === void 0 && m.bots.some((b) => b.some((x) => !x)) ? crAskSheet() : ""}${S.rules ? rulesSheet(m) : ""}${m.legcard && !m.over ? legCard(m) : ""}${m.coachMsg && !m.over && !m.pending && !S.choose ? `<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>` : ""}`;
   }
@@ -4741,7 +4762,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     const t = (_a2 = S.drs) != null ? _a2 : S.drs = { tt: 20, tn: 33, g9: 3 }, s = (_b2 = S.ccs) != null ? _b2 : S.ccs = { rounds: 5, type: "mix", mode: "solo", opp: "" };
     let o = "";
     if (k === "treble") o = `<p class="lbl">Treble</p>${seg("drtt", t.tt, [...TBN.map((n) => [n, n]), [0, "All"]], "segf tbn")}<p class="lbl">${t.tt ? "Darts" : "Rounds at each"}</p>${t.tt ? seg("drtn", t.tn, [[33, "33"], [66, "66"], [99, "99"]], "segf") : seg("drtr", t.tr || 3, [[1, "1"], [3, "3"], [5, "5"]], "segf")}`;
-    if (k === "cc") o = `<p class="lbl">First to</p>${seg("ccr", s.rounds, [[3, "3"], [5, "5"], [10, "10"], [0, "Unlimited"]], "segf four")}<p class="lbl">Finishes</p>${seg("cct", s.type, [["easy", "Easy \u226440"], ["2", "Medium"], ["3", "Hard"], ["mix", "Mix"]], "segf four")}${chSeg()}`;
+    if (k === "cc") o = `<p class="lbl">First to</p>${seg("ccr", s.rounds, [[3, "3"], [5, "5"], [10, "10"], [0, "Endless"]], "segf")}<p class="lbl">Finishes</p>${seg("cct", s.type, [["easy", "Easy \u226440"], ["2", "Medium"], ["3", "Hard"], ["mix", "Mix"]], "segf")}${chSeg()}`;
     if (k === "dbl") {
       const ds = (_c2 = S.dbs) != null ? _c2 : S.dbs = { mode: "cycle", tgt: 16 };
       const one = ds.mode === "one", n = ds.n || (one ? 10 : 2);
@@ -4957,18 +4978,18 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     if (k === "notif") return `${pushSettings()}`;
     if (k === "display") return `<p class="lbl">Text size</p>${seg("tsize", S.tsize || "n", [["n", "Normal"], ["l", "Large"]], "segf")}</section><section class="scard llist"><a class="lrow" href="/guide" target="_blank" rel="noopener"><span><b>App guide</b><small>What everything does, with a one-minute video</small></span><em>\u203A</em></a>${lrow("tourgo", "", "Take the tour again", "Four quick steps")}${lrow("gloss", "", "Darts terms", "Every word explained")}${standalone() ? "" : lrow("a2hs", "", "Add Ton+ to your home screen", "Opens full screen and works offline", INST ? "Install" : "\u203A")}`;
     if (k === "pub") return `<p class="sub">Choose what friends see when they open your profile.</p>${[["pub_card", "Membership card"], ["pub_ranks", "Ranks and ratings"], ["pub_best", "Best stats"], ["pub_form", "Recent form (30 days)"]].map(([k2, l]) => `<label class="tg"><span>${l}</span><input type="checkbox" id="${k2}" data-pub="${k2}" ${pubShow(k2) ? "checked" : ""}></label>`).join("")}`;
-    if (k === "account") return `${(() => {
-      if (!P.me) return "";
-      const t = P.lastSync ? Math.round((Date.now() - P.lastSync) / 6e4) : null;
+    if (k === "account") {
+      const t = P.lastSync ? Math.round((Date.now() - P.lastSync) / 6e4) : null, c = cloudOK();
       const st = /@example\.com$/.test(ME_EMAIL) ? "Sample member: stays on this device." : !P.synced ? SB.err ? esc(SB.err) : "Not backed up yet. Connects when you are online." : SB.err ? esc(SB.err) : t == null ? "Backed up to your club account." : `Backed up ${t < 1 ? "just now" : t + " min ago"}. Your stats follow you to any device you sign in on.`;
-      return `<p class="sub">${esc(ME_EMAIL)} \xB7 Member #${String((P.accounts[ME_EMAIL] || {}).no || "").padStart(4, "0")}</p><p class="note">${st}</p>${SB.note ? `<p class="note">${esc(SB.note)}</p>` : ""}
-    <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared ? "checked" : ""}></label>
-    <div class="pzb"><button class="btn alt" data-a="syncnow">Sync now</button><button class="btn alt" data-a="signout">${S.soConf ? "Tap again to sign out" : "Sign out"}</button></div>`;
-    })()}
-    ${cloudOK() ? `<button class="rowlink" data-a="wdopen"><span>Security word<br><small class="sub">${P.hasWord ? "Set. Lets you reset a forgotten PIN." : "Not set yet. Lets you reset a forgotten PIN."}</small></span><em>${P.hasWord ? "Change" : "Set"}</em></button>` : ""}
-    ${cloudOK() ? `<button class="rowlink" data-a="mgopen"><span>Move an old account here<br><small class="sub">Made another account before? Bring its games and stats into this one.</small></span><em>Move</em></button>` : ""}
-    <button class="rowlink" data-a="rstopen"><span>Reset my stats<br><small class="sub">Start fresh. Keeps your account, member number, ranks and ratings.</small></span><em>Reset</em></button>
-    <button class="rowlink" data-a="delopen"><span>Delete my account</span><em>Delete</em></button><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p>`;
+      return `${P.me ? `<p class="sub">${esc(ME_EMAIL)} \xB7 Member #${String((P.accounts[ME_EMAIL] || {}).no || "").padStart(4, "0")}</p><p class="note">${st}</p>${SB.note ? `<p class="note">${esc(SB.note)}</p>` : ""}
+    <label class="tg"><span>This is a shared device<br><small class="sub">Signs out after 1 hour without a tap. For the bar iPad.</small></span><input type="checkbox" data-a="shared" ${P.shared ? "checked" : ""}></label>` : ""}</section><section class="scard llist">
+    ${P.me ? lrow("syncnow", "", "Sync now", "Bring this device and your account in line") : ""}
+    ${c ? lrow("wdopen", "", "Security word", (P.hasWord ? "Set" : "Not set yet") + ". Lets you reset a forgotten PIN", P.hasWord ? "Change" : "Set") : ""}
+    ${c ? lrow("mgopen", "", "Move an old account here", "Made another account before? Bring its games and stats into this one") : ""}
+    ${lrow("rstopen", "", "Reset my stats", "Start fresh. Keeps your account, member number, ranks and ratings")}
+    ${P.me ? lrow("signout", "", S.soConf ? "Tap again to sign out" : "Sign out", "") : ""}
+    ${lrow("delopen", "", "Delete my account", "")}</section><p class="note legal"><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="/terms" target="_blank" rel="noopener">Terms</a></p><section hidden>`;
+    }
     if (k === "testing") return `<p class="sub">Start over as a brand-new member on this device.</p><button class="btn alt" data-a="startover">${S.rsure ? "Tap again to erase everything here" : "Reset and start over"}</button>`;
     return "";
   }
@@ -5729,6 +5750,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     kbSoon();
     sideDraw();
     bkSoon();
+    ccBot();
   }
   function cfgFrom(m, game, sr, starter) {
     if (m.koth) return __spreadProps(__spreadValues({}, clone(m.cfg)), { sr: null, starter: void 0 });
@@ -6351,7 +6373,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     },
     drend() {
       const d = S.dr;
-      if (d.k === "dbl") {
+      if (d.k === "dbl" && Object.values(d.darts || {}).some(Boolean)) {
         dblFinish(d);
         return;
       }
@@ -7205,7 +7227,8 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       const s = (_a2 = S.ccs) != null ? _a2 : S.ccs = { rounds: 5, type: "mix", mode: "solo", opp: "" }, bt = s.mode === "battle";
       S.ccFrom = S.view === "cc" ? S.ccFrom : S.view === "battles" ? "battles" : "train";
       S.ccHint = false;
-      S.cc = { rounds: s.rounds, type: s.type, battle: bt, players: bt ? [ME, (s.opp || "").trim() || "Player 2"] : [ME], nums: [ccPick(s.type)], i: 0, turn: 0, res: bt ? [[], []] : [[]], hist: [] };
+      const lv = bt && ccWho(s) === "bot" ? myBotLv("x") : null;
+      S.cc = { rounds: s.rounds, type: s.type, battle: bt, bot: lv, players: bt ? [ME, lv != null ? btOf(lv) : (s.opp || "").trim() || "Player 2"] : [ME], nums: [ccPick(s.type)], i: 0, turn: 0, res: bt ? [[], []] : [[]], hist: [] };
       S.view = "cc";
       render();
       try {
@@ -7231,14 +7254,18 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
       ccGoOn(c);
     },
     ccundo() {
-      const c = S.cc, h = c.hist.pop();
-      if (!h) return;
+      const c = S.cc;
+      if (!c.hist.length) return;
       vtClr();
-      Object.assign(c, JSON.parse(h));
+      do {
+        Object.assign(c, JSON.parse(c.hist.pop()));
+        c.bt = null;
+      } while (ccbTurn(c) && c.hist.length);
       render();
     },
     ccend() {
       const c = S.cc;
+      c.bt = null;
       if (c.battle && c.turn === 1) {
         c.res[0].pop();
       }
@@ -10083,7 +10110,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     <div class="ppad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "back", "0", "del"].map((k) => k === "back" ? '<button class="k q" data-a="psback">Back</button>' : `<button class="k${k === "del" ? " q" : ""}" data-a="pinkey" data-v="${k}" ${k === "del" ? 'aria-label="Delete digit"' : ""}>${k === "del" ? "Del" : k}</button>`).join("")}</div>${own ? `<label class="tg pkeep"><span>Remember on this device<br><small class="sub">No PIN for 2 hours</small></span><input type="checkbox" data-a="pskeep" ${P.pinKeep === true ? "checked" : ""}></label>` : ""}${own ? '<button class="fpl pfg" data-a="psforgot">Forgot PIN?</button>' : ""}`;
     }
     if (ps.step === "forgot") return hd("Reset a PIN", "psback") + `<p class="sub">On their own phone: open Ton+, tap Sign in, then "Forgot your PIN?" and enter their security word. No word set? The club admin can reset it.</p><div class="pzb"><button class="btn" data-a="psguest">Play as a guest for now</button></div>`;
-    return hd("Guest player", "psback") + `<p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Guest name" aria-label="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button></div>`;
+    return hd("Guest player", ps.direct ? "" : "psback") + `<p class="sub">Guests can play, but nothing is saved and the match is casual.</p><input type="text" id="ps_name" data-ps="name" value="${esc(ps.name || "")}" maxlength="16" placeholder="Guest name" aria-label="Guest name"><div class="pzb"><button class="btn" data-a="psguestok">Add guest</button></div>`;
   }
   function psStatus() {
     const ps = S.psheet;
@@ -10469,7 +10496,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     return !!c.fixed || chTake(n);
   }
   function chSeg() {
-    return `<p class="lbl">Challenge rounds</p>${seg("chset", P.ccCh === false ? "off" : "on", [["on", "On"], ["off", "Off"]], "segf")}`;
+    return `<label class="tg chtg"><span>Challenge rounds<br><small class="sub">Now and then, one double instead of a finish</small></span><input type="checkbox" data-a="chset" ${P.ccCh === false ? "" : "checked"}></label>`;
   }
   const CHCOM = [20, 16, 8, 10, 12, 18, 4], CHNEW = Date.parse("2026-12-28T05:00:00Z");
   function dstPut(d, h, t) {
@@ -10586,10 +10613,11 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const head = `<div class="hub cc chv chbv"><div class="ch"><h1 class="h">${b.st != null ? "Double or nothing" : "Challenge round"}</h1><span class="sub">Round ${c.i + 1}</span><button class="k q" data-a="ccend" style="min-height:44px">End</button></div>
   <p class="chsc"><span class="${b.won == null && p === 0 ? "on" : ""}">${esc(P2[0])}</span><b>${ccStats(c, 0).won}\u2013${ccStats(c, 1).won}</b><span class="${b.won == null && p === 1 ? "on" : ""}">${esc(P2[1])}</span></p>`;
     const foot2 = `<div class="row chrow">${c.hist.length ? '<button class="k q" data-a="ccundo">Undo</button>' : ""}${b.won == null ? `<button class="k q" data-a="chbskip">${b.st != null ? "Call it off" : "Skip round"}</button>` : ""}</div></div>`;
+    if (b.won === 1 && c.bot != null) return head + `<section class="card chnum"><span>${esc(P2[1])} hits ${b.d}</span><b class="wd">+1</b><p>${ccbRisk(c) ? "It's behind, so it goes double or nothing." : "It takes the point."}</p></section>${foot2}`;
     if (b.won != null) return head + `<section class="card chnum"><span>${esc(P2[b.won])} hits ${b.d}</span><b class="wd">+1</b><p>Risk it on a new double? Hit it first again and it's worth 2. Lose it and the point is gone.</p></section>
   <div class="chb2"><button class="k go" data-a="chbmove">Take the point</button><button class="k" data-a="chbdon">Double or nothing</button></div>${foot2}`;
     return head + `<section class="card chnum"><span>${nm2}, 3 darts at</span><b>${b.d}</b>${last ? `<em>Last chance: ${oth} hit it</em>` : b.st != null ? `<em>${esc(P2[b.st])} is risking the point</em>` : ""}<p>${b.msg || (b.t[0] + b.t[1] ? `Turn ${b.t[p] + 1} each` : "Take turns. First to hit it wins the round.")}</p></section>
-  <div class="chb2 hm"><button class="k hitk" data-a="chbhit" data-v="1">Hit it</button><button class="k miss" data-a="chbhit" data-v="0">Missed</button></div>${foot2}${b.ask ? `<div class="bpsc"></div><div class="bpop chask" role="dialog" aria-modal="true" aria-labelledby="ca-t"><h2 id="ca-t">Still on ${b.d}?</h2><p>${b.t[0]} turns each and nobody's hit ${big}. Want a different double?</p><button class="btn" data-a="chbnew">New double</button><button class="btn alt" data-a="chbkeep">Keep going</button><button class="btn alt" data-a="chbskip">${b.st != null ? "Call it off" : "Skip round"}</button></div>` : ""}`;
+  ${ccbTurn(c) ? ccbPanel(c) : '<div class="chb2 hm"><button class="k hitk" data-a="chbhit" data-v="1">Hit it</button><button class="k miss" data-a="chbhit" data-v="0">Missed</button></div>'}${foot2}${b.ask ? `<div class="bpsc"></div><div class="bpop chask" role="dialog" aria-modal="true" aria-labelledby="ca-t"><h2 id="ca-t">Still on ${b.d}?</h2><p>${b.t[0]} turns each and nobody's hit ${big}. Want a different double?</p><button class="btn" data-a="chbnew">New double</button><button class="btn alt" data-a="chbkeep">Keep going</button><button class="btn alt" data-a="chbskip">${b.st != null ? "Call it off" : "Skip round"}</button></div>` : ""}`;
   }
   function chbNewD(c) {
     const b = c.chb, used = b.used = (b.used || []).concat(b.d), L = CHCOM.map((x) => "D" + x).concat("D6", "D14", "D2").filter((x) => !used.includes(x));
@@ -10611,6 +10639,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   function ccGoOn(c) {
     vtClr();
     c.vs = null;
+    c.bt = null;
     c.turn = 0;
     c.i++;
     S.ccHint = false;
@@ -10622,10 +10651,9 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     render();
   }
   Object.assign(H, {
-    chset(v) {
-      P.ccCh = v === "on";
+    chset(v, b) {
+      P.ccCh = b.checked;
       saveP();
-      render();
     },
     chkey(v) {
       const c = S.cc, n = c && c.nums[c.i];
@@ -11071,7 +11099,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   <section class="card"><h2>Last 10 sessions</h2>${A.length ? `<div class="mh">${A.slice(-10).reverse().map((x) => `<div class="chal"><span><b>${x.v}%</b><small>${esc(x.lab || "")}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(void 0, { month: "short", day: "numeric" })}</i></div>`).join("")}</div>` : '<p class="sub">No sessions yet.</p>'}</section></div>`;
   }
   function tkTiles(q) {
-    return [[q.lv ? Math.round(q.lv) : "\u2013", "Your level"], [q.top || "\u2013", "Highest finish"], [q.n ? Math.round(100 * q.hit / q.n) + "%" : "\u2013", "Finished, all time"], [q.hit ? (q.darts / q.hit).toFixed(1) : "\u2013", "Avg darts per finish"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+    return [[q.lv ? Math.round(q.lv) : "\u2013", "Your level"], [q.top || "\u2013", "Highest finish"], [q.n ? Math.round(100 * (q.hit || 0) / q.n) + "%" : "\u2013", "Finished, all time"], [q.hit ? (q.darts / q.hit).toFixed(1) : "\u2013", "Avg darts per finish"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
   }
   function tkShare() {
     const L = P.dlog && P.dlog.take || [], x = L[L.length - 1], s = x && x.s;
@@ -13894,7 +13922,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     pguest() {
       const [k, added] = nextSpot();
       if (!k) return;
-      S.psheet = { key: k, step: "guest", name: "", added };
+      S.psheet = { key: k, step: "guest", name: "", added, direct: 1 };
       render();
     },
     pnew() {
@@ -14217,6 +14245,92 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
   }
   if (SIDE.addEventListener) SIDE.addEventListener("change", sideDraw);
   else if (SIDE.addListener) SIDE.addListener(sideDraw);
+  function ccWho(s) {
+    return s.who || (s.opp ? "guest" : "bot");
+  }
+  function ccOpp(s) {
+    const w = ccWho(s), L = [.../* @__PURE__ */ new Set([...frSorted().map((f) => f.e), ...(P.recent || []).filter((e) => P.accounts[e] && e !== ME_EMAIL && !/@tonplus\.local$/.test(e))])].slice(0, 12), t = (v, ic, n, sm) => `<button class="ptile${w === v ? " on" : ""}" data-a="ccopp" data-v="${esc(v)}" aria-pressed="${w === v}">${ic}<b>${esc(n)}</b>${sm ? `<small>${sm}</small>` : ""}</button>`;
+    return `<p class="lbl">Against</p><div class="ptrow duelt">${t("bot", `<span class="pfc none">${ICB}</span>`, "Bot", "Your level")}${t("guest", `<span class="pfc none">${ICG}</span>`, "Guest")}${L.map((e) => t(e, face(e, frName(e)), frName(e))).join("")}</div>
+  ${w === "guest" ? `<input type="text" data-cc="opp" value="${esc(s.opp)}" placeholder="Their name" aria-label="Their name" maxlength="20" autocomplete="off">` : ""}<p class="note">${w === "bot" ? "Just for fun, not rated." : "Counts toward your battle rating."}</p>`;
+  }
+  function ccbTurn(c) {
+    if (!c || c.over || c.bot == null) return false;
+    if (!isCh(c.nums[c.i])) return c.turn === 1;
+    const b = chb(c);
+    return !b.ask && (b.won != null ? b.won === 1 : b.turn === 1);
+  }
+  let CCT = null;
+  function ccBot() {
+    if (CCT || !S || S.view !== "cc" || !ccbTurn(S.cc)) return;
+    const D = { slow: [1400, 1150], med: [900, 650], fast: [450, 320] }[S.speed || "med"], t = S.cc.bt;
+    CCT = setTimeout(() => {
+      CCT = null;
+      if (S.view === "cc" && ccbTurn(S.cc)) ccbStep(S.cc);
+    }, t && t.d.length ? D[1] : D[0]);
+  }
+  function ccbStep(c) {
+    var _a2;
+    const n = c.nums[c.i], lv = c.bot, x = isCh(n) ? chb(c) : null;
+    if (x && x.won != null) {
+      c.bt = null;
+      ccbRisk(c) ? H.chbdon() : H.chbmove();
+      return;
+    }
+    const b = (_a2 = c.bt) != null ? _a2 : c.bt = { t: 0, d: [], e: null };
+    if (b.e != null) {
+      const r = b.e;
+      c.bt = null;
+      if (x) H.chbhit(r ? 1 : 0);
+      else H.ccin(r);
+      return;
+    }
+    ccbDart(b, n, x, lv);
+    render();
+  }
+  function ccbAim(rem, left2, sk) {
+    const fits = (r2, k) => {
+      const o2 = minOut(r2);
+      return !!o2 && o2.length <= k;
+    };
+    if (!fits(rem, left2)) return null;
+    const a = humanAim(rem, sk), r = rem - a.n * a.m;
+    if (r === 0 ? a.m === 2 : r > 1 && fits(r, left2 - 1)) return a;
+    const o = checkout(rem);
+    return (o && o.length <= left2 ? o : minOut(rem))[0];
+  }
+  function ccbDart(b, n, x, lv) {
+    if (!b.d.length) {
+      const s = sigOf(lv) * 0.3;
+      b.w = { x: gauss() * s, y: gauss() * s };
+    }
+    if (x) {
+      const t = x.d === "Bull" ? 25 : +x.d.slice(1), h = throwAt(t, 2, lv, sigOf(lv), b.w), hit = h.m === 2 && h.n === t;
+      b.d.push({ l: h.l, h: hit });
+      if (hit || b.d.length > 2) b.e = hit ? b.d.length : 0;
+    } else {
+      const a = ccbAim(n - b.t, 3 - b.d.length, skOf(lv)), h = throwAt(a.n, a.m, lv, sigOf(lv), { x: b.w.x, y: b.w.y, rr: a.rr }), r = n - b.t - h.v, out2 = r === 0 && h.m === 2;
+      b.t += h.v;
+      b.d.push({ l: h.l, h: out2 });
+      if (out2) b.e = b.d.length;
+      else if (b.d.length > 2 || !ccbAim(r, 3 - b.d.length, skOf(lv))) b.e = 0;
+    }
+  }
+  function ccbRisk(c) {
+    return ccStats(c, 0).won - ccStats(c, 1).won > 1;
+  }
+  function ccbPanel(c) {
+    const b = c.bt || { d: [], e: null }, x = isCh(c.nums[c.i]);
+    return `<div class="ccbtn ccbp" role="status">${[0, 1, 2].map((k) => {
+      const d = b.d[k];
+      return `<span class="${d ? d.h ? "ok" : "in" : ""}">${d ? d.l : "Dart " + (k + 1)}</span>`;
+    }).join("")}<span class="${b.e ? "ok" : b.e === 0 ? "no" : ""}">${b.e == null ? "\u2026" : b.e ? x ? "Hit it" : "Out in " + b.e : "Missed"}</span></div>`;
+  }
+  Object.assign(H, { ccopp(v) {
+    const s = S.ccs;
+    s.who = v;
+    s.opp = v === "bot" || v === "guest" ? "" : frName(v);
+    render();
+  } });
   const LSS = "tps.s", SKEEP = ["view", "setup", "match", "entry", "coin", "choose", "speed", "coHint", "tsize", "pstep", "cc", "ccFrom", "dr", "drs", "dbs", "ccs", "ladD", "pdD", "pdMod", "sess", "tmin", "tfocus"];
   let sT = 0;
   function saveSSoon() {
