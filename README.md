@@ -23,6 +23,17 @@ Darts scorer and coach. Live at https://tonplus-society.vercel.app
 Run in order on a new project: `v1.sql`, `catch-up-v2-v9.sql`, then `v10.sql` up to the newest. `v6-cron.sql` sets the hourly clock.
 Each file is safe to run twice, and must keep phones on older versions working.
 
+## Backups
+
+`/admin` → Overview → **Download a backup** saves everything in one file, locked with the admin password. Make one before every database update,
+and now and then in between. The file is no use without the password it was made with, so keep both.
+
+- **One member is gone by mistake:** open the file on the same page and tick who to bring back.
+- **The whole database is gone:** make a new Supabase project, run the files under "Database updates", put the new addresses and keys in Vercel,
+  redeploy, open `/admin`, open the file, **Put everything back**. Phones that were signed in stay signed in.
+- It only adds what is missing. Nothing that is there now is overwritten.
+- A new table has to be added to `app/api/admin/pages.mjs` and to `backup_put` in the SQL. The tests fail until it is.
+
 ## Settings in Vercel
 
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the public one), `SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `CRON_SECRET`,

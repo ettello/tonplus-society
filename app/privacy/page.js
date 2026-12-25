@@ -21,7 +21,7 @@ export default function Privacy() {
     <p>Your data is stored with Supabase (database) and the app is hosted on Vercel. Notifications go through your browser's own push service. We don't sell your data and we don't use advertising trackers.</p>
     <h2 style={h2}>Your choices</h2>
     <ul>
-      <li>Delete your account any time: You → Settings → Account & privacy → Delete my account. This removes your account, stats, duels and board scores. Matches you played with others stay in our records as "Former member". Phones you played on may still show your name in the matches saved there.</li>
+      <li>Delete your account any time: You → Settings → Account & privacy → Delete my account. This removes your account, stats, duels and board scores. Matches you played with others stay in our records as "Former member". Phones you played on may still show your name in the matches saved there. We keep a few locked backup copies in case something breaks; a deleted account is not put back from one.</li>
       <li>Turn notifications off in Settings, hide yourself from the weekly board, or stop friends playing your bot.</li>
       <li>Ask us a question or for a copy of your data with the feedback button in the app.</li>
     </ul>

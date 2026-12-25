@@ -156,3 +156,44 @@ begin
 end $$;
 revoke execute on function public.housekeep() from public, anon, authenticated;
 grant execute on function public.housekeep() to service_role;
+
+-- ---------- 7. putting a backup back ----------
+-- The admin page saves everything in one locked file. This puts back what is missing. Nothing that is there now changes, except old
+-- matches that say "Former member": if that member is coming back, they get their name back.
+create or replace function public.backup_put(p_table text, p_rows jsonb) returns int
+language plpgsql security definer set search_path = public as $$
+declare r jsonb; cols text; n int; put int := 0; top bigint;
+begin
+  if p_table <> all (array['profiles','friendships','matches','bot_games','bot_cards','duels','weekly_scores','board_state','friend_codes','stat_events','push_subs','feedback','usage_counts','usage_days'])
+    then raise exception 'Not part of a backup: %', p_table; end if;
+  for r in select x from jsonb_array_elements(p_rows) x loop
+    -- that phone may be someone else's by now: the member comes back, signed out
+    if p_table = 'profiles' and exists (select 1 from profiles where device_token = (r->>'device_token')::uuid) then r := r - 'device_token'; end if;
+    select string_agg(quote_ident(attname), ',' order by attnum) into cols from pg_attribute
+      where attrelid = format('public.%I', p_table)::regclass and attnum > 0 and not attisdropped and attgenerated = '' and r ? attname::text;
+    continue when cols is null;
+    begin
+      execute format('insert into public.%1$I(%2$s) select %2$s from jsonb_populate_record(null::public.%1$I, $1) on conflict %3$s', p_table, cols,
+        case when p_table = 'matches' then '(id) do update set players = excluded.players, data = excluded.data where matches.players @> ''[{"name":"Former member"}]''' else 'do nothing' end) using r;
+      get diagnostics n = row_count; put := put + n;
+    exception when foreign_key_violation then null; -- belongs to someone who isn't in the club
+    end;
+  end loop;
+  -- carry on counting after the numbers that came back
+  if p_table = 'profiles' then
+    select coalesce(max(member_no), 0) into top from profiles;
+    if top > (select last_value from profiles_member_no_seq) then perform setval('profiles_member_no_seq', top); end if;
+    -- phones remember the last update they took in, so the next one has to come after it
+    select coalesce(max(case when data->>'evCur' ~ '^[0-9]{1,15}$' then (data->>'evCur')::bigint end), 0) into top from profiles;
+    if top > (select last_value from stat_events_id_seq) then perform setval('stat_events_id_seq', top + 10000); end if;
+  elsif p_table = 'stat_events' then
+    select coalesce(max(id), 0) into top from stat_events;
+    if top > (select last_value from stat_events_id_seq) then perform setval('stat_events_id_seq', top); end if;
+  elsif p_table = 'feedback' then
+    select coalesce(max(id), 0) into top from feedback;
+    if top > (select last_value from feedback_id_seq) then perform setval('feedback_id_seq', top); end if;
+  end if;
+  return put;
+end $$;
+revoke execute on function public.backup_put(text,jsonb) from public, anon, authenticated;
+grant execute on function public.backup_put(text,jsonb) to service_role;

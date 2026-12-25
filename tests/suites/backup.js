@@ -1,0 +1,22 @@
+// the club's backup: every table is in it, it is read in pages Vercel can send, the file is locked, and it only puts back what it should
+const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),R=path.join(__dirname,'../..'),ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m),imp=f=>import(pathToFileURL(path.join(R,f)).href);
+(async()=>{const {KEEP,SKIP,pageUrl,cut}=await imp('app/api/admin/pages.mjs'),{seal,unseal,partOf,pieces,countLine}=await imp('app/admin/backup-file.mjs');
+// the list
+const sql=fs.readdirSync(path.join(R,'supabase')).filter(f=>/\.sql$/.test(f)).map(f=>fs.readFileSync(path.join(R,'supabase',f),'utf8')).join('\n'),made=[...new Set([...sql.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map(m=>m[1]))],lost=made.filter(t=>!KEEP[t]&&!SKIP.includes(t));
+ok(made.length>=19&&!lost.length,'every table is backed up or left out on purpose'+(lost.length?': '+lost:''));
+const put=sql.slice(sql.lastIndexOf('create or replace function public.backup_put')).match(/<> all \(array\[([^\]]+)\]/)[1].replace(/'/g,'').split(',').sort();ok(put.join()===Object.keys(KEEP).sort().join(),'and the database can put the same ones back');
+ok(Object.keys(KEEP).pop()==='profiles','members are read last');ok(/revoke execute on function public\.backup_put\(text,jsonb\) from public, anon, authenticated/.test(sql),'only the server may put things back');
+// pages
+ok(!/or=/.test(pageUrl('matches'))&&/limit=40/.test(pageUrl('matches')),'first page');ok(decodeURIComponent(pageUrl('matches',['a"b\\c,(d)'])).endsWith('&or=(id.gt."a\\"b\\\\c,(d)")'),'next page, whatever is in the id');
+ok(decodeURIComponent(pageUrl('weekly_scores',['2026-12-21','u1','bobs'])).endsWith('&or=(week.gt."2026-12-21",and(week.eq."2026-12-21",profile_id.gt."u1"),and(week.eq."2026-12-21",profile_id.eq."u1",drill.gt."bobs"))'),'tables with three keys carry on in the right place');
+const row=(i,n)=>({id:'m'+i,data:'é'.repeat(n/2)});let c=cut('matches',[1,2,3,4,5].map(i=>row(i,1e6)));ok(c.rows.length===3&&c.after[0]==='m3','a page stops before it gets too big to send');c=cut('matches',[row(1,4.2e6),row(2,10)]);ok(c.rows.length===1,'one very big row goes alone');c=cut('matches',[]);ok(c.after===null&&!c.rows.length,'an empty page is the end');ok(cut('matches',[row(1,10)]).after[0]==='m1','a short page still asks once more');
+// the file
+const data={v:1,made:'2026-12-25T10:00:00Z',tables:{profiles:[{id:'1',email:'a@b.com',name:"Zoë O'Neil 🎯",pin_hash:'$2a$06$secret',data:{x:[1.5,null,'“q”']}}],matches:[{id:'m',players:[{name:'Zoë',email:'a@b.com'}]}]}},f=await seal(data,'pässword 1'),g=await seal(data,'pässword 1');
+ok(!/a@b\.com|Zo|secret|2a\$|matches/.test(f)&&f!==g,'the file is locked, differently every time');ok(JSON.stringify(await unseal(f,'pässword 1'))===JSON.stringify(data),'and opens again, letter for letter');
+const no=async(t,p)=>{try{await unseal(t,p);return ''}catch(e){return e.message}},j=JSON.parse(f),k={...j,box:j.box.slice(0,40)+(j.box[40]==='A'?'B':'A')+j.box.slice(41)};
+ok(/password does not open/.test(await no(f,'pässword 2')),'not with another password');ok(/does not open/.test(await no(JSON.stringify(k),'pässword 1')),'one changed letter and it is refused');ok(/not a Ton\+ backup/.test(await no('{"a":1}','x'))&&/not a Ton\+ backup/.test(await no('hello','x')),'other files are turned away');ok(j.it>=600000,'slow to guess');
+// bringing back one member
+const T={profiles:[{id:'1',email:'a@x'},{id:'2',email:'b@x'},{id:'3',email:'c@x'}],friendships:[{a:'1',b:'2'},{a:'2',b:'3'}],matches:[{id:1,players:[{email:'a@x'},{email:'b@x'}]},{id:2,players:[{email:'b@x'},{email:null}]},{id:3,players:[{email:'a@x'},{email:'c@x'}]},{id:4,players:[{name:'Bot'}]}],weekly_scores:[{profile_id:'1'},{profile_id:'2'}],feedback:[{id:1}],usage_days:[{day:1}]},p=partOf(T,[T.profiles[0]],[{email:'b@x'}]);
+ok(p.profiles.length===1&&p.friendships.length===1&&p.weekly_scores.length===1&&!p.feedback&&!p.usage_days,'only what is theirs');ok(p.matches.map(m=>m.id).join()==='1','and no match with someone else who left');
+ok(pieces([...Array(450)].map((_,i)=>({i}))).map(x=>x.length).join()==='200,200,50'&&pieces([1,2,3].map(()=>({s:'x'.repeat(1.4e6)}))).length===3&&!pieces([]).length,'sent back in pieces');ok(countLine(T)==='3 members, 4 matches, 2 friendships and 1 feedback report'&&countLine({})==='nothing','says what is in it');
+})().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});

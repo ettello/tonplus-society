@@ -2,6 +2,7 @@
 // requires the ADMIN_PASSWORD you set in Vercel. Every request must send that password.
 import { timingSafeEqual } from 'node:crypto';
 import { sb as db, URL_, KEY } from '../../lib-push';
+import { KEEP, pageUrl, cut } from './pages.mjs';
 export const dynamic = 'force-dynamic';
 
 const PASS = process.env.ADMIN_PASSWORD;
@@ -40,6 +41,20 @@ export async function POST(req) {
       case 'setTester': if (!b.email) return fail(400, 'Missing email'); await sb(`profiles?email=eq.${enc(String(b.email).toLowerCase())}`, { method: 'PATCH', body: JSON.stringify({ tester: !!b.on }) }); return Response.json({ ok: true });
       case 'resetPin': if (!/^\d{4}$/.test(b.pin || '')) return fail(400, 'PIN must be 4 digits'); return Response.json({ ok: await rpc('admin_reset_pin', { p_email: b.email, p_pin: b.pin }) });
       case 'removeAccount': if (!b.email) return fail(400, 'Missing email'); await sb(`profiles?email=eq.${enc(String(b.email).toLowerCase())}`, { method: 'DELETE' }); return Response.json({ ok: true });
+      // Backup: one page of one table. Without a table: the list of what there is
+      case 'backup': {
+        if (!Object.hasOwn(KEEP, String(b.table))) return Response.json({ tables: Object.keys(KEEP) });
+        return Response.json(cut(b.table, await sb(pageUrl(b.table, b.after)) || []), { headers: { 'cache-control': 'no-store' } });
+      }
+      // everyone's email, however many there are: to see who a backup has that the club doesn't
+      case 'roll': {
+        const all = []; for (let last = '';;) { const p = await sb(`profiles?select=email&order=email.asc&limit=1000&email=gt.${enc(last)}`); if (!p || !p.length) return Response.json(all); all.push(...p); last = p[p.length - 1].email }
+      }
+      case 'restore': {
+        if (!Object.hasOwn(KEEP, String(b.table)) || !Array.isArray(b.rows)) return fail(400, 'Nothing to put back');
+        try { return Response.json({ put: await rpc('backup_put', { p_table: b.table, p_rows: b.rows }) }) }
+        catch (e) { return fail(500, /find the function|not found/i.test(e.message) ? 'Run the v15 database update first (supabase/v15.sql).' : e.message) }
+      }
       default: return fail(400, 'Unknown action');
     }
   } catch (e) { return fail(500, e.message) }

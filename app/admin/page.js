@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Backup from './backup';
+import { C, box, btn } from './look';
 
-const C = { bg: '#050f0b', card: '#0b1d15', line: '#1f3a2c', ink: '#f3ead7', mute: '#9fb3a6', brass: '#d8b45a', bad: '#e58a8a' };
-const box = { background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 16, margin: '12px 0' };
-const btn = (on) => ({ background: on ? C.brass : 'transparent', color: on ? '#1a1206' : C.ink, border: `1px solid ${on ? C.brass : C.line}`, borderRadius: 10, padding: '8px 14px', fontWeight: 600, cursor: 'pointer' });
 const when = (t) => t ? new Date(t).toLocaleString() : '';
 
 export default function Admin() {
@@ -33,7 +32,7 @@ export default function Admin() {
     {err && <p style={{ color: C.bad }}>{err}</p>}
     {busy && !data && <p style={{ color: C.mute }}>Loading…</p>}
     {tab === 'setup' && <PushSetup />}
-    {data && tab === 'overview' && <Overview d={data} />}
+    {data && tab === 'overview' && <><Backup pw={pw} /><Overview d={data} /></>}
     {Array.isArray(data) && tab === 'feedback' && (data.length ? data.map(f => <div key={f.id} style={box}><small style={{ color: C.mute }}>{when(f.created_at)}{f.meta?.v ? ` · ${f.meta.v}` : ''}</small><pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: '8px 0 0' }}>{f.body}</pre>{(f.meta?.imgs || []).length ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>{f.meta.imgs.filter(u => /^data:image\/jpeg;base64,/.test(u)).map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer"><img src={u} alt={`Screenshot ${i + 1}`} style={{ height: 160, borderRadius: 8, border: `1px solid ${C.line}` }} /></a>)}</div> : null}</div>) : <p>No feedback yet.</p>)}
     {Array.isArray(data) && tab === 'errors' && (data.length ? data.map(e => <div key={e.id} style={box}><small style={{ color: C.mute }}>{when(e.at)} · {e.view} · {e.ver}</small><div style={{ fontFamily: 'monospace', margin: '6px 0' }}>{e.msg}</div><small style={{ color: C.mute }}>{e.ua}</small></div>) : <p>No errors reported. 🎯</p>)}
     {Array.isArray(data) && tab === 'members' && <Members list={data} call={call} reload={() => load()} />}
