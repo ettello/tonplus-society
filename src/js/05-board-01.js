@@ -36,11 +36,13 @@ const DRU={treble:'%',cc:'%',take:'%',dbl:'%',atd:' darts',nine:' darts',gate:' 
 function drVal(k,v){return k==='sit'?(v?'Won':'Lost'):v+(DRU[k]||'')}
 // a drill page whose last number is in is a results page: tabs back, normal layout
 function drDone(d){return !!d&&(d.over||d.done||d.k==='treble'&&d.v*3>=d.n||d.k==='atd'&&d.ti>=21||d.k==='ladder'&&d.i>=10)}
-function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';if(L.length<2)return '<p class="sub dcl">First time. That\'s the score to beat.</p>';
+// sessions only compare with ones played the same way: 3 in a row with 3 in a row, T20 with T20
+function drMode(k,x){const s=String(x.lab||'').split(' · ');return k==='nine'||k==='treble'?s[0]:k==='ladder'?s.slice(0,2).join():k==='dbl'?s[s.length-1]:k==='cc'?String(x.ty||''):''}
+function drillCmp(k){const all=(P.dlog&&P.dlog[k])||[];if(!all.length||!DMETA[k])return '';const md=drMode(k,all[all.length-1]),L=all.filter(x=>drMode(k,x)===md);if(L.length<2)return `<p class="sub dcl">First time${all.length>1?' with these settings':''}. That's the score to beat.</p>`;
   const up=DMETA[k][2],vals=L.map(x=>x.v),last=vals[vals.length-1],before=vals.slice(0,-1),top=up?Math.max(...before):Math.min(...before),nb=up?last>top:last<top,l5=vals.slice(-6,-1),avg=l5.reduce((a,b)=>a+b,0)/l5.length,A=+avg.toFixed(DRU[k]==='%'?0:1);
   return `<div class="dcmp"><div${nb?' class="nb"':''}><b>${drVal(k,last)}</b><span>${nb?'New best':'This time'}</span></div><div><b>${drVal(k,top)}</b><span>${nb?'Old best':'Your best'}</span></div><div><b>${drVal(k,A)}</b><span>Usual</span></div></div>`}
 // Match result share card: a 1080×1350 image drawn on a canvas
-function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+function drawCard(m){m=kothFlat(m);const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f3b28');bg.addColorStop(1,'#04110b');g.fillStyle=bg;g.fillRect(0,0,W,H);
   g.strokeStyle='#d8b45a';g.lineWidth=6;g.strokeRect(36,36,W-72,H-72);
   const T=(t,x,y,f,c,al)=>{g.font=f;g.fillStyle=c||'#f3ead7';g.textAlign=al||'center';g.fillText(t,x,y)};
@@ -48,7 +50,7 @@ function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.
   try{g.font="700 64px 'Cormorant Garamond',Georgia,serif";const tw=g.measureText('Ton+ Society').width,cx=W/2-tw/2-62;g.save();g.translate(cx-34,82);g.scale(.34,.34);
     g.fillStyle='#0f3d2e';g.strokeStyle='#d8b45a';g.lineWidth=7;g.lineJoin='round';const sh=new Path2D('M100 8 L184 30 L184 110 C184 160 148 192 100 214 C52 192 16 160 16 110 L16 30 Z');g.fill(sh);g.stroke(sh);
     g.fillStyle='#d8b45a';g.textAlign='center';g.font="700 104px 'Cormorant Garamond',Georgia,serif";g.fillText('T',92,150);g.font="700 60px 'Cormorant Garamond',Georgia,serif";g.fillText('+',138,118);g.restore()}catch(e){}
-  const sr=m.series;T(`${GAMES[m.game].name}${sr?' · Chicago':''}${m.fmt==='sets'?` · Sets ${m.setsWon.join('–')}`:m.need>1?` · Legs ${m.won.join('–')}`:''}`,W/2,210,"600 40px 'Barlow',system-ui,sans-serif",'#cfdccf');
+  const sr=m.series;T(`${GAMES[m.game].name}${sr?' · Chicago':''}${m.fmt==='sets'?` · Sets ${m.setsWon.join('–')}`:m.kh?` · Points ${m.won.join('–')}`:m.need>1?` · Legs ${m.won.join('–')}`:''}`,W/2,210,"600 40px 'Barlow',system-ui,sans-serif",'#cfdccf');
   const n=Math.min(m.players.length,4),cw=(W-120)/n,isX=m.kind==='x01';
   m.players.slice(0,4).forEach((nm,i)=>{const x=60+cw*i+cw/2,win=m.winner===i,st=m.st[i];
     if(win){g.fillStyle='rgba(216,180,90,.16)';g.fillRect(60+cw*i+10,260,cw-20,520)}
@@ -58,7 +60,7 @@ function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.
     T(isX?'3-dart average':'marks per round',x,610,"500 30px 'Barlow',system-ui,sans-serif",'#9fb3a6');
     const rc=m.rchg&&m.rchg[i],dd=rc&&rc.before!=null?rc.after-rc.before:null;if(dd!=null)T(`${dd>=0?'+':''}${dd} rating`,x,680,"600 34px 'Barlow',system-ui,sans-serif",dd>=0?'#7fd19b':'#e58a8a');
     if(isX){const x2=[];if(st.t180)x2.push(st.t180+'×180');if(st.hiOut)x2.push('out '+st.hiOut);T(x2.join('  ·  '),x,740,"500 30px 'Barlow',system-ui,sans-serif",'#cfdccf')}});
-  if(isX){const R=legRows(m);if(R.length){const best=R.filter(r=>r.w!=null).map(r=>({p:r.w,d:r.per[r.w].d})).sort((a,b)=>a.d-b.d)[0];
+  if(isX&&!m.kh){const R=legRows(m);if(R.length){const best=R.filter(r=>r.w!=null).map(r=>({p:r.w,d:r.per[r.w].d})).sort((a,b)=>a.d-b.d)[0];
     if(best)T(`Best leg: ${m.players[best.p]} in ${best.d} darts`,W/2,880,"600 38px 'Barlow',system-ui,sans-serif",'#f3ead7')}}
   T(new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}),W/2,980,"500 32px 'Barlow',system-ui,sans-serif",'#9fb3a6');
   g.fillStyle='#d8b45a';g.fillRect(140,1120,W-280,110);T('Join free · '+location.host,W/2,1190,"700 42px 'Barlow',system-ui,sans-serif",'#1a1206');

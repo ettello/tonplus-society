@@ -54,3 +54,6 @@ function sideDraw(){
   // one size for all the big numbers: the widest one decides
   const bs=[...el.querySelectorAll('.sc>b')],k=Math.min(1,...bs.map(x=>x.offsetWidth?(x.parentNode.clientWidth-10)/x.offsetWidth:1));if(k<1){const z=Math.floor(parseFloat(getComputedStyle(bs[0]).fontSize)*k);bs.forEach(x=>{x.style.fontSize=z+'px'})}}
 if(SIDE.addEventListener)SIDE.addEventListener('change',sideDraw);else if(SIDE.addListener)SIDE.addListener(sideDraw);
+
+// pictures to share are drawn with the club's fonts, so have every one of them ready before anybody asks for one
+setTimeout(()=>{try{['600 20px "Barlow Condensed"','700 20px "Barlow Condensed"','600 20px "Cormorant Garamond"','700 20px "Cormorant Garamond"','400 20px Barlow','500 20px Barlow','600 20px Barlow'].forEach(f=>document.fonts.load(f))}catch(e){}},1200);

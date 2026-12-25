@@ -1,18 +1,18 @@
-function endScreen(m){
+function endScreen(m0){const m=kothFlat(m0),kh=m.kh;
   const w=m.winner,sr=m.series,solo=m.players.length===1;
   const title=w==null?esc(m.note||'Game over'):solo?(m.kind==='bobs'?esc(m.note||'Finished'):'Game complete'):`${esc(m.players[w])} wins`;
   const humanLost=!solo&&w!=null&&lvlOf(m,w,0)&&!team(m,w)&&m.bots.some((b,i)=>i!==w&&b.some(x=>!x));
   const sub=[];
-  if(m.fmt==='sets')sub.push(`Sets ${m.setsWon.join('–')} · legs ${m.won.join('–')}`);else if(m.need>1&&!m.koth)sub.push(`Legs ${m.won.join('–')}`);
+  if(m.fmt==='sets')sub.push(`Sets ${m.setsWon.join('–')} · legs ${m.won.join('–')}`);else if(m.need>1&&!kh)sub.push(`Legs ${m.won.join('–')}`);
   if(w!=null&&m.note&&!solo)sub.push(esc(m.note));
   if(m.botAdj&&m.botAdj.from!==m.botAdj.to)sub.push(`Your ${m.botAdj.k==='c'?'Cricket':m.botAdj.k==='s'?'Situational Cricket':'01'} bot: ${btOf(m.botAdj.from)} L${LV(m.botAdj.from)} → ${btOf(m.botAdj.to)} L${LV(m.botAdj.to)}`);
   if(humanLost&&!fbHas(m))sub.push(`${btOf(lvlOf(m,w,0))} · L${LV(lvlOf(m,w,0))}. Rematch or try a lower level.`);
   if(solo&&m.kind==='cricket')sub.push(`All 7 closed in ${m.st[0].cd} darts`);
   const key=i=>{const s=m.st[i];return m.kind==='x01'?[avg(s),'3-dart avg']:m.kind==='cricket'?[mpr(s),'MPR']:m.kind==='killer'?[Math.max(0,m.lives[i]),'lives left']:[m.bs[i],'final score']};
   const rn=i=>{const e=!team(m,i)&&!lvlOf(m,i,0)&&m.emails&&m.emails[i]&&m.emails[i][0],r=e&&rkName(e);return r?`<small class="ern">${r}</small>`:''};
-  const tiles=m.players.map((n,i)=>{const[k,l]=key(i);return `<div class="etile${i===w&&!solo?' w':''}"><span>${sname(m,i)}${i===w&&!solo?' <em>Winner</em>':''}</span>${rn(i)}<b>${esc(k)}</b><small>${l}${m.need>1?` · ${m.won[i]} leg${m.won[i]===1?'':'s'}`:''}</small></div>`}).join('');
+  const tiles=m.players.map((n,i)=>{const[k,l]=key(i);return `<div class="etile${i===w&&!solo?' w':''}"><span>${sname(m,i)}${i===w&&!solo?' <em>Winner</em>':''}</span>${rn(i)}<b>${esc(k)}</b><small>${l}${m.need>1?` · ${m.won[i]} ${kh?'point':'leg'}${m.won[i]===1?'':'s'}`:''}</small></div>`}).join('');
   let cols,row;
-  if(m.kind==='x01'){cols=['Player','Legs','3-dart avg','Doubles','100+','140+','180s','High turn','Best out'];row=(n,i,s,x)=>[n,x?'':m.won[i],avg(s),s.dAt?`${s.dHit||0}/${s.dAt} (${Math.round(100*(s.dHit||0)/s.dAt)}%)`:'–',s.t100,s.t140,s.t180,s.hi,s.out||'–']}
+  if(m.kind==='x01'){cols=['Player',kh?'Points':'Legs','3-dart avg','Doubles','100+','140+','180s','High turn','Best out'];row=(n,i,s,x)=>[n,x?'':m.won[i],avg(s),s.dAt?`${s.dHit||0}/${s.dAt} (${Math.round(100*(s.dHit||0)/s.dAt)}%)`:'–',s.t100,s.t140,s.t180,s.hi,s.out||'–']}
   else if(m.kind==='cricket'){cols=['Player','Legs','MPR','Marks','Darts'];row=(n,i,s,x)=>[n,x?'':m.won[i],mpr(s),s.marks,s.cd]}
   else if(m.kind==='killer'){cols=['Player','Lives left','Hits','Darts'];row=(n,i,s,x)=>[n,x?'':Math.max(0,m.lives[i]),s.marks,s.cd]}
   else{cols=['Player','Final score','Doubles hit','Hit rate'];row=(n,i,s,x)=>[n,x?'':m.bs[i],s.marks,s.cd?Math.round(s.marks/s.cd*100)+'%':'–']}
@@ -30,7 +30,7 @@ function endScreen(m){
   ${m.comp?compCard(m.comp):''}
   ${settled()?rkEnd(m):''}
   ${m.rchg?`<details class="more rmore"><summary>${m.kind==='cricket'?'Cricket':'01'} ratings</summary>`+Object.entries(m.rchg).map(([i,r])=>{if(r.placing)return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span><span class="pill2">Placement</span></div><p class="rv"><b>${r.placing} of 5</b></p><div class="meter"><i style="width:${r.placing*20}%"></i></div><p class="sub">Your rating appears after 5 rated games, based on your average across all five.</p></div>`;const d=r.after-(r.before??r.after);return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed?'<em>Placed</em>':`<em class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</em>`}</p>${r.placed?'<p class="sub">Placed from your average over 5 rated games</p>':''}</div>`}).join('')+'</details>':''}
-  <div class="etiles">${tiles}</div>
+  <div class="etiles${m.players.length>2?' many':''}">${tiles}</div>
   ${achEnd(m)}
   <div class="ebtns">${fbEnd(m)}${btns}</div>${S.bc?bcSheet():''}
   ${(()=>{const R=m.players.map((n,i)=>row(team(m,i)?n:nm(i,0),i,m.st[i],false));
@@ -39,7 +39,7 @@ function endScreen(m){
   ${!m.sample&&!m.drill?pushCard():''}
   ${legTable(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
-  <p class="note">${m.sample?'Sample matches are not saved.':m.untracked?'Home vs Away games are not saved.':!(m.koth?m.koth.pp.map(x=>x.email):(m.emails||[]).flat()).some(e=>e&&!/@tonplus\.local$/.test(e))?'Guest games are kept on this phone only.':navigator.onLine===false?"Saved on this phone. It goes up when you're back online.":'Saved for everyone who signed in. Bot games stay private to you.'}</p></div>
+  <p class="note">${m.sample?'Sample matches are not saved.':m.untracked?'Home vs Away games are not saved.':!(m.emails||[]).flat().some(e=>e&&!/@tonplus\.local$/.test(e))?'Guest games are kept on this phone only.':navigator.onLine===false?"Saved on this phone. It goes up when you're back online.":'Saved for everyone who signed in. Bot games stay private to you.'}</p></div>
   ${bar?`<div class="startbar endbar"><div class="sum"><b>${esc(mTitle(m))}</b><span>${esc(m.players.join(' vs '))}</span></div>${bar}</div>`:''}${S.rkh?rankSheet():''}`;
 }
 function choosePanel(m){
@@ -99,7 +99,7 @@ function vGloss(){return `<div class="hub">${pgHead('Darts terms','back','')}<se
 function rulesSheet(m){const k=m.drill?(m.drill.k==='pz'?'pz':'gate'):m.koth?'koth':m.kind,txt=m.drill?RULES[k]:GRULES[k];return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div><p>${txt}</p>${m.kind==='cricket'?'<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>':''}${m.kind==='x01'?`<p class="sub">${pdOn(m)?'Tap each dart as it lands. For a double or treble, tap Double or Treble first.':'Add up your three darts, type the total and press Enter.'} Tap a score in the history to fix it, or use Back to undo.</p>`:''}<button class="btn alt" data-a="gloss" style="margin-top:8px">Darts terms explained</button></div>`}
 function mTitle(m){if(m.drill)return m.drill.k==='pz'?'Cricket puzzle':m.drill.k==='sit'?'Situational Cricket':'Three-mark game';return m.kind==='x01'&&m.custom?`${m.startV} (custom)`:GAMES[m.game].name}
 function fmtMeta(m,done){
-  if(m.koth)return done?`First to ${m.koth.need} points`:`Leg ${m.legNo} · first to ${m.koth.need} points`;
+  if(m.koth||m.kh)return done?`First to ${(m.koth||m.kh).need} points`:`Leg ${m.legNo} · first to ${m.koth.need} points`;
   if(!isMatchKind(m.kind))return'';
   if(m.fmt==='sets')return done?`First to ${m.setNeed} sets`:`Set ${m.setNo}, leg ${m.legNo} · first to ${m.setNeed} sets (best of ${m.need*2-1} legs)`;
   if(m.need<=1)return done?'Single leg':'';

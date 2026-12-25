@@ -4,7 +4,7 @@ function vGame(){
   const meta=[];
   if(m.series)meta.push(`Chicago best of 3 · game ${m.series.n+1}`);
   {const f=!m.koth&&fmtMeta(m);if(f)meta.push(f)} // King of the Hill says how many points on its own line
-  if(m.drill||m.kind==='bobs')meta.length=0;else if(isRated(m))meta.push('Rated');else if(!m.koth&&/^(x01|cricket)$/.test(m.kind))meta.push('Casual'); // the others are never rated
+  if(m.drill||m.kind==='bobs')meta.length=0;else if(isRated(m))meta.push('Rated');else if(!m.koth&&m.players.length>1&&/^(x01|cricket)$/.test(m.kind))meta.push('Casual'); // the others are never rated
   if(m.hc)meta.push('Handicap · unrated');else if(m.custom)meta.push('Custom start · unrated');
   if(m.kind==='x01'&&m.din)meta.push('Double in'); // single in, double out is what everyone expects
   if(m.kind==='bobs')meta.push('Training');
@@ -150,7 +150,7 @@ const TART={
 const TGROUPS=[['Scoring','Warm up and hit the big numbers',['treble','nine','loose'],'score'],['Doubles & checkouts','Finish the job',['dbl','atd','bobs','cc','take','ladder'],'dbl'],['Cricket','Marks and strategy',['pz','gate','sit'],'cr']];
 function dBest(k){if(k==='take')return P.tk&&P.tk.top?'High '+P.tk.top:'';const L=P.dlog?.[k],M=DMETA[k];if(!M||!L||!L.length)return '';const up=M[2],b=(up?Math.max:Math.min)(...L.map(x=>x.v));if(k==='sit')return `${L.filter(x=>x.v).length} won`;const pc=k==='dbl'||k==='treble'||k==='cc'||k==='take';return `Best ${b}${pc?'%':k==='nine'||k==='atd'?' darts':k==='gate'?' turns':''}`}
 // what you just did, on top of Train until you leave the page
-function sessDone(){const d=S.sdone;if(!d)return '';const st=P.taskDone===dayNo()?stNow().n:0;
+function sessDone(){const d=S.sdone;if(!d)return '';const z=stNow(),st=z.today?z.n:0;
   return `<section class="scard sdone"><div class="pch"><h2 role="status">Session complete</h2><button class="pfind" data-a="sdonex">Close</button></div><ul class="sdl">${d.k.map(k=>{const x=(P.dlog?.[k]||[]).filter(z=>z.t>=d.t).pop();return `<li><span>${esc(DR[k][0])}</span><b>${k==='loose'?'Done':x?esc(drVal(k,x.v)):'<i>No score</i>'}</b></li>`}).join('')}</ul><p class="note">${d.m} minutes${st?`, and today's task is done. ${st===1?'Day 1 of your streak.':st+' days in a row.'}`:'.'}</p></section>`}
 function vTrain(){
   const own=!!tOwn(),f=tFocus(),au=!own&&tAuto(),pl=plan(),t=own?tMins():S.tmin||20,open=!!S.tadj;
@@ -230,7 +230,7 @@ function rateCard(){const p=prof(ME_EMAIL),r=(k,l,v,pl)=>`<button data-a="rankhe
 function vStats(){
   if(S.stab==='drills')return vDrillStats();if(S.stab==='ach')return vAch();
   const me=pstat(ME_EMAIL),pr=prof(ME_EMAIL),fmt=skFmt;
-  const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2 t3">${[[fmt('avg',me.avg,1),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],(!dblTrack()&&!me.co?['Off','Checkout % <button class="tlink" data-a="cotrack" aria-label="Turn on darts at double to track it">Turn on</button>']:[fmt('co',me.co,0),'Checkout %']),[me.bestAvg||'–','Best match'],[pr.hiLegAvg||'–','Best leg'],[me.hiOut||'–','Best checkout'],[pr.legsWon||0,'Legs won'],[pr.legsWon?(pr.legDarts/pr.legsWon).toFixed(1):'–','Darts a leg'],[pr.bestLeg||'–','Fewest darts'],[me.t180,'180s'],[pr.t140||0,'140+'],[pr.t100||0,'100+']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
+  const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2 t3">${[[fmt('avg',me.avg,1),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],(!dblTrack()&&!me.co?['Off','Checkout % <button class="tlink" data-a="cotrack" aria-label="Turn on darts at double to track it">Turn on</button>']:[fmt('co',me.co,0),'Checkout %']),[me.bestAvg||'–','Best match'],[pr.hiLegAvg||'–','Best leg'],[me.hiOut||'–','Best checkout'],[pr.legsWon||0,'Legs won'],[pr.legsWon?(pr.legDarts/pr.legsWon).toFixed(1):'–','Darts a leg'],[pr.leg5||pr.bestLeg||'–','Fewest darts'],[me.t180,'180s'],[pr.t140||0,'140+'],[pr.t100||0,'100+']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
   ${vsPplCard()}
   ${lbCard2()}
 `;
@@ -250,7 +250,7 @@ function mdelCard(x){if(!x.mid||!P.mdel||!P.mdel[x.mid]||Date.now()-x.at>864e5)r
 function vMatch(){
   const x=(P.matches||[]).find(y=>y.id===S.mid);
   if(!x)return `<div class="hub">${pgHead('Match','view','stats')}<p class="sub">Match not found.</p></div>`;
-  let turns='',sum='';const px=a=>{const i=x.players.indexOf(a.who);return i>=0?i:a.p},two=x.players.length===2,side=(rows,cell)=>{const L=[[],[]];rows.forEach(r=>L[px(r)].push(cell(r)));return `<div class="t2 t2h"><span>${esc(x.players[0])}</span><i></i><span>${esc(x.players[1])}</span></div>${L[L[0].length>=L[1].length?0:1].map((_,k)=>`<div class="t2">${L[0][k]||'<span></span>'}<i>${k+1}</i>${L[1][k]||'<span></span>'}</div>`).join('')}`};
+  let turns='',sum='';const nb=x.players.map(n=>String(n).replace(/ \(bot L[^)]*\)$/,'')),px=a=>{const i=nb.indexOf(a.who);return i>=0?i:a.p},two=x.players.length===2,side=(rows,cell)=>{const L=[[],[]];rows.forEach(r=>L[px(r)].push(cell(r)));return `<div class="t2 t2h"><span>${esc(x.players[0])}</span><i></i><span>${esc(x.players[1])}</span></div>${L[L[0].length>=L[1].length?0:1].map((_,k)=>`<div class="t2">${L[0][k]||'<span></span>'}<i>${k+1}</i>${L[1][k]||'<span></span>'}</div>`).join('')}`};
   if(x.acts){const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});const T0=legs.flat(),ok2=two&&T0.every(a=>x.players.includes(a.who)),sc=a=>a.t==='o'?a.v+' out':a.res==='Bust'||a.res==='No double'?a.res:a.v,lf=a=>a.t==='o'?`${a.k} dart${a.k>1?'s':''}`:a.after;
     turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="legh">Leg ${li+1}</h3>`+(ok2?side(l,a=>`<span class="${a.t==='o'?'out':''}"><b>${esc(sc(a))}</b><small>${esc(lf(a)??'')}</small></span>`):`<div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(sc(a))}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`)).join('');
     if(x.players.length>1&&T0.every(a=>px(a)>=0)){const T=x.players.map((_,p)=>{const t={a:0,b:0,c:0,h:0,o:0};T0.forEach(a=>{if(px(a)!==p||a.res==='Bust'||a.res==='No double')return;t.h=Math.max(t.h,a.v);if(a.t==='o')t.o=Math.max(t.o,a.v);a.v===180?t.c++:a.v>=140?t.b++:a.v>=100&&t.a++});return t});
@@ -259,8 +259,8 @@ function vMatch(){
     const dt=l=>/^No /.test(l)?l:String(l).split(' ').join(' · ');
     turns=Object.entries(legs).map(([lg,l])=>`<h3 class="legh">Leg ${lg}</h3>`+(two&&l.every(t=>x.players.includes(t.who))?`<div class="t2w">${side(l,t=>`<span><b>${esc(dt(t.l))}</b></span>`)}</div>`:`<div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(dt(t.l))}</td></tr>`).join('')}</tbody></table></div>`)).join('');}
   return `<div class="hub">${pgHead(esc(x.title),'view','stats',`<span class="sub">${esc(x.d)}</span>`)}
-  <section class="card"><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · legs ${x.won.join('–')} · ${esc(x.fmt)}</p>
-  <div class="tiles2">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div>${sum}</section>
+  <section class="card"><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · ${/points$/.test(x.fmt)?'points':'legs'} ${x.won.join('–')} · ${esc(x.fmt)}</p>
+  <div class="tiles2${x.players.length===3?' t3':''}">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div>${sum}</section>
   <section class="card"><h2>Every turn</h2>${turns||'<p class="sub">No turns recorded.</p>'}</section>${mdelCard(x)}</div>`;
 }
 const CRESTS={

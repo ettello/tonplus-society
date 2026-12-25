@@ -18,6 +18,13 @@ function kothSides(m,k){const K=m.koth,ch=[0,1,2].filter(i=>i!==k),P3=K.pp;
 // Undo and a reload work on a copy of the match, so hand everyone their own numbers back before the sides change
 function kothKeep(m){const K=m.koth,k=K.king??0;K.ms[k]=m.ms[0][0];[0,1,2].filter(i=>i!==k).forEach((p,j)=>{K.ms[p]=m.ms[1][j]})}
 function kothCrown(m,k){const K=m.koth;kothKeep(m);K.king=k;kothSides(m,k);m.pending=null;m.starter=0;startLeg(m);m.turn=0}
+// The finished game as three people on their own, for the result page, history and the shared picture: points instead of legs,
+// and everyone's own darts whichever side they were on. A leg belongs to whoever hit the double.
+function kothFlat(m){if(!m.koth)return m;kothKeep(m);const K=m.koth,ix=n=>K.pp.findIndex(x=>x.n===n);
+  return {...m,koth:null,kh:K,players:K.pp.map(x=>x.n),members:K.pp.map(x=>[x.n]),bots:K.pp.map(x=>[x.bot||null]),emails:K.pp.map(x=>[x.email||'']),ms:K.ms.map(x=>[x]),st:K.ms.slice(),mi:[0,0,0],won:K.pts.slice(),winner:m.winner==null?null:K.king,setsWon:[0,0,0],legSet:[0,0,0],
+    acts:m.acts.filter(a=>a.t!=='kk').map(a=>({...a,p:ix(a.who)}))}}
+// legs a King held: whose they were, and the darts they took
+function kothHeld(m){const L=[];let k=null,d=0;m.acts.forEach(a=>{if(a.t==='kk'){k=a.p;d=0;return}if(a.p===0)d+=a.t==='o'?a.k||3:3;if(a.t==='o'){if(a.p===0)L.push([k,d]);d=0}});return L}
 function kothLeg(m,p){const K=m.koth,kn=K.pp[K.king].n;
   if(p===0){K.pts[K.king]++;
     if(K.pts[K.king]>=K.need){m.won=[K.pts[K.king],0];finish(m,0,kothNote(m));return}

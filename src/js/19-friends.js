@@ -23,7 +23,8 @@ function frShow(){if(S.view==='setup'&&S.pstep===1&&!S.psheet){const l=document.
   if(S.fp){fpDraw();return}if((S.view==='profile'||S.view==='home'||S.view==='friends')&&!document.getElementById('sheet')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))render()}
 async function frAsk(e){const r=await rpc('friend_request',{p_device:devId(),p_email:e});if(r.new){count('feature:friend-ask');social(r.status==='ok'?'friend_ok':'friend_new',{id:r.id})}if(r.status!=='none')await frLoad(true);return r}
 function frAcct(e){const f=friendList().find(x=>x.e===e);if(!P.accounts[e]&&f)P.accounts[e]={name:f.n,no:f.no,remote:1}}
-function h2h(e){const h=(prof(ME_EMAIL).mlog||[]).filter(x=>(x.opp||[]).includes(e)),w=h.filter(x=>x.w).length;return {n:h.length,w,l:h.length-w}}
+// You against one person. With more than two playing, a loss only counts against the one who won. Games from before 1.18 don't say who that was, so they're left out
+function h2h(e){const h=(prof(ME_EMAIL).mlog||[]).filter(x=>(x.opp||[]).includes(e)&&(x.w||x.tm||x.opp.length===1||x.by===e)),w=h.filter(x=>x.w).length;return {n:h.length,w,l:h.length-w}}
 function frLine(e){const h=h2h(e);return frRank(e)+(h.n?` · ${h.w===h.l?`level at ${h.w}–${h.l}`:h.w>h.l?`you lead ${h.w}–${h.l}`:`they lead ${h.l}–${h.w}`}`:'')}
 // club rank first, everywhere
 function frRank(e){const u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Rank hidden':rkName(e)||'No rank yet'}
@@ -97,7 +98,7 @@ function pubShow(k){return (P.pub||{})[k]??(k!=='pub_form')}
 function pubBlob(){const p=prof(ME_EMAIL),sh={card:pubShow('pub_card'),ranks:pubShow('pub_ranks'),best:pubShow('pub_best'),form:pubShow('pub_form')},o={sh};if(!sh.card)return o;
   const d=cardData(ME_EMAIL,1),L=humLog(ME_EMAIL),v=vsSum(L),n=(x,k)=>x==null?null:+x.toFixed(k);
   Object.assign(o,{pl:[(p.r01pl&&p.r01pl.g)||0,(p.rcrpl&&p.rcrpl.g)||0],games:v.n,wins:v.w,md:myMeds(),ct:{t180:p.t180||0,xTon:p.xTon||0,hiOut:p.hiOut||0,cHt:p.cHt||0,c9:p.c9||0,champs:P.champs||0}});
-  if(sh.best)Object.assign(o,{avg:n(v.avg,2),mpr:n(v.mpr,2),co:n(v.co,0),hiOut:p.hiOut||0,t180:p.t180||0,leg:p.bestLeg||0,m30:[d.avg,d.mpr,d.co]});
+  if(sh.best)Object.assign(o,{avg:n(v.avg,2),mpr:n(v.mpr,2),co:n(v.co,0),hiOut:p.hiOut||0,t180:p.t180||0,leg:p.leg5||p.bestLeg||0,m30:[d.avg,d.mpr,d.co]});
   o.an=acTot();o.tm=trIx();if(sh.ranks){o.tc=acTiers();o.rk=clubIx();const a=skillOf(ME_EMAIL).a;if(o.rk&&a)o.sk=+a.toFixed(1)}
   if(sh.form)o.form=L.slice(-10).map(x=>x.w?1:0);
   return o}

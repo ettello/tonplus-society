@@ -13,7 +13,7 @@ function cardData(e,hum){const p=prof(e),a=P.accounts[e]||{},ml=(hum?humLog(e):p
   return {name:a.name||(me&&P.me.name)||'Member',no:a.no?String(a.no).padStart(4,'0'):null,since:since?new Date(since).toLocaleDateString('en-US',{month:'short',year:'numeric'}):null,cc:((me&&P.me.country)||a.country||'').toUpperCase(),
     r01,rcr,rk01:p.r01==null?'–':r01.toLocaleString(),rkCr:p.rcr==null?'–':rcr.toLocaleString(),sub01:p.r01==null?`${(p.r01pl&&p.r01pl.g)||0} of 5 games`:'',subCr:p.rcr==null?`${(p.rcrpl&&p.rcrpl.g)||0} of 5 games`:'',ci,tm:me?trIx():0,fresh:!(p.games>0),tn,t:TIER[tn],
     avg:xd?(sum('pts',x=>x.k==='x01')/xd*3).toFixed(2):'–',mpr:cd?(sum('marks',x=>x.k==='cricket')/cd*3).toFixed(2):'–',co:da?Math.round(100*sum('dHit',x=>x.k==='x01')/da)+'%':'–',
-    leg:p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:me?myMeds().map(x=>medCoin(x,acSt(acBy(x[0])).v)):[],founder:a.no&&a.no<=100}}
+    leg:p.leg5||p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:me?myMeds().map(x=>medCoin(x,acSt(acBy(x[0])).v)):[],founder:a.no&&a.no<=100}}
 // one score, big. The 01 and Cricket ratings live in Stats
 function rankLine(d,fd){if(fd)return `<div class="pcrk"><span>Club rank</span><b>${d.tn===CLUB[0]?rkL(0):d.tn||'–'}</b><i>01 ${d.rk01} · Cricket ${d.rkCr}</i></div>`;
   if(!settled())return `<p class="pcrk pcwait">${P.me&&!P.me.guest?`${GATE-played()} more ${GATE-played()===1?'game':'games'} to unlock your medals`:''}</p>`;

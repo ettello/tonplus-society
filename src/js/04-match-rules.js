@@ -119,7 +119,7 @@ function botPress(m,p,lv){const o=m.players.map((_,i)=>i).filter(i=>i!==p);let h
 // won from two or more legs behind (two sides only)
 function cameBack(m,p){let d=0,lo=0;(m.players.length===2&&m.wl||[]).forEach(w=>{d+=w===p?1:-1;lo=Math.min(lo,d)});return lo<=-2}
 // what match history shows: the same on the phone that scored it and on everyone else's
-function histOf(m){const p=m.winner,nm=i=>m.members[i][0]+(lvlOf(m,i,0)?` (bot L${LV(lvlOf(m,i,0))})`:'');
+function histOf(m){m=kothFlat(m);const p=m.winner,nm=i=>m.members[i][0]+(lvlOf(m,i,0)?` (bot L${LV(lvlOf(m,i,0))})`:'');
   return {title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),players:m.players.map((n,i)=>team(m,i)?n:nm(i)),win:p==null?(m.note||'No winner'):m.players[p],won:m.won.slice(),setsWon:m.fmt==='sets'?m.setsWon.slice():null,
     stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,p:a.p,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null}}
 function finish(m,p,note,logged){
@@ -142,9 +142,10 @@ function finish(m,p,note,logged){
     if(m.kind==='cricket'&&st.cd>=30&&m.players.length>1)pr.hiMpr=Math.max(pr.hiMpr||0,+(st.marks/st.cd*3).toFixed(2));
     if(m.kind==='cricket'){pr.cMarks+=st.marks;pr.cDarts+=st.cd;['cHt','c9','cSh'].forEach(f=>{if(st[f])pr[f]=(pr[f]||0)+st[f]})}
     if(m.kind==='x01'&&st.xTon)pr.xTon=(pr.xTon||0)+st.xTon;
-    if(m.kind==='x01'&&!QUIET&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d;if(m.game==='501'&&!m.custom&&!(m.hc&&m.hc[i]))pr.leg5=pr.leg5?Math.min(pr.leg5,x.d):x.d}})}
+    if(m.koth&&!QUIET)kothHeld(m).forEach(([k,d])=>{if(m.koth.pp[k].email===em2){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+d}});
+    if(m.kind==='x01'&&!QUIET&&!m.koth&&m.players.length>=2&&!team(m,i)){legRows(m).forEach(r=>{const x=r.per[i];if(!x.d)return;pr.hiLegAvg=Math.max(pr.hiLegAvg||0,+x.avg.toFixed(1));if(r.w===i){pr.legsWon=(pr.legsWon||0)+1;pr.legDarts=(pr.legDarts||0)+x.d;pr.bestLeg=pr.bestLeg?Math.min(pr.bestLeg,x.d):x.d;if(m.game==='501'&&!m.custom&&!(m.hc&&m.hc[i]))pr.leg5=pr.leg5?Math.min(pr.leg5,x.d):x.d}})}
     if(m.kind==='x01'&&!QUIET){pr.qs=pr.qs||{};m.acts.forEach(a=>{if(a.t==='s'&&a.p===i&&a.who===n&&typeof a.res==='number'&&a.v>0&&a.v<180&&a.v!==100&&a.v!==140)pr.qs[a.v]=(pr.qs[a.v]||0)+1})}
-    if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));const fr=fbRec(m,i);if(fr)(pr.mlog||[]).slice(-90,-80).forEach(x=>{delete x.f});(pr.mlog??=[]).push({...(m.din?{di:1}:{}),...(fr?{f:fr}:{}),t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
+    if(m.kind==='x01'||m.kind==='cricket'){const opp=m.members.flatMap((mm,ii)=>ii===i?[]:mm.map((nn,jj)=>lvlOf(m,ii,jj)?'bot':((m.emails&&m.emails[ii][jj])||nn)));const fr=fbRec(m,i);if(fr)(pr.mlog||[]).slice(-90,-80).forEach(x=>{delete x.f});const by=m.players.length>2&&p!=null&&p!==i?lvlOf(m,p,0)?'bot':((m.emails&&m.emails[p][0])||m.players[p]):null;(pr.mlog??=[]).push({...(m.din?{di:1}:{}),...(by?{by}:m.players.length===2&&(team(m,0)||team(m,1))?{tm:1}:{}),...(fr?{f:fr}:{}),t:Date.now(),k:m.kind,w:p===i,pts:st.pts,darts:st.darts,marks:st.marks,cd:st.cd,hi:st.hi,out:st.out,t180:st.t180,dAt:st.dAt||0,dHit:st.dHit||0,opp});if(pr.mlog.length>300)pr.mlog.shift()}
     if(m.kind==='bobs'&&!team(m,i)&&(pr.bob27==null||m.bs[i]>pr.bob27)){pr.bob27=m.bs[i];m.newPB.push(n)}
   }));
   const label=GAMES[m.game].name+(m.series?` (Chicago game ${m.series.n+1})`:'');
@@ -155,7 +156,7 @@ function finish(m,p,note,logged){
   if(ME_EMAIL){const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
   m.id=m.id||uuid4();
   const mem=(m.koth?m.koth.pp.map(x=>[x.email]):m.emails)||[],myS=(m.emails||[]).findIndex(x=>x.includes(ME_EMAIL)),iPlayed=!!ME_EMAIL&&mem.flat().includes(ME_EMAIL);
-  if(iPlayed)(P.matches??=[]).unshift({id:Date.now(),me:ME_EMAIL,side:myS,w:p!=null&&p===myS,bot:m.bots.some(b=>b.some(Boolean)),mid:m.id,at:Date.now(),emails:m.players.map((_,i)=>!lvlOf(m,i,0)&&m.emails&&!team(m,i)?m.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),...histOf(m)});
+  if(iPlayed){const f=kothFlat(m),me=m.koth?f.emails.findIndex(x=>x[0]===ME_EMAIL):myS;(P.matches??=[]).unshift({id:Date.now(),me:ME_EMAIL,side:me,w:p!=null&&f.winner===me,bot:m.bots.some(b=>b.some(Boolean)),mid:m.id,at:Date.now(),emails:f.players.map((_,i)=>!lvlOf(f,i,0)&&f.emails&&!team(f,i)?f.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),...histOf(m)})}
   P.matches=(P.matches||[]).slice(0,60);saveP();
 }
 const avg=st=>st.darts?(st.pts/st.darts*3).toFixed(1):'–';

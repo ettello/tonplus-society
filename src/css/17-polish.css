@@ -33,3 +33,7 @@ body.fit .solohead{grid-template-columns:repeat(3,minmax(0,1fr))}body.fit .sstat
 .ser span{padding:7px 12px;font-size:14px;color:var(--mute);min-width:0}.ser span b{font-size:18px!important;color:var(--ink);white-space:nowrap}.ser span.cur{color:var(--brass2)}
 /* the smallest phones: a bot's name and level need the room more than its picture does */
 @media(max-width:350px){.spot.bot .pfc{display:none}.spot.bot .x{width:38px}}
+/* the result: the winner is outlined in brass like everywhere else, and three or four players get a line each */
+.etile.w{background:rgba(201,161,74,.12);border-color:var(--brass);box-shadow:none}.etile b{color:var(--ink)}.etile.w b{color:var(--brass2)}.etile.w small{color:var(--mute)}.etile em{background:var(--brass);color:#1a1206}
+@media(max-width:560px){.etiles.many{grid-template-columns:minmax(0,1fr);gap:8px}.etiles.many .etile{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:10px 14px}.etiles.many .etile>*{grid-column:1}.etiles.many .etile b{grid-column:2;grid-row:1/span 3;font-size:42px}}
+a.btn{text-decoration:none;text-align:center}.sheet a.btn{display:block;margin-top:10px}
