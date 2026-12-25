@@ -7,7 +7,7 @@ section.s h2{font-size:28px;margin-bottom:10px}
 .tile span{color:var(--mute);font-size:14px}
 .tile[aria-pressed=true]{border-color:var(--brass);background:#1d2a17}
 input[type=text]{font:inherit;font-size:16px;background:#06120d;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
-.prow{display:flex;gap:8px;margin-bottom:8px}.prow .k{flex:none;min-width:96px}
+
 .teams{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .team{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
 .team input.tname{font-weight:600;border-color:#3a4c43}
@@ -28,18 +28,17 @@ input[type=text]{font:inherit;font-size:16px;background:#06120d;color:var(--ink)
 .segf button{border:0;background:none;border-radius:10px;min-height:48px;font-weight:600;padding:6px}
 .segf button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:480px){.segf.four{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
-.gtiles{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
-.gtiles .tile{min-height:84px;padding:10px 12px}
-.gtiles .tile b{font-size:clamp(20px,5vw,28px)}
-.gtiles .tile span{font-size:13px;line-height:1.3;display:block;margin-top:2px}
-.chi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chi span{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:700 24px/1.1 'Barlow Condensed',sans-serif}
-.chi small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute)}
-.plist{display:grid;gap:8px;margin-bottom:8px}
-.prow{display:flex;gap:8px;align-items:center;margin:0}
+
+
+
+
+
+
+
+
+
 .pn{width:28px;flex:none;text-align:center;color:var(--mute);font:700 20px 'Barlow Condensed',sans-serif}
 .x{width:48px;height:48px;flex:none;border:1px solid var(--line);background:var(--pan);border-radius:12px;color:var(--mute)}
-.addp{width:100%;min-height:48px;border:1px dashed #3a4c43;background:none;border-radius:12px;color:var(--mute);font-weight:600}
 .startbar{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;max-width:760px;margin:8px auto -48px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .sum{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:56px}
 .sum b{font:700 22px/1.1 'Barlow Condensed',sans-serif}

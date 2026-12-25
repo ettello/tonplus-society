@@ -14,14 +14,14 @@ async function rpc(fn,args){const c=await sbCfg();if(!c)throw Error('offline');
   if(j&&j.error)throw Error(j.error);return j}
 const isOff=e=>e&&e.message==='offline';
 const cloudOK=()=>!!(P.me&&P.synced&&!/@(example\.com|tonplus\.local)$/.test(ME_EMAIL));
-function myBlob(){const pr=prof(ME_EMAIL),s=pstat(ME_EMAIL),dev={};SYNCK.forEach(k=>{if(P[k]!==undefined)dev[k]=P[k]});
+function myBlob(){const pr=prof(ME_EMAIL),dev={};SYNCK.forEach(k=>{if(P[k]!==undefined)dev[k]=P[k]});
   return {v:1,evCur:P.evCur||0,prof:pr,me:{goal:P.me.goal,level:P.me.level,joined:P.me.joined,mkt:P.me.mkt,selfAvg:P.me.selfAvg,selfMpr:P.me.selfMpr,selfAt:P.me.selfAt},dev,
     pub:pubBlob(),...(pubShow('pub_bot')&&canFriend()?{bot:fbPrint(pr.mlog)}:{})}}
-function applyBlob(e,d){if(!d||!d.prof)return;P.profiles[e]=d.prof;P.evCur=d.evCur||0;const ls=P.stk;if(d.dev)SYNCK.forEach(k=>{if(k in d.dev)P[k]=d.dev[k]});if(ls&&ls.e===e&&ls.d>((P.stk||{}).d||0))P.stk=ls;if(d.me&&P.me)Object.assign(P.me,d.me)}
+function applyBlob(e,d){P.evIds=[];if(!d||!d.prof)return;P.profiles[e]=d.prof;P.evCur=d.evCur||0;const ls=P.stk;if(d.dev)SYNCK.forEach(k=>{if(k in d.dev)P[k]=d.dev[k]});if(ls&&ls.e===e&&ls.d>((P.stk||{}).d||0))P.stk=ls;if(d.me&&P.me)Object.assign(P.me,d.me)}
 // Anonymous usage counts + crash reports (no names, emails or stats)
 function count(k){(P.uq??={})[k]=(P.uq[k]||0)+1;clearTimeout(SB.ut);SB.ut=setTimeout(flushUsage,20000)}
 async function flushUsage(){const day=new Date().toISOString().slice(0,10),q=P.uq||{};if(P.uDay===day&&!Object.keys(q).length)return;
-  try{await rpc('track',{p_device:devId(),p_counts:q});P.uq={};P.uDay=day;saveP0()}catch(e){}
+  P.uq={};try{await rpc('track',{p_device:devId(),p_counts:q});P.uDay=day;saveP0()}catch(e){for(const k in q)P.uq[k]=(P.uq[k]||0)+q[k]}
   try{const eq=JSON.parse(localStorage.getItem('tps.errq')||'[]');if(eq.length){localStorage.setItem('tps.errq','[]');const ua=(navigator.userAgent.match(/(iPhone|iPad|Android[^;)]*|Macintosh|Windows NT [\d.]+)/)||[''])[0]+' '+((navigator.userAgent.match(/(OS \d+_\d+|Chrome\/\d+|Version\/[\d.]+)/)||[''])[0]);
     for(const m of eq.slice(0,5))await rpc('report_error',{p_msg:m,p_view:String(S&&S.view||''),p_ua:ua,p_ver:APPV})}}catch(e){}}
 // ---------- push notifications ----------
@@ -39,6 +39,8 @@ function pushSettings(){if(!pushOK())return `<p class="note">${cloudOK()?"This b
 function setRemind(v){P.remindHour=v==='off'?null:+v;saveP();if(P.push)pushSave().catch(()=>{})}
 function syncSoon(ms){if(!cloudOK())return;SB.dirty=true;clearTimeout(SB.t);SB.t=setTimeout(syncNow,ms||30000)}
 function outbox(fn,args){(P.outbox??=[]).push({fn,args,at:Date.now()});saveP();setTimeout(syncNow,500)}
+// Send what's waiting when nobody is signed in, and before someone signs in: once they do, the server ties this device to them
+async function drainOutbox(){for(let i=0;i<40&&SB.busy;i++)await new Promise(z=>setTimeout(z,150));if(SB.busy||!(P.outbox||[]).length)return;SB.busy=true;try{await flushOutbox()}catch(e){}finally{SB.busy=false}}
 async function flushOutbox(){const q=P.outbox||[];while(q.length){const it=q[0];try{if(it.fn==='@notify'){fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(it.args)}).catch(()=>{})}else await rpc(it.fn,it.args)}catch(e){if(isOff(e))return false;console.warn('outbox drop',it.fn,e.message)}q.shift();saveP()}return true}
 // First sync for members created before accounts existed (testers' phones): upload what's on the phone.
 async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name;
@@ -51,33 +53,37 @@ async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name
           const sg=r.data&&r.data.prof?r.data.prof.games||0:0;if(P.accounts[e]){P.accounts[e].ph=P.accounts[e].ph||pinHash(e,a.pin||'');delete P.accounts[e].pin}if((prof(e).games||0)>sg)P.synced=1,SB.dirty=true;else applyBlob(e,r.data);P.synced=1;saveP();return true}
         catch(e2){SB.err='This email already has a club account with a different PIN. Sign out and sign in with that PIN.';return false}}
       SB.err=err.message;return false}}return false}
-function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},T=d.set||{},U2=d.push||{},Q=d.qs||{},PL=d.pull||{};
-  for(const k in A)pr[k]=(pr[k]||0)+A[k];for(const k in X)pr[k]=Math.max(pr[k]||0,X[k]);for(const k in T){if(T[k]==null)delete pr[k];else pr[k]=T[k]}
+// add = totals, max/min = records (min is best leg), und = take a record back, but only if it still stands
+function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},N=d.min||{},V=d.und||{},T=d.set||{},U2=d.push||{},Q=d.qs||{},PL=d.pull||{};
+  for(const k in A)pr[k]=(pr[k]||0)+A[k];for(const k in X)pr[k]=pr[k]==null?X[k]:Math.max(pr[k],X[k]);for(const k in N)pr[k]=pr[k]?Math.min(pr[k],N[k]):N[k];for(const k in V)if(pr[k]===V[k][0]){if(V[k][1]==null)delete pr[k];else pr[k]=V[k][1]}for(const k in T){if(T[k]==null)delete pr[k];else pr[k]=T[k]}
   for(const k in PL){if(!Array.isArray(pr[k]))continue;PL[k].forEach(it=>{const js=JSON.stringify(it),ix=pr[k].findIndex(z=>JSON.stringify(z)===js);if(ix>=0)pr[k].splice(ix,1)})}
   for(const k in U2){pr[k]=(pr[k]||[]).concat(U2[k]);if(pr[k].length>400)pr[k]=pr[k].slice(-400)}
   if(Object.keys(Q).length){pr.qs=pr.qs||{};for(const k in Q)pr.qs[k]=(pr.qs[k]||0)+Q[k]}}
-async function syncNow(){if(SB.busy||!P.me||/@(example\.com|tonplus\.local)$/.test(ME_EMAIL))return;SB.busy=true;SB.err='';
+// the same change can arrive twice if the connection dropped halfway: each one counts once
+function evSeen(d){const id=d&&(d.mid||d.undo&&'u'+d.undo);if(!id)return false;const L=P.evIds??=[];if(L.includes(id))return true;L.push(id);if(L.length>80)L.shift();return false}
+async function syncNow(){if(!SB.busy&&!P.synced&&(P.outbox||[]).length)await drainOutbox();if(SB.busy||!P.me||/@(example\.com|tonplus\.local)$/.test(ME_EMAIL))return;SB.busy=true;SB.err='';
   try{
     if(!P.synced){const migOk=await migrate();if(!migOk)return}
     const dv=devId(),me=await rpc('me',{p_device:dv});
     if(!me){localSignOut('elsewhere');return}
     const ev=await rpc('pull_events',{p_device:dv,p_after:P.evCur||0});
-    if(ev&&ev.length){const pr=prof(ME_EMAIL);ev.forEach(x=>{applyEvent(pr,x.payload);P.evCur=Math.max(P.evCur||0,x.id)});SB.dirty=true;saveP0()}
-    if(SB.dirty){const pr=prof(ME_EMAIL);await rpc('save_me',{p_device:dv,p_data:myBlob(),p_r01:pr.r01??null,p_rcr:pr.rcr??null,p_crest:S.crest||null,p_public:null});SB.dirty=false}
+    if(ev&&ev.length){const pr=prof(ME_EMAIL);ev.forEach(x=>{if(!evSeen(x.payload))applyEvent(pr,x.payload);P.evCur=Math.max(P.evCur||0,x.id)});SB.dirty=true;saveP0()}
+    if(SB.dirty){SB.dirty=false;delete P.sd;try{await rpc('save_me',saveArgs())}catch(e){SB.dirty=true;P.sd=1;throw e}} // cleared first, so a match that ends while this is on its way still goes up next time
     await flushOutbox();SB.last=Date.now();P.lastSync=SB.last;saveP0();
     if(ev&&ev.length&&S.view!=='game')render();
   }catch(e){SB.err=isOff(e)?'':e.message}finally{SB.busy=false;if(S&&S.view==='profile')render()}}
+function saveArgs(){const pr=prof(ME_EMAIL);return {p_device:devId(),p_data:myBlob(),p_r01:pr.r01??null,p_rcr:pr.rcr??null,p_crest:S.crest||null,p_public:null}}
 function saveP0(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
 // What changed in each member's stats during a match on this device, so their own phone can add it
-function statDelta(b,a){const d={add:{},max:{},set:{},push:{},qs:{},prev:{}};let any=0;
+function statDelta(b,a){const d={add:{},max:{},min:{},set:{},push:{},qs:{},prev:{}};let any=0;
   for(const k in a){const x=a[k],y=b[k];
     if(k==='qs'&&x&&typeof x==='object'){for(const q in x){const dd=x[q]-((y||{})[q]||0);if(dd){d.qs[q]=dd;any=1}}continue}
     if(Array.isArray(x)){const n=Array.isArray(y)?y.length:0;if(x.length>n){d.push[k]=x.slice(n);any=1}else if(n&&x.length===n&&JSON.stringify(x[n-1])!==JSON.stringify(y[n-1])){d.push[k]=x.slice(-1);any=1}continue}
-    if(typeof x==='number'){if(x===y)continue;any=1;if(/^(best|hi)/.test(k)&&k!=='bestLeg'){d.max[k]=x;d.prev[k]=y??null}else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d|legs)/.test(k)){d.set[k]=x;d.prev[k]=y??null}else d.add[k]=x-(y||0);continue}
+    if(typeof x==='number'){if(x===y)continue;any=1;if(k==='bestLeg'||k==='leg5'){d.min[k]=x;d.prev[k]=y??null}else if(/^(best|hi)/.test(k)||k==='bob27'){d.max[k]=x;d.prev[k]=y??null}else if(/^r(01|cr)n$/.test(k))d.add[k]=x-(y||0);else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d|legs)/.test(k)){d.set[k]=x;d.prev[k]=y??null}else d.add[k]=x-(y||0);continue}
     if(x!==y&&(typeof x!=='object'||x===null)){d.set[k]=x;d.prev[k]=y??null;any=1}}
   return any?d:null}
 // The exact opposite of a match's stat change, used when a mis-scored match is deleted
-function negate(d){const n={add:{},set:{},pull:{},qs:{}};for(const k in d.add||{})n.add[k]=-d.add[k];for(const k in d.set||{})n.set[k]=(d.prev||{})[k]??null;for(const k in d.max||{})n.set[k]=(d.prev||{})[k]??null;
+function negate(d){const n={add:{},set:{},pull:{},qs:{},und:{}};for(const k in d.add||{})n.add[k]=-d.add[k];for(const k in d.set||{})n.set[k]=(d.prev||{})[k]??null;for(const R of [d.max||{},d.min||{}])for(const k in R)n.und[k]=[R[k],(d.prev||{})[k]??null];
   for(const k in d.push||{})n.pull[k]=d.push[k];for(const k in d.qs||{})n.qs[k]=-d.qs[k];return n}
 function confirmTok(e){const c=(P.confirms||{})[e];return c&&c.exp>Date.now()?c.t:null}
 function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const dv=devId();
@@ -88,12 +94,18 @@ function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const
     outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:{...m.cfg,fbn:undefined}},p_finished:new Date().toISOString()})}
   syncSoon(1500)}
 function localSignOut(why){const e=ME_EMAIL;
-  if(P.shared||why==='elsewhere'||why==='deleted'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}
-  delete P.friends;delete P.frIn;delete P.frOut;delete P.frOf;delete P.pubs;delete P.bots;S.frAt=0;S.boAt=0;
+  if(P.shared||why==='elsewhere'||why==='deleted'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}else if(e)P.devOf=e;
+  delete P.friends;delete P.frIn;delete P.frOut;delete P.frOf;delete P.pubs;delete P.bots;delete P.hasWord;delete P.tester;delete P.champs;delete P.sd;
+  S.frAt=0;S.boAt=0;S.dAt=0;['duels','b_bobs','b_cc','club','fr','fp','fq','compNote','dErr'].forEach(k=>{S[k]=null});
   P.me=null;P.synced=0;P.evCur=0;ME='';ME_EMAIL='';saveP0();try{localStorage.removeItem('tps.s')}catch(x){}
   S.ob={step:why==='deleted'?0:'si',email:why==='elsewhere'?e:'',pin:'',country:'US',mkt:false,gavg:60,note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
   S.view='welcome';S.match=null;render()}
-async function signOutNow(why){if(cloudOK()){try{SB.dirty=true;await syncNow();await rpc('sign_out',{p_device:devId()})}catch(e){}}localSignOut(why)}
+// Drills, medals and settings on this phone belong to whoever was signed in. Someone else starts clean.
+function claimDevice(e){const was=(P.me&&P.me.email)||P.devOf;if(was&&was!==e){SYNCK.forEach(k=>{delete P[k]});delete P.last}delete P.devOf}
+// Never sign out before the last match is saved. With no connection, the save waits in the outbox.
+async function signOutNow(why){if(cloudOK()){const me=ME_EMAIL;for(let i=0;i<40&&SB.busy;i++)await new Promise(z=>setTimeout(z,150));SB.dirty=true;await syncNow();if(!P.me||ME_EMAIL!==me)return;
+    const q=[];if(SB.dirty)q.push({fn:'save_me',args:saveArgs(),at:Date.now()});if(q.length)q.push({fn:'sign_out',args:{p_device:devId()},at:Date.now()});else try{await rpc('sign_out',{p_device:devId()})}catch(e){if(isOff(e))q.push({fn:'sign_out',args:{p_device:devId()},at:Date.now()})}
+    if(q.length)P.outbox=(P.outbox||[]).concat(q);SB.dirty=false}localSignOut(why)}
 // Shared devices (the bar iPad): sign out after an hour without a tap
 let LASTACT=Date.now();['pointerdown','touchstart','keydown'].forEach(t=>addEventListener(t,()=>{LASTACT=Date.now()},{passive:true}));
 setInterval(()=>{if(P&&P.shared&&P.me&&Date.now()-LASTACT>3600e3)signOutNow('auto')},60e3);

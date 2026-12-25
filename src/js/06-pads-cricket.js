@@ -35,7 +35,6 @@ function crBoard(m){
     return `<div class="crr${dead?' dead':''}${wide?' wide':''}" ${cols}>${solo?mid+mk(0):left.map(mk).join('')+mid+right.map(mk).join('')}</div>`}).join('');
   const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:fn(m,m.players[i])),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
     return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'&nbsp;')}</span>`}${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`};
-  const status=`${whoText(m)}${bt?' is throwing':` · dart ${Math.min(3,m.td.length+1)} of 3`}`;
   let head;
   if(solo)head=`<div class="solohead"><div class="sname">${sname(m,0)}${m.need>1?` · Leg ${m.legNo} ${dots(m,0)}`:''}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</p>`;
   else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${bt?`<b>${esc(m.players[m.turn])}</b><br>is throwing`:`<b>${esc(String(thrower(m)).split(' ')[0])}</b><br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;

@@ -55,7 +55,7 @@ body.kb #app{padding-bottom:calc(var(--kb,0px) + 140px)!important}
 @media (max-height:660px){body.fit .game.pre .toss{padding-top:0}body.fit .game.pre .coin{width:100px;height:100px}.coin .face b{font-size:38px!important;line-height:1!important}.coin .face{font-size:13px!important}.chgl{min-height:30px;margin-top:-4px}body.fit .game.pre .grt>.pad{gap:6px;padding:8px 12px}}
 @media (max-height:600px){body.fit .game.pre .coin{width:80px;height:80px}.coin .face b{font-size:28px!important}.coin .face{font-size:11px!important}}
 /* 9-dart takeout */
-.tkq{text-align:center;margin:0}.tkv .chpad .k{font-size:28px}
+.tkv .chpad .k{font-size:28px}
 .tkp{display:flex}.tkp i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1)}.tkp i+i{margin-left:4px}.tkp .ok{background:#2f9b68}.tkp .no{background:#9c3a3a}.tkp .on{background:var(--brass2)}
 .chnum .tkr{min-height:44px;padding:0 18px;margin:8px 0 2px;font-size:17px}.tkv .chnum em{margin:10px 0 6px;font-size:24px}.tkv .chnum span{font-size:17px}
 @media (min-height:601px){.tkv .chnum b{font-size:18vh}}@media (min-height:801px){.tkv .chnum b{font-size:22vh}}@media (min-height:801px) and (min-width:700px){.tkv .chnum b{font-size:26vh}.tkv .chnum span,.tkv .chnum p{font-size:22px}}
@@ -67,7 +67,7 @@ body.kb #app{padding-bottom:calc(var(--kb,0px) + 140px)!important}
 body .segf.four.tkd{grid-template-columns:repeat(5,minmax(0,1fr))}.tkd button{padding-left:2px;padding-right:2px}
 .tkown{display:flex;margin-bottom:12px}.tkown label{flex:1;display:flex;align-items:center;color:var(--mute)}.tkown label+label{margin-left:16px}.tkown input{flex:1;min-width:0;width:60px;min-height:48px;margin-left:10px;font-size:20px;text-align:center}
 .tkd button{font-size:15px}
-.plan .plset{grid-column:4;grid-row:1/3;min-height:44px;padding:0 12px;font-size:15px}.train2 .plan li{grid-template-columns:28px minmax(0,1fr) auto auto}
+.train2 .plan li{grid-template-columns:28px minmax(0,1fr) auto auto}
 .twhy{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.4}.tryc .why{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;line-height:1.35}
 @media(max-width:480px){.segf.tfo button:first-child{grid-column:1/-1}}
 .thero small{white-space:normal!important;overflow:visible!important;line-height:1.35}

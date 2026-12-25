@@ -1,17 +1,13 @@
 // Admin API. Runs only on the server: uses SUPABASE_SECRET_KEY (never sent to browsers) and
 // requires the ADMIN_PASSWORD you set in Vercel. Every request must send that password.
 import { timingSafeEqual } from 'node:crypto';
+import { sb as db, URL_, KEY } from '../../lib-push';
 export const dynamic = 'force-dynamic';
 
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL, KEY = process.env.SUPABASE_SECRET_KEY, PASS = process.env.ADMIN_PASSWORD;
+const PASS = process.env.ADMIN_PASSWORD;
 const fail = (s, m) => Response.json({ error: m }, { status: s, headers: { 'cache-control': 'no-store' } });
 function okPass(p) { if (!PASS || typeof p !== 'string') return false; const a = Buffer.from(p), b = Buffer.from(PASS); return a.length === b.length && timingSafeEqual(a, b); }
-async function sb(path, opt = {}) {
-  const r = await fetch(`${URL_}/rest/v1/${path}`, { ...opt, headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opt.headers || {}) }, cache: 'no-store' });
-  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null } catch {}
-  if (!r.ok) throw new Error((j && (j.message || j.hint)) || `Supabase ${r.status}`);
-  return j;
-}
+const sb = (path, opt = {}) => db(path, { ...opt, headers: { Prefer: 'return=representation', ...(opt.headers || {}) } });
 const rpc = (fn, args = {}) => sb(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) });
 const enc = encodeURIComponent;
 

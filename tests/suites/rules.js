@@ -8,7 +8,7 @@ const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(
 const pump=(n=2000)=>{for(let i=0;i<n&&timers.length;i++){const f=timers.shift();typeof f==='function'&&f()}};
 const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent');if(doc.querySelector('[data-a="dd"]')&&!doc.querySelector('[data-a="co"]')&&!(M().rem[M().turn]===+v)){const b=doc.querySelector('[data-a="dd"][data-v="1"]')||doc.querySelector('[data-a="dd"]');b.click()}};
 const M=()=>T.S.match;let fails=0;const ok=(cond,msg)=>{console.log((cond?'PASS ':'FAIL ')+msg);if(!cond)fails++};
-function start(game,opts={}){T.S.match=null;c('tab','home');c('tab','play');while(T.S.setup.players.length>(opts.n||2))c('rmp',T.S.setup.players.length-1);while(T.S.setup.players.length<(opts.n||2))c('addp');
+function start(game,opts={}){T.S.match=null;c('tab','home');c('tab','play');while(T.S.setup.players.length>(opts.n||2))c('rmp',T.S.setup.players.length-1);while(T.S.setup.players.length<(opts.n||2)){T.H.pguest();T.H.psguestok()};
   if(opts.bots)opts.bots.forEach(i=>c('tbot','s:'+i));(T.S.pstep!==1||c('pstep',2));c('pgame',game);if(opts.legs){T.S.setup.legs=opts.legs;T.S.setup.fmt='bo'}if(opts.din)T.S.setup.din=true;c('start');if(doc.querySelector('[data-a="first"]')){c('first',0)}}
 // ---------- 01 rules ----------
 start('501');

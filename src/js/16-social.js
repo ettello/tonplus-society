@@ -13,7 +13,7 @@ const left=t=>{const ms=Date.parse(t)-Date.now();if(ms<=0)return 'expired';const
 async function duelsLoad(force){if(!cloudOK())return;if(S.dLoading||(!force&&(S.duels||S.dErr)&&Date.now()-(S.dAt||0)<30e3))return;S.dLoading=1;S.dErr='';
   try{S.duels=await rpc('duel_list',{p_device:devId()});S.dAt=Date.now()}catch(e){S.dErr=isOff(e)?'Offline. Duels need a connection.':e.message;S.dAt=Date.now()}S.dLoading=0;if(S.view==='battles')render()}
 async function boardLoad(drill,force){if(!cloudOK())return;const k='b_'+drill;if(S['L'+k]||!force&&Date.now()-Math.max((S[k]||{}).at||0,S['E'+k]||0)<30e3)return;S['L'+k]=1;
-  try{const r=await rpc('board_get',{p_device:devId(),p_drill:drill,p_prev:false});S[k]={...r,at:Date.now()};if(P.champs==null){rpc('board_wins',{p_device:devId()}).then(n=>{P.champs=n;saveP()},()=>{})}}catch(e){S['E'+k]=Date.now()}S['L'+k]=0;if(S.view==='battles')render()}
+  try{const r=await rpc('board_get',{p_device:devId(),p_drill:drill,p_prev:false});S[k]={...r,at:Date.now()};if(P.champs==null||P.champWk!==weekKey()){const e=ME_EMAIL;rpc('board_wins',{p_device:devId()}).then(n=>{if(e!==ME_EMAIL)return;P.champs=n;P.champWk=weekKey();saveP()},()=>{})}}catch(e){S['E'+k]=Date.now()}S['L'+k]=0;if(S.view==='battles')render()}
 
 // start a scored attempt: a duel turn, a duel tiebreak, or a weekly-board try
 function compPlay(ctx){count('feature:'+ctx.type);

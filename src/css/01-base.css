@@ -128,7 +128,7 @@ body.fit .solohead{padding:0;grid-template-columns:auto repeat(3,minmax(0,1fr));
 body.fit .solohead .sname{grid-column:auto;font-size:clamp(14px,2.2vh,20px)}
 body.fit .sstat{padding:4px 8px;display:flex;align-items:baseline;gap:6px}
 body.fit .sstat b{font-size:clamp(18px,3.2vh,34px)}body.fit .sstat span{font-size:12px}
-body.fit .solohead .sline,body.fit .solohead>p{font-size:12px;margin:0}
+body.fit .solohead>p{font-size:12px;margin:0}
 body.fit .g9row span{padding:2px 8px;font-size:14px}
 /* font sizes follow the actual button size (container queries) so text never clips */
 body.fit .kp3{container-type:size}
@@ -275,7 +275,7 @@ body.fit .eask{flex:none;min-height:calc(4 * clamp(44px,7.2vh,92px) + 3 * 6px + 
 .pdpad .dcdisp b{font-size:clamp(18px,3vh,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
 .steps.two{grid-template-columns:repeat(2,minmax(0,1fr))}.steps.two button{width:100%;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
-.drow.pls{margin-bottom:10px}
+
 .legpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.legpick .btn small{display:block;font-size:12px;opacity:.75;font-weight:500}
 .dcx small{font-size:.62em;margin-left:3px;color:var(--mute);font-weight:500}.dcx s{text-decoration:none;color:#cfdccf}
 .dcp:not(.on){opacity:.62}.dcp.on .dcn{font-size:clamp(18px,2.8vh,28px);letter-spacing:.02em}.dcp.on .dcn:before{content:'▶ '}
@@ -288,20 +288,20 @@ details.adv{margin:12px 0 4px}details.adv summary{color:var(--mute);cursor:point
 .legtab td small{color:var(--mute);font-size:12px}.legtab td.lw{color:var(--brass2);font-weight:700}
 .trend .tline{margin:0 0 6px;font-size:18px;font-weight:600}.spark{width:100%;height:60px}
 .hint.pin{background:none;border:0;border-bottom:1px dashed var(--line);border-radius:0;cursor:pointer;width:100%}
-details.dgroup summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}details.dgroup summary::-webkit-details-marker{display:none}details.dgroup summary h2{margin:0}
-details.dgroup .dlist{margin-top:10px}
+
+
 .dcmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 6px;text-align:center}.dcmp div{background:#0b1d15;border:1px solid var(--line);border-radius:12px;padding:10px 4px}.dcmp b{display:block;font:700 28px/1.1 'Barlow Condensed',sans-serif;color:var(--brass2)}.dcmp span{font-size:12px;color:var(--mute)}
-header{position:relative}.hlabs{position:absolute;right:max(16px,4vw);bottom:-1px;display:flex;gap:10px;pointer-events:none}.hlabs i{font-style:normal;font-size:10px;color:var(--mute);width:44px;text-align:center}
-body.fit .hlabs{display:none}
+header{position:relative}
+
 @media (max-width:560px){.dcx{flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:13px!important;max-width:100%}.dcx small{font-size:.8em}.dcp .dcs{overflow:hidden}.pdsw{position:static;transform:none;flex:none}.dcdisp span{font-size:11px}}
 
-.card h2,.greet,.coach,.pn2,.top h1,.ser span b,.coinpad h2,.res h2,.end .eg,.tile b,.sheet h2,.legc h2,.game.pre .vsline,.mranks b,.lg,.mini .mn{font-family:'Barlow',system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0!important}
+.card h2,.greet,.coach,.top h1,.ser span b,.coinpad h2,.res h2,.end .eg,.tile b,.sheet h2,.legc h2,.game.pre .vsline,.lg,.mini .mn{font-family:'Barlow',system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0!important}
 .act b{font-family:'Barlow Condensed',system-ui,sans-serif!important;font-weight:700!important;letter-spacing:.01em!important}
 .greet{font-size:18px!important}
 .acts.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:560px){.acts.three{grid-template-columns:1fr 1fr}.acts.three .act.play{grid-column:1/-1}}
 .act.play{background:linear-gradient(180deg,#2e8a52,#1f6b3d);border-color:#3fa56a;color:#fff}.act.play .k1,.act.play span{color:#e6f3ea}
-.wn{border-color:var(--brass)!important}.wnlist{margin:0;padding-left:18px}.wnlist li{margin:6px 0}.wnv{margin:18px 0 6px;color:var(--brass2);font-weight:600}
+.wn{border-color:var(--brass)!important}.wnv{margin:18px 0 6px;color:var(--brass2);font-weight:600}
 
 /* guided tour */
 #tour{position:fixed;top:0;left:0;right:0;bottom:0;z-index:90}

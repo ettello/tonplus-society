@@ -21,7 +21,6 @@ function vGame(){
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
-const GEAR='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 function optList(s){
   const gid=s.series?'501':s.game,k=GAMES[gid].kind,a=[];
   if(gid==='koth'){a.push(`First to ${s.kpts||2} points`,`Challengers ${s.kst||501} · King ${(s.kst||501)+100}`)}
@@ -106,9 +105,7 @@ function ME_S(){const p=prof(ME_EMAIL),s={...SAMPLE};
 const SAMPLE={rating:1384,crating:1466,avg:52.4,avgD:2.1,mpr:2.31,mprD:0.12,davg:44.8,f9:58.9,co:31,t100:34,t140:9,t180:2,streak:6,today:45,freezes:2,
   hist:[1000,1032,1061,1049,1098,1140,1126,1185,1210,1236,1229,1262,1301,1288,1322,1349,1340,1371,1384],
   crHit:[[20,38],[19,34],[18,29],[17,31],[16,27],[15,30],[25,14]]};
-const lvlFor=r=>lvOfAvg((r-600)/15);
 const FOCUS={doubles:'Doubles',scoring:'Scoring',cricket:'Cricket',finishing:'Checkouts'};
-const COACH={doubles:"Doubles took the night off last week. Twenty minutes on them should remind them who's in charge.",scoring:"Your scoring's steady. Let's see if we can make it boring in a good way: more tons, fewer 26s.",cricket:"Cricket MPR up 0.12 this month. Quietly impressive. Let's keep it quiet and keep it climbing.",finishing:"You're leaving finishes on the table. Tonight we pick them up."};
 const DR={loose:["Loosen up","Throw at anything, 3–5 min",3],dbl:["Doubles practice","Pick a double or cycle the common ones",10],sit:["Situational Cricket","Win from mid-game vs a bot",8],gate:["Three-mark game","3 marks a turn, 20 to Bull",5],treble:["Treble scoring","One treble, or 20 to 15",6],cc:["Checkout Challenge","Solo, first to 5",6],ladder:["121 ladder","10 numbers",8],take:["9-dart takeout","9 darts to finish each number",10],pz:["Cricket puzzles","Take the lead",5],nine:["Game of Nine","3 in a row, 20 to 15",7],atd:["Around the doubles","D1 to Bull",7],bobs:["Bob's 27","D1 to Bull",10]};
 const FOC={doubles:['dbl','atd','cc'],scoring:['treble','nine','treble'],cricket:['pz','gate','sit'],finishing:['cc','take','ladder','atd']};
 const DOPT=['treble','nine','dbl','cc','take','ladder']; // drills with settings you can change inside a training session
@@ -118,12 +115,8 @@ function dNow(k){const t=S.drs,s=S.ccs,b=S.dbs,q=tkSet();if(k==='take')return q.
   if(k==='cc'&&s)return `${{easy:'Easy',2:'Medium',3:'Hard',mix:'Mix'}[s.type]}, ${s.rounds?'first to '+s.rounds:'unlimited'}`;if(k==='ladder')return `Start at ${P.ladStart||121}, ${S.ladD||9} darts each`;return DR[k][1]}
 function plan(){const own=tOwn();if(own)return own.map(x=>[DR[x.k][0],x.m+' min',x.k==='loose'?'Throw at anything, no scoring':dNow(x.k),x.k]);const t=S.tmin||20,n=t===10?2:t===20?3:4,w=t===10?3:t===20?4:5,list=tKeys(n);
   return list.map((k,i)=>[DR[k][0],`${i?Math.max(3,Math.round((t-w)/(n-1))):w} min`,k==='loose'?'Throw at anything, no scoring':dNow(k),k])}
-const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',play:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',train:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',stats:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'};
-const svgI=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const sampleNote='<p class="snote">Sample numbers. Your real match stats fill these in as you play.</p>';
-function ring(v,max,label){const r=26,c=2*Math.PI*r,f=Math.min(1,v/max);return `<svg class="ring" viewBox="0 0 64 64" aria-label="${label}"><circle cx="32" cy="32" r="${r}" class="rb"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`}
 function vHome(){
-  const s=ME_S(),lv=lvlFor(s.rating),f=tFocus(),t=S.tmin||20;
+  const s=ME_S(),f=tFocus(),t=S.tmin||20;
   const live=S.match&&!S.match.over&&!S.match.sample;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
   const monday=new Date().getDay()===1;
@@ -277,7 +270,7 @@ function vMatch(){
   const x=(P.matches||[]).find(y=>y.id===S.mid);
   if(!x)return `<div class="hub"><p class="sub">Match not found.</p><button class="btn alt" data-a="view" data-v="stats">Back to Stats</button></div>`;
   let turns='';
-  if(x.acts){let leg=1,i=0;const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
+  if(x.acts){const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
     turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="lg">Leg ${li+1}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(a.res==='Bust'?'Bust':a.res==='No double'?'No double':a.v)}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`).join('');}
   else if(x.tlog){const legs={};x.tlog.forEach(t=>(legs[t.leg]??=[]).push(t));
     turns=Object.entries(legs).map(([lg,l])=>`<h3 class="lg">Leg ${lg}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(t.l)}</td></tr>`).join('')}</tbody></table></div>`).join('');}
@@ -296,7 +289,6 @@ const CRESTS={
 };
 const crestSvg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${(CRESTS[k]||CRESTS.shield)}</svg>`;
 function vProfile(){
-  const s=ME_S();
   return `<div class="hub">
   ${playerCard(ME_EMAIL)}${pcExtras()}${achCard()}${friendsCard()}${myBotCard()}
   <section class="card"><h2>Public profile</h2><p class="sub">Choose what friends see when they open your profile.</p>${[['pub_card','Membership card'],['pub_ranks','Ranks and ratings'],['pub_best','Best stats'],['pub_form','Recent form (30 days)']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" id="${k}" data-pub="${k}" ${pubShow(k)?'checked':''}></label>`).join('')}</section>
@@ -307,7 +299,7 @@ function vProfile(){
 /* ---------- Settings: grouped, each group opens its own page ---------- */
 const SGROUPS=[['scoring','Scoring','Entry style, quick scores, checkout routes'],['matches','Matches & bots','Who starts, bot speed, Cricket'],['caller','Caller & sound','When it calls, voice, volume'],['notif','Notifications','Match alerts, reminders, recap'],['display','Display & help','Text size, tour, darts terms'],['account','Account & privacy','Backup, shared device, sign out, delete'],['testing','Testing','Start over on this device']];
 function sPage(k){
-  if(k==='scoring')return `${P.me&&!P.me.guest?myNums():''}<p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Intermediate'],['expert','Expert']],'segf four')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}<p class="lbl">Tap your score to check out</p>${seg('tapo',P.tapOut!==false?'on':'off',[['on','On'],['off','Off']],'segf')}<p class="note">When you\'re on a finish, tap the number you have left to check it out. It has a dotted gold underline.</p><p class="lbl">Ask darts at double</p>${seg('dbltk',dblTrack()?'on':'off',[['on','On'],['off','Off']],'segf')}<p class="note">${dblTrack()?'On a finish you\'re asked how many darts went at the double, for your checkout %. Busts on a finish ask too.':'Off: a checkout only asks how many darts you used (skipped when it had to be 3). No checkout % tracking.'}</p>
+  if(k==='scoring')return `${P.me&&!P.me.guest?myNums():''}<p class="lbl">Experience level</p>${seg('lvlset',LVL(),[['new','New'],['beginner','Beginner'],['intermediate','Intermediate'],['expert','Expert']],'segf four')}<p class="note">Changes the help you get: dart-by-dart entry and tips for New, simple routes for Beginner.</p><p class="lbl">Dart-by-dart entry</p>${seg('pdset',(P.pdMode??isNew())?'on':'off',[['on','On'],['off','Off']],'segf')}<p class="lbl">Tap your score to check out</p>${seg('tapo',P.tapOut!==false?'on':'off',[['on','On'],['off','Off']],'segf')}<p class="note">When you're on a finish, tap the number you have left to check it out. It has a dotted gold underline.</p><p class="lbl">Ask darts at double</p>${seg('dbltk',dblTrack()?'on':'off',[['on','On'],['off','Off']],'segf')}<p class="note">${dblTrack()?'On a finish you\'re asked how many darts went at the double, for your checkout %. Busts on a finish ask too.':'Off: a checkout only asks how many darts you used (skipped when it had to be 3). No checkout % tracking.'}</p>
     <p class="lbl">01 quick scores</p>${seg('qk',S.qk||'mine',[['std','Standard'],['mine','My most common']],'segf')}<p class="note">Standard: 26 40 41 43 · 45 60 81 85. My most common swaps in the scores you hit most once you've played about 5 games of 01.</p>
     <p class="lbl">Checkout routes</p>${seg('routes',simpleRoutes()?'simple':'pro',[['simple','Simple'],['pro','Pro']],'segf')}<p class="note">Simple shows easy single-then-double routes. Pro shows the best routes for strong players.</p>`;
   if(k==='matches')return `<p class="lbl">Who starts each new leg</p>${seg('autoalt',P.autoAlt?'on':'off',[['off','Ask every leg'],['on','Always alternate']],'segf')}<p class="lbl">Against bots</p>${seg('botaltset',P.botAlt?'on':'off',[['off','Coin toss'],['on','Take turns, I start']],'segf')}
@@ -367,7 +359,7 @@ function sessSheet(){const s=S.sess,k=s.keys[s.i],nx=s.keys[s.i+1];
 /* ---------- First run: 3 intro screens, sign up, goal ---------- */
 const COUNTRIES=[['US','United States'],['CA','Canada'],['GB','United Kingdom'],['IE','Ireland'],['AU','Australia'],['NZ','New Zealand'],['NL','Netherlands'],['DE','Germany'],['BE','Belgium'],['ZA','South Africa'],['PH','Philippines'],['MX','Mexico'],['XX','Other']];
 const obNum=(k,l,ph)=>`<label class="obnum"><span>${l}</span><input data-ob="${k}" inputmode="decimal" value="${esc(S.ob[k]||'')}" placeholder="${ph}" aria-label="${l}"></label>`;
-function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,grank:'Regular'};const st=o.step;
+function vWelcome(){const o=S.ob??={step:0,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60};const st=o.step;
   const dots=`<div class="obdots">${[0,1,2,3,4,5,6].map(i=>`<i class="${i===st?'on':i<st?'done':''}"></i>`).join('')}</div>`;
   const intro=[['Welcome to Ton+ Society','A private club for steel-tip darts players. Score your matches, train with drills, and climb the ranks.'],
    ['Ranks','Everyone starts at 1000. Your first 5 rated games place you. Guest, Member, Regular, Captain, Chairman: separate ranks for 01 and Cricket.'],

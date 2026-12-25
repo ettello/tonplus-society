@@ -4,28 +4,20 @@ const H={
   view(v){S.psheet=null;S.fp=null;S.fq=null;fqStop();if(v==='profile'||v==='friends'||v==='setup'||v==='stats')frLoad();S.view=v;S.err='';S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   sheet(){S.sheet=true;render()},
   sheetx(){S.sheet=false;render();$('.gear')?.focus()},
-  game(v){const s=S.setup;s.game=v;if(v==='koth'){s.mode='single';while(s.players.length<3)H.addp(true)}render()},
+  game(v){const s=S.setup;s.game=v;if(v==='koth'){s.mode='single';while(s.players.length<3)addSpot(s)}render()},
   kpts(v){S.setup.kpts=+v;render()},
   kst(v){S.setup.kst=+v;render()},
   mode(v){const s=S.setup;if(v==='teams'&&s.mode!=='teams'&&!s.teams.some(t=>t.emails&&t.emails.some(e=>e&&e!==ME_EMAIL)||t.bots&&t.bots.some(Boolean)))s.players.slice(0,4).forEach((n,i)=>{const t=s.teams[i%2],j=i>>1;t.members[j]=openName(n)?'Player '+((i%2)*2+j+1):n;(t.emails??=['',''])[j]=(s.pemail||[])[i]||'';(t.bots??=[null,null])[j]=(s.pbot||[])[i]||null});s.mode=v;S.err='';render()},
-  series(v){S.setup.series=v==='true';render()},
   legs(v){S.setup.legs=+v;render()},
   din(v){S.setup.din=v==='true';render()},
-  addp(){const s=S.setup,p=s.players;if(p.length<4){p.push('Player '+(p.length+1));(s.pbot??=[]).length=p.length-1;s.pbot.push(null);(s.pemail??=[]).length=p.length-1;s.pemail.push('')}render()},
   rmp(v){const s=S.setup;s.players.splice(+v,1);(s.pbot||[]).splice(+v,1);(s.pemail||[]).splice(+v,1);render()},
   tbot(key){
     const s=S.setup,g=slotGet(s,key);
-    if(g.bots[g.i]){g.bots[g.i]=null;g.arr[g.i]=g.ti!=null?'Player '+(g.ti*2+g.i+1):'Player '+(g.i+1);g.em[g.i]=''}
+    if(g.bots[g.i]){g.bots[g.i]=null;g.arr[g.i]='';g.arr[g.i]=freeName(s,slotNo(g));g.em[g.i]=''}
     else{const lv=myBotLv(GAMES[s.series?'501':s.game]?.kind==='cricket'?'c':'x');g.bots[g.i]=lv;g.arr[g.i]=botName(s,lv);g.em[g.i]=''}
     render();
   },
   blv(v){const s=S.setup,parts=v.split(':'),d=+parts.pop(),g=slotGet(s,parts.join(':'));g.bots[g.i]=lvStep(g.bots[g.i],d);if(BT.some(t=>t&&g.arr[g.i].startsWith(t))){g.arr[g.i]='';g.arr[g.i]=botName(s,g.bots[g.i])}render()},
-  usep(v){
-    const s=S.setup,re=/^Player \d$/;
-    if(s.mode==='teams'){for(const t of s.teams){const j=t.members.findIndex((n,k)=>re.test(n)&&!(t.bots||[])[k]);if(j>=0){t.members[j]=v;break}}}
-    else{const i=s.players.findIndex((n,k)=>re.test(n)&&!(s.pbot||[])[k]);if(i>=0)s.players[i]=v;else if(s.players.length<4){s.players.push(v);(s.pbot??=[]).push(null)}}
-    render();
-  },
   again(){S.setup=clone(P.last);S.pstep=2;H.start()},
   start(){
     const s=S.setup;P.last=clone(s);saveP();
@@ -65,7 +57,6 @@ const H={
     const res=Math.random()<.5?'h':'t';S.coin={st:'flip',call:v,res};render();
     setTimeout(()=>{if(S.coin&&S.coin.st==='flip'){S.coin.st='done';render()}},1600);
   },
-  coinskip(){S.coin={st:'pick'};render()},
   recoin(){S.coin={st:'call'};render()},
   legcoin(){count('feature:leg-coin');const m=S.match;if(!m||!m.legcard)return;m.legcard=null;m.pending='coin';m.midLeg=1;S.coin={st:'call'};S.entry='';render()},
   first(v){const m=S.match,i=+v;if(m.midLeg){m.midLeg=0;m.pending=null;if(i!==m.starter&&m.kind==='x01')m.acts.push({t:'st',p:i});m.starter=i;m.turn=i;S.coin=null;render();return}m.starter=i;m.turn=i;m.pending=null;m.cfg.starter=i;if(m.series&&m.series.n===0)m.series.first=i;S.coin=null;render()},
@@ -95,22 +86,23 @@ const H={
   editx(){S.edit=null;render()},
   mod(v){S.mod=S.mod===+v?1:+v;render()},
   cr(v){const ti=+v,bull=CR[ti]===25,mult=bull?Math.min(2,S.mod):S.mod;S.mod=1;dart(m=>crHit(m,ti,mult),crLabel(ti,mult),mult)},
-  crd(v,b){const ti=+v,mult=+b.dataset.m;dart(m=>crHit(m,ti,mult),crLabel(ti,mult),mult,true);const m=S.match;if(P.crAuto&&m&&!m.over&&m.td.length>=3&&!botTurn(m)){const mm=m,n=m.acts?m.acts.length:0;setTimeout(()=>{if(S.match===mm&&mm.td.length>=3&&!mm.over)H.crent()},450)}},
+  crd(v,b){const ti=+v,mult=+b.dataset.m;dart(m=>crHit(m,ti,mult),crLabel(ti,mult),mult,true);const m=S.match;if(P.crAuto&&m&&!m.over&&m.td.length>=3&&!botTurn(m)){const mm=m;setTimeout(()=>{if(S.match===mm&&mm.td.length>=3&&!mm.over)H.crent()},450)}},
   crent(){const m=S.match;if(!m||m.over||botTurn(m)||m.drill?.fail||m.drill?.done)return;push();if(!m.td.length)m.lastT[m.turn]='No marks';for(const st of both(m,m.turn))st.cd+=3-m.td.length;nextTurn(m);render()},
   crmiss(){const m=S.match;if(!m||m.over||m.td.length||botTurn(m)||m.drill?.fail||m.drill?.done)return;push();m.lastT[m.turn]='Miss';for(const st of both(m,m.turn))st.cd+=3;nextTurn(m);render()},
-  crclr(){const m=S.match;if(botTurn(m))return;let k=m.td.length;while(k-->0&&U.length)S.match=JSON.parse(U.pop());render()},
+  crclr(){const m=S.match;if(!m||m.over||botTurn(m))return;let k=m.td.length;while(k-->0&&U.length)S.match=JSON.parse(U.pop());render()},
   miss(){S.mod=1;dart(m=>m.kind==='cricket'?undefined:kHit(m,-1),'Miss',0)},
   kil(v){dart(m=>kHit(m,+v),'D'+S.match.num[+v],2)},
   bob(v){const m=S.match;if(!m||m.over||botTurn(m))return;push();bobsTurn(m,+v);render()},
   endt(){const m=S.match;if(!m||m.over||!m.td.length||botTurn(m))return;push();for(const st of both(m,m.turn))st.cd+=3-m.td.length;nextTurn(m);render()},
   undo(){
-    if(!U.length)return;stopBot();
+    if(!U.length||S.match&&S.match.over&&!S.match.drill)return; // a finished match is already in everyone's stats
+    stopBot();
     let s=JSON.parse(U.pop());
     const isBot=x=>!x.over&&!x.pending&&x.bots&&x.bots[x.turn][x.mi[x.turn]];
     while(U.length&&isBot(s))s=JSON.parse(U.pop());
     S.match=s;S.ask=null;S.entry='';S.edit=null;render();
   },
-  ccr(v){S.ccs.rounds=+v;render()},cct(v){S.ccs.type=v;render()},ccm(v){S.ccs.mode=v;render()},
+  ccr(v){S.ccs.rounds=+v;render()},cct(v){S.ccs.type=v;render()},
   drtt(v){S.drs.tt=+v;render()},drtn(v){S.drs.tn=+v;render()},drtr(v){S.drs.tr=+v;render()},drg9(v){S.drs.g9=+v;render()},
   drgo(v){const t=S.drs??={tt:20,tn:33,g9:3};S.ccHint=false;if(v==='dbl'){const ds=S.dbs??={mode:'cycle',tgt:16};const list=ds.mode==='one'?[ds.tgt]:[20, 16, 8, 10, 12, 18, 4, 25];const n=ds.n||(ds.mode==='one'?10:2);S.dr={k:'dbl',mode:ds.mode,list,li:0,vis:0,tot:ds.mode==='one'?n:n*list.length,hits:{},darts:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}if(v==='take'){tkGo();return}if(v==='ladder'){const s=P.ladStart||121;S.dr={k:v,start:s,cur:s,dn:S.ladD||9,i:0,outs:0,best:0,log:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}S.dr=v==='atd'?{k:v,ti:0,darts:0,v:[],hist:[]}:v==='treble'?t.tt?{k:v,t:t.tt,n:t.tn,v:0,h:[]}:{k:v,t:0,r:t.tr||3,n:(t.tr||3)*18,v:0,h:[]}:v==='puzzle'?{k:v,i:Math.floor(Math.random()*PZ.length),st:0}:{k:v,n:t.g9,ti:0,c:0,darts:0,bs:0,bt:0,used:{},hist:[]};S.view='dr';render();try{scrollTo(0,0)}catch(e){}},
   drx(){S.dr=null;S.view='train';render()},
@@ -167,18 +159,18 @@ const H={
   pdtog(){P.pdMode=!(P.pdMode??isNew());S.pdD=[];S.entry='';saveP();render()},
   tipsx(){P.newTips=false;saveP();render()},
   obnext(){S.ob.step++;render();try{scrollTo(0,0)}catch(e){}},
-  obsign(){const o=S.ob;o.country=o.country||'US';const _=0,e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
+  obsign(){const o=S.ob;o.country=o.country||'US';const e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
     if(!validEmail(e))o.err='Enter a valid email.';else if(P.accounts[e])o.err='That email is already a member.';
-    else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>a.name.toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>a.name.toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
+    else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>(a.name||'').toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>(a.name||'').toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
     else if(!/^\d{4}$/.test(o.pin||''))o.err='Your PIN needs exactly 4 digits.';
     else if(cloudOK()&&(o.word||'').trim().length<3)o.err='Add a security word (at least 3 letters). It lets you reset a forgotten PIN.';
     if(o.err||o.busy){render();return}
     const done=res=>{o.busy=false;
       if(res.err&&!isOff(res.err)){o.err=/already a member/i.test(res.err.message)?'That email is already a member. Tap "Sign in" below.':/name is taken/i.test(res.err.message)?`"${n}" is taken in the club. Try "${n} ${2+Math.floor(Math.random()*8)}".`:res.err.message;render();return}
-      const wasGuest=P.me&&P.me.guest;if(wasGuest){mineMove('guest@tonplus.local',e);P.profiles[e]=P.profiles['guest@tonplus.local']||P.profiles[e];delete P.profiles['guest@tonplus.local'];delete P.accounts['guest@tonplus.local']}
+      const wasGuest=P.me&&P.me.guest;if(wasGuest){mineMove('guest@tonplus.local',e);P.profiles[e]=P.profiles['guest@tonplus.local']||P.profiles[e];delete P.profiles['guest@tonplus.local'];delete P.accounts['guest@tonplus.local'];delete P.devOf}else claimDevice(e);
       P.accounts[e]={name:n,no:res.no||nextNo(),...(res.ok?{}:{pin:o.pin}),ph:pinHash(e,o.pin),country:o.country,me:true};P.me={email:e,name:n,country:o.country,mkt:!!o.mkt,joined:Date.now()};if(wasGuest)SB.dirty=true;ME=n;ME_EMAIL=e;P.synced=res.ok?1:0;saveP();o.step=4;render();try{scrollTo(0,0)}catch(err){}};
     o.busy=true;render();
-    sbCfg().then(c=>{if(!c){done({err:Error('offline')});return}
+    sbCfg().then(async c=>{await drainOutbox();return c}).then(c=>{if(!c){done({err:Error('offline')});return}
     rpc('sign_up',{p_device:devId(),p_email:e,p_name:n,p_pin:o.pin,p_country:o.country,p_level:null,p_marketing:!!o.mkt,p_data:{}}).then(r=>{rpc('set_word',{p_device:devId(),p_pin:o.pin,p_word:o.word||''}).then(w=>{if(w&&w.ok){P.hasWord=true;saveP()}},()=>{});return {ok:1,no:r.member_no}},err=>({err}))
     .then(done)})},
   wb2(v){S.setup.wb2=v==='on';render()},
@@ -186,7 +178,6 @@ const H={
   drnext(v){const i=DORDER.indexOf(v),n=DORDER[(i+1)%DORDER.length];S.dr=null;S.view='train';S.dsheet=n;render()},
   drshare(v){const L=(P.dlog&&P.dlog[v])||[],x=L[L.length-1];if(!x)return;const txt=v==='take'&&tkShare()||`${DMETA[v][0]}: ${x.v} (${DMETA[v][1]})${x.lab?' · '+x.lab:''} on Ton+ Society`;shareText({text:txt,url:location.origin},txt+' '+location.origin)},
   invite(){const txt=`Join me on Ton+ Society, a free darts scorer and trainer: ${location.origin}`;shareText({title:'Ton+ Society',text:txt,url:location.origin},txt)},
-  wnx(){P.seenVer=APPV;saveP();render()},
   sharecard(){if(S.match)shareCard(S.match)},
   cardx(){S.cardUrl=null;render()},
   crauto(v){P.crAuto=v==='on';saveP();render()},
@@ -200,33 +191,28 @@ const H={
   lvlset(v){if(!P.me){(P.guestLv=v);saveP();render();return}P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;saveP();render()},
   lvlno(){P.lvlNo=Date.now();saveP();render()},
   obskip(){S.ob.step=3;render()},
-  obguest(){count('feature:guest-game');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
+  obguest(){count('feature:guest-game');claimDevice('guest@tonplus.local');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
   objoinguest(){S.ob={step:3,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,fromGuest:1};S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
   fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:'',word:''};render()},
   fpword(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e))o.err='Enter your email.';else if((o.word||'').trim().length<3)o.err='Enter your security word.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}
-    o.busy=true;render();rpc('reset_pin_word',{p_device:devId(),p_email:e,p_word:o.word,p_new:o.pin}).then(j=>{o.busy=false;if(!j||!j.ok){o.err=(j&&j.error)||'Could not reset. Try again.';render();return}count('feature:pin-word');o.step='si';o.word='';o.note='New PIN saved. Signing you in…';H.obsignin()},x=>{o.busy=false;o.err=isOff(x)?"You're offline. Try again when you're connected.":"PIN reset isn't switched on yet. Ask the club admin to reset your PIN.";render()})},
-  fpsend(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e)){o.err='Enter your email.';render();return}o.busy=true;render();
-    fetch('/api/pin-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step:'send',email:e})}).then(r=>r.json()).then(j=>{o.busy=false;if(j.off)o.err="PIN emails aren't switched on yet. Ask the club admin to reset your PIN.";else if(!j.ok)o.err=j.error||'Could not send. Try again.';else{o.sent=true;count('feature:pin-email')}render()},()=>{o.busy=false;o.err="You're offline. Try again when you're connected.";render()})},
-  fpset(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!/^\d{6}$/.test(o.code||''))o.err='Enter the 6-digit code from the email.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}o.busy=true;render();
-    fetch('/api/pin-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step:'reset',email:e,code:o.code,pin:o.pin})}).then(r=>r.json()).then(j=>{o.busy=false;if(!j.ok){o.err=j.error||'Could not reset. Try again.';render();return}o.step='si';o.note='New PIN saved. Signing you in…';H.obsignin()},()=>{o.busy=false;o.err="You're offline. Try again when you're connected.";render()})},
+    o.busy=true;render();rpc('reset_pin_word',{p_device:devId(),p_email:e,p_word:o.word,p_new:o.pin}).then(j=>{o.busy=false;if(!j||!j.ok){o.err=(j&&j.error)||'Could not reset. Try again.';render();return}count('feature:pin-word');o.step='si';o.word='';o.note='New PIN saved. Signing you in…';H.obsignin()},x=>{o.busy=false;o.err=isOff(x)?"You're offline. Try again when you're connected.":x.message;render()})},
   obsi(){S.ob={...S.ob,step:'si',err:'',pin:''};render()},
   objoin(){S.ob={...S.ob,step:3,err:'',pin:''};render()},
   obsignin(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';o.note='';
     if(!validEmail(e))o.err='Enter your email.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Enter your 4-digit PIN.';
     if(o.err||o.busy){render();return}o.busy=true;render();
-    rpc('sign_in',{p_device:devId(),p_email:e,p_pin:o.pin}).then(r=>{o.busy=false;
+    drainOutbox().then(()=>rpc('sign_in',{p_device:devId(),p_email:e,p_pin:o.pin})).then(r=>{o.busy=false;claimDevice(e);
       P.accounts[e]={name:r.name,no:r.member_no,country:r.country,me:true};P.me={email:e,name:r.name,country:r.country,joined:Date.parse(r.since)||Date.now(),level:r.level||'intermediate'};
-      ME=r.name;ME_EMAIL=e;P.evCur=0;applyBlob(e,r.data);if(!P.me.level)P.me.level='intermediate';if(r.crest)S.crest=r.crest;P.synced=1;saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(err){}setTimeout(syncNow,300)},
+      ME=r.name;ME_EMAIL=e;P.evCur=0;applyBlob(e,r.data);if(!P.me.level)P.me.level='intermediate';if(r.crest)S.crest=r.crest;P.synced=1;saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(err){}setTimeout(()=>{syncNow();flagsLoad()},300)},
     err=>{o.busy=false;o.pin='';o.err=isOff(err)?'No connection. Signing in needs the internet.':err.message;render()})},
   obl(v){P.me.level=v;P.pdMode=v==='new';S.ob.gavg={new:40,beginner:50,intermediate:60,expert:80}[v];S.coHint=v!=='expert';P.coHint=S.coHint;if(v==='new')P.newTips=true;saveP();S.ob.step=5;render();try{scrollTo(0,0)}catch(e){}},
   obavg(v){S.ob.gavg=+v;S.ob.gavgc='';render()},obself(v){S.ob.self=v==='?'?'?':+v;S.ob.selfc='';render()},
   obmavg(v){S.ob.gmpr=+v;S.ob.gmprc='';render()},obmself(v){S.ob.mself=v==='?'?'?':+v;S.ob.mselfc='';render()},
   ob01(){const o=S.ob;o.err='';const a=numIn(o.selfc,10,120),t=numIn(o.gavgc,10,120);if(a===false){o.err='Type an average between 10 and 120.';render();return}if(t===false){o.err='Type a target between 10 and 120.';render();return}
-    if(a!=null)o.self=a;if(t!=null)o.gavg=t;o.step=6;render();try{scrollTo(0,0)}catch(e){}},obrank(v){S.ob.grank=v;render()},
+    if(a!=null)o.self=a;if(t!=null)o.gavg=t;o.step=6;render();try{scrollTo(0,0)}catch(e){}},
   obdone(){const o=S.ob;o.err='';const m=numIn(o.mselfc,0.2,6),g=numIn(o.gmprc,0.2,6);if(m===false||g===false){o.err='Type an MPR between 0.2 and 6.';render();return}if(m!=null)o.mself=m;if(g!=null)o.gmpr=g;
     P.me.goal={avg:o.gavg,mpr:o.gmpr??2.5};if(o.self&&o.self!=='?')P.me.selfAvg=o.self;if(o.mself&&o.mself!=='?')P.me.selfMpr=o.mself;saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
   startover(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
-  chalplay(v){const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''};s.mode='solo';S.ccFrom='battles';H.ccgo();S.cc.fixed=10;S.cc.chal=S.chal[+v].who;render()},
   ccgo(){S.bsheet=false;S.chE='';vtClr();const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
   ccin(v){const c=S.cc;ccHist(c);c.res[c.turn].push(+v);
@@ -238,7 +224,6 @@ const H={
   dstat(v){S.dstat=v||null;render();try{scrollTo(0,0)}catch(e){}},
   vsf(v){S.vsF=v;render()},lbk(v){S.lbK=v;render()},
   stab(v){S.dstat=null;S.achd=null;if(S.stab==='ach'&&v!=='ach')S.achNew=[];S.stab=v;if(v==='ach'&&P.ach&&P.ach.n){P.ach.n=0;saveP()}render()},
-  trend(v){S.trend=v;render()},
   speed(v){S.speed=v;P.speed=v;saveP();render()},
   tapout(){const m=S.match;if(P.tapOut===false||!m||m.over||m.pending||m.legcard||botTurn(m)||S.entry!==''||m.kind!=='x01')return;const r=m.rem[m.turn];if(r>170||!minOut(r))return;x01Enter(r)},
   tapo(v){P.tapOut=v==='on';saveP();render()},
@@ -250,9 +235,7 @@ const H={
   tfocus(v){S.tfocus=v;render()},
   tadj(){S.tadj=!S.tadj;S.ted=null;render()},
   tmin(v){S.tmin=+v;render()},
-  coachv(v){S.coachv=v;render()},
   sound(v){S.sound=v;render()},
-  entry2(v){S.entry2=v;render()},
   lsm(v){S.lsm=+v;render()},
   lsdone(){const d=S.dr;if(!d)return;d.over=true;count('drill:loose');if(S.sess)H.sessnext();else render()},
   lsadd(){const d=S.dr;if(!d)return;d.end+=60000;d.m++;if(S.sess)S.sess.end+=60000;render()},
@@ -265,10 +248,9 @@ const H={
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
   quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
   pstep(v){if(+v===3){const s=S.setup;const names=(s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players).map(n=>n.trim().toLowerCase());if(names.some(n=>!n)){S.err='Every player needs a name.';render();return}if(new Set(names).size<names.length){S.err='Each player needs a different name.';render();return}}S.err='';S.pstep=+v;render();try{scrollTo(0,0)}catch(e){}},
-  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3){s.players.push('Player '+(s.players.length+1));(s.pbot??=[]).length=s.players.length-1;s.pbot.push(null);(s.pemail??=[]).length=s.players.length-1;s.pemail.push('')}while(s.players.length>3)dropSpot('s:'+(s.players.length-1))}}S.err='';S.pstep=1;S.pq='';S.pall=0;render();try{scrollTo(0,0)}catch(e){}},
+  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3)addSpot(s);while(s.players.length>3)dropSpot('s:'+(s.players.length-1))}}S.err='';S.pstep=1;S.pq='';S.pall=0;render();try{scrollTo(0,0)}catch(e){}},
   pause(){S.pause=true;render()},
   pausex(){S.pause=false;S.pnext=null;render()},
-  askdiscard(){S.pause='confirm';render()},
   leave(){S.pause=false;S.view='home';render();try{scrollTo(0,0)}catch(e){}},
   discard(v){const m=S.match;
     if(m&&isRated(m)&&v!=='nc'){const all=humansIn(m),hs=v!=null&&v!==''&&all.length>1?[+v]:all;
@@ -309,11 +291,8 @@ const H={
   psdone(){const ps=S.psheet,s=S.setup,g=slotGet(s,ps.key);P.recent=[ps.email,...(P.recent||[]).filter(e=>e!==ps.email)].slice(0,8);P.pinOk??={};if(P.pinKeep===true||ps.step==='email')P.pinOk[ps.email]=Date.now();else delete P.pinOk[ps.email];if(!P.accounts[ps.email])P.accounts[ps.email]={name:ps.name.trim(),no:nextNo(),ph:pinHash(ps.email,ps.pin1),pending:Date.now()};saveP();
     g.em[g.i]=ps.email;g.arr[g.i]=P.accounts[ps.email].name;S.psheet=null;S.err='';render()},
   psforgot(){const ps=S.psheet;ps.err='';ps.pin='';ps.step='forgot';psDraw()},
-  psconfirm(){const ps=S.psheet;if((ps.codeIn||'').trim()!==ps.code){ps.err='That code doesn\'t match. Check the email and try again.';psDraw();return}
-    const s=S.setup,g=slotGet(s,ps.key);if(!P.accounts[ps.email]){P.accounts[ps.email]={name:ps.name.trim(),no:nextNo()};saveP()}
-    g.em[g.i]=ps.email;g.arr[g.i]=P.accounts[ps.email].name;S.psheet=null;S.err='';render()},
   psguest(){S.psheet.step='guest';psDraw()},
-  psguestok(){const ps=S.psheet,g=slotGet(S.setup,ps.key);g.em[g.i]='';g.arr[g.i]=(ps.name||'').trim()||(g.ti!=null?'Player '+(g.ti*2+g.i+1):'Player '+(g.i+1));S.psheet=null;render()},
+  psguestok(){const ps=S.psheet,g=slotGet(S.setup,ps.key);g.em[g.i]='';g.arr[g.i]=(ps.name||'').trim();if(!g.arr[g.i])g.arr[g.i]=freeName(S.setup,slotNo(g));S.psheet=null;render()},
   fmt(v){const s=S.setup;s.fmt=v;if(v==='bo'&&![1,3,5,7].includes(s.legs))s.legs=3;if(v==='sets'&&![3,5].includes(s.legs))s.legs=3;render()},
   sets(v){S.setup.sets=+v;render()},
   cs(v){S.setup.cstart=v==='c'?701:null;render()},

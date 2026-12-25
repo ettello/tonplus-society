@@ -42,7 +42,7 @@ function bcSheet(){const m=S.match,r=m&&m.fbr,d=S.bc;if(!r||!d)return '';const L
   <p class="lbl">Pick a line</p><div class="bcl" role="radiogroup">${L.map((t,i)=>`<button role="radio" aria-checked="${i===d.i}" class="${i===d.i?'on':''}" data-a="bcline" data-v="${i}">${esc(t)}</button>`).join('')}</div>
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}<button class="btn" data-a="bcsend" ${d.busy||r.sent?'disabled':''}>${r.sent?'Sent ✓':d.busy?'Sending…':`Send to ${esc(r.n)}`}</button><button class="btn alt" data-a="bcpic" style="margin-top:8px">Share as a picture</button></div>`}
 // ---- Home: cards waiting
-function bcHome(){if(!botsOn())return '';return (P.bots.cards||[]).slice(0,3).map(c=>{const n=fbFirst(c.n),me=fbFirst(ME);
+function bcHome(){if(!botsOn())return '';return (P.bots.cards||[]).slice(0,3).map(c=>{const n=fbFirst(c.n);
   if(c.in){const L=c.w?BLL:BLW,R=c.w?BRL:BRW;return `<section class="card bch"><div class="pch"><h2>${c.w?`Your bot beat ${esc(n)}`:`${esc(n)} beat your bot`}</h2><button class="k q" data-a="bcdone" data-v="${c.id}" aria-label="Dismiss">✕</button></div>${bcFace({q:L[c.line]||L[0],w:c.w,a:n,b:'Your bot',s:c.s,g:c.g,av:c.a,bv:c.b})}<p class="lbl">${c.w?'Rub it in':'Answer back'}</p><div class="bcl">${R.map((t,i)=>`<button data-a="bcreply" data-v="${c.id}:${i}">${esc(t)}</button>`).join('')}</div></section>`}
   const R=c.w?BRL:BRW,L=c.w?BLL:BLW;return `<section class="card bch"><div class="pch"><h2>${esc(n)} answered</h2><button class="k q" data-a="bcdone" data-v="${c.id}" aria-label="Dismiss">✕</button></div><p class="bcy">You: ${esc(L[c.line]||L[0])}</p><p class="bcq big">“${esc(R[c.reply]||R[0])}”</p></section>`}).join('')}
 // ---- You page: my own bot

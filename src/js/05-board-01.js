@@ -12,7 +12,7 @@ function dcBoard(m){
     if(two)return `<div class="dcrow">${c(0)}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${c(1)}</div>`;
     if(one)return `<div class="dcrow one"><span class="n${cur?' cur':''}">${cur?'◀ ':''}${k+1}</span>${c(0)}</div>`;
     return `<div class="dcrow many" style="grid-template-columns:44px repeat(${n},minmax(0,1fr))"><span class="n${cur?' cur':''}">${k+1}</span>${m.players.map((_,i)=>c(i)).join('')}</div>`}).join('');
-  const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const lt=m.lastT[i],me=i===m.turn&&lft!=null;
+  const side=i=>{const r=m.rem[i],co=S.coHint!==false&&r<=170&&r>1&&m.opened[i]?(simpleRoutes()?simpleOut(r):checkout(r)):null;const me=i===m.turn&&lft!=null;
     return `<div class="dcp${on(m,i)?' on':''}${two&&i?' r':''}${two||one?'':' sm'}"><div class="dcn">${(()=>{const bl=!team(m,i)&&lvlOf(m,i,0);return bl?`${esc(m.players[i])}<small class="dclv">L${LV(bl)} · ~${Math.round(avgOf(bl))} avg</small>`:sname(m,i)})()}</div>${mem(m,i)}<div class="dcs"><span class="dcx">${(()=>{const L=legStat(m,i);return `<em title="This leg's average">${L.d?(L.p/L.d*3).toFixed(1):'–'}<small>leg</small></em><i title="Match average">${avg(m.st[i])}<small>match</small></i><s title="Darts this leg">${L.d}<small>darts</small></s>`})()}</span>${(()=>{const tap=P.tapOut!==false&&i===m.turn&&!me&&!typing&&!botTurn(m)&&!S.edit&&!S.ask&&!S.eask&&m.opened[i]&&r<=170&&r>1&&!!minOut(r);return `<b class="${me?(lft<0||lft===1?'bustv':'live'):''}${tap?' tapout':''}"${tap?` data-a="tapout" role="button" aria-label="Checked out ${r}"`:''}>${me?(lft<0||lft===1?'Bust':lft):r}</b>`})()}</div>${co&&canPin()&&!botTurn(m)?`<button class="hint pin" data-a="myroute" data-v="${r}" title="Tap to set your own route">${routeLabel(r,co)}</button>`:`<div class="hint${co||!m.opened[i]?'':' empty'}">${!m.opened[i]?'Needs a double':co?routeLabel(r,co):'&nbsp;'}</div>`}</div>`};
   const sc=m.fmt==='sets'?m.setsWon.join('-'):m.won.join('-');
   const mid=m.koth?`<div class="dcm"><b>${m.koth.pts[m.koth.king]}/${m.koth.need}</b><small>King's<br>points</small></div>`:one&&m.need<=1&&m.fmt!=='sets'?`<div class="dcm lo"><small>Leg ${m.legNo}</small></div>`:`<div class="dcm"><b>${sc}</b><small>${m.fmt==='sets'?`Sets<br>Legs ${m.legSet.join('-')}`:m.need>1?'Legs':'Leg '+m.legNo}</small></div>`;
@@ -65,9 +65,13 @@ async function shareCard(m){const cv=drawCard(m),name='tonplus-result.png';count
   const url=blob?URL.createObjectURL(blob):cv.toDataURL('image/png');S.cardUrl=url;render()}
 function legsOf(m){const L=[];let cur={acts:[]};m.acts.forEach(a=>{if(a.t==='st'||a.t==='kk')return;cur.acts.push(a);if(a.t==='o'){L.push(cur);cur={acts:[]}}});return L}
 function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{const per=m.players.map((_,p)=>{let pts=0,d=0,t100=0,t140=0,t180=0;lg.acts.forEach(a=>{if(a.p!==p)return;if(a.t==='s'){d+=3;if(typeof a.res==='number'){pts+=a.v;if(a.v===180)t180++;else if(a.v>=140)t140++;else if(a.v>=100)t100++}}else if(a.t==='o'){d+=a.k||3;pts+=a.v;if(a.v>=100)t100++}});return {pts,d,avg:d?pts/d*3:0,t100,t140,t180}});const o=lg.acts.find(a=>a.t==='o');return {n:i+1,w:o?o.p:null,out:o?o.v:null,per}})}
-function legTable(m){const R=legRows(m);if(!R.length)return '';const two=m.players.length===2;
+function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.13.1',d:'Dec 24',t:'Safer saves and small fixes',big:[
+   ['Your records stay yours','A match scored on someone else\'s phone can no longer replace your best leg or best Bob\'s 27 with a lower one, and deleting a match never wipes an older record.'],
+   ['Matches always save','Signing out waits for your last match to go up. With no connection, it saves as soon as there is one.'],
+   ['Clear messages','A wrong PIN or security word now says so.']],small:['Someone new signing in on your phone starts clean','Weekly wins refresh every week','PINs are harder to guess']},
  {v:'1.13',d:'Dec 24',t:'New achievement tiers',big:[
    ['Member to Legend','Every achievement now has the same five tiers: Member, Regular, Captain, Chairman and Legend. Captain means better than most players, whichever one you look at. Everyone was recounted the same way, so some medals moved.'],
    ['Club rank shows how you play now','Your recent 01 and Cricket games, your longer record and your skill medals become one average, and that sets your rank. It fades slowly if you stop playing.'],
@@ -132,8 +136,6 @@ const CHANGELOG=[
 ];
 const APPV=CHANGELOG[0].v;
 const VERSION_TAG='tps-'+APPV;
-function whatsNewRow(){const fresh=P.me&&!P.me.guest&&P.seenVer!==APPV&&P.seenVer!==undefined;const c=CHANGELOG[0];
-  return fresh?`<section class="scard wn"><div class="pch"><h2>New: ${esc(c.t)}</h2><button class="btn sm alt" data-a="wnx">Got it</button></div><ol class="wnbig sm">${c.big.slice(0,3).map(([t,b])=>`<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join('')}</ol><button class="lrow" data-a="view" data-v="whatsnew"><span><b>See everything new</b></span><em>›</em></button></section>`:`<section class="scard llist"><button class="lrow" data-a="view" data-v="whatsnew"><span><b>What's new</b><small>v${APPV} · ${esc(c.t)}</small></span><em>›</em></button></section>`}
 const BOGEY=[169,168,166,165,163,162,159];
 function vWhatsNew(){if(P.seenVer!==APPV){P.seenVer=APPV;saveP()}
   const rel=(c,k)=>{const body=`<ol class="wnbig">${c.big.map(([t,b])=>`<li><b>${esc(t)}</b><span>${esc(b)}</span></li>`).join('')}</ol>${c.small&&c.small.length?`<details class="wnmore"><summary>Also in this update <i>${c.small.length}</i></summary><ul>${c.small.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}`;
@@ -180,10 +182,10 @@ function pdSubmit(){const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn
     if(left<=1)break}
   m.pdUsed=1;S.pdD=[];push();x01Score(m,v,dblTrack()&&dd?dd:undefined);render()}
 function dcPad(m){
-  const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',lft=rem-(isNaN(ev)?0:ev),op=m.opened[m.turn];
+  const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',op=m.opened[m.turn];
   const note=!typing?aimNote(m):isNaN(ev)?'':ev>180?'Max 180':'';
   const shown=typing?`${esc(S.entry)}${/[×+−]/.test(S.entry)&&!isNaN(ev)?' = '+ev:''}`:'';
-  const [L,R]=quickSet(m),q=v=>`<button class="k q" data-a="quick" data-v="${v}">${v}</button>`,o=v=>`<button class="k q op" data-a="op" data-v="${v}">${v}</button>`;
+  const [L,R]=quickSet(m);
   const qd=v=>`<button class="k q" data-a="quick" data-v="${v}" ${typing?'disabled':''}>${v}</button>`;const lc=L.map(qd),rc=R.map(qd);
   const d=v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`;
   const r4=typing?`<button class="k opk" data-a="op" data-v="×" aria-label="Times">×</button>${d(0)}<button class="k opk" data-a="op" data-v="+" aria-label="Plus">+</button>`:`<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;

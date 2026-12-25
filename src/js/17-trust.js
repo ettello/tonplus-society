@@ -1,7 +1,5 @@
 // ---------- Testers, Beta tags, the 3-match survey, and deleting your account ----------
 const BETA={duels:1,board:1};               // new features carry a Beta tag for a while
-const FEAT={};                              // {key:{testers:1}} = testers only until it's opened to everyone
-const feat=k=>!FEAT[k]||!FEAT[k].testers||!!P.tester;
 const betaTag=k=>BETA[k]?'<span class="beta">Beta</span>':'';
 async function flagsLoad(){if(!cloudOK())return;try{const f=await rpc('my_flags',{p_device:devId()});let ch=false;if(!!P.tester!==!!f.tester){P.tester=!!f.tester;ch=true}if('word' in f&&P.hasWord!==!!f.word){P.hasWord=!!f.word;ch=true}if(ch){saveP();render()}}catch(e){}}
 setTimeout(flagsLoad,4000);
@@ -32,26 +30,27 @@ function wordSheet(){const d=S.wd;return `<div class="scrim" data-a="wdx"></div>
 function mergeProf(cur,old){if(!old)return cur;for(const k in old){const x=old[k],y=cur[k];
     if(/^r(01|cr)(pl)?$/.test(k)){if(y==null)cur[k]=x;continue}                       // ratings: keep this account's
     if(Array.isArray(x)){cur[k]=(Array.isArray(y)?y:[]).concat(x);if(cur[k].length&&cur[k][0]&&cur[k][0].t!=null)cur[k].sort((a,b)=>(a.t||0)-(b.t||0));if(cur[k].length>400)cur[k]=cur[k].slice(-400);continue}
-    if(typeof x==='number'){if(k==='bestLeg'||k==='leg5')cur[k]=y&&x?Math.min(y,x):(y||x);else if(/^(best|hi)/.test(k))cur[k]=Math.max(y||0,x);else cur[k]=(y||0)+x;continue}
+    if(typeof x==='number'){if(k==='bestLeg'||k==='leg5')cur[k]=y&&x?Math.min(y,x):(y||x);else if(/^(best|hi)/.test(k)||k==='bob27')cur[k]=y==null?x:Math.max(y,x);else cur[k]=(y||0)+x;continue}
     if(k==='qs'&&x&&typeof x==='object'){cur.qs=cur.qs||{};for(const q in x)cur.qs[q]=(cur.qs[q]||0)+x[q];continue}
     if(y==null)cur[k]=x}
   return cur}
 function mergeSheet(){const d=S.mg;return `<div class="scrim" data-a="mgx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mg-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="mg-t">Move an old account here</h2><button class="k q done" data-a="mgx">Cancel</button></div>
-  <p class="sub">Made another account before? Its games, stats and drill results move into this one. Your current ranks and ratings stay as they are. The old account is then closed.</p>
+  <p class="sub">Made another account before? Its games, stats and drill results move into this one. Your current ratings stay as they are. The old account is then closed.</p>
   <label class="obf"><span>Old account's email</span><input data-mg="email" type="email" inputmode="email" autocomplete="off" value="${esc(d.email||'')}" placeholder="old@email.com"></label>
   <label class="obf"><span>Old account's PIN</span><input data-mg="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}<button class="btn" data-a="mggo" ${d.busy?'disabled':''}>${d.busy?'Moving…':d.sure?'Tap again to move and close it':'Move it here'}</button></div>`}
 // Reset my stats: wipes this member's stats, ratings, drill results, streak and personal bot, keeps the account.
 // The stats copy on the server is written only by the member's own signed-in device, so the next sync clears it there too.
 function resetSheet(){const d=S.rst;return `<div class="scrim" data-a="rstx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rst-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="rst-t">Reset my stats</h2><button class="k q done" data-a="rstx">Cancel</button></div>
-  <p class="sub">Clears your averages, match history, drill results, badges, streak and your matched bot. Your ranks and ratings stay, so a reset can't be used to dodge a bad run. Your account, name, member number, PIN and settings stay too. This can't be undone.</p>
+  <p class="sub">Clears your averages, match history, drill results, medals, streak and your matched bot. Your 01 and Cricket ratings stay, so a reset can't be used to dodge a bad run. Your account, name, member number, PIN and settings stay too. This can't be undone.</p>
   <label class="obf"><span>Your 4-digit PIN</span><input data-rst="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(d.pin||'')}" placeholder="••••"></label>
   ${d.err?`<p class="err" role="alert">${esc(d.err)}</p>`:''}
   <button class="btn danger" data-a="rstgo" ${d.busy?'disabled':''}>${d.busy?'Resetting…':d.sure?'Tap again to reset':'Reset my stats'}</button></div>`}
 function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r01','rcr','r01pl','rcrpl'].forEach(k=>{if(old[k]!=null)keepR[k]=old[k]});delete P.profiles[e];Object.assign(prof(e),keepR);
   const ccB=P.cc&&P.cc.battle;
-  ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','stk','taskDone','dtk','ach','ladStart'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
+  ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','stk','taskDone','dtk','ach','ladStart','dst'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
   P.myBot=null;P.botN=null;P.badges=null;P.show=null;P.trim=null;P.champs=null;
+  P.matches=(P.matches||[]).filter(x=>!mineMatch(x));
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}
 Object.assign(H,{
@@ -62,20 +61,20 @@ Object.assign(H,{
   wdopen(){S.wd={};if(S.view!=='settings'){S.view='settings';S.sp='account'}render()},wdx(){S.wd=null;render()},wdhide(){P.wordHide=Date.now();saveP();render()},
   async wdgo(){const d=S.wd;d.err='';if(!/^\d{4}$/.test(d.pin||''))d.err='Enter your 4-digit PIN.';else if((d.word||'').trim().length<3)d.err='Use at least 3 letters.';if(d.err){render();return}d.busy=1;render();
     try{const r=await rpc('set_word',{p_device:devId(),p_pin:d.pin,p_word:d.word});d.busy=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not save. Try again.';render();return}P.hasWord=true;saveP();S.wd=null;count('feature:word-set');CEL={big:'Saved',sub:'Security word set'};render()}
-    catch(x){d.busy=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Security words aren't switched on yet.";render()}},
+    catch(x){d.busy=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}},
   mgopen(){S.mg={};render()},mgx(){S.mg=null;render()},
   async mggo(){const d=S.mg;d.err='';const oe=(d.email||'').trim().toLowerCase();if(!validEmail(oe))d.err="Enter the old account's email.";else if(oe===ME_EMAIL)d.err='That is the account you are signed in with.';else if(!/^\d{4}$/.test(d.pin||''))d.err="Enter the old account's 4-digit PIN.";if(d.err){render();return}
     if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{const r=await rpc('merge_account',{p_device:devId(),p_old_email:oe,p_old_pin:d.pin});d.busy=0;d.sure=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not move it. Try again.';render();return}
-      const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&od.dev.dlog)P.dlog=mergeDlog(P.dlog,od.dev.dlog);
+      const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&od.dev.dlog)P.dlog=mergeDlog(P.dlog,od.dev.dlog);if(od.dev&&od.dev.atd)P.atd=P.atd?Math.min(P.atd,od.dev.atd):od.dev.atd;if(od.dev&&od.dev.tk&&P.tk)P.tk.top=Math.max(P.tk.top||0,od.dev.tk.top||0);else if(od.dev&&od.dev.tk)P.tk=od.dev.tk;
       mineMove(oe,ME_EMAIL);delete P.profiles[oe];delete P.accounts[oe];
       SB.dirty=true;saveP();S.mg=null;count('feature:account-merge');CEL={big:'Moved',sub:(r.name||'Old account')+"'s games are now yours"};render();try{await syncNow()}catch(x){}}
-    catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":"Account moves aren't switched on yet.";render()}},
+    catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}},
   rstopen(){S.rst={};render()},rstx(){S.rst=null;render()},
   async rstgo(){const d=S.rst;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{if(cloudOK())await rpc('sign_in',{p_device:devId(),p_email:ME_EMAIL,p_pin:d.pin});
       wipeMyStats();S.rst=null;count('feature:stats-reset');CEL={big:'Fresh start',sub:'Your stats are reset'};S.view='home';render();if(cloudOK())try{await syncNow()}catch(x){}}
-    catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":(/pin/i.test(x.message||'')?'That PIN is not right.':x.message);render()}},
+    catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":(/^wrong pin/i.test(x.message||'')?'That PIN is not right.':x.message);render()}},
   async delgo(){const d=S.del;d.err='';if(!/^\d{4}$/.test(d.pin||'')){d.err='Enter your 4-digit PIN.';render();return}if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{await rpc('delete_me',{p_device:devId(),p_pin:d.pin});const e=ME_EMAIL;delete P.profiles[e];delete P.accounts[e];P.myBot=null;P.badges=null;P.show=null;P.trim=null;P.champs=null;P.survey=null;S.del=null;count('feature:account-deleted');localSignOut('deleted')}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}}

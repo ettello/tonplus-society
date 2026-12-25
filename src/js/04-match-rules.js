@@ -47,7 +47,6 @@ function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
   m.turn=t;
 }
 function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n===2?`${m.won[0]}–${m.won[1]}`:m.players.map((x,i)=>esc(x)+' '+m.won[i]).join(' · ');
-  const order=[def,...m.players.map((_,i)=>i).filter(i=>i!==def)];
   return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt==='sets'?`Set ${m.setNo} · `:''}Legs ${score}</p>${m.kind==='x01'?(()=>{const r=legRows(m)[lc.leg-1];if(!r)return '';return `<div class="legsum">${m.players.map((nm,i)=>{const x=r.per[i];return x.d?`<div${i===lc.p?' class="w"':''}><b>${esc(nm)}</b><span>${x.d} darts · ${x.avg.toFixed(1)} avg${i===lc.p&&r.out?` · ${r.out} out`:''}</span></div>`:''}).join('')}</div>`})():''}
   <p class="lbl">Who throws first in leg ${m.legNo}?</p>
@@ -129,7 +128,7 @@ function finish(m,p,note){
   if(m.sample)return;
   if(m.kind==='killer')tried('killer');if(m.koth)tried('koth');
   if(m.untracked){count('game:home-away');return}
-  if(!QUIET){count('game:'+(m.series?'chicago':m.game));if(m.pdUsed)count('feature:per-dart');if(mode()!=='off')count('feature:caller-'+mode());if(m.players.length>2)count('feature:3plus-players');if(m.mode==='teams')count('feature:teams');const snap={};m.members.forEach((mem,i)=>mem.forEach((n,j)=>{const e=!lvlOf(m,i,j)&&m.emails&&m.emails[i][j];if(e)snap[e]=JSON.parse(JSON.stringify(prof(e)))}));setTimeout(()=>queueMatchSync(m,snap),0)}
+  if(!QUIET){count('game:'+(m.series?'chicago':m.game));if(m.pdUsed)count('feature:per-dart');if(mode()!=='off')count('feature:caller-'+mode());if(m.players.length>2)count('feature:3plus-players');if(m.members.some(x=>x.length>1))count('feature:teams');const snap={};m.members.forEach((mem,i)=>mem.forEach((n,j)=>{const e=!lvlOf(m,i,j)&&m.emails&&m.emails[i][j];if(e)snap[e]=JSON.parse(JSON.stringify(prof(e)))}));setTimeout(()=>queueMatchSync(m,snap),0)}
   m.members.forEach((mem,i)=>mem.forEach((n,j)=>{
     if(lvlOf(m,i,j))return;
     const em2=(m.emails&&m.emails[i][j])||'';if(!em2)return;P.accounts[em2]??={name:n};
@@ -150,7 +149,7 @@ function finish(m,p,note){
     s:m.members.flatMap((mem,i)=>mem.map((n,j)=>n+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'')+' '+summ(m,i,m.ms[i][j]))).join(' · ')});
   P.log=P.log.slice(0,30);saveP();
   rateMatch(m);myBotAdjust(m,p);fbFinish(m,p);
-  {const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
+  if(ME_EMAIL){const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
   m.id=m.id||uuid4();
   const mem=(m.koth?m.koth.pp.map(x=>[x.email]):m.emails)||[],myS=(m.emails||[]).findIndex(x=>x.includes(ME_EMAIL)),iPlayed=!!ME_EMAIL&&mem.flat().includes(ME_EMAIL);

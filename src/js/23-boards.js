@@ -25,7 +25,7 @@ async function clubLoad(force){if(!cloudOK()||S.clBusy||(!force&&S.club&&Date.no
 function lbCard2(){const LB=S.lbK||'avg',d=SK.find(x=>x[0]===LB),club=S.lbW==='club'&&cloudOK();let all;
   if(club){clubLoad();all=(S.club&&S.club.rows||[]).map(r=>({n:r.name,v:r[LB],me:r.me}))}
   else all=[{e:ME_EMAIL,n:ME,v:statOf(ME_EMAIL)[LB],me:1},...friendList().map(f=>({e:f.e,n:frName(f.e),v:statOf(f.e)[LB]}))];
-  all=all.filter(x=>x.v!=null||x.me||!club).sort((x,y)=>(y.v??-1)-(x.v??-1)||x.n.localeCompare(y.n));let pos=0;all.forEach((x,i)=>{x.pos=x.v==null?'–':i&&all[i-1].v===x.v?all[i-1].pos:i+1});
+  all=all.filter(x=>x.v!=null||x.me||!club).sort((x,y)=>(y.v??-1)-(x.v??-1)||x.n.localeCompare(y.n));all.forEach((x,i)=>{x.pos=x.v==null?'–':i&&all[i-1].v===x.v?all[i-1].pos:i+1});
   const top=Math.max(...all.map(x=>x.v||0))||1,lim=S.lbAll?all:all.slice(0,10),mine=all.find(x=>x.me);if(mine&&!lim.includes(mine))lim.push(mine);
   const row=x=>{const t=`<span class="pos">${x.pos}</span><b>${esc(x.n)}</b><span class="vbar"><i style="width:${(x.v||0)/top*100}%"></i></span><span class="lv2">${skFmt(LB,x.v,d[2])}</span>`;return `<li class="${x.me?'me':''}">${x.e&&!x.me?`<button data-a="fpopen" data-v="${esc(x.e)}" aria-label="${esc(x.n)}'s card">${t}</button>`:t}</li>`};
   return `<section class="card"><h2>Leaderboard</h2>${cloudOK()?seg('lbw',club?'club':'fr',[['fr','Friends'],['club','Whole club']],'segf'):''}

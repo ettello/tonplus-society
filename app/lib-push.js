@@ -11,7 +11,7 @@ export function pushReady() {
 export async function sb(path, opt = {}) {
   const r = await fetch(`${URL_}/rest/v1/${path}`, { ...opt, headers: { apikey: KEY, 'Content-Type': 'application/json', ...(opt.headers || {}) }, cache: 'no-store' });
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null } catch {}
-  if (!r.ok) throw new Error((j && j.message) || `Supabase ${r.status}`); return j;
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || `Supabase ${r.status}`); return j;
 }
 // Send to every device subscribed for a member; drop subscriptions the browser has retired
 export async function sendTo(subs, payload) {

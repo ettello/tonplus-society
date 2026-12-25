@@ -9,11 +9,11 @@ export async function POST(req) {
   // duels with about 12 hours left: nudge whoever hasn't played
   const soon = new Date(Date.now() + 12 * 3600e3).toISOString(), now = new Date().toISOString();
   const due = (await sb(`duels?select=id,drill,from_id,to_id,from_score,to_score,status,tb_from,tb_to&warned=eq.false&status=in.(open,tiebreak)&expires_at=lte.${encodeURIComponent(soon)}&expires_at=gt.${encodeURIComponent(now)}`)) || [];
-  for (const d of due) {
+  for (const d of due) try { // one bad row must not stop everyone else's reminders
     const late = d.status === 'open' ? [d.from_score == null && d.from_id, d.to_score == null && d.to_id] : [d.tb_from == null && d.from_id, d.tb_to == null && d.to_id];
     for (const id of late.filter(Boolean)) await sendCapped(id, 'duel_late', { title: '12 hours left on a duel', body: `Play your ${DRILL[d.drill]} turn before it expires.`, tag: 'duel-' + d.id, url: '/' });
     await sb(`duels?id=eq.${d.id}`, { method: 'PATCH', body: JSON.stringify({ warned: true }) });
-  }
+  } catch (e) { console.warn('duel reminder', d.id, e.message) }
   // last week's champions for the Monday recap
   let champs = '';
   try { const lw = await sb('rpc/board_champs_last', { method: 'POST', body: '{}' }); if (lw) champs = String(lw); } catch {}

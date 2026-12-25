@@ -17,7 +17,6 @@ function endScreen(m){
   else if(m.kind==='killer'){cols=['Player','Lives left','Hits','Darts'];row=(n,i,s,x)=>[n,x?'':Math.max(0,m.lives[i]),s.marks,s.cd]}
   else{cols=['Player','Final score','Doubles hit','Hit rate'];row=(n,i,s,x)=>[n,x?'':m.bs[i],s.marks,s.cd?Math.round(s.marks/s.cd*100)+'%':'–']}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
-  const rows=m.players.map((n,i)=>`<tr>${row(team(m,i)?n:nm(i,0),i,m.st[i],false).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`+(team(m,i)?m.members[i].map((mn,j)=>`<tr class="m">${row(nm(i,j),i,m.ms[i][j],true).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join(''):'')).join('');
   let serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}<button class="btn big rematch" data-a="rematch">${sr?'New series, same teams':m.kind==='bobs'||solo?'Go again':'Rematch'}</button>${m.kind==='bobs'||m.drill||m.sample?'':'<button class="btn alt" data-a="chgp">Change players</button>'}<button class="btn alt" data-a="newg">New game</button>${frEndBtns(m)}${!solo&&!m.sample?'<button class="btn alt" data-a="sharecard">Share result</button>':''}`;
   if(sr){
     const top=Math.max(...sr.wins),done=top>=2;

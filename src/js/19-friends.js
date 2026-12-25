@@ -26,7 +26,6 @@ function frAcct(e){const f=friendList().find(x=>x.e===e);if(!P.accounts[e]&&f)P.
 function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':[rkName(e),p.r01!=null?`01 ${p.r01.toLocaleString()}`:p.rcr!=null?`Cricket ${p.rcr.toLocaleString()}`:''].filter(Boolean).join(' · ')||'Not rated yet'}
 function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;if(r.crest)P.accounts[e].crest=r.crest;if('stats' in r)(P.pubs??={})[e]={cc:r.country,since:r.since,stats:r.stats||null}}
 function pinFresh(e){const a=P.accounts[e];return !!a&&Date.now()-((P.pinOk||{})[e]||0)<72e5&&(!a.remote||!!confirmTok(e))}
-function crestOf(e){return crestSvg((P.accounts[e]||{}).crest||'shield')}
 
 /* ----- sheet: who is in this spot? ----- */
 function psSlots(){const s=S.setup;return s.mode==='teams'?s.teams.flatMap((t,ti)=>(t.emails||[]).map((x,j)=>[`t:${ti}:${j}`,(x||'').toLowerCase()])):(s.pemail||[]).map((x,i)=>[`s:${i}`,(x||'').toLowerCase()])}

@@ -1,7 +1,7 @@
 let P={profiles:{},log:[]};
 try{const t=JSON.parse(localStorage.getItem(LS));if(t&&t.profiles)P=t}catch(e){}
 const SB={cfg:null,busy:false,t:null,dirty:false,last:0,err:''};
-function saveP(){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){SB&&(SB.err='This device is out of storage space. Recent changes may not be saved.')}if(typeof syncSoon==='function')syncSoon()}
+function saveP(){if(P.synced)P.sd=1;try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){SB&&(SB.err='This device is out of storage space. Recent changes may not be saved.')}if(typeof syncSoon==='function')syncSoon()}
 P.accounts??={};
 let ME_EMAIL=P.me?.email||'';
 /* PINs are never kept readable on a device: only a one-way hash (SHA-256) is stored. */
@@ -19,8 +19,6 @@ function hashPins(){Object.entries(P.accounts||{}).forEach(([e,a])=>{if(a.pin==n
 if(location.host==='x.vercel.app')[['rosa@example.com','Rosa','2580'],['dev@example.com','Dev','1111']].forEach(([e,n,pin],i)=>{P.accounts[e]??={name:n};P.accounts[e].no??=i+1;if(!P.accounts[e].ph&&P.accounts[e].pin==null)P.accounts[e].ph=pinHash(e,pin)});
 else{Object.keys(P.accounts||{}).forEach(e=>{if(/@example\.com$/.test(e)){delete P.accounts[e];if(P.profiles)delete P.profiles[e]}});if(P.recent)P.recent=P.recent.filter(e=>!/@example\.com$/.test(e))}
 hashPins();
-if(0){Object.assign(prof('rosa@example.com'),{games:24,wins:14,xPts:58200,xDarts:3000,bestAvg:71.3,hiOut:121,t180:3,t140:18,t100:66,cMarks:1300,cDarts:1500,dAt:400,dHit:128,r01:1240,rcr:1310,sample:true});
-  Object.assign(prof('dev@example.com'),{games:19,wins:8,xPts:47500,xDarts:3000,bestAvg:60.8,hiOut:84,t180:1,t140:9,t100:41,cMarks:950,cDarts:1500,dAt:380,dHit:95,r01:1080,rcr:1010,sample:true});P.fseed=1}
 const nextNo=()=>Math.max(0,...Object.values(P.accounts).map(a=>a.no||0))+1;
 const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e||'');
 function prof(n){return P.profiles[n]??={games:0,wins:0,xPts:0,xDarts:0,bestAvg:0,hiOut:0,t180:0,cMarks:0,cDarts:0,bob27:null}}

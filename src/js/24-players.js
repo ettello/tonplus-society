@@ -9,7 +9,11 @@ function maxP(){return !S.setup.series&&S.setup.game==='koth'?3:4}
 function gName(s){return s.series?'Chicago':(GAMES[s.game]||GAMES['501']).name}
 // The next free spot; adds one if there's room. Returns [key, added]
 function nextSpot(){const s=S.setup,k=spotKeys().find(spotOpen);if(k)return [k,false];if(s.mode==='teams'||s.players.length>=maxP())return [null,false];
-  let n=1;while(s.players.includes('Player '+n))n++;s.players.push('Player '+n);(s.pbot??=[]).length=s.players.length-1;s.pbot.push(null);(s.pemail??=[]).length=s.players.length-1;s.pemail.push('');return ['s:'+(s.players.length-1),true]}
+  return [addSpot(s),true]}
+// a Player name nobody in this game has yet; n = the one we'd like
+function freeName(s,n){const L=allNames(s);if(!n||L.includes('Player '+n)){n=1;while(L.includes('Player '+n))n++}return 'Player '+n}
+const slotNo=g=>g.ti!=null?g.ti*2+g.i+1:g.i+1;
+function addSpot(s){s.players.push(freeName(s,s.players.length+1));const n=s.players.length-1;(s.pbot??=[]).length=n;s.pbot.push(null);(s.pemail??=[]).length=n;s.pemail.push('');return 's:'+n}
 function dropSpot(k){const s=S.setup;if(k[0]==='s'){const i=+k.split(':')[1];s.players.splice(i,1);s.pbot.splice(i,1);s.pemail.splice(i,1)}}
 // Setup that matches a running or finished game, so "Change players" keeps the game and its settings
 function setupFrom(m){const s=freshSetup(),ex=m.cfg||{};Object.assign(s,{game:m.series?'501':m.game,series:!!m.series,legs:m.legsN||1,fmt:m.fmt||'bo',sets:m.setsN||2,din:!!m.din,wb2:!!m.wb2,cstart:m.custom?m.startV:null});
@@ -21,7 +25,7 @@ function setupFrom(m){const s=freshSetup(),ex=m.cfg||{};Object.assign(s,{game:m.
   if(ex.hc&&ex.hcv){s.hc=true;s.hcv=ex.hcv.slice?ex.hcv.slice():ex.hcv}return s}
 
 function vSetup(){return S.pstep===1?vPick():vGames()}
-function vGames(){const s=S.setup,la=P.last;
+function vGames(){const la=P.last;
   const again=la&&(la.series||GAMES[la.game])?`<div class="againw"><button class="pagain" data-a="again"><span class="pa1">Play again</span><b>${esc(gName(la))}</b><small>${esc(allNames(la).join(' vs '))}</small><i aria-hidden="true">▶</i></button><button class="againc" data-a="chglast">Change players</button></div>`:'';
   const card=(id,art,tag)=>{const g=id==='chicago'?{name:'Chicago',blurb:'501, then Cricket, then your pick'}:GAMES[id];
     return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small></span></button>`};
@@ -74,7 +78,7 @@ Object.assign(H,{
   pguest(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'guest',name:'',added};render()},
   pnew(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'email',email:'',only:1,added};render();const i=document.getElementById('ps_email');if(i)i.focus({preventScroll:true})},
   pall(){S.pall=1;render()},
-  pclr(k){const g=slotGet(S.setup,k);g.bots[g.i]=null;g.em[g.i]='';g.arr[g.i]='Player '+(g.ti!=null?g.ti*2+g.i+1:g.i+1);render()},
+  pclr(k){const g=slotGet(S.setup,k);g.bots[g.i]=null;g.em[g.i]='';g.arr[g.i]='';g.arr[g.i]=freeName(S.setup,slotNo(g));render()},
   chglast(){S.psheet=null;S.setup=clone(P.last);S.pstep=1;S.view='setup';S.sheet=false;frLoad();S.err='';render();try{scrollTo(0,0)}catch(e){}},
   chgp(){const m=S.match;if(!m)return;count('feature:change-players');if(m.over||!mustForfeit(m)){endGame('players');return}S.pnext='players';S.pause='confirm';render()},
   endg(){const m=S.match;if(!mustForfeit(m)){endGame('end');return}S.pnext='end';S.pause='confirm';render()},

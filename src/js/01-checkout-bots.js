@@ -35,7 +35,7 @@ function ccPick(type,last){const pool=type==='mix'?(Math.random()<.5?CC_POOL[2]:
 function ccStats(c,i){const r=c.res[i].filter((_,k)=>!isCh(c.nums[k])),att=r.length,hits=r.filter(x=>x>0),won=c.battle?c.res[0].reduce((s,_,k)=>s+(ccWin(c,k)===i?(c.cw&&c.cw[k]?c.cw[k].p:1):0),0):0;
   return{att,hits:hits.length,pct:att?Math.round(100*hits.length/att):0,avg:hits.length?(hits.reduce((a,b)=>a+b,0)/hits.length).toFixed(2):'–',won}}
 function ccWin(c,k){const cw=c.cw&&c.cw[k];if(cw)return cw.p?cw.w:-1;const a=c.res[0][k],b=c.res[1]?.[k];if(a==null||b==null)return -2;const z=isCh(c.nums[k])?999:9,x=a||z,y=b||z;return x===y?-1:x<y?0:1}
-function ccCard(bat){const s0=S.ccs??={rounds:5,type:isNew()||isBeg()?'easy':'mix',mode:'solo',opp:''};const s=s0;s.mode=bat?'battle':'solo';const b=P.cc||{};
+function ccCard(bat){const s=S.ccs??={rounds:5,type:isNew()||isBeg()?'easy':'mix',mode:'solo',opp:''};s.mode=bat?'battle':'solo';
   return `<section class="card"><div class="ch"><h2>${bat?'Checkout Battle':'Checkout Challenge'}</h2><span class="sub">${bat?'Rated':'Training'}</span></div>
   <p class="sub">${bat?'Head to head on the same numbers. One visit each; fewer darts takes the round.':"A random finish you'd often be left on. One visit (3 darts) to take it out."}</p>
   <p class="lbl">First to</p>${seg('ccr',s.rounds,[[3,'3'],[5,'5'],[10,'10'],[0,'Unlimited']],'segf four')}

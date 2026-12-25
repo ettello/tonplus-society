@@ -129,11 +129,11 @@ function vDrill(){const d=S.dr;
   ${d.hist.length?'<button class="k q" data-a="g9undo">Undo</button>':''}</div>`}
 }
 /* ---------- Cricket drills played on a real board: Puzzles (random scenarios) and Three-mark game ---------- */
-const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function pzGen(target){
   const C=[['own',850],['dead',1050],['lead',1150],['cash',1250],['bull',1000],['open',1400]];
   const w=C.map(([,r])=>Math.exp(-Math.abs(r-target)/220));let x=Math.random()*w.reduce((a,b)=>a+b,0),ci=0;while((x-=w[ci])>0)ci++;
-  const [k,base]=C[ci],Y=[0,0],mk=[CR.map(()=>0),CR.map(()=>0)];let cp=[0,0],d,val,yi;
+  const [k,base]=C[ci],mk=[CR.map(()=>0),CR.map(()=>0)];let cp,d,val,yi;
   const noise=(skip)=>CR.forEach((_,i)=>{if(skip.includes(i)||i===6)return;mk[0][i]=ri(0,2);mk[1][i]=Math.random()<.35?3:ri(0,2)});
   if(k==='bull'){CR.forEach((_,i)=>{if(i<6){mk[0][i]=3;mk[1][i]=3}});mk[0][6]=ri(1,2);mk[1][6]=ri(0,2);d=ri(1,20);cp=[ri(4,12)*10,0];cp[1]=cp[0]+d;return{mk,cp,k,r:base+Math.round(d*4)}}
   if(k==='open'){const n=ri(1,4);noise([]);CR.forEach((_,i)=>{if(i<6&&mk[0][i]>=3)mk[1][i]=3});mk[0][n]=0;mk[1][n]=ri(0,1);val=CR[n];d=ri(1,val);cp=[ri(0,6)*10,0];cp[1]=cp[0]+d;
@@ -157,7 +157,7 @@ function pzGrade(c,m){const opts=[];CR.forEach((n,i)=>{const live=!(c.mk[0][i]>=
   for(const a of opts)for(const b of opts)for(const x of opts){const seq=[a,b,x].filter(Boolean),r=pzSim(c.mk,c.cp,seq);if(r.cp[0]<=r.cp[1])continue;const v=pzVal(r.mk,r.cp);if(v>best){best=v;bs=seq}}
   const act=pzVal(m.mk,m.cp),ratio=best>v0?Math.max(0,Math.min(1,(act-v0)/(best-v0))):1;
   return{ratio,stars:ratio>=0.9?3:ratio>=0.6?2:1,best:(bs||[]).map(([i,mu])=>crLabel(i,mu)).join(', ')}}
-function pzExplain(m){const c=m.drill.cur,L=m.drill.log,missed=Math.max(0,3-L.length-(m.drill.noScore||0)),need=c.cp[1]-c.cp[0]+1,out=[];
+function pzExplain(m){const c=m.drill.cur,L=m.drill.log,need=c.cp[1]-c.cp[0]+1,out=[];
   const own=CR.map((v,i)=>({v,i})).filter(o=>c.mk[0][o.i]>=3&&c.mk[1][o.i]<3).sort((a,b)=>b.v-a.v);
   const dead=L.filter(x=>x.kind==='dead'),cov=L.filter(x=>x.kind==='cover'),sc=L.filter(x=>x.kind==='score'),op=L.filter(x=>x.kind==='open');
   if(dead.length)out.push(`${nm(dead[0].ti)} was closed by both of you, so ${dead.length>1?'those darts':'that dart'} couldn't score.`);

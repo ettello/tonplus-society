@@ -34,7 +34,7 @@ function drawStory(e){const d=cardData(e),t=d.t,W=1080,H=1920,cv=document.create
   g.save();g.translate(bx,168);g.scale(.4,.4);const sh=new Path2D('M100 8 L184 30 L184 110 C184 160 148 192 100 214 C52 192 16 160 16 110 L16 30 Z');g.fillStyle='#0f3d2e';g.strokeStyle='#c9a14a';g.lineWidth=6;g.fill(sh);g.stroke(sh);g.fillStyle='#c9a14a';g.font=F(700,104,'s');g.textAlign='center';g.fillText('T',92,150);g.font=F(700,60,'s');g.fillText('+',138,118);g.restore();
   T('Ton+',bx+104,238,F(700,64,'s'),'#f2ebd9');g.font=F(700,64,'s');T('Society',bx+104+g.measureText('Ton+ ').width,238,F(700,64,'s'),'#e6c983');
   // the card
-  const x=180,y=340,w=720,h=1008,sc=2;g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=100;g.shadowOffsetY=40;rr(g,x,y,w,h,44);
+  const x=180,y=340,w=720,h=1008;g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=100;g.shadowOffsetY=40;rr(g,x,y,w,h,44);
   const gr=g.createLinearGradient(x,y,x+w*.75,y+h);gr.addColorStop(0,t.g[0]);gr.addColorStop(.55,t.g[1]);gr.addColorStop(1,t.g[2]);g.fillStyle=gr;g.fill();g.restore();
   rr(g,x,y,w,h,44);g.strokeStyle=t.line;g.lineWidth=3;g.stroke();
   trDraw(g,d.tm,x,y,w,h,t.line);

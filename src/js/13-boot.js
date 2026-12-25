@@ -14,6 +14,7 @@ function boot(d){
   if(S.coHint==null&&P.coHint!=null)S.coHint=P.coHint;
   if(!S.tsize&&P.tsize)S.tsize=P.tsize;
   try{render()}catch(e){try{window.onerror&&window.onerror('restore: '+e.message,'',0,0)}catch(x){}S.match=null;S.dr=null;S.cc=null;S.view='home';U=[];render()}
+  if(P.sd)SB.dirty=true; // closed before the last change went up
   sbCfg();setTimeout(()=>{devId();syncNow();flushUsage()},800);
 }
 window.claude?.hot?.snapshot(()=>({S,U:U.slice(-30)}));
