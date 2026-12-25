@@ -24,7 +24,7 @@ function frShow(){if(S.view==='setup'&&S.pstep===1&&!S.psheet){const l=document.
 async function frAsk(e){const r=await rpc('friend_request',{p_device:devId(),p_email:e});if(r.new){count('feature:friend-ask');social(r.status==='ok'?'friend_ok':'friend_new',{id:r.id})}if(r.status!=='none')await frLoad(true);return r}
 function frAcct(e){const f=friendList().find(x=>x.e===e);if(!P.accounts[e]&&f)P.accounts[e]={name:f.n,no:f.no,remote:1}}
 function frRank(e){const p=P.profiles[e]||{},u=((P.pubs||{})[e]||{}).stats;return u&&u.sh&&!(u.sh.card&&u.sh.ranks)?'Ranks hidden':[rkName(e),p.r01!=null?`01 ${p.r01.toLocaleString()}`:p.rcr!=null?`Cricket ${p.rcr.toLocaleString()}`:''].filter(Boolean).join(' · ')||'Not rated yet'}
-function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;if(r.crest)P.accounts[e].crest=r.crest;if('stats' in r)(P.pubs??={})[e]={cc:r.country,since:r.since,stats:r.stats||null}}
+function memberIn(e,r){P.accounts[e]={...(P.accounts[e]||{}),name:r.name,no:r.member_no,remote:1};const pr=prof(e);if(r.r01!=null)pr.r01=r.r01;if(r.rcr!=null)pr.rcr=r.rcr;if(r.crest)P.accounts[e].crest=tame(r.crest);if('stats' in r)(P.pubs??={})[e]={cc:tame(r.country),since:r.since,stats:tamePub(r.stats)}}
 function pinFresh(e){const a=P.accounts[e];return !!a&&Date.now()-((P.pinOk||{})[e]||0)<72e5&&(!a.remote||!!confirmTok(e))}
 
 /* ----- sheet: who is in this spot? ----- */

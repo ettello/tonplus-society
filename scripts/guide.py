@@ -47,6 +47,7 @@ def sec(i,s):
 </div></section>'''
 html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="/fonts/cormorant-garamond-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Ton+ Society app guide</title>
 <meta name="claude:search" content="A guide to the Ton+ Society darts app. One scrolling page with a short video, real screenshots and five steps: score a game, play a bot, train, play friends, track progress. Ends with how to add it to a phone. Dark green, brass and dartboard cream.">
 <meta name="description" content="A free darts app that keeps score, finds what’s costing you legs, and gives you a bot to play when nobody’s around.">
@@ -73,12 +74,12 @@ header nav{{display:flex;gap:20px;font-weight:600;font-size:16px}}header nav a{{
 .hero{{position:relative;overflow:hidden;background:radial-gradient(90% 80% at 78% 40%,#14503a,#0a2219 55%,var(--night))}}.hero .in{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:min(680px,86vh);padding-top:48px;padding-bottom:48px}}
 .hero h1{{font-size:clamp(50px,7.2vw,98px)}}.hero p{{font-size:clamp(18px,1.7vw,21px);max-width:31em;margin:20px 0 28px}}.cta{{display:flex;flex-wrap:wrap;gap:12px}}.hero small{{display:block;margin-top:16px;font-size:16px;color:#b9c4ba}}
 .bd{{position:absolute;width:min(980px,82vw);aspect-ratio:1;left:49%;top:50%;transform:translateY(-34%)}}.bd>img{{width:100%;height:100%}}
-.dt{{position:absolute;width:31%;transform-origin:8% 8%;animation:fly .34s cubic-bezier(.2,.7,.3,1) both}}.dt img{{width:100%;filter:drop-shadow(14px 18px 10px rgba(0,0,0,.45))}}@keyframes fly{{from{{opacity:0;transform:translate(120%,150%) scale(2.1)}}40%{{opacity:1}}}}
+.dt{{position:absolute;width:31%;transform-origin:8% 8%;animation:fly .34s cubic-bezier(.2,.7,.3,1) both}}.dt img{{width:100%;height:auto;filter:drop-shadow(14px 18px 10px rgba(0,0,0,.45))}}@keyframes fly{{from{{opacity:0;transform:translate(120%,150%) scale(2.1)}}40%{{opacity:1}}}}
 @media(max-width:820px){{.hero .in{{display:block;min-height:0;padding-top:38px;padding-bottom:78vw}}.bd{{width:128vw;left:-14vw;top:auto;bottom:-62vw;transform:none}}}}
 </style>
 <header><div class="in"><a class="brand" href="{APP}">{crest}<span>Ton+ <em>Society</em></span></a><nav aria-label="Guide">{''.join(f'<a href="#{s[0]}">{s[1]}</a>' for s in S)}</nav><a class="btn" href="{APP}">Open the app</a></div></header>
 <main>
-<section class="hero"><div class="bd" aria-hidden="true"><img src="/guide/board.webp" width="1200" height="1200" alt=""><div class="dt" style="left:44.6%;top:24.6%;animation-delay:.25s;rotate:9deg"><img src="/guide/dart.webp" alt=""></div><div class="dt" style="left:48.9%;top:24%;animation-delay:.6s;rotate:-13deg"><img src="/guide/dart.webp" alt=""></div><div class="dt" style="left:47.2%;top:25.2%;animation-delay:.95s"><img src="/guide/dart.webp" alt=""></div></div>
+<section class="hero"><div class="bd" aria-hidden="true"><img src="/guide/board.webp" width="1200" height="1200" alt=""><div class="dt" style="left:44.6%;top:24.6%;animation-delay:.25s;rotate:9deg"><img src="/guide/dart.webp" width="420" height="420" alt=""></div><div class="dt" style="left:48.9%;top:24%;animation-delay:.6s;rotate:-13deg"><img src="/guide/dart.webp" width="420" height="420" alt=""></div><div class="dt" style="left:47.2%;top:25.2%;animation-delay:.95s"><img src="/guide/dart.webp" width="420" height="420" alt=""></div></div>
 <div class="in" style="position:relative"><div><h1>There’s always somebody to play.</h1><p>Ton+ Society is a free darts app. It keeps score, finds what’s costing you legs, and gives you a bot to throw against when nobody’s around.</p><div class="cta"><a class="btn" href="{APP}">Open the app</a><a class="btn alt" href="#video">Watch the video</a></div><small>Works in your phone’s browser. No app store.</small></div></div></section>
 <style>
 .vid{{background:var(--night);padding:72px 0}}.vid .in{{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:64px;align-items:center;max-width:1000px}}.vid video{{width:100%;aspect-ratio:9/16;border-radius:30px;background:#000;border:3px solid #8c6d33}}

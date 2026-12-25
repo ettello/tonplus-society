@@ -1,10 +1,12 @@
 /* ---------- cloud accounts + sync (Supabase, via database functions only) ---------- */
-const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','stk','taskDone','coach','ladStart','dblTrack','coHint','crAuto','tapOut','pub','dst','ccCh','tk','tks','dtk','myBot','botN','tplan','ach','show','trim'];
+const SYNCK=['dlog','cc','pzr','g9','tb','gate','atd','path','pathHide','rh','seenRules','newTips','routes','stk','taskDone','coach','ladStart','dblTrack','coHint','crAuto','tapOut','pub','dst','ccCh','tk','tks','dtk','myBot','botN','tplan','ach','show','trim','mhFrom'];
 function uuid4(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>(x+256).toString(16).slice(1)).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
 function devId(){if(!P.device){P.device=uuid4();saveP()}return P.device}
 async function sbCfg(){
   if(!SB.cfg){try{SB.cfg=JSON.parse(localStorage.getItem('tps.cfg')||'null')}catch(e){}}
-  if(!SB.cfgTried){SB.cfgTried=1;try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){const c=await r.json();if(c&&c.url&&c.key){SB.cfg=c;localStorage.setItem('tps.cfg',JSON.stringify(c))}}}catch(e){}}
+  // asked once per visit, and again a little later if that didn't get through. Everyone who needs it meanwhile waits for the same answer
+  if(!SB.cfgOk&&!SB.cfgP&&Date.now()-(SB.cfgAt||0)>15e3){SB.cfgAt=Date.now();SB.cfgP=(async()=>{try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){const c=await r.json();if(c&&c.url&&c.key){SB.cfg=c;SB.cfgOk=1;localStorage.setItem('tps.cfg',JSON.stringify(c))}}}catch(e){}SB.cfgP=null})()}
+  if(!SB.cfg&&SB.cfgP)await SB.cfgP;
   return SB.cfg}
 async function rpc(fn,args){const c=await sbCfg();if(!c)throw Error('offline');
   let r;try{r=await fetch(c.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw Error('offline')}
@@ -53,6 +55,10 @@ async function migrate(){const e=ME_EMAIL,a=P.accounts[e]||{};let name=P.me.name
           const sg=r.data&&r.data.prof?r.data.prof.games||0:0;if(P.accounts[e]){P.accounts[e].ph=P.accounts[e].ph||pinHash(e,a.pin||'');delete P.accounts[e].pin}if((prof(e).games||0)>sg)P.synced=1,SB.dirty=true;else applyBlob(e,r.data);P.synced=1;saveP();return true}
         catch(e2){SB.err='This email already has a club account with a different PIN. Sign out and sign in with that PIN.';return false}}
       SB.err=err.message;return false}}return false}
+// Stats and bots made on someone else's phone are drawn into pages here, so only plain words and numbers get in
+function tame(v,rx,d){d=d||0;if(typeof v==='string')return v.replace(rx||/[^\w .,%:+–−-]/g,'').slice(0,rx?4000:40);if(!v||typeof v!=='object')return v;if(d>8)return null;if(Array.isArray(v))return v.slice(0,500).map(x=>tame(x,rx,d+1));
+  const o={};Object.keys(v).slice(0,500).forEach(k=>{if(k!=='__proto__')o[tame(k,rx)]=tame(v[k],rx,d+1)});return o}
+function tamePub(s){if(!s||typeof s!=='object'||Array.isArray(s))return null;s=tame(s);['md','an','tc','form','m30','pl'].forEach(k=>{if(s[k]!=null&&!Array.isArray(s[k]))delete s[k]});['sh','ct'].forEach(k=>{if(s[k]!=null&&(typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k]});if(s.md)s.md=s.md.filter(Array.isArray);return s}
 // add = totals, max/min = records (min is best leg), und = take a record back, but only if it still stands
 function applyEvent(pr,d){if(!d)return;const A=d.add||{},X=d.max||{},N=d.min||{},V=d.und||{},T=d.set||{},U2=d.push||{},Q=d.qs||{},PL=d.pull||{};
   for(const k in A)pr[k]=(pr[k]||0)+A[k];for(const k in X)pr[k]=pr[k]==null?X[k]:Math.max(pr[k],X[k]);for(const k in N)pr[k]=pr[k]?Math.min(pr[k],N[k]):N[k];for(const k in V)if(pr[k]===V[k][0]){if(V[k][1]==null)delete pr[k];else pr[k]=V[k][1]}for(const k in T){if(T[k]==null)delete pr[k];else pr[k]=T[k]}
@@ -67,7 +73,8 @@ async function syncNow(){if(!SB.busy&&!P.synced&&(P.outbox||[]).length)await dra
     const dv=devId(),me=await rpc('me',{p_device:dv});
     if(!me){localSignOut('elsewhere');return}
     const ev=await rpc('pull_events',{p_device:dv,p_after:P.evCur||0});
-    if(ev&&ev.length){const pr=prof(ME_EMAIL);ev.forEach(x=>{if(!evSeen(x.payload))applyEvent(pr,x.payload);P.evCur=Math.max(P.evCur||0,x.id)});SB.dirty=true;saveP0()}
+    if(ev&&ev.length){const pr=prof(ME_EMAIL);ev.forEach(x=>{const d=tame(x.payload,/[<>]/g);if(!evSeen(d))applyEvent(pr,d);if(d&&d.undo){P.matches=(P.matches||[]).filter(y=>y.mid!==d.undo);P.mhX=(P.mhX||[]).concat(d.undo).slice(-40)}P.evCur=Math.max(P.evCur||0,x.id)});SB.dirty=true;saveP0()}
+    if(ev&&ev.length||P.mhOf!==ME_EMAIL)mhLoad(1);
     if(SB.dirty){SB.dirty=false;delete P.sd;try{await rpc('save_me',saveArgs())}catch(e){SB.dirty=true;P.sd=1;throw e}} // cleared first, so a match that ends while this is on its way still goes up next time
     await flushOutbox();SB.last=Date.now();P.lastSync=SB.last;saveP0();
     if(ev&&ev.length&&S.view!=='game')render();
@@ -79,7 +86,7 @@ function statDelta(b,a){const d={add:{},max:{},min:{},set:{},push:{},qs:{},prev:
   for(const k in a){const x=a[k],y=b[k];
     if(k==='qs'&&x&&typeof x==='object'){for(const q in x){const dd=x[q]-((y||{})[q]||0);if(dd){d.qs[q]=dd;any=1}}continue}
     if(Array.isArray(x)){const n=Array.isArray(y)?y.length:0;if(x.length>n){d.push[k]=x.slice(n);any=1}else if(n&&x.length===n&&JSON.stringify(x[n-1])!==JSON.stringify(y[n-1])){d.push[k]=x.slice(-1);any=1}continue}
-    if(typeof x==='number'){if(x===y)continue;any=1;if(k==='bestLeg'||k==='leg5'){d.min[k]=x;d.prev[k]=y??null}else if(/^(best|hi)/.test(k)||k==='bob27'){d.max[k]=x;d.prev[k]=y??null}else if(/^r(01|cr)n$/.test(k))d.add[k]=x-(y||0);else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|t\d+|x|c|d|legs)/.test(k)){d.set[k]=x;d.prev[k]=y??null}else d.add[k]=x-(y||0);continue}
+    if(typeof x==='number'){if(x===y)continue;any=1;if(k==='bestLeg'||k==='leg5'){d.min[k]=x;d.prev[k]=y??null}else if(/^(best|hi)/.test(k)||k==='bob27'){d.max[k]=x;d.prev[k]=y??null}else if(/^r(01|cr)n$/.test(k))d.add[k]=x-(y||0);else if(/^r(01|cr)$/.test(k)||y==null&&!/^(games|wins|solo|t\d+|x|c|d|legs)/.test(k)){d.set[k]=x;d.prev[k]=y??null}else d.add[k]=x-(y||0);continue}
     if(x!==y&&(typeof x!=='object'||x===null)){d.set[k]=x;d.prev[k]=y??null;any=1}}
   return any?d:null}
 // The exact opposite of a match's stat change, used when a mis-scored match is deleted
@@ -91,15 +98,30 @@ function queueMatchSync(m,snap){if(!P.me&&!Object.keys(snap).length)return;const
   Object.keys(snap).forEach(e=>{const d=statDelta(snap[e],prof(e));if(!d)return;d.mid=mid;keep[e]=d;const tok=confirmTok(e);if(e===ME_EMAIL||!tok)return;outbox('push_event',{p_device:dv,p_email:e,p_confirm:tok,p_payload:d});const pi=m.members.findIndex(mm=>m.emails&&m.emails[m.members.indexOf(mm)].includes(e)),others=m.players.filter((_,i)=>i!==pi).join(' & ');outbox('@notify',{device:dv,email:e,confirm:tok,body:`${m.winner===pi?'You won':'Match result'}: ${GAMES[m.game].name} vs ${others}${m.need>1?` (${m.won.join('–')})`:''}. Added to your stats.`})});
   P.mdel??={};const now=Date.now();for(const k in P.mdel)if(now-P.mdel[k].at>864e5)delete P.mdel[k];if(Object.keys(keep).length)P.mdel[mid]={at:now,d:keep};
   if(Object.keys(snap).length&&(cloudOK()||Object.keys(P.confirms||{}).length)){const players=m.members.flatMap((mm,i)=>mm.map((n,j)=>({name:n,email:lvlOf(m,i,j)?null:(m.emails&&m.emails[i][j])||null,bot:lvlOf(m,i,j)||null})));
-    outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:{...m.cfg,fbn:undefined}},p_finished:new Date().toISOString()})}
+    outbox('save_match',{p_device:dv,p_id:mid,p_players:players,p_data:{game:m.game,kind:m.kind,winner:m.winner,acts:m.acts,cfg:{...m.cfg,fbn:undefined,pemail:undefined,teams:m.cfg.teams&&m.cfg.teams.map(t=>({...t,emails:undefined}))},h:{...histOf(m),acts:undefined,n:m.members.map(x=>x.length)}},p_finished:new Date().toISOString()})}
   syncSoon(1500)}
 function localSignOut(why){const e=ME_EMAIL;
   if(P.shared||why==='elsewhere'||why==='deleted'){delete P.profiles[e];if(P.accounts[e])delete P.accounts[e];SYNCK.forEach(k=>{delete P[k]})}else if(e)P.devOf=e;
   delete P.friends;delete P.frIn;delete P.frOut;delete P.frOf;delete P.pubs;delete P.bots;delete P.hasWord;delete P.tester;delete P.champs;delete P.sd;
   S.frAt=0;S.boAt=0;S.dAt=0;['duels','b_bobs','b_cc','club','fr','fp','fq','compNote','dErr'].forEach(k=>{S[k]=null});
   P.me=null;P.synced=0;P.evCur=0;ME='';ME_EMAIL='';saveP0();try{localStorage.removeItem('tps.s')}catch(x){}
-  S.ob={step:why==='deleted'?0:'si',email:why==='elsewhere'?e:'',pin:'',country:'US',mkt:false,gavg:60,note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
-  S.view='welcome';S.match=null;render()}
+  S.ob={...obNew(),step:why==='deleted'?3:'si',email:why==='elsewhere'?e:'',note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
+  S.view='welcome';S.match=null;render();try{scrollTo(0,0)}catch(x){}}
+/* ---------- match history that follows you ----------
+   Every match is kept by the club. The ones scored on someone else's phone, or on your last phone, are added to the list here. */
+function mhIn(r,i){const h=r.h||{},P0=(r.p||[]).map(x=>({n:String(x.n||'Player'),b:+x.b||0,me:!!x.me})),k=P0.findIndex(x=>x.me);if(k<0)return null;
+  const N=Array.isArray(h.n)?h.n.map(Number):P0.map(()=>1),nums=a=>Array.isArray(a)?a.map(x=>+x||0):null,str=(a,f)=>Array.isArray(a)?a.map(x=>String(x==null?'':x)):f;let side=0,c=0;for(let j=0;j<N.length;j++){if(k<c+N[j]){side=j;break}c+=N[j]}
+  const names=str(h.players,P0.map(x=>x.n)),at=Date.parse(r.at)||0,w=r.w==null?null:+r.w;
+  return {id:at+i/1000,me:ME_EMAIL,side,w:w!=null&&w===side,bot:P0.some(x=>x.b),mid:String(r.id),at,re:1,emails:names.map((_,j)=>j===side?ME_EMAIL:null),d:new Date(at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),
+    title:String(h.title||(GAMES[r.g]||{}).name||'Match'),kind:r.k,fmt:String(h.fmt||''),players:names,win:h.win!=null?String(h.win):w==null?'No winner':names[w]||'',won:nums(h.won)||names.map((_,j)=>j===w?1:0),setsWon:nums(h.setsWon),stats:str(h.stats,names.map(()=>'–')),
+    acts:r.k==='x01'&&Array.isArray(r.acts)?r.acts.map(a=>({t:String(a.t),v:+a.v||0,k:+a.k||0,who:String(a.who||''),res:['Bust','No double'].includes(a.res)?a.res:null,after:+a.after||0})):null,
+    tlog:Array.isArray(h.tlog)?h.tlog.map(x=>({who:String(x.who||''),leg:+x.leg||1,l:String(x.l||'')})):null}}
+async function mhLoad(now){if(!cloudOK()||SB.mh||SB.mhNo||!now&&Date.now()-(SB.mhAt||0)<6e4)return;SB.mh=1;const e=ME_EMAIL;
+  try{const r=await rpc('my_matches',{p_device:devId(),p_have:(P.matches||[]).map(x=>x.mid).concat(P.mhX||[]).filter(Boolean),p_after:P.mhFrom?new Date(P.mhFrom).toISOString():null});if(e!==ME_EMAIL||!Array.isArray(r))return;SB.mhAt=Date.now();P.mhOf=e;
+    // matches saved here before they carried an id are matched up by time, so nothing shows twice
+    const L=P.matches||[],T=y=>y.at||y.id||0,add=r.filter(x=>{if(L.some(y=>y.mid===x.id))return false;const y=L.find(z=>!z.mid&&Math.abs(T(z)-Date.parse(x.at))<12e4);if(y)y.mid=x.id;return !y}).map(mhIn).filter(Boolean);
+    if(add.length)P.matches=L.concat(add).sort((a,b)=>T(b)-T(a)).slice(0,60);saveP0();if(add.length&&S.view==='stats')render()}
+  catch(x){if(!isOff(x))SB.mhNo=1}finally{SB.mh=0}}
 // Drills, medals and settings on this phone belong to whoever was signed in. Someone else starts clean.
 function claimDevice(e){const was=(P.me&&P.me.email)||P.devOf;if(was&&was!==e){SYNCK.forEach(k=>{delete P[k]});delete P.last}delete P.devOf}
 // Never sign out before the last match is saved. With no connection, the save waits in the outbox.

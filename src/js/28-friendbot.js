@@ -12,7 +12,7 @@ const FBT={sc:[27.1,32.1,36.5,42.2,46.9,52.2,58.3,66.1,73.9,84.9,96.8],ck:[2.2,4
 // ---- 1. record
 function fbRec(m,i){if((m.members[i]||[]).length!==1||m.players.length<2||m.hc||m.koth)return null;
   if(m.kind==='x01'){if(m.din)return null;const L=legsOf(m).map(l=>l.acts.filter(a=>a.p===i&&(a.t==='s'||a.t==='o')).map(a=>a.t==='o'?'o'+a.v+'.'+a.k:a.res==='Bust'?'b':a.v).join(' ')).filter(Boolean);return L.length?{s:m.startV||501,L}:null}
-  if(m.kind==='cricket'){const by={};(m.tlog||[]).forEach(t=>{const L=(by[t.leg]??=[]),z=L[L.length-1];if(z&&z.p===t.p&&m.players.length>1)return;L.push(t)}); // the winning turn is logged twice
+  if(m.kind==='cricket'){const by={};(m.tlog||[]).forEach(t=>{const L=(by[t.leg]??=[]),z=L[L.length-1];if(z&&z.p===t.p&&m.players.length>1)return;L.push(t)}); // before 1.15 the winning turn was logged twice
     const L=Object.values(by).map(T=>fbCrLeg(T,i,m.players.length)).filter(x=>x&&x[0]>=12);return L.length?{L}:null}return null}
 // one Cricket leg -> [darts, marks, point marks, top marks, top darts, low marks, low darts, bull marks, bull darts, first number closed]
 function fbCrLeg(T,i,n){const mk=[...Array(n)].map(()=>Array(7).fill(0)),o=[0,0,0,0,0,0,0,0,0,-1];let last=0;

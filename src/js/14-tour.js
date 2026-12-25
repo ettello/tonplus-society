@@ -25,7 +25,7 @@ function tourDraw(){
     hole=`<div class="thole" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px"></div>`}
   // tip card goes on the side of the spotlight with more room
   const below=!r||r.tall||r.top+r.height/2<innerHeight/2,pos=!r?'top:50%;transform:translateY(-50%)':below?`top:${Math.min(r.bottom+18,innerHeight-230)}px`:`bottom:${Math.min(innerHeight-r.top+18,innerHeight-230)}px`;
-  o.className=r?'':'dim';
+  o.className=r?'':'dim';o.setAttribute('aria-label',s.t);
   o.innerHTML=`${hole}<div class="tcard" style="${pos}"><p class="tstep">${S.tour+1} of ${TOUR.length}</p><h2>${s.t}</h2><p>${s.b}</p><div class="tbtns">${S.tour&&!last?'<button class="btn alt" data-a="tourback">Back</button>':''}${last?'':'<button class="tskip" data-a="tourskip">Skip tour</button>'}<button class="btn" data-a="tournext">${s.end||'Next'}</button></div></div>`;
 }
 Object.assign(H,{

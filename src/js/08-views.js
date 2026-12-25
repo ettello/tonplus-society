@@ -88,15 +88,6 @@ const GART={
   koth:()=>`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M30 54 L24 20 L44 36 L60 12 L76 36 L96 20 L90 54 Z"/><path d="M32 62 H88"/><circle cx="60" cy="12" r="3" class="gdot"/><circle cx="24" cy="20" r="3" class="gdot"/><circle cx="96" cy="20" r="3" class="gdot"/></svg>`,
   chicago:()=>`<svg viewBox="0 0 120 70" aria-hidden="true"><g class="gchip"><rect x="10" y="16" width="30" height="38" rx="7"/><rect x="45" y="16" width="30" height="38" rx="7"/><rect x="80" y="16" width="30" height="38" rx="7"/></g><text x="25" y="44" text-anchor="middle" class="gsm">501</text><text x="60" y="44" text-anchor="middle" class="gsm">CR</text><text x="95" y="44" text-anchor="middle" class="gsm">?</text></svg>`};
 const GGROUPS=[['Match play','The classics',[['501','x01','1–4 players'],['301','x01','1–4 players'],['cricket','cricket','1–4 players'],['chicago','chicago','Best of 3 · 2 sides']]],['Party games','For a group at the board',[['killer','killer','2+ players'],['koth','koth','Exactly 3']]]];
-function vPlayers(){
-  const names=Object.keys(P.profiles);
-  const card=n=>{const p=P.profiles[n];
-    const st=[[p.games,'Games'],[p.games?Math.round(p.wins/p.games*100)+'%':'–','Win rate'],[p.xDarts?(p.xPts/p.xDarts*3).toFixed(1):'–','X01 avg'],[p.bestAvg||'–','Best avg'],[p.cDarts?(p.cMarks/p.cDarts*3).toFixed(2):'–','Cricket MPR'],[p.bob27??'–',"Bob's 27 best"]];
-    return `<div class="card"><div class="nm"><span>${esc(n)}</span><span class="sub">${p.t180} × 180 · best out ${p.hiOut||'–'}</span></div><div class="stats">${st.map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}</div><button class="k q" data-a="delp" data-v="${esc(n)}">Remove player</button></div>`};
-  return `<section class="s"><h1 class="h">Players</h1><p class="note">Saved in this browser only. Sign-up and cloud history come with the full build.</p></section>
-  <section class="s">${names.length?`<div class="pcards">${names.map(card).join('')}</div>`:'<p class="sub">No saved players yet. Finish a game and everyone in it shows up here with their stats.</p>'}</section>
-  <section class="s"><h2>Recent games</h2>${P.log.length?`<div class="scroll res"><table class="stack"><thead><tr><th>Date</th><th>Game</th><th>Winner</th><th>Stats</th></tr></thead><tbody>${P.log.map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(l.g)}</td><td>${esc(l.w)}</td><td>${esc(l.s)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No finished games yet.</p>'}</section>`;
-}
 /* ---------- hub screens (sample numbers until real match data exists) ---------- */
 let ME=P.me?.name||'You';
 const FOCUS={doubles:'Doubles',scoring:'Scoring',cricket:'Cricket',finishing:'Checkouts'};
@@ -110,18 +101,18 @@ function dNow(k){const t=S.drs,s=S.ccs,b=S.dbs,q=tkSet();if(k==='take')return q.
 function plan(){const own=tOwn();if(own)return own.map(x=>[DR[x.k][0],x.m+' min',x.k==='loose'?'Throw at anything, no scoring':dNow(x.k),x.k]);const t=S.tmin||20,n=t===10?2:t===20?3:4,w=t===10?3:t===20?4:5,list=tKeys(n);
   return list.map((k,i)=>[DR[k][0],`${i?Math.max(3,Math.round((t-w)/(n-1))):w} min`,k==='loose'?'Throw at anything, no scoring':dNow(k),k])}
 // a few matches in: medals, club rank, duels and the weekly board come out. Before that they'd only be in the way
-const GATE=3,settled=()=>!!P.me&&!P.me.guest&&((prof(ME_EMAIL).games||0)>=GATE||clubIx()>0);
+const GATE=3,played=()=>{const p=prof(ME_EMAIL);return (p.games||0)+(p.solo||0)},settled=()=>!!P.me&&!P.me.guest&&(played()>=GATE||clubIx()>0);
 // hasn't thrown a dart here yet
-const firstDay=()=>!(prof(ME_EMAIL).games)&&!P.last&&!Object.values(P.dlog||{}).some(x=>x.length);
+const firstDay=()=>!played()&&!P.last&&!Object.values(P.dlog||{}).some(x=>x.length);
 const lrow=(a,v,t,d,e='›')=>`<button class="lrow" data-a="${a}"${v?` data-v="${v}"`:''}><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em>${e}</em></button>`;
 function firstHome(){return `<button class="pagain hplay hfirst" data-a="quickbot"><span class="pa1">Start here</span><b>Play your first game</b><small>${isNew()?'A quick 301 against an easy bot':'501 against a bot around your level'}</small><i aria-hidden="true">▶</i></button>
   <section class="scard llist">${lrow('tab','play','Score a game with friends','Pick a game, add players, throw')}${lrow('tab','train','Just practice','Drills for doubles, scoring and Cricket')}${isNew()?lrow('gloss','','Darts terms explained','What a leg, a treble and a checkout are'):''}</section>`}
 // won your last two against bots? then the bot card offers a harder one
 function botUp(){const L=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&(x.opp||[]).join()==='bot').slice(-2);return !isNew()&&L.length===2&&L.every(x=>x.w)}
 function homeRank(){if(!P.me||P.me.guest)return '';const k=clubIx(),s=skillOf(ME_EMAIL),t=dayTask(),z=stNow();
-  return `<section class="scard hrank">${settled()?`<button class="hrk" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span class="hr1"><span>Club rank</span><b>${CLUB[k]}</b></span>${s.a?`<span class="hr2">Playing like a <b>${Math.round(s.a)}</b> average</span>`:''}<i class="fbm"><i style="width:${(100*rkProg(s,k).p).toFixed(1)}%"></i></i><small>${s.rust>=1?`Time away has cost you ${Math.round(s.rust)} point${Math.round(s.rust)===1?'':'s'}. Play to win ${Math.round(s.rust)===1?'it':'them'} back.`:rkNote(s,k)}</small></button>`:''}
-  <div class="hst">${z.n?`<button class="hsd" data-a="stinfo" aria-label="Day streak: ${z.n}. How it works"><b>${z.n}</b><small>day${z.n===1?'':'s'} in a row</small></button>`:''}<button class="lrow" data-a="tab" data-v="${t.go}"><span><b>${t.t}</b><small>${t.done?'Done for today':z.cov?"Today's task · a freeze saved your streak":z.n?"Today's task":"Today's task · starts a day streak"}</small></span><em>${t.done?'✓':'›'}</em></button></div></section>`}
-function a2hsCard(){if(standalone()||P.a2hsDone&&!S.a2hsHelp||!(prof(ME_EMAIL).games))return '';return S.a2hsHelp?'<section class="card"><p class="note" style="margin:0"><b>iPhone or iPad:</b> tap Share (the square with an arrow), then Add to Home Screen.<br><b>Android:</b> tap ⋮, then Install app.</p></section>':`<section class="scard llist">${lrow('a2hs','','Add Ton+ to your home screen','Opens full screen and works offline','Show me')}</section>`}
+  return `<section class="scard hrank">${settled()?`<button class="hrk" data-a="rankhelp" data-v="r"><span class="hr1"><span>Club rank</span><b>${rkL(k)}</b></span>${s.a?`<span class="hr2">Playing like a <b>${Math.round(s.a)}</b> average</span>`:''}<i class="fbm"><i style="width:${(100*rkProg(s,k).p).toFixed(1)}%"></i></i><small>${s.rust>=1?`Time away has cost you ${Math.round(s.rust)} point${Math.round(s.rust)===1?'':'s'}. Play to win ${Math.round(s.rust)===1?'it':'them'} back.`:rkNote(s,k)}</small></button>`:''}
+  <div class="hst">${z.n?`<button class="hsd" data-a="stinfo"><b>${z.n}</b><small>day${z.n===1?'':'s'} in a row</small></button>`:''}<button class="lrow" data-a="tab" data-v="${t.go}"><span><b>${t.t}</b><small>${t.done?'Done for today':z.cov?"Today's task · a freeze saved your streak":z.n?"Today's task":"Today's task · starts a day streak"}</small></span><em>${t.done?'✓':'›'}</em></button></div></section>`}
+function a2hsCard(){if(standalone()||P.a2hsDone&&!S.a2hsHelp||!played())return '';return S.a2hsHelp?'<section class="card"><p class="note" style="margin:0"><b>iPhone or iPad:</b> tap Share (the square with an arrow), then Add to Home Screen.<br><b>Android:</b> tap ⋮, then Install app.</p></section>':`<section class="scard llist">${lrow('a2hs','','Add Ton+ to your home screen','Opens full screen and works offline','Show me')}</section>`}
 // notes that wait their turn: only the first one shows, so Home never stacks up
 function homeNote(){for(const c of [wordCard,lvlUpCard,surveyCard,a2hsCard]){const h=c();if(h)return h}return ''}
 function vHome(){
@@ -234,7 +225,7 @@ function pstat(e){const p=prof(e);return{avg:p.xDarts?p.xPts/p.xDarts*3:null,mpr
 const SK=[['avg','01 average',2],['mpr','Cricket MPR',2],['co','Checkout %',0],['r01','01 rating',0],['rcr','Cricket rating',0],['t180','180s',0],['hiOut','Best checkout',0],['bestAvg','Best match avg',1]];
 const YOU='<button class="back" data-a="tab" data-v="profile">← You</button>';
 // the separate ratings behind the matches: here for anyone who wants them, nowhere else
-function rateCard(){const p=prof(ME_EMAIL),r=(k,l,v,pl)=>`<button data-a="rankhelp" data-v="${k}" aria-label="${l} rating. How it works"><b>${v==null?'–':v.toLocaleString()}</b><span>${l}</span>${v==null?`<small>${(pl&&pl.g)||0} of 5 games</small>`:''}</button>`;
+function rateCard(){const p=prof(ME_EMAIL),r=(k,l,v,pl)=>`<button data-a="rankhelp" data-v="${k}"><b>${v==null?'–':v.toLocaleString()}</b><span>${l}<i class="vh"> rating</i></span>${v==null?`<small>${(pl&&pl.g)||0} of 5 games</small>`:''}</button>`;
   return `<section class="scard"><div class="pch"><h2>Match ratings</h2></div><div class="rts">${r('x','01',p.r01,p.r01pl)}${r('c','Cricket',p.rcr,p.rcrpl)}<button data-a="tab" data-v="battles"><b>${(P.cc?.rating||1000).toLocaleString()}</b><span>Battles</span></button></div></section>`}
 function vStats(){
   if(S.stab==='drills')return vDrillStats();if(S.stab==='ach')return vAch();
@@ -262,9 +253,10 @@ function vMatch(){
   if(!x)return `<div class="hub"><p class="sub">Match not found.</p><button class="btn alt" data-a="view" data-v="stats">Back to Stats</button></div>`;
   let turns='';
   if(x.acts){const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
-    turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="lg">Leg ${li+1}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(a.res==='Bust'?'Bust':a.res==='No double'?'No double':a.v)}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`).join('');}
-  else if(x.tlog){const legs={};x.tlog.forEach(t=>(legs[t.leg]??=[]).push(t));
-    turns=Object.entries(legs).map(([lg,l])=>`<h3 class="lg">Leg ${lg}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(t.l)}</td></tr>`).join('')}</tbody></table></div>`).join('');}
+    turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="legh">Leg ${li+1}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(a.res==='Bust'?'Bust':a.res==='No double'?'No double':a.v)}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`).join('');}
+  else if(x.tlog){const legs={};x.tlog.forEach(t=>{const L=legs[t.leg]??=[],z=L[L.length-1];if(z&&x.players.length>1&&z.who===t.who&&z.l===t.l)return;L.push(t)}); // before 1.15 the winning turn was written down twice
+
+    turns=Object.entries(legs).map(([lg,l])=>`<h3 class="legh">Leg ${lg}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(t.l)}</td></tr>`).join('')}</tbody></table></div>`).join('');}
   return `<div class="hub"><button class="back" data-a="view" data-v="stats">← Stats</button>
   <section class="card"><div class="ch"><h2>${esc(x.title)}</h2><span class="sub">${esc(x.d)}</span></div><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · legs ${x.won.join('–')} · ${esc(x.fmt)}</p>
   <div class="tiles2">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div></section>
@@ -280,8 +272,8 @@ const CRESTS={
 };
 const crestSvg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${(CRESTS[k]||CRESTS.shield)}</svg>`;
 const youNews=()=>!!P.me&&!P.me.guest&&(settled()&&!!(P.ach&&P.ach.n)||cloudOK()&&frIn().length>0);
-function vProfile(){const g=!P.me||P.me.guest,fr=!g&&canFriend()&&cloudOK(),n=fr?frSorted().length:0,[e,t]=acTot(),nw=P.ach&&P.ach.n;
-  return `<div class="hub youp">${g?'<h1 class="h">You</h1><section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats and get a rank.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':playerCard(ME_EMAIL)+pcExtras()+frHome()}
+function vProfile(){const g=!P.me||P.me.guest,h1='<h1 class="vh">You</h1>',fr=!g&&canFriend()&&cloudOK(),n=fr?frSorted().length:0,[e,t]=acTot(),nw=P.ach&&P.ach.n;
+  return `<div class="hub youp">${g?'<h1 class="h">You</h1><section class="card guestc"><h2>You\'re playing as a guest</h2><p class="sub">Join free to keep your stats and get a rank.</p><button class="btn" data-a="objoinguest">Join Ton+</button></section>':h1+playerCard(ME_EMAIL)+pcExtras()+frHome()}
   <section class="scard llist">${lrow('stats','','Stats','Averages, records and every match')}${settled()?lrow('achopen','','Medals',`${e} of ${t} earned`,nw?`${nw} new`:'›'):''}${fr?lrow('view','friends','Friends',n?`${n} friend${n===1?'':'s'}`:'Add the people you play with'):''}${g?'':lrow('view','recap','Weekly recap','Your week in darts')}</section>
   <section class="scard llist">${lrow('gear','','Settings','Scoring, caller, bots, account')}${lrow('invite','','Invite a friend','Share a link to Ton+')}</section>
   </div>`;
@@ -315,7 +307,7 @@ function sPage(k){
   return ''}
 function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
   if(g)return `<div class="hub"><div class="ch"><button class="sback" data-a="sp" data-v="">‹ Settings</button></div><h1 class="h">${g[1]}</h1><section class="card spage">${sPage(k)}</section>${k==='pub'?myBotCard():''}</div>${S.del?deleteSheet():''}${S.rst?resetSheet():''}${S.wd?wordSheet():''}${S.mg?mergeSheet():''}`;
-  return `<div class="hub set2">${YOU}<h1 class="h">Settings</h1><section class="card slist">${SGROUPS.map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span class="sic" aria-hidden="true">${SICON[k]||''}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
+  return `<div class="hub set2">${YOU}<h1 class="h">Settings</h1><section class="card slist">${SGROUPS.filter(g=>g[0]!=='testing'||P.tester||/[?&]debug=1/.test(location.search)).map(([k,t,d])=>`<button class="srow" data-a="sp" data-v="${k}"><span class="sic" aria-hidden="true">${SICON[k]||''}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section>
   <section class="scard llist"><button class="lrow" data-a="view" data-v="whatsnew"><span><b>What's new</b><small>v${APPV} · ${esc(CHANGELOG[0].t)}</small></span><em>›</em></button><button class="lrow fbl" data-a="fbopen"><span><b>Send feedback or report a bug</b><small>Goes straight to the club admin</small></span><em>Report</em></button></section></div>`}
 const SICON={scoring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',matches:'<svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M4 4l6 6M14 14l6 6M20 14v6h-6"/></svg>',caller:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',notif:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',display:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',pub:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',account:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/></svg>',testing:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>'};
 
@@ -353,7 +345,7 @@ const COUNTRIES=[['US','United States'],['CA','Canada'],['GB','United Kingdom'],
 const obNew=x=>({step:3,email:'',name:'',pin:'',word:'',country:obHere(),mkt:false,...x});
 // where the phone thinks it is, if that's on the list
 function obHere(){try{const c=(navigator.language||'').split('-')[1];if(COUNTRIES.some(x=>x[0]===c))return c}catch(e){}return 'US'}
-function vWelcome(){const o=S.ob??=obNew();const st=o.step;
+function vWelcome(){let o=S.ob??=obNew();if(o.step===4&&!P.me)o=S.ob=obNew({note:o.note});const st=o.step;
   if(st==='si')return `<div class="ob"><h1 class="h">Sign in</h1>${o.note?`<p class="sub">${esc(o.note)}</p>`:''}
     <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email||'')}" placeholder="you@email.com"></label>
     <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin||'')}" placeholder="••••"></label>
@@ -370,7 +362,7 @@ function vWelcome(){const o=S.ob??=obNew();const st=o.step;
     <button class="btn" data-a="fpword" ${o.busy?'disabled':''}>${o.busy?'Saving…':'Set new PIN and sign in'}</button>
     <p class="note">No security word yet, or can't remember it? Ask the club admin to reset your PIN.</p>
     <button class="btn alt" data-a="obsi">Back to sign in</button></div>`;
-  if(st===3)return `<div class="ob obj"><div class="obhd"><span class="obcrest">${document.querySelector('.brand svg')?.outerHTML||''}</span><h1 class="h">Join Ton+ Society</h1><p class="sub">Keep score, train, and find out how good you are.</p></div>
+  if(st===3)return `<div class="ob obj"><div class="obhd"><span class="obcrest">${document.querySelector('.brand svg')?.outerHTML||''}</span><h1 class="h">Join Ton+ Society</h1><p class="sub"${o.note?' role="status"':''}>${o.note?esc(o.note):'Keep score, train, and find out how good you are.'}</p></div>
     <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
     <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>
     <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${esc(o.pin)}" placeholder="••••"></label>
@@ -378,7 +370,7 @@ function vWelcome(){const o=S.ob??=obNew();const st=o.step;
     <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c,n])=>`<option value="${c}" ${o.country===c?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me Ton+ news</span></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
-    <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Join free'}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button>${o.fromGuest?'':'<div class="obskip"><button class="lnk" data-a="obguest">Just score a game</button></div>'}<p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
+    <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Join free'}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><div class="obskip"><button class="lnk" data-a="${o.fromGuest?'obback">Not now':'obguest">Just score a game'}</button></div><p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
   return `<div class="ob"><h1 class="h">How well do you play?</h1><p class="sub">This sets up the app and your first bot. It learns the rest from your games.</p>
     ${[['new','New to darts','Tap each dart, with tips as you go'],['beginner','I play now and then','Simple checkout routes, friendly bots'],['intermediate','I play a lot','Full checkout routes, tougher bots']].map(([k,t,d])=>`<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
 }

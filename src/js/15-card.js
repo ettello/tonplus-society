@@ -15,9 +15,9 @@ function cardData(e,hum){const p=prof(e),a=P.accounts[e]||{},ml=(hum?humLog(e):p
     avg:xd?(sum('pts',x=>x.k==='x01')/xd*3).toFixed(2):'–',mpr:cd?(sum('marks',x=>x.k==='cricket')/cd*3).toFixed(2):'–',co:da?Math.round(100*sum('dHit',x=>x.k==='x01')/da)+'%':'–',
     leg:p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:me?myMeds().map(x=>medCoin(x,acSt(acBy(x[0])).v)):[],founder:a.no&&a.no<=100}}
 // one score, big. The 01 and Cricket ratings live in Stats
-function rankLine(d,fd){if(fd)return `<div class="pcrk"><span>Club rank</span><b>${d.tn||'–'}</b><i>01 ${d.rk01} · Cricket ${d.rkCr}</i></div>`;
-  if(!settled())return `<p class="pcrk pcwait">${P.me&&!P.me.guest?`${GATE-(prof(ME_EMAIL).games||0)} more match${GATE-(prof(ME_EMAIL).games||0)===1?'':'es'} to unlock medals and your club rank`:''}</p>`;
-  const s=skillOf(ME_EMAIL),k=clubIx();return `<button class="pcrk" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank</span><b>${CLUB[k]}</b><i>${s.a?`Playing like a ${Math.round(s.a)} average · `:''}${rkNote(s,k)}</i></button>`}
+function rankLine(d,fd){if(fd)return `<div class="pcrk"><span>Club rank</span><b>${d.tn===CLUB[0]?rkL(0):d.tn||'–'}</b><i>01 ${d.rk01} · Cricket ${d.rkCr}</i></div>`;
+  if(!settled())return `<p class="pcrk pcwait">${P.me&&!P.me.guest?`${GATE-played()} more ${GATE-played()===1?'game':'games'} to unlock your medals`:''}</p>`;
+  const s=skillOf(ME_EMAIL),k=clubIx();return `<button class="pcrk" data-a="rankhelp" data-v="r"><span>Club rank</span><b>${rkL(k)}</b><i>${s.a?`Playing like a ${Math.round(s.a)} average · `:''}${rkNote(s,k)}</i></button>`}
 function playerCard(e,fd){const d=fd||cardData(e);
   return `<section class="pcard pc-${d.t.c}${d.tm?' tm'+d.tm:''}" aria-label="${esc(d.name)}'s player card">
   <div class="pct"><span class="pcb">Ton+ Society</span>${d.no?`<span class="pcno">No. ${d.no}</span>`:''}</div>
@@ -25,7 +25,7 @@ function playerCard(e,fd){const d=fd||cardData(e);
   ${rankLine(d,fd)}
   ${d.fresh?`<p class="pcempty">${d.empty||'Your averages, best leg and checkouts fill in after your first match.'}</p>`:`<div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b${v==='–'?' class="na"':''}>${v}</b><span>${l}</span></div>`).join('')}</div>
   <p class="pcf">${d.foot||'Last 30 days · best checkout and 180s are lifetime'}</p>`}
-  ${!fd&&!settled()&&!d.founder?'':`<div class="pcbot"><div class="pcbs">${!fd&&!settled()?'':d.badges.length?d.badges.map(b=>`<button class="pcbd" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}" aria-label="${esc(b.name)}, ${b.cap} medal: what is it?"><i class="${b.mt}${b.lab.length>4?' sm':''}">${esc(b.lab)}</i><span class="rib">${esc(b.cap)}</span></button>`).join(''):`<p class="pcnone">${fd?'No medals yet.':'Your medals show up here as you earn them.'}</p>`}</div>${d.founder?'<button class="pcseal" data-a="bdinfo" data-v="founder" aria-label="Founding Member: what is it?"><span>Founding</span><span>Member</span></button>':''}</div>`}
+  ${!fd&&!settled()&&!d.founder?'':`<div class="pcbot"><div class="pcbs">${!fd&&!settled()?'':d.badges.length?d.badges.map(b=>`<button class="pcbd" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}" aria-label="${esc(b.lab)} ${esc(b.cap)}: ${esc(b.name)} medal"><i class="${b.mt}${b.lab.length>4?' sm':''}">${esc(b.lab)}</i> <span class="rib">${esc(b.cap)}</span></button>`).join(''):`<p class="pcnone">${fd?'No medals yet.':'Your medals show up here as you earn them.'}</p>`}</div>${d.founder?'<button class="pcseal" data-a="bdinfo" data-v="founder"><span>Founding</span> <span>Member</span></button>':''}</div>`}
   </section>`}
 // ---- story image (1080×1920) drawn on canvas so it can be shared as a picture
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -46,13 +46,13 @@ function drawStory(e){const d=cardData(e),t=d.t,W=1080,H=1920,cv=document.create
   T('Ton+ Society',L,y+84,F(700,40,'s'),t.acc);if(d.no){g.font=F(600,30,'c');T(`No. ${d.no}`,R,y+80,F(600,30,'c'),t.sub,'right')}
   T(d.name,L,y+186,F(700,72,'s'),t.ink);
   T([d.cc,d.since?`Member since ${d.since}`:''].filter(Boolean).join('  ·  '),L,y+234,F(400,26),t.sub);
-  [[d.tn,'','CLUB RANK'],[d.rk01,d.sub01,'01 RATING'],[d.rkCr,d.subCr,'CRICKET']].forEach(([rk,r,l],i)=>{const bx2=L+i*216;rr(g,bx2,y+270,200,126,24);g.strokeStyle=t.line;g.lineWidth=2;g.stroke();T(l,bx2+18,y+308,F(500,20),t.sub);T(rk,bx2+18,y+354,F(700,42,i?'c':'s'),t.acc);if(r)T(String(r),bx2+18,y+382,F(400,22),t.sub)});
+  [[d.tn===CLUB[0]?rkL(0):d.tn,'','CLUB RANK'],[d.rk01,d.sub01,'01 RATING'],[d.rkCr,d.subCr,'CRICKET']].forEach(([rk,r,l],i)=>{const bx2=L+i*216;rr(g,bx2,y+270,200,126,24);g.strokeStyle=t.line;g.lineWidth=2;g.stroke();T(l,bx2+18,y+308,F(500,20),t.sub);T(rk,bx2+18,y+354,F(700,42,i?'c':'s'),t.acc);if(r)T(String(r),bx2+18,y+382,F(400,22),t.sub)});
   [[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].forEach(([v,l],i)=>{const cx=L+(i%3)*216,cy=y+470+Math.floor(i/3)*112;T(String(v),cx,cy,F(700,56,'c'),t.ink);T(l,cx,cy+32,F(400,22),t.sub)});
   T('Last 30 days · best checkout and 180s are lifetime',L,y+716,F(400,20),t.sub);
   d.badges.forEach((b,i)=>{const cx=L+60+i*164,cy=y+h-150;const top=b.mt==='mt4';g.beginPath();g.arc(cx,cy,54,0,7);g.fillStyle=top?t.acc:'rgba(0,0,0,.2)';g.fill();g.lineWidth=3;g.strokeStyle=t.acc;g.stroke();T(b.lab,cx,cy+14,F(700,b.lab.length>4?28:b.lab.length>3?34:40,'c'),top?'#14100a':t.acc,'center');T(b.cap,cx,cy+96,F(400,21),t.sub,'center')});
   if(d.founder){const cx=R-62,cy=y+h-150;g.setLineDash([6,6]);g.beginPath();g.arc(cx,cy,60,0,7);g.strokeStyle=t.acc;g.lineWidth=3;g.stroke();g.setLineDash([]);T('FOUNDING',cx,cy-4,F(600,17),t.acc,'center');T('MEMBER',cx,cy+22,F(600,17),t.acc,'center')}
   // rank progress
-  const py=1460;T(d.tn,180,py,F(700,56,'s'),t.acc);
+  const py=1460;T(d.tn===CLUB[0]?rkL(0):d.tn,180,py,F(700,56,'s'),t.acc);
   const sk=skillOf(e),pg=rkProg(sk,d.ci).p;{T(sk.a?`Playing like a ${Math.round(sk.a)} average`:rkNote(sk,d.ci),900,py,F(400,32),'#c9bfa6','right');rr(g,180,py+40,720,20,10);g.fillStyle='#2a2416';g.fill();rr(g,180,py+40,720*Math.max(.03,pg),20,10);g.fillStyle=t.bar;g.fill()}
   return cv}
 async function shareMyCard(){count('feature:share-player-card');const cv=drawStory(ME_EMAIL);const name='tonplus-player-card.png';

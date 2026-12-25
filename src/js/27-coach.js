@@ -61,7 +61,7 @@ function dtDone(d,k){const a=d*864e5+dayOff(),b=a+864e5,on=x=>x.t>=a&&x.t<b,M=()
   return k==='sess'?P.taskDone===d:k==='battle'?on({t:(P.cc||{}).lastB||0}):k==='bot'?M().some(x=>x.w&&(x.opp||[]).includes('bot')):k==='match'?M().length>0:k==='pz'?dl('pz').filter(x=>/^Win/.test(x.lab||'')).length>=3:dl(k.slice(2)).length>0}
 function dayTask(){const d=dayNo(),o=P.dtk;let k=o&&o.d===d&&dtOk(o.k)?o.k:null;
   // picked once a day, so finishing it doesn't swap it for another. Yesterday's is kept for a match that lands late from another device
-  if(!k){const c=weakSpots(),L=['sess','battle','bot',...(c.share===0?[]:['pz','d:gate']),'sess','match'].filter(z=>z!=='pz'||!isNew());k=c.weak.length&&d%2?'d:'+coDrills(c.weak[0].a)[0]:L[d%L.length];if(k==='d:pz')k='pz';P.dtk={d,k,p:o&&o.d<d?{d:o.d,k:o.k}:null};saveP()}
+  if(!k){const c=weakSpots(),L=['sess','battle','bot',...(c.share===0?[]:['pz','d:gate']),'sess','match'].filter(z=>(z!=='pz'||!isNew())&&(z!=='battle'||settled()&&!isNew()));k=c.weak.length&&d%2?'d:'+coDrills(c.weak[0].a)[0]:L[d%L.length];if(k==='d:pz')k='pz';P.dtk={d,k,p:o&&o.d<d?{d:o.d,k:o.k}:null};saveP()}
   const [t,go]=dtText(k);return {t,go,k,done:dtDone(d,k)}}
 
 /* ---------- Day streak ---------- finishing Today's task adds a day. Every 7th day earns a freeze (2 at most), and a freeze

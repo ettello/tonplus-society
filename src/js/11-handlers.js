@@ -14,7 +14,7 @@ const H={
   tbot(key){
     const s=S.setup,g=slotGet(s,key);
     if(g.bots[g.i]){g.bots[g.i]=null;g.arr[g.i]='';g.arr[g.i]=freeName(s,slotNo(g));g.em[g.i]=''}
-    else{const lv=myBotLv(GAMES[s.series?'501':s.game]?.kind==='cricket'?'c':'x');g.bots[g.i]=lv;g.arr[g.i]=botName(s,lv);g.em[g.i]=''}
+    else{const lv=myBotLv(GAMES[s.series?'501':s.game]?.kind==='cricket'?'c':'x');g.bots[g.i]=lv;g.arr[g.i]=botName(s,lv);g.em[g.i]='';s.mlv={x:myBotLv('x'),c:myBotLv('c')}}
     render();
   },
   blv(v){const s=S.setup,parts=v.split(':'),d=+parts.pop(),g=slotGet(s,parts.join(':'));g.bots[g.i]=lvStep(g.bots[g.i],d);if(BT.some(t=>t&&g.arr[g.i].startsWith(t))){g.arr[g.i]='';g.arr[g.i]=botName(s,g.bots[g.i])}render()},
@@ -40,7 +40,7 @@ const H={
   rematch(){
     const m=S.match;
     const cfg=cfgFrom(m,m.series?'501':m.game,m.series?newSeries(m.players.length,m.series.legs):null,undefined);
-    delete cfg.starter;
+    delete cfg.starter;if(m.botAdj)botMove(cfg,m.botAdj.from,m.botAdj.to);
     begin(newMatch(cfg,m.sample));
   },
   nextg(){
@@ -162,7 +162,7 @@ const H={
     if(!validEmail(e))o.err='Enter a valid email.';else if(P.accounts[e])o.err='That email is already a member.';
     else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>(a.name||'').toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>(a.name||'').toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
     else if(!/^\d{4}$/.test(o.pin||''))o.err='Your PIN needs exactly 4 digits.';
-    else if(cloudOK()&&(o.word||'').trim().length<3)o.err='Add a security word (at least 3 letters). It lets you reset a forgotten PIN.';
+    else if((o.word||'').trim().length<3)o.err='Add a security word, 3 letters or more. It gets you back in if you forget your PIN.';
     if(o.err||o.busy){render();return}
     const done=res=>{o.busy=false;
       if(res.err&&!isOff(res.err)){o.err=/already a member/i.test(res.err.message)?'That email is already a member. Tap "Sign in" below.':/name is taken/i.test(res.err.message)?`"${n}" is taken in the club. Try "${n} ${2+Math.floor(Math.random()*8)}".`:res.err.message;render();return}
@@ -189,6 +189,7 @@ const H={
   lvlset(v){if(!P.me){(P.guestLv=v);saveP();render();return}P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;saveP();render()},
   lvlno(){P.lvlNo=Date.now();saveP();render()},
   obguest(){count('feature:guest-game');claimDevice('guest@tonplus.local');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
+  obback(){S.ob=null;S.view=S.match&&S.match.over?'game':'home';render();try{scrollTo(0,0)}catch(e){}},
   objoinguest(){S.ob=obNew({fromGuest:1});S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
   fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:'',word:''};render()},
   fpword(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e))o.err='Enter your email.';else if((o.word||'').trim().length<3)o.err='Enter your security word.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}
@@ -199,11 +200,11 @@ const H={
     if(!validEmail(e))o.err='Enter your email.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Enter your 4-digit PIN.';
     if(o.err||o.busy){render();return}o.busy=true;render();
     drainOutbox().then(()=>rpc('sign_in',{p_device:devId(),p_email:e,p_pin:o.pin})).then(r=>{o.busy=false;claimDevice(e);
-      P.accounts[e]={name:r.name,no:r.member_no,country:r.country,me:true};P.me={email:e,name:r.name,country:r.country,joined:Date.parse(r.since)||Date.now(),level:r.level||'intermediate'};
-      ME=r.name;ME_EMAIL=e;P.evCur=0;applyBlob(e,r.data);if(!P.me.level)P.me.level='intermediate';if(r.crest)S.crest=r.crest;P.synced=1;saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(err){}setTimeout(()=>{syncNow();flagsLoad()},300)},
+      P.accounts[e]={name:r.name,no:r.member_no,country:r.country,me:true};P.me={email:e,name:r.name,country:r.country,joined:Date.parse(r.since)||Date.now(),level:r.level||null};
+      ME=r.name;ME_EMAIL=e;P.evCur=0;applyBlob(e,r.data);if(!P.me.level&&(prof(e).games||0))P.me.level='intermediate';if(r.crest)S.crest=r.crest;P.synced=1;soloFix();saveP();S.ob=null;S.setup=freshSetup();S.view='home';lvAsk();render();try{scrollTo(0,0)}catch(err){}setTimeout(()=>{syncNow();flagsLoad()},300)},
     err=>{o.busy=false;o.pin='';o.err=isOff(err)?'No connection. Signing in needs the internet.':err.message;render()})},
   // the one question: everything else (averages, targets, bot level) starts from it and is learned from games
-  obl(v){const me=P.me;me.level=v;me.goal={avg:{new:40,beginner:50}[v]||60,mpr:{new:1.5,beginner:2}[v]||2.5};P.pdMode=v==='new';S.coHint=P.coHint=true;saveP();S.ob=null;S.setup=freshSetup();S.view='home';count('feature:tour-start');tourGo(0)},
+  obl(v){const me=P.me;if(!me){S.ob=obNew();render();return}me.level=v;me.goal={avg:{new:40,beginner:50}[v]||60,mpr:{new:1.5,beginner:2}[v]||2.5};P.pdMode=v==='new';S.coHint=P.coHint=true;saveP();syncSoon(1500);S.ob=null;S.setup=freshSetup();S.view='home';count('feature:tour-start');tourGo(0)},
   startover(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   ccgo(){S.bsheet=false;S.chE='';vtClr();const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
@@ -238,9 +239,9 @@ const H={
   sessnext(){if(S.dr&&S.dr.k==='take')tkSave(S.dr);const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;if(s.mins.reduce((a,b)=>a+b,0)>=10)P.taskDone=dayNo();saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';render();flashT('Session complete');return}sessGo()},
   sessend(){S.sess=null;S.sessMenu=false;render()},
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
-  quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false}))},
+  quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false,...(played()?{}:{starter:0})}))}, // your very first game starts on your throw, no coin toss
   pstep(v){if(+v===3){const s=S.setup;const names=(s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players).map(n=>n.trim().toLowerCase());if(names.some(n=>!n)){S.err='Every player needs a name.';render();return}if(new Set(names).size<names.length){S.err='Each player needs a different name.';render();return}}S.err='';S.pstep=+v;render();try{scrollTo(0,0)}catch(e){}},
-  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3)addSpot(s);while(s.players.length>3)dropSpot('s:'+(s.players.length-1))}}S.err='';S.pstep=1;S.pq='';S.pall=0;render();try{scrollTo(0,0)}catch(e){}},
+  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3)addSpot(s);while(s.players.length>3)dropSpot('s:'+(s.players.length-1))}}botFresh(S.setup);S.err='';S.pstep=1;S.pq='';S.pall=0;render();try{scrollTo(0,0)}catch(e){}},
   pause(){S.pause=true;render()},
   pausex(){S.pause=false;S.pnext=null;render()},
   leave(){S.pause=false;S.view='home';render();try{scrollTo(0,0)}catch(e){}},
@@ -304,7 +305,7 @@ const H={
   pushset(v){if(v==='on')pushOn();else pushOff()},
   recapset(v){P.recapPush=v==='on';saveP();if(P.push)pushSave().catch(()=>{});render()},
   match(v){S.mid=+v;S.view='match';render();try{scrollTo(0,0)}catch(e){}},
-  delp(v){delete P.profiles[v];saveP();render()}
+
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;H[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('input',e=>{

@@ -9,7 +9,7 @@ let q=boot();ok([...q.doc.querySelectorAll('.tabs button')].map(b=>b.textContent
 // day one
 ok(!!q.has('quickbot')&&!q.has('trainstart')&&!/rank|medal|streak/i.test(q.tx())&&q.doc.querySelectorAll('#app button').length<=4,'day one: one big button, no ranks, no streaks');
 q.c('tab','play');q.c('tab','battles');ok(!q.has('chalnew')&&!/Duels|board/i.test(q.tx())&&!!q.has('bsheet'),'day one battles: just the battle');
-q.c('tab','profile');ok(!q.has('achopen')&&!q.has('rankhelp')&&/3 more matches to unlock medals and your club rank/.test(q.tx()),'day one You: says what is coming');
+q.c('tab','profile');ok(!q.has('achopen')&&!q.has('rankhelp')&&/3 more games to unlock your medals/.test(q.tx()),'day one You: says what is coming');
 // two matches: still quiet, even with medals won
 q=boot({games:2,wins:2,t100:4,mlog:X(2)},{last:{game:'501',players:['Tester','Clerk'],pbot:[null,2],pemail:['t@x.com',''],legs:1}});ok(!!q.has('again')&&!!q.has('trainstart')&&!/Club rank/.test(q.tx())&&!!q.doc.querySelector('.hst'),'after a match: play again, train, bot, today\'s task');
 ok(q.T.P.ach.g.ton.length>0&&!q.doc.querySelector('.navdot'),'medals are being counted, quietly');
@@ -37,3 +37,10 @@ q=boot({games:12,mlog:X(12),r01:1310});{const T=q.T,m=T.newMatch({game:'501',pla
 q=boot();q.T.H.tourgo();const n0=q.w.__sb||0;for(let i=0;i<3;i++)q.c('tournext');ok(q.T.S.tour===3&&(q.w.__sb||0)===n0&&/You/.test(q.doc.querySelector('#tour h2').textContent),'tour points at the tabs without scrolling');q.c('tournext');ok(q.T.S.view==='home'&&q.T.S.tour==null,'and ends on Home');
 // guest
 q=boot({},{accounts:{'g@tonplus.local':{name:'Guest',me:true}}},{email:'g@tonplus.local',name:'Guest',guest:true});q.c('tab','profile');ok(!!q.has('objoinguest')&&!!q.has('gear')&&!q.doc.querySelector('.pcard'),'guest: join, stats, settings');
+
+// cricket: the other card shows the gap to whoever is throwing, dart by dart
+{const c=boot({games:12,mlog:X(12)}),T=c.T,mk=(n,hc)=>{const m=T.newMatch({game:'cricket',players:n,pbot:n.map(()=>null),pemail:n.map((_,i)=>i?'':'t@x.com'),legs:1,rated:false});m.pending=null;T.P.crAuto=false;T.S.match=m;T.S.view='game';T.S.rules=false;T.render();return m},P=()=>[...c.doc.querySelectorAll('.side .pts')].map(e=>e.textContent),hit=(i,x)=>[...c.doc.querySelectorAll('[data-a=crd]')].find(b=>b.dataset.v==i&&b.dataset.m==x).click();
+ let m=mk(['Tester','Pal']);T.S.crask=0;ok(P().join('|')==='0|Even0 pts','cricket starts even');hit(0,3);ok(P()[1]==='Even0 pts','closing a number is not points');hit(0,1);ok(P().join('|')==='20|−200 pts','one dart: they are 20 behind');hit(0,3);ok(P().join('|')==='80|−800 pts','next dart moves it');
+ c.c('undo');ok(P().join('|')==='20|−200 pts','undo moves it back');c.c('crent');if(m.turn!==1&&c.has('crset'))c.c('crset','off');ok(T.S.match.turn===1&&P().join('|')==='+2020 pts|0','their throw: now your side shows the gap, +20');
+ hit(1,3);hit(1,2);ok(P().join('|')==='−1820 pts|38','and it flips when they pass you');
+ m=mk(['Tester','Pal','Zoe']);m.cp=[40,56,24];T.render();ok(P().join('|')==='40|+1656 pts|−1624 pts','three players: everyone against the thrower')}

@@ -1,10 +1,11 @@
 <!doctype html><html><body style="margin:0;background:#000"><iframe id="f" style="border:0;display:block"></iframe><pre id="o"></pre><script>
-var q=location.search.slice(1).split('&'),W=+q[0],H=+q[1],old=q[2]==='old';
+var q=location.search.slice(1).split('&'),W=+q[0],H=+q[1],old=q.indexOf('old')>1,lg=q.indexOf('lg')>1;
 var f=document.getElementById('f');f.style.width=W+'px';f.style.height=H+'px';
 localStorage.setItem('tps.v3',JSON.stringify({profiles:{},log:[],accounts:{"a@b.com":{name:"Anthony",no:2}},me:{email:"a@b.com",name:"Anthony",level:"intermediate",joined:1},shared:1,seenVer:"1.0",crAuto:false,last:{game:'cricket',mode:'single',players:['Anthony','Coordinator'],pbot:[null,4],pemail:['a@b.com',''],legs:3,fmt:'bo'}}));
 localStorage.removeItem('tps.s');
 f.src=old?'app10.html?old=1':'app.html';
 var NM=function(g,pl,bots,after){return function(T){T.S.match=null;T.begin(T.newMatch({game:g,players:pl,pbot:bots,pemail:pl.map(function(){return ''}),legs:3,rated:false,kst:501,kpts:3}));var m=T.S.match;if(g==='koth')T.H.kking('0');else m.pending=null;T.S.view='game';if(after)after(T,T.S.match)}};
+var gd=function(k){return function(T){T.S.match=null;T.S.cc=null;T.H.drgo(k)}};
 var x=function(a){return function(T,m){a.forEach(function(v){T.x01Score(m,v)})}};
 var SC=[
  ['home',0,function(T){T.S.match=null;T.S.view='home'}],['battles',0,function(T){T.S.match=null;T.S.view='battles'}],['you',0,function(T){T.S.match=null;T.S.view='profile'}],['settings',0,function(T){T.S.match=null;T.S.sp='';T.S.view='settings'}],
@@ -19,9 +20,12 @@ var SC=[
  ['cricket-2p',1,NM('cricket',['Anthony','Salvatore'],[null,4])],
  ['cricket-solo',1,NM('cricket',['Anthony'],[null])],
  ['cricket-4p',1,NM('cricket',['Anthony','Bea','Cal','Dee'],[null,null,null,null])],
+ ['killer-2p',1,NM('killer',['Anthony','Salvatore'],[null,null])],['bobs-solo',1,NM('bobs',['Anthony'],[null])],['bobs-2p',1,NM('bobs',['Anthony','Bea'],[null,null])],
+ ['501-3p-perdart',1,NM('501',['Anthony','Bea','Cal'],[null,null,null],function(T,m){T.P.pdMode=true;x([60,100,45,60])(T,m)})],['cricket-3p',1,NM('cricket',['Anthony','Bea','Cal'],[null,null,null],function(T){T.P.pdMode=false})],
  ['killer-3p',1,NM('killer',['Anthony','Bea','Cal'],[null,null,null])],
  ['killer-4p',1,NM('killer',['Anthony','Bea','Cal','Dee'],[null,null,null,null])],
  ['koth',1,NM('koth',['Anthony','Bea','Cal'],[null,null,null],x([60,100,45]))],
+ ['warm-up',1,function(T){T.S.match=null;T.S.dsheet='loose';T.H.dstart()}],
  ['drill-doubles',1,function(T){T.S.match=null;T.H.drgo('dbl')}],
  ['drill-treble',1,function(T){T.S.match=null;T.H.drgo('treble')}],
  ['drill-atd',1,function(T){T.S.match=null;T.H.drgo('atd')}],
@@ -33,12 +37,13 @@ var SC=[
  ['takeout',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.log=[{n:141,k:9,lv:85}];T.S.dr.cur=170;T.S.ccHint=false}],
  ['takeout-turn',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.log=[{n:141,k:9,lv:85}];T.S.dr.cur=170;T.S.dr.vs={n:170,rem:70,t:[{v:100,b:0,r:170},{v:0,b:1,r:70}]};T.S.vtE=''}],
  ['takeout-co',1,function(T){T.S.match=null;T.S.cc=null;T.P.tks={n:20,t:'hard'};T.H.drgo('take');T.S.dr.cur=170;T.S.dr.vs={n:170,rem:70,t:[{v:100,b:0,r:170}]};T.S.vtAsk=1}],
+ ['drill-done',0,function(T){T.S.match=null;T.S.cc=null;T.H.drgo('dbl');T.S.dr.over=true}],['duel-done',0,NM('bobs',['Anthony'],[null],function(T,m){m.comp={type:'duel',them:'Salvatore',won:true,note:'You beat Salvatore, 45 to 27!'};m.over=true;m.winner=0})],
  ['end-screen',0,NM('501',['Anthony','Salvatore'],[null,null],function(T,m){m.legsN=1;m.need=1;m.rem[0]=40;T.x01Out(m,40,2,1)})]
 ];
 var out=[];
 f.onload=function(){setTimeout(function(){var w=f.contentWindow,T=w.__T,d=w.document;var st=d.createElement('style');st.textContent='*{animation-duration:0s!important;transition:none!important}';d.head.appendChild(st);
  var i=0;function next(){if(i>=SC.length){document.getElementById('o').textContent=JSON.stringify(out);f.remove();return}
-  var s=SC[i++];try{T.S.sheet=false;T.S.dsheet=null;T.S.rules=false;s[2](T);T.render();w.dispatchEvent(new w.Event('resize'))}catch(e){out.push({s:s[0],err:String(e)});return setTimeout(next,10)}
+  var s=SC[i++];try{T.S.tsize=lg?'l':'n';T.S.sheet=false;T.S.dsheet=null;T.S.rules=false;s[2](T);T.render();w.dispatchEvent(new w.Event('resize'))}catch(e){out.push({s:s[0],err:String(e)});return setTimeout(next,10)}
   setTimeout(function(){var r={s:s[0]};try{
    var se=d.scrollingElement,iw=w.innerWidth,ih=w.innerHeight;
    r.hx=Math.max(0,se.scrollWidth-iw);r.vy=s[1]?Math.max(0,se.scrollHeight-ih):0;

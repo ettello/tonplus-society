@@ -83,3 +83,49 @@ html:not(.oldsafari) .gcard.gwide{display:grid;grid-template-columns:112px minma
 html.oldsafari .gcard.gwide{width:100%}
 /* a leftover third card fills its row */
 @media(max-width:600px){html:not(.oldsafari) .train2 .grow.n3:not(.many)>.gcard:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:112px minmax(0,1fr)}html:not(.oldsafari) .train2 .grow.n3:not(.many)>.gcard:last-child:nth-child(odd) .gart{height:auto;min-height:72px;border-bottom:0;border-right:1px solid rgba(201,161,74,.25)}html:not(.oldsafari) .train2 .grow.n3:not(.many)>.gcard:last-child:nth-child(odd) .gtx{align-self:center}}
+/* cricket: the gap to the thrower, on the other player's card */
+.pts.df{white-space:nowrap;color:var(--ink)}.pts.df.up{color:var(--brass2)}.pts.df small{font:600 15px Barlow,sans-serif;color:var(--mute);margin-left:7px;letter-spacing:0}
+.crh4 .pts.df small{display:block;font-size:12px;line-height:1.1;margin:2px 0 0}
+/* the name bar fills the top of its card, and both cards line up the same way */
+body .crh .side,body.fit .crh .side,body .crh4 .side{padding:0;text-align:center}
+body .crh .side .nm2{border-radius:0}
+body .crh .side .pts{margin-top:4px;margin-bottom:4px}
+.crh4.al .side .nm2{border-radius:0}
+@media(max-width:430px){.crw.wide.n4 .crh4.al .side .pts{padding:2px 1px 0;font-size:24px!important}.crw.wide.n4 .crh4.al .side .pts.df{font-size:21px!important}.crw.wide.n4 .pts.df small{font-size:11px}}
+@media(max-width:350px){.crh .pts.df small{font-size:12px;margin-left:4px}}
+
+/* buttons under a finished drill */
+.drb{margin-top:12px}.drb .btn+.btn{margin-top:8px}
+
+/* game over: tabs are back, and Rematch waits at the bottom like Start does */
+body.ended[data-view=game]{padding-bottom:var(--tabh,calc(96px + env(safe-area-inset-bottom,0px)))}
+body.ended[data-view=game] .tabs{display:grid}
+body.ended .startbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.compc{border:1px solid rgba(201,161,74,.55);border-radius:16px;padding:14px;background:#0c1a14}.compc .lbl{margin:0 0 4px}.compc>b{display:block;font-size:19px;line-height:1.3}.compc.won>b{color:var(--brass2)}.compc .row2{margin-top:12px}
+.lb2 .none{display:block;color:var(--mute);background:none;border:0;padding:6px 0}
+
+.compc .row2{display:flex}.compc .row2 .btn{flex:1}.compc .row2 .btn+.btn{margin-left:10px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* pinching to zoom works on every page, but not on the scoring keys, where two quick thumbs would set it off */
+body.fit .game,body.fit .hub{touch-action:pan-y}
+/* Large text on the scoring screens: they already fill the phone, so the small print grows and the keys keep their place */
+body.lg.fit #app,body.lg.ofit #app{zoom:1}
+body.lg.fit .dcx{font-size:15px!important}body.lg.fit .dchead.many .dcx{font-size:12.5px!important}body.lg.fit .dcm small,body.lg.fit .dcleg{font-size:15px}
+body.lg.fit .top .meta{font-size:15px}body.lg.fit .dcdisp span{font-size:18px}body.lg.fit .crh .side span:not(.pts),body.lg.fit .crh small{font-size:14.5px}body.lg.fit .nm2,body.lg.fit .dcp .dcn{font-size:19px}
+body.lg.fit .dchist .dcrow small{font-size:16px}body.lg.fit .pad .sub,body.lg.fit .card .sub,body.lg.fit .ch .sub{font-size:16px}body.lg.fit .k small{font-size:14px}
+@media (max-width:360px){body.lg.fit .dcx{font-size:13px!important}body.lg.fit .crh .side span:not(.pts),body.lg.fit .crh small{font-size:13px}body.lg.fit .nm2,body.lg.fit .dcp .dcn{font-size:17px}}
+/* two at a time in Killer and Bob's 27: side by side on short phones, so the buttons keep their size */
+@media (max-height:700px) and (max-width:560px){body.fit .gbd:not(.many) .cards{grid-template-columns:repeat(2,minmax(0,1fr))}body.fit .gbd:not(.many) .cards .big{font-size:clamp(34px,7vh,48px)}body.fit .gbd:not(.many) .card .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* waiting player's small print stays readable */
+.dcp:not(.on) .dcx small,.dcp:not(.on) .dcx i,.dcp:not(.on) .dcx s{color:#cbd6cd}
+.pad .grid.two .kmiss{grid-column:1/-1}
+/* three or four players, dart by dart: the history gives way so every key stays on screen */
+@media (max-height:920px){body.fit .dchead.many~.dchist{min-height:30px!important}}
+@media (max-height:660px){body.fit .dchead.many~.dcleg{margin:0;line-height:1.1}}
+
+.endbar{width:100%;box-sizing:border-box;justify-self:center}.ebtns .btn:last-child:nth-child(odd){grid-column:1/-1}
+.drb{margin-top:0}.drb .btn{display:block;width:100%;text-align:center}
+body.ended[data-view=game]{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body.ended #app{padding-bottom:0}.endbar{margin:8px 0 0}
+/* warm-up: the clock takes the room, the buttons stay button-sized */
+body.fit .hub.loose{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}body.fit .hub.loose>*{-webkit-flex:none;flex:none;margin:0 0 10px}body.fit .hub.loose .ltime{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}body.fit .hub.loose .ltime b{font-size:clamp(64px,16vh,140px)}body.fit .hub.loose .btn{min-height:64px}
+.dcp .mem{text-align:center;padding:4px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

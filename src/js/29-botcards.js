@@ -6,7 +6,7 @@ const BRW=['That was only my bot. Come get the real one.','Enjoy it while it las
 const fbFirst=n=>String(n||'').trim().split(/\s+/)[0]||'Friend',fbName=n=>fbFirst(n)+"'s bot",kOf=g=>g==='cricket'?'c':'x';
 function botsOn(){return !!(cloudOK()&&canFriend()&&P.bots&&P.bots.of===ME_EMAIL)}
 async function botLoad(force){if(!cloudOK()||!canFriend()||S.boBusy||(!force&&Date.now()-(S.boAt||0)<60e3))return;S.boBusy=1;S.boAt=Date.now();const me=ME_EMAIL;
-  try{const r=await rpc('bot_sync',{p_device:devId()});if(me!==ME_EMAIL||!r||!r.bots)return;const was=JSON.stringify(P.bots||0),by={};r.bots.forEach(b=>{by[b.id]={p:b.bot,w:b.w,l:b.l}});P.bots={of:me,by,mine:r.mine,cards:r.cards||[]};if(JSON.stringify(P.bots)!==was){saveP();frShow()}}
+  try{const r=await rpc('bot_sync',{p_device:devId()});if(me!==ME_EMAIL||!r||!r.bots)return;const was=JSON.stringify(P.bots||0),by={};r.bots.forEach(b=>{by[b.id]={p:tame(b.bot),w:b.w,l:b.l}});P.bots={of:me,by,mine:r.mine,cards:r.cards||[]};if(JSON.stringify(P.bots)!==was){saveP();frShow()}}
   catch(x){if(!isOff(x))S.boAt=Date.now()+6e5}finally{S.boBusy=0}}
 // ok = ready to play, lock = still learning (n legs so far), none = switched off or no games yet
 function fbInfo(e,k){const f=friendList().find(x=>x.e===e),b=f&&botsOn()&&P.bots.by[f.id],p=b&&b.p&&b.p[k];if(!p)return {st:'none',n:0};const ok=p.n>=FBN&&p.av!=null;return {st:ok?'ok':'lock',n:Math.min(p.n,FBN),lv:ok?(k==='c'?lvOfMpr(p.av):lvOfAvg(p.av)):null,p:b.p,w:b.w,l:b.l,id:f.id,av:p.av}}

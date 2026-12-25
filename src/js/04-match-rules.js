@@ -58,11 +58,11 @@ function legWon(m,p){if(m.koth){kothLeg(m,p);return}
   if(m.fmt==='sets'){
     m.legSet[p]++;
     const sl=m.legSet[p]-Math.max(...m.legSet.filter((_,i)=>i!==p)),dec=m.wb2&&m.setsWon.every(x=>x===m.setNeed-1);
-    if(m.legSet[p]>=m.need&&(!dec||sl>=2||m.legSet[p]>=m.need+2)){m.setsWon[p]++;if(m.setsWon[p]>=m.setNeed){finish(m,p);return}m.msg=`${m.players[p]} wins set ${m.setNo}`;m.setNo++;m.legSet=m.players.map(()=>0)}
+    if(m.legSet[p]>=m.need&&(!dec||sl>=2||m.legSet[p]>=m.need+2)){m.setsWon[p]++;if(m.setsWon[p]>=m.setNeed){finish(m,p,'',1);return}m.msg=`${m.players[p]} wins set ${m.setNo}`;m.setNo++;m.legSet=m.players.map(()=>0)}
     else m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }else{
     const wl=m.won[p]-Math.max(...m.won.filter((_,i)=>i!==p));
-    if(m.won[p]>=m.need&&(!m.wb2||m.need<2||wl>=2||m.won[p]>=m.need+2)){finish(m,p);return}
+    if(m.won[p]>=m.need&&(!m.wb2||m.need<2||wl>=2||m.won[p]>=m.need+2)){finish(m,p,'',1);return}
     m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }
   rot(m,p);m.legNo++;m.starter=(m.starter+1)%m.players.length;startLeg(m);
@@ -118,8 +118,12 @@ function styOf(m,i,j){const f=fbOf(m,i,j);if(f)return {n:'Plays like '+f.n,a:1,d
 function botPress(m,p,lv){const o=m.players.map((_,i)=>i).filter(i=>i!==p);let hot=false;if(m.kind==='x01')hot=o.some(i=>m.rem[i]<=60&&m.rem[i]>0);else if(m.kind==='cricket')hot=o.some(i=>CR.filter((_,t)=>m.mk[i][t]<3).length<=1&&m.cp[i]>=m.cp[p]);return hot?1.12-.006*lvN(lv):1}
 // won from two or more legs behind (two sides only)
 function cameBack(m,p){let d=0,lo=0;(m.players.length===2&&m.wl||[]).forEach(w=>{d+=w===p?1:-1;lo=Math.min(lo,d)});return lo<=-2}
-function finish(m,p,note){
-  if(m.kind!=='x01'&&m.td.length)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
+// what match history shows: the same on the phone that scored it and on everyone else's
+function histOf(m){const p=m.winner,nm=i=>m.members[i][0]+(lvlOf(m,i,0)?` (bot L${LV(lvlOf(m,i,0))})`:'');
+  return {title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),players:m.players.map((n,i)=>team(m,i)?n:nm(i)),win:p==null?(m.note||'No winner'):m.players[p],won:m.won.slice(),setsWon:m.fmt==='sets'?m.setsWon.slice():null,
+    stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null}}
+function finish(m,p,note,logged){
+  if(m.kind!=='x01'&&m.td.length&&!logged)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];if(m.comp&&m.kind==='bobs')compDone(m.comp,m.bs[0]);
   if(m.drill){if(m.drill.k==='sit'){dlog('sit',p===0?1:0,p===0?'Won':'Lost');const b=sitLevel();let to=b===11?(p===0?1:11):Math.round((b+(p===0?0.2:-0.2))*10)/10;if(to!==11){if(to<1)to=11;to=Math.min(10,to)}(P.myBot??={}).s=to;m.botAdj={from:b,to,k:'s'}}return}
   if(m.game==='301'&&m.bots.some(b=>b.some(Boolean)))pathDone('bot301');
@@ -131,7 +135,7 @@ function finish(m,p,note){
   m.members.forEach((mem,i)=>mem.forEach((n,j)=>{
     if(lvlOf(m,i,j))return;
     const em2=(m.emails&&m.emails[i][j])||'';if(!em2)return;P.accounts[em2]??={name:n};
-    const pr=prof(em2),st=m.ms[i][j];pr.games++;if(p===i){pr.wins++;if(cameBack(m,i))pr.cBk=(pr.cBk||0)+1}
+    const pr=prof(em2),st=m.ms[i][j];if(m.players.length<2)pr.solo=(pr.solo||0)+1;else{pr.games++;if(p===i){pr.wins++;if(cameBack(m,i))pr.cBk=(pr.cBk||0)+1}}
     if(m.kind==='x01'){pr.xPts+=st.pts;pr.xDarts+=st.darts;if(st.darts)pr.bestAvg=Math.max(pr.bestAvg,+(st.pts/st.darts*3).toFixed(1));pr.hiOut=Math.max(pr.hiOut,st.out);pr.t180+=st.t180}
     if(m.kind==='x01'){pr.dAt=(pr.dAt||0)+(st.dAt||0);pr.dHit=(pr.dHit||0)+(st.dHit||0);pr.t140=(pr.t140||0)+st.t140;pr.t100=(pr.t100||0)+st.t100}
     if(p===i&&m.players.length===2&&!team(m,0)&&!team(m,1)&&(m.kind==='x01'||m.kind==='cricket')&&!m.hc&&!m.custom){const bl=lvlOf(m,1-i,0);if(bl&&bl!==11&&!fbHas(m))pr.hiBot=Math.max(pr.hiBot||0,BT.indexOf(btOf(bl)))}
@@ -147,14 +151,11 @@ function finish(m,p,note){
   P.log.unshift({d:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),g:label,w:p==null?(note||'No winner'):m.players[p],
     s:m.members.flatMap((mem,i)=>mem.map((n,j)=>n+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'')+' '+summ(m,i,m.ms[i][j]))).join(' · ')});
   P.log=P.log.slice(0,30);saveP();
-  rateMatch(m);myBotAdjust(m,p);fbFinish(m,p);
+  rateMatch(m);myBotAdjust(m,p);fbFinish(m,p);botFresh(P.last);botFresh(S.setup);
   if(ME_EMAIL){const pm=prof(ME_EMAIL);(P.rh??=[]).push({t:Date.now(),r01:pm.r01??null,rcr:pm.rcr??null});if(P.rh.length>400)P.rh.shift()}
-  const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
   m.id=m.id||uuid4();
   const mem=(m.koth?m.koth.pp.map(x=>[x.email]):m.emails)||[],myS=(m.emails||[]).findIndex(x=>x.includes(ME_EMAIL)),iPlayed=!!ME_EMAIL&&mem.flat().includes(ME_EMAIL);
-  if(iPlayed)(P.matches??=[]).unshift({id:Date.now(),me:ME_EMAIL,side:myS,w:p!=null&&p===myS,bot:m.bots.some(b=>b.some(Boolean)),mid:m.id,at:Date.now(),emails:m.players.map((_,i)=>!lvlOf(m,i,0)&&m.emails&&!team(m,i)?m.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),
-    players:m.players.map((n,i)=>team(m,i)?n:nm(i,0)),win:p==null?(note||'No winner'):m.players[p],won:m.won.slice(),setsWon:m.fmt==='sets'?m.setsWon.slice():null,
-    stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null});
+  if(iPlayed)(P.matches??=[]).unshift({id:Date.now(),me:ME_EMAIL,side:myS,w:p!=null&&p===myS,bot:m.bots.some(b=>b.some(Boolean)),mid:m.id,at:Date.now(),emails:m.players.map((_,i)=>!lvlOf(m,i,0)&&m.emails&&!team(m,i)?m.emails[i][0]||null:null),d:new Date().toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),...histOf(m)});
   P.matches=(P.matches||[]).slice(0,60);saveP();
 }
 const avg=st=>st.darts?(st.pts/st.darts*3).toFixed(1):'–';
@@ -221,7 +222,7 @@ function editTurn(v){
   push();const was=a.v;
   const nm=clone(m);nm.acts[S.edit.i].v=v;
   S.match=rebuild(nm);
-  S.match.msg=`Turn ${S.edit.n} for ${a.who} changed from ${was} to ${v}. Scores after it were recalculated.`;
+  S.match.msg=`${a.who}'s ${was} is now ${v}. Scores after it were recalculated.`;
   S.edit=null;render();
 }
 

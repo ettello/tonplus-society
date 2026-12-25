@@ -16,7 +16,7 @@ w.__T.H.tab('profile');ok(doc.querySelector('#app .hub > .pcard'),'You opens wit
 w.__T.H.tab('profile');c('bdopen');ok(doc.querySelector('#bd-t'),'medal picker opens');c('bdclose');
 
 // settings are grouped; each group opens its own page
-w.__T.H.gear();ok(doc.querySelectorAll('.srow').length===8,'Settings lists 8 groups');c('sp','caller');ok(/Caller voice/.test(doc.querySelector('#app').textContent),'Caller & sound page opens');c('sp','');ok(doc.querySelectorAll('.srow').length===8,'back to the Settings list');
+w.__T.H.gear();ok(doc.querySelectorAll('.srow').length===7,'Settings lists 7 groups, and no testing tools for members');c('sp','caller');ok(/Caller voice/.test(doc.querySelector('#app').textContent),'Caller & sound page opens');c('sp','');ok(doc.querySelectorAll('.srow').length===7,'back to the Settings list');
 // rank ladder from the card
 w.__T.H.tab('profile');w.__T.H.rankhelp('r');ok(/How club rank works/.test(doc.body.textContent)&&/Chairman/.test(doc.querySelector('.ladder').textContent),'tapping a rank shows the ladder');
 // typed numbers: valid ones save, bad ones are refused

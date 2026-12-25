@@ -17,14 +17,17 @@ function endScreen(m){
   else if(m.kind==='killer'){cols=['Player','Lives left','Hits','Darts'];row=(n,i,s,x)=>[n,x?'':Math.max(0,m.lives[i]),s.marks,s.cd]}
   else{cols=['Player','Final score','Doubles hit','Hit rate'];row=(n,i,s,x)=>[n,x?'':m.bs[i],s.marks,s.cd?Math.round(s.marks/s.cd*100)+'%':'–']}
   const nm=(i,j)=>m.members[i][j]+(lvlOf(m,i,j)?` (bot L${LV(lvlOf(m,i,j))})`:'');
-  let serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}<button class="btn big rematch" data-a="rematch">${sr?'New series, same teams':m.kind==='bobs'||solo?'Go again':'Rematch'}</button>${m.kind==='bobs'||m.drill||m.sample?'':'<button class="btn alt" data-a="chgp">Change players</button>'}<button class="btn alt" data-a="newg">New game</button>${frEndBtns(m)}${!solo&&!m.sample?'<button class="btn alt" data-a="sharecard">Share result</button>':''}`;
+  // the one thing most people want next stays in reach at the bottom, like Start does before a game
+  const next=sessLead(m.drill?m.drill.k:m.kind)||`<button class="btn" data-a="rematch">${sr?'New series':m.kind==='bobs'||solo?'Go again':'Rematch'}</button>`;
+  let bar=m.comp?'':next,serHtml='',btns=`${P.me&&P.me.guest?'<button class="btn claim" data-a="objoinguest">Claim this game: join Ton+ (free)</button>':''}${m.kind==='bobs'||m.drill||m.sample?'':'<button class="btn alt" data-a="chgp">Change players</button>'}<button class="btn alt" data-a="newg">New game</button>${frEndBtns(m)}${!solo&&!m.sample?'<button class="btn alt" data-a="sharecard">Share result</button>':''}`;
   if(sr){
     const top=Math.max(...sr.wins),done=top>=2;
     serHtml=`<p class="eser">Series: ${m.players.map((n,i)=>esc(n)+' '+sr.wins[i]).join(' – ')}${done?` · <b>${esc(m.players[sr.wins.indexOf(top)])} wins the series</b>`:''}</p>`;
-    if(!done){const nx=sr.games[sr.n+1];btns=`<button class="btn" data-a="nextg">${nx?'Next game: '+GAMES[nx].name:sr.n+1>=2?'Pick the deciding game':'Next game'}</button><button class="btn alt" data-a="view" data-v="setup">End series</button>`}
+    if(!done){const nx=sr.games[sr.n+1];bar=`<button class="btn" data-a="nextg">${nx?'Next: '+GAMES[nx].name:sr.n+1>=2?'Pick the decider':'Next game'}</button>`;btns='<button class="btn alt" data-a="view" data-v="setup">End series</button>'}
   }
   const pb=m.newPB&&m.newPB.length?`<p class="epb">New personal best for ${m.newPB.map(esc).join(', ')}</p>`:'';
   return `<div class="end" role="status"><p class="eg">${GAMES[m.game].name}${m.series?` · Chicago game ${m.series.n+1}`:''} · Game over</p><h1 class="etitle">${title}</h1>${sub.length?`<p class="esub">${sub.join(' · ')}</p>`:''}${serHtml}${pb}
+  ${m.comp?compCard(m.comp):''}
   ${settled()?rkEnd(m):''}
   ${m.rchg?`<details class="more rmore"><summary>${m.kind==='cricket'?'Cricket':'01'} ratings</summary>`+Object.entries(m.rchg).map(([i,r])=>{if(r.placing)return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span><span class="pill2">Placement</span></div><p class="rv"><b>${r.placing} of 5</b></p><div class="meter"><i style="width:${r.placing*20}%"></i></div><p class="sub">Your rating appears after 5 rated games, based on your average across all five.</p></div>`;const d=r.after-(r.before??r.after);return `<div class="rchg"><div class="rl"><span>${esc(m.players[i])} · ${m.kind==='cricket'?'Cricket':'01'} rating</span></div><p class="rv"><b>${r.after.toLocaleString()}</b>${r.placed?'<em>Placed</em>':`<em class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</em>`}</p>${r.placed?'<p class="sub">Placed from your average over 5 rated games</p>':''}</div>`}).join('')+'</details>':''}
   <div class="etiles">${tiles}</div>
@@ -36,7 +39,8 @@ function endScreen(m){
   ${!m.sample&&!m.drill?pushCard():''}
   ${legTable(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
-  <p class="note">${m.sample?'Sample matches are not saved.':m.untracked?'Home vs Away games are not saved.':'Saved for everyone who signed in. Bot games stay private to you.'}</p></div>`;
+  <p class="note">${m.sample?'Sample matches are not saved.':m.untracked?'Home vs Away games are not saved.':!(m.koth?m.koth.pp.map(x=>x.email):(m.emails||[]).flat()).some(e=>e&&!/@tonplus\.local$/.test(e))?'Guest games are kept on this phone only.':navigator.onLine===false?"Saved on this phone. It goes up when you're back online.":'Saved for everyone who signed in. Bot games stay private to you.'}</p></div>
+  ${bar?`<div class="startbar endbar"><div class="sum"><b>${esc(mTitle(m))}</b><span>${esc(m.players.join(' vs '))}</span></div>${bar}</div>`:''}${S.rkh?rankSheet():''}`;
 }
 function choosePanel(m){
   const c=S.choose,how=c.how||'alt';
@@ -92,7 +96,7 @@ function vFb(){const f=S.fb||(S.fb={a:[],t:'',r:0});
   <button class="btn" data-a="fbsend" style="width:100%;margin-top:12px">Send</button>
   <p class="note">${S.fbDone?esc(S.fbDone):'Goes straight to the club admin, screenshots included. Your screen size and phone type are added to help track down bugs.'}</p></section>`}
 function vGloss(){return `<div class="hub"><div class="ch"><h1 class="h">Darts terms</h1><button class="k q" data-a="back" style="min-height:44px">Back</button></div><section class="card"><dl class="gloss">${GLOSS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></section></div>`}
-function rulesSheet(m){const k=m.drill?(m.drill.k==='pz'?'pz':'gate'):m.koth?'koth':m.kind,txt=m.drill?RULES[k]:GRULES[k];return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div><p>${txt}</p>${m.kind==='cricket'?'<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>':''}${m.kind==='x01'?'<p class="sub">Type the turn total and press Enter, or switch to Per dart and tap each dart. Tap a score in the history to fix it, or use Back to undo.</p>':''}<button class="btn alt" data-a="gloss" style="margin-top:8px">Darts terms explained</button></div>`}
+function rulesSheet(m){const k=m.drill?(m.drill.k==='pz'?'pz':'gate'):m.koth?'koth':m.kind,txt=m.drill?RULES[k]:GRULES[k];return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div><p>${txt}</p>${m.kind==='cricket'?'<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>':''}${m.kind==='x01'?`<p class="sub">${pdOn(m)?'Tap each dart as it lands. For a double or treble, tap Double or Treble first.':'Add up your three darts, type the total and press Enter.'} Tap a score in the history to fix it, or use Back to undo.</p>`:''}<button class="btn alt" data-a="gloss" style="margin-top:8px">Darts terms explained</button></div>`}
 function mTitle(m){if(m.drill)return m.drill.k==='pz'?'Cricket puzzle':m.drill.k==='sit'?'Situational Cricket':'Three-mark game';return m.kind==='x01'&&m.custom?`${m.startV} (custom)`:GAMES[m.game].name}
 function fmtMeta(m,done){
   if(m.koth)return done?`First to ${m.koth.need} points`:`Leg ${m.legNo} · first to ${m.koth.need} points`;

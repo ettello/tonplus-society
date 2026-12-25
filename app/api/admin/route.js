@@ -14,7 +14,14 @@ const enc = encodeURIComponent;
 export async function POST(req) {
   if (!URL_ || !KEY || !PASS) return fail(500, 'Admin is not set up yet: add SUPABASE_SECRET_KEY and ADMIN_PASSWORD in Vercel, then redeploy.');
   let b; try { b = await req.json() } catch { return fail(400, 'Bad request') }
-  if (!okPass(b.password)) { await new Promise(r => setTimeout(r, 800)); return fail(401, 'Wrong admin password') }
+  // ten wrong passwords from one connection, then a 15 minute wait
+  const who = '#admin:' + String(req.headers.get('x-forwarded-for') || '').split(',')[0].trim().slice(0, 60);
+  const tries = await sb(`pin_attempts?select=at&email=eq.${enc(who)}&at=gte.${enc(new Date(Date.now() - 15 * 60e3).toISOString())}&limit=10`).catch(() => []);
+  if ((tries || []).length >= 10) return fail(429, 'Too many wrong passwords. Try again in 15 minutes.');
+  if (!okPass(b.password)) {
+    await Promise.all([sb('pin_attempts', { method: 'POST', body: JSON.stringify({ email: who, ok: false }) }).catch(() => {}), new Promise(r => setTimeout(r, 800))]);
+    return fail(401, 'Wrong admin password');
+  }
   try {
     switch (b.action) {
       case 'overview': return Response.json(await rpc('admin_overview'));

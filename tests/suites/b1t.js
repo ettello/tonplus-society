@@ -10,13 +10,13 @@ function dev(seed){const vc=new VirtualConsole();vc.on('jsdomError',e=>console.l
  const M=()=>g.T.S.match;const k=v=>{for(const ch of String(v))g.c('key',ch);g.c('key','ent')};k(60);M().rem[0]=40;k(60);M().rem[0]=40;k(40);if(g.T.S.ask)g.c('co',1);await wait(20);if(M().legcard)g.c('legok',0);
  ok(M().over&&/Claim this game/.test(g.t()),'guest sees Claim this game at the end');g.c('objoinguest');
  const set=(k,v)=>{const i=g.doc.querySelector(`[data-ob=${k}]`);i.value=v;i.dispatchEvent(new g.w.Event('input',{bubbles:true}))};
- set('email','gg@x.com');set('name','Gina');set('pin','1111');g.c('obsign');await wait(100);
+ set('email','gg@x.com');set('name','Gina');set('pin','1111');set('word','bull');g.c('obsign');await wait(100);
  ok(g.T.P.me.email==='gg@x.com'&&g.T.P.profiles['gg@x.com']&&g.T.P.profiles['gg@x.com'].games>=1&&!g.T.P.profiles['guest@tonplus.local'],'claimed game carried into the new account');
  // new player: per-dart, walkthrough, aim, trainee
  const n=dev({profiles:{},log:[],accounts:{'n@x.com':{name:'Newbie',no:3,pin:'1234',me:true}},me:{email:'n@x.com',name:'Newbie',level:'new',joined:Date.now()}});await wait(50);
  ok(/Play your first game/.test(n.t())&&/Score a game with friends/.test(n.t())&&/Just practice/.test(n.t()),'new account: one big button and two other ways in');ok(/Darts terms explained/.test(n.t()),'terms are one tap away');ok(!/rank|medal|rating|streak/i.test(n.doc.querySelector('#app').textContent),'nothing about ranks or medals yet');ok(/quick 301 against an easy bot/.test(n.t()),'first game suggests an easy 301');
  n.c('quickbot');await wait(30);const m=n.T.S.match;ok(m.game==='301'&&m.rated===false&&m.bots[1][0]===11,'quick game: 301, casual, Trainee');
- if(n.T.S.rules)n.c('rulesx');n.c('first',0);ok(!!n.doc.querySelector('.coachtip')&&/Tap what each dart hit/.test(n.t()),'walkthrough step 1 shows');n.c('coachx');n.c('coachx');n.c('coachx');ok(n.T.P.seenWalk&&!n.doc.querySelector('.coachtip'),'walkthrough completes');
+ if(n.T.S.rules)n.c('rulesx');ok(n.T.S.match.pending!=='coin','the very first game starts on your throw');ok(!!n.doc.querySelector('.coachtip')&&/Tap what each dart hit/.test(n.t()),'walkthrough step 1 shows');n.c('coachx');n.c('coachx');n.c('coachx');ok(n.T.P.seenWalk&&!n.doc.querySelector('.coachtip'),'walkthrough completes');
  console.log('DBG',m.pending,m.turn,n.T.S.view,!!n.doc.querySelector('.dcw'),n.T.P.pdMode);if(m.pending==='coin'){n.c('first',0)}ok(!!n.doc.querySelector('.pdgrid'),'dart-by-dart pad is on for new players');
  n.c('pdmod',3);n.c('pdn',20);n.c('pdn',5);n.c('pdn',1);ok(/T20 · S5 · S1/.test(n.t())&&n.doc.querySelector('.dcp.on .dcs b').textContent==='235','darts add up live (301-66=235)');n.c('pdent');ok(m.rem[0]===235,'Enter scores 66');
  for(let i=0;i<40&&m.turn===1;i++)await wait(100);

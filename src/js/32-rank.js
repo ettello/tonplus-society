@@ -28,6 +28,7 @@ function skillOf(e){const p=prof(e),me=e===ME_EMAIL,ml=(p.mlog||[]).filter(x=>x.
 const rkAt=a=>{let k=1;while(k<5&&a>=RKT[k+1])k++;return k};
 // a rank isn't lost over a hair: you drop when you're 1.5 points under
 const rkHold=(a,was)=>{const k=rkAt(a);return was===k+1&&a>=RKT[was]-1.5?was:k};
+const rkL=k=>k?CLUB[k]:'Unranked';
 const CLUB=['Guest',...MED.map(m=>m[0])],clubIx=()=>(P.ach&&P.ach.rk)||0,clubOf=()=>CLUB[clubIx()];
 function rkIxOf(e){if(e===ME_EMAIL)return P.me&&!P.me.guest?clubIx():0;const u=((P.pubs||{})[e]||{}).stats;if(u&&u.sh&&!(u.sh.card&&u.sh.ranks))return 0;if(u&&u.rk!=null)return CLUB[u.rk]?u.rk:0;return P.profiles[e]?skillOf(e).k:0}
 const rkName=e=>{const k=rkIxOf(e);return k?CLUB[k]:''};

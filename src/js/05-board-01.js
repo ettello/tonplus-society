@@ -6,9 +6,9 @@ function dcBoard(m){
   const pdT=pdOn(m)&&(S.pdD||[]).length?pdTot():null;
   const typing=!botTurn(m)&&!S.edit&&!S.ask&&!S.eask&&(S.entry!==''||pdT!=null),ev=pdT!=null?pdT:typing?calc(S.entry):NaN,okv=typing&&!isNaN(ev)&&ev<=180,lft=okv?m.rem[m.turn]-ev:null;
   const al=i=>two?(i?'r':''):one?'':'c';
-  const cell=(a,i)=>a?`<button class="${al(i)}${a===lastA&&!typing?' last':''}${a.res==='Bust'||a.res==='No double'?' bust':''}${S.eask&&S.eask.i===a.i?' sel':''}" data-a="editask" data-v="${a.i}" data-n="${a.n}" aria-label="Edit turn ${a.n}${a===lastA?', last turn':''}">${(()=>{const v=`<b>${a.res==='Bust'?'Bust':a.res==='No double'?'–':a.v}</b>`,l=`<small class="lf">${a.left}</small>`;return al(i)===''&&two?l+v:v+l})()}</button>`:`<span class="${al(i)}"></span>`;
+  const cell=(a,i,k)=>a?`<button class="${al(i)}${a===lastA&&!typing?' last':''}${a.res==='Bust'||a.res==='No double'?' bust':''}${S.eask&&S.eask.i===a.i?' sel':''}" data-a="editask" data-v="${a.i}" data-n="${k+1}">${(()=>{const v=`<b>${a.res==='Bust'?'Bust':a.res==='No double'?'–':a.v}</b>`,l=`<small class="lf">${a.left}</small>`;return al(i)===''&&two?l+v:v+l})()}<i class="vh"> left. ${esc(a.who)}, round ${k+1}${a===lastA?', last turn':''}. Tap to fix</i></button>`:`<span class="${al(i)}"></span>`;
   const pend=i=>`<span class="${al(i)} pend">${okv?ev:''}</span>`;
-  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;const c=i=>cur&&m.turn===i&&typing?pend(i):cell(col[i][k],i);
+  const hist=[...Array(rows).keys()].map(k=>{const cur=!botTurn(m)&&k===col[m.turn].length;const c=i=>cur&&m.turn===i&&typing?pend(i):cell(col[i][k],i,k);
     if(two)return `<div class="dcrow">${c(0)}<span class="n${cur?' cur':''}">${cur&&m.turn===0?'◀ ':''}${k+1}${cur&&m.turn===1?' ▶':''}</span>${c(1)}</div>`;
     if(one)return `<div class="dcrow one"><span class="n${cur?' cur':''}">${cur?'◀ ':''}${k+1}</span>${c(0)}</div>`;
     return `<div class="dcrow many" style="grid-template-columns:44px repeat(${n},minmax(0,1fr))"><span class="n${cur?' cur':''}">${k+1}</span>${m.players.map((_,i)=>c(i)).join('')}</div>`}).join('');
@@ -20,7 +20,7 @@ function dcBoard(m){
   const area=S.eask?editAsk(m):botTurn(m)||S.edit||S.ask?pad(m):pdOn(m)?pdPad(m):dcPad(m);
   return `${head}${m.koth?kothLine(m):''}<div class="dchist" aria-label="Turn history. Tap a score to fix it.">${hist}</div>${area}`;
 }
-function editAsk(m){if(!m.acts[S.eask.i]){S.eask=null;return dcPad(m)}const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit turn ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
+function editAsk(m){if(!m.acts[S.eask.i]){S.eask=null;return dcPad(m)}const a=m.acts[S.eask.i];return `<div class="pad dcpad eask"><p class="eq">Edit round ${S.eask.n} for ${esc(a.who)} <b>(${a.res==='Bust'?'Bust':a.v})</b>?</p><div class="row"><button class="k q" data-a="easkx">Cancel</button><button class="k go" data-a="easkok">Edit</button></div></div>`}
 function legStat(m,i){let p=0,d=0;legActs(m).forEach(a=>{if(a.t==='s'&&a.p===i){d+=3;if(typeof a.res==='number')p+=a.v}});return {p,d}}
 function setVol(v){P.vol=Math.max(.1,Math.min(1,v/100));saveP()}
 function trendCard(){const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&x.darts),now=Date.now(),a=(f,t)=>{const s=ml.filter(x=>x.t>=f&&x.t<t),d=s.reduce((q,x)=>q+x.darts,0);return d?s.reduce((q,x)=>q+x.pts,0)/d*3:null};
@@ -67,6 +67,12 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.15',d:'Dec 25',t:'Checked end to end',big:[
+   ['Cricket shows the gap','On your throw, the other player\'s side shows how far they are ahead or behind you, like +16 or −16. It moves with every dart. Their points are still there, just smaller.'],
+   ['Match history that follows you','A match scored on someone else\'s phone now shows up in your history too, turn by turn. So does everything from your old phone when you sign in on a new one.'],
+   ['Game over, what next?','The tabs come back when a game ends, Rematch stays in reach, and a duel or weekly board try tells you how it went right there.'],
+   ['Your bot keeps up','The bot at your level now moves with you in rematches and saved line-ups too.']],
+  small:['Large text no longer pushes scoring buttons off the screen','A training session leads straight into its next drill','Practice on your own no longer counts as a match won','Killer for two fits small phones','No signal at the end of a duel? Your score is sent when you\'re back','Notifications open the page they\'re about','Stronger protection for what friends\' profiles can show']},
  {v:'1.14',d:'Dec 25',t:'A simpler Ton+',big:[
    ['Four tabs','Play, Home, Train and You. Battles moved into Play. Stats, medals, friends and settings are all under You.'],
    ['A shorter Home','Play, train, or take on your bot. Below that, your club rank and today\'s task.'],
@@ -162,7 +168,7 @@ function crLeadMsg(m){if(m.kind!=='cricket'||m.drill||m.over||m.pending||!(isNew
   return `Level on points. ${myOpen.length?`Score on ${myOpen[0]} to take the lead.`:'Close a number to get ahead.'}`}
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const LVUP={new:['beginner',10,30],beginner:['intermediate',25,45]};
-function lvlUpCard(){const L=LVUP[LVL()];if(!L||!P.me||P.me.guest)return '';const pr=prof(ME_EMAIL),a=pr.xDarts?pr.xPts/pr.xDarts*3:0;if(!((pr.games||0)>=L[1]||((pr.games||0)>=3&&a>=L[2])))return '';if(P.lvlNo&&Date.now()-P.lvlNo<7*864e5)return '';
+function lvlUpCard(){const L=LVUP[LVL()];if(!L||!P.me||P.me.guest)return '';const pr=prof(ME_EMAIL),a=pr.xDarts?pr.xPts/pr.xDarts*3:0;if(!(played()>=L[1]||played()>=3&&a>=L[2]))return '';if(P.lvlNo&&Date.now()-P.lvlNo<7*864e5)return '';
   const nm={beginner:'Beginner',intermediate:'Intermediate'}[L[0]];return `<section class="card lvup"><h2>You've got the hang of it</h2><p class="sub">Switch to <b>${nm}</b>? ${L[0]==='beginner'?'You keep simple checkout routes and Cricket tips; scoring goes back to typing totals (you can switch any time).':'Pro checkout routes and tougher bots. Change it any time in Settings.'}</p><div class="pzb"><button class="btn" data-a="lvlset" data-v="${L[0]}">Switch to ${nm}</button><button class="btn alt" data-a="lvlno">Not now</button></div></section>`}
 function pdPad(m){const D=S.pdD||(S.pdD=[]),mod=S.pdMod||1,tot=pdTot(),full=D.length>=3;
   const lab=d=>d.v===0?'Miss':d.n===25?(d.m===2?'Bull':'25'):(d.m===3?'T':d.m===2?'D':'S')+d.n;
@@ -191,7 +197,7 @@ function dcPad(m){
   const r4=typing?`<button class="k opk" data-a="op" data-v="×" aria-label="Times">×</button>${d(0)}<button class="k opk" data-a="op" data-v="+" aria-label="Plus">+</button>`:`<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;
   const right=typing?`<button class="k go" data-a="key" data-v="ent">Enter</button>`:op&&rem<=170?`<button class="k miss" data-a="bustk">Bust</button>`:`<button class="k miss" data-a="quick" data-v="0">Miss</button>`;
   const back=typing?`<button class="k back" data-a="key" data-v="del" aria-label="Delete last digit">Back</button>`:`<button class="k back" data-a="undo" ${U.length?'':'disabled'}>Back</button>`;
-  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp${typing?' ty':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span>${typing?'':'<button class="pdsw" data-a="pdtog" aria-label="Enter dart by dart">Per dart</button>'}</div>${right}</div>
+  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp${typing?' ty':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span>${typing?'':'<button class="pdsw" data-a="pdtog" aria-label="Per dart: tap each dart instead">Per dart</button>'}</div>${right}</div>
   <div class="dck">${lc[0]}${d(1)}${d(2)}${d(3)}${rc[0]}${lc[1]}${d(4)}${d(5)}${d(6)}${rc[1]}${lc[2]}${d(7)}${d(8)}${d(9)}${rc[2]}${lc[3]}${r4}${rc[3]}</div></div>`;
 }
 function slots(m){return `<div class="slots" aria-label="Darts this turn">${[0,1,2].map(k=>`<span>${esc(m.td[k]?.l??'')}</span>`).join('')}</div>`}
@@ -208,7 +214,7 @@ function botPanel(m){
 function editPanel(m){
   const list=legActs(m).filter(a=>a.t==='s');
   if(S.edit.i!=null){const a=m.acts[S.edit.i];
-    return `<div class="pad"><div class="disp"><span class="sub">Editing turn ${S.edit.n} · ${esc(a.who)}<br>Was ${a.v}${a.res==='Bust'?' (bust)':''}</span><b aria-live="polite">${S.entry||'0'}</b></div>
+    return `<div class="pad"><div class="disp"><span class="sub">Editing ${esc(a.who)}'s score<br>Was ${a.v}${a.res==='Bust'?' (bust)':''}</span><b aria-live="polite">${S.entry||'0'}</b></div>
     <div class="grid">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`).join('')}<button class="k" data-a="key" data-v="del" aria-label="Delete digit">Del</button><button class="k" data-a="key" data-v="0">0</button><button class="k go" data-a="key" data-v="ent">Save</button></div>
     <div class="row"><button class="k q" data-a="editback">Back to list</button></div></div>`}
   return `<div class="pad"><h2>Edit a turn</h2><p class="sub">Tap a turn from this leg to change it. Every score after it is recalculated.</p><div class="elist">${list.map((a,k)=>`<button data-a="editpick" data-v="${a.i}" data-n="${k+1}"><span class="sub">${k+1}</span><span>${esc(a.who)}</span><span><b>${esc(a.res==='Bust'?'Bust':a.res==='No double'?'No dbl':a.v)}</b> <span class="sub">→ ${a.after}</span></span></button>`).join('')}</div><button class="k q" data-a="editx">Done</button></div>`;

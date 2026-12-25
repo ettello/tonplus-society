@@ -17,7 +17,7 @@ export default function Terms() {
     <h2 style={h2}>Your content</h2>
     <p>Your stats and feedback are yours. You let us store and show them inside the app as described in the Privacy Policy, for example to the members you play and on the weekly board.</p>
     <h2 style={h2}>Ending things</h2>
-    <p>You can delete your account at any time from the You page. We may suspend accounts that break these terms.</p>
+    <p>You can delete your account at any time under You → Settings → Account & privacy. We may suspend accounts that break these terms.</p>
     <h2 style={h2}>Liability</h2>
     <p>To the extent the law allows, Ton+ Society isn't liable for indirect losses from using the app, including lost data. Darts are sharp: play safely.</p>
     <h2 style={h2}>Changes</h2>

@@ -15,6 +15,9 @@ const all=fs.readdirSync(js).map(f=>fs.readFileSync(path.join(js,f),'utf8')).joi
   const {JSDOM}=require('jsdom'),w=new JSDOM(fs.readFileSync(process.env.TPS_APP,'utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.scrollTo=()=>{};w.setInterval=()=>0}}).window,H=w.__T.H;
   const used=new Set([...(all+html).matchAll(/data-a="([a-z0-9]+)"/g)].map(m=>m[1])),none=[...used].filter(a=>!H[a]);ok(!none.length,'every button does something'+(none.length?': '+none.join(', '):''));
   const dead=Object.keys(H).filter(k=>!used.has(k)&&!new RegExp("['\"`]"+k+"['\"`]|H\\."+k+"\\b").test(all));ok(!dead.length,'no leftover button code'+(dead.length?': '+dead.join(', '):''));
+  // a piece of state that's read but never set crashes only when someone gets there (S.chal did, at the end of every Checkout duel)
+  const ghost=[];for(const V of ['S','P']){const at2=x=>new RegExp('(?<![\\w.$])'+V+'\\.'+x,'g'),use=new Set([...all.matchAll(at2('([A-Za-z_]\\w*)'))].map(m=>m[1])),set=new Set([...all.matchAll(at2('([A-Za-z_]\\w*)\\s*(?:=(?!=)|\\?\\?=|\\|\\|=|\\+\\+|--|\\+=)'))].map(m=>m[1]));use.forEach(x=>{if(!set.has(x)&&!new RegExp('[{,]\\s*'+x+'\\s*:').test(all)&&V+x!=='Psound')ghost.push(V+'.'+x)})}
+  ok(!ghost.length,'nothing is read that is never set'+(ghost.length?': '+ghost.join(', '):''));
   // server routes
   const S=new ESLint({overrideConfigFile:true,overrideConfig:[{files:['**/*.js'],languageOptions:{ecmaVersion:2022,sourceType:'module',parserOptions:{ecmaFeatures:{jsx:true}},globals:{...globals.browser,...globals.node}},rules:{'no-undef':2,'no-dupe-keys':2,'no-unreachable':2}}]}),R=await S.lintFiles([path.join(root,'app/**/*.js')]),B=R.flatMap(f=>f.messages.map(m=>path.relative(root,f.filePath)+':'+m.line+' '+m.message));ok(R.length>5&&!B.length,'server code too'+(B.length?': '+B.slice(0,4).join(' | '):''));
   process.exit(0)})().catch(e=>{console.log('CRASH '+e.message);process.exit(1)});

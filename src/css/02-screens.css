@@ -88,7 +88,7 @@ input[type=number]{font:inherit;font-size:16px;background:#06120d;color:var(--in
 .mh{display:grid;gap:6px}.mh button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#0a1a13;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:56px;color:var(--ink)}
 .mh b{display:block}.mh small{color:var(--mute);font-size:13px}.mh .mw{color:var(--brass2);font-weight:600;font-size:14px;text-align:right}
 .back{justify-self:start;background:none;border:0;color:var(--brass2);font-weight:600;min-height:44px;padding:0}
-.lg{font:700 20px 'Cormorant Garamond',serif;margin:6px 0 2px}
+.legh{font:700 20px 'Cormorant Garamond',serif;margin:6px 0 2px}
 .tt{width:100%;border-collapse:collapse;font-size:15px}.tt th,.tt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.tt th{color:var(--mute);font-weight:500;font-size:13px}.tt tr.out td{color:var(--brass2);font-weight:600}
 
 

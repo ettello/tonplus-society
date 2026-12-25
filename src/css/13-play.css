@@ -79,7 +79,7 @@ body .dcp.on .dcn .dclv{color:#3a2a08;opacity:1}
 @media (max-height:480px){body.fit .game.pre .grt>.pad{justify-content:flex-start;overflow-y:auto}}
 /* 9-dart takeout: three turns on the normal score pad */
 .tkv .vtc{padding:8px 14px!important}.tkv .vtc b{font-size:clamp(54px,14vh,170px)}.tkv .vtc b.pv{color:#e6c983;opacity:.92}.tkv .vtc em{margin:4px 0 0;font-size:clamp(19px,3vh,28px);min-height:1.2em}.tkv .vtc p{margin:2px 0 0;font-size:15px}.tkv .vtc .tkr{margin:4px 0 0}
-.vtc b.tapout{cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:underline;-webkit-text-decoration-style:dotted;text-decoration-style:dotted;-webkit-text-decoration-color:rgba(246,220,146,.6);text-decoration-color:rgba(246,220,146,.6);text-decoration-thickness:4px;text-underline-offset:8px}
+.vtc b.tapout{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
 .vtt{display:flex;flex:none}.vtt div{flex:1;min-width:0;text-align:center;padding:6px 4px 7px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.22)}.vtt div+div{margin-left:8px}.vtt small{display:block;font-size:13px;color:var(--mute)}.vtt b{display:block;font:700 clamp(20px,3vh,28px)/1.1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}
 .vtt .ok b{color:#f6eedd}.vtt .no b{color:#ff9d93}.vtt .on{border-color:var(--brass)}.vtt .on b{color:var(--brass2)}
 .tkv .pad{flex:none;margin:0}.vtco .grid .k{min-height:clamp(54px,9vh,90px);font-size:clamp(26px,4vh,40px)}

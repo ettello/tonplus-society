@@ -8,7 +8,7 @@ ok(T.S.view==='welcome','Fresh device opens the welcome screen');ok(!!doc.queryS
 
 set('email','rosa@example.com');set('name','Anthony');set('pin','4321');c('obsign');ok(t().includes('already a member'),'Existing email rejected');
 set('email','anthony@test.com');set('name','rosa');c('obsign');ok(t().includes('is taken'),'Taken name gets a suggestion: '+(t().match(/"rosa" is taken[^.]*\./)||[''])[0]);
-set('name','Anthony');set('pin','12');c('obsign');ok(t().includes('4 digits'),'Short PIN rejected');
+set('name','Anthony');set('pin','4321');c('obsign');ok(t().includes('security word'),'Security word asked for');set('word','bull');set('pin','12');c('obsign');ok(t().includes('4 digits'),'Short PIN rejected');
 set('pin','4321');set('country','IE');set('mkt',true);c('obsign');setTimeout(()=>{ok(t().includes('How well do you play'),'One question');c('obl','new');ok(T.S.tour===0,'then the short tour');T.H.tourskip();ok(T.S.view==='home'&&t().includes('Anthony'),'Home greets the new member');
 ok(T.P.me.email==='anthony@test.com'&&T.P.me.mkt===true&&T.P.me.country==='IE'&&T.P.me.goal.avg===40&&T.P.me.goal.mpr===1.5&&T.P.pdMode===true,'Saved email, country, opt-in, and goals that fit the level');
 ok(T.P.accounts['anthony@test.com'].no===3,'Gets member No. 3');

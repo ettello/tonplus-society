@@ -13,11 +13,11 @@ export async function POST(req) {
     if (!d || (d.from_id !== me.id && d.to_id !== me.id)) return Response.json({ error: 'not allowed' }, { status: 403 });
     const other = d.from_id === me.id ? d.to_id : d.from_id;
     if (b.event === 'duel_new' && d.from_id === me.id && d.status === 'open')
-      await sendCapped(other, 'duel_new', { title: `${me.name} challenged you`, body: `${DRILL[d.drill]} duel. You have 3 days to play.`, tag: 'duel-' + d.id, url: '/' });
+      await sendCapped(other, 'duel_new', { title: `${me.name} challenged you`, body: `${DRILL[d.drill]} duel. You have 3 days to play.`, tag: 'duel-' + d.id, url: '/?go=battles' });
     if (b.event === 'duel_done' && d.status === 'done')
-      await sendCapped(other, 'duel_done', { title: d.winner === other ? `You beat ${me.name}` : `${me.name} won your duel`, body: `${DRILL[d.drill]}. Open Battles to see the scores.`, tag: 'duel-' + d.id, url: '/' });
+      await sendCapped(other, 'duel_done', { title: d.winner === other ? `You beat ${me.name}` : `${me.name} won your duel`, body: `${DRILL[d.drill]}. Tap to see the scores.`, tag: 'duel-' + d.id, url: '/?go=battles' });
     if (b.event === 'duel_done' && d.status === 'tiebreak')
-      await sendCapped(other, 'duel_tie', { title: `Tied with ${me.name}`, body: 'One checkout decides it. Fewest darts wins.', tag: 'duel-' + d.id, url: '/' });
+      await sendCapped(other, 'duel_tie', { title: `Tied with ${me.name}`, body: 'One checkout decides it. Fewest darts wins.', tag: 'duel-' + d.id, url: '/?go=battles' });
     return Response.json({ ok: true });
   }
   // friend requests: only sent if the matching row really exists and was just made
@@ -25,11 +25,11 @@ export async function POST(req) {
     const [lo, hi] = [me.id, b.id].sort();
     const f = (await sb(`friendships?select=from_id,status,created_at&a=eq.${lo}&b=eq.${hi}`))?.[0];
     if (b.event === 'friend_new' && f && f.status === 'pending' && f.from_id === me.id && Date.now() - Date.parse(f.created_at) < 10 * 60e3)
-      await sendCapped(b.id, 'friend_new', { title: `${me.name} wants to be friends`, body: 'Open Ton+ to accept.', tag: 'friend-' + me.id, url: '/' });
+      await sendCapped(b.id, 'friend_new', { title: `${me.name} wants to be friends`, body: 'Tap to accept.', tag: 'friend-' + me.id, url: '/?go=friends' });
     if (b.event === 'friend_ok' && f && f.status === 'ok')
-      await sendCapped(b.id, 'friend_ok', { title: `${me.name} accepted`, body: 'You can see each other\'s stats now.', tag: 'friend-' + me.id, url: '/' });
+      await sendCapped(b.id, 'friend_ok', { title: `${me.name} accepted`, body: 'You can see each other\'s stats now.', tag: 'friend-' + me.id, url: '/?go=friends' });
     if (b.event === 'friend_link' && f && f.status === 'ok' && f.from_id === me.id && Date.now() - Date.parse(f.created_at) < 10 * 60e3)
-      await sendCapped(b.id, 'friend_link', { title: `${me.name} added you`, body: 'You\'re friends now. See their card under You.', tag: 'friend-' + me.id, url: '/' });
+      await sendCapped(b.id, 'friend_link', { title: `${me.name} added you`, body: 'You\'re friends now. Tap to see their card.', tag: 'friend-' + me.id, url: '/?go=friends' });
     return Response.json({ ok: true });
   }
   // friend bot cards and answers: only sent if the row really exists and was just made
@@ -51,7 +51,7 @@ export async function POST(req) {
     const st = (await sb(`board_state?select=top3&week=eq.${week}&drill=eq.${b.drill}`))?.[0];
     const before = (st && st.top3) || [];
     for (const id of before) if (!top.includes(id) && id !== me.id)
-      await sendCapped(id, 'board_out', { title: 'Knocked out of the top 3', body: `${me.name} passed you on this week's ${DRILL[b.drill]} board. You have tries left to take it back.`, tag: 'board-' + b.drill, url: '/' });
+      await sendCapped(id, 'board_out', { title: 'Knocked out of the top 3', body: `${me.name} passed you on this week's ${DRILL[b.drill]} board. You have tries left to take it back.`, tag: 'board-' + b.drill, url: '/?go=battles' });
     await sb('board_state', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ week, drill: b.drill, top3: top }) });
     return Response.json({ ok: true });
   }

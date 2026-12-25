@@ -22,6 +22,10 @@ function pad(m){
   return `<div class="pad"><div class="disp"><span class="sub">${who} · round ${m.round} of 21<br>Three darts at</span><b>${t===25?'DB':'D'+t}</b></div><p class="lbl" style="margin:0">How many hit?</p><div class="grid two">${[1,2,3].map(k=>`<button class="k hitk" data-a="bob" data-v="${k}">${k} hit${k>1?'s':''}<small>+${k*val}</small></button>`).join('')}<button class="k miss hitm" data-a="bob" data-v="0">Missed all 3<small>−${val}</small></button></div>${foot(m,false)}</div>`;
 }
 function speedSeg(){return `<div class="spd"><span>Bot speed</span>${seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf')}</div>`}
+// Whoever is throwing sees their own points. Everyone else shows how far ahead or behind they are of the thrower, live with
+// every dart, with their real total small beside it
+function crPts(m,i){const v=m.cp[i],d=v-m.cp[m.turn];if(i===m.turn||m.over)return `<b class="pts">${v}</b>`;
+  return `<b class="pts df${d>0?' up':d?' dn':' ev'}" aria-hidden="true">${d>0?'+'+d:d?'−'+-d:'Even'}<small>${v} pts</small></b><i class="vh">${d?Math.abs(d)+(d>0?' ahead':' behind'):'Even'}, ${v} points</i>`}
 function crBoard(m){
   const n=m.players.length,solo=n===1,bt=botTurn(m),full=m.td.length>=3||bt;
   const L=solo?0:Math.ceil(n/2),left=[...Array(L).keys()],right=[...Array(n-L).keys()].map(k=>k+L);
@@ -34,7 +38,7 @@ function crBoard(m){
     if(wide)return `<div class="crr wide al${dead?' dead':''}">${mid}${m.players.map((_,i)=>mk(i)).join('')}</div>`;
     return `<div class="crr${dead?' dead':''}${wide?' wide':''}" ${cols}>${solo?mid+mk(0):left.map(mk).join('')+mid+right.map(mk).join('')}</div>`}).join('');
   const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:fn(m,m.players[i])),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
-    return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'&nbsp;')}</span>`}${mem(m,i)}<b class="pts">${m.cp[i]}</b><span class="prev">Last turn: ${esc(lt)}</span></div>`};
+    return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'&nbsp;')}</span>`}${mem(m,i)}${crPts(m,i)}<span class="prev">Last turn: ${esc(lt)}</span></div>`};
   let head;
   if(solo)head=`<div class="solohead"><div class="sname">${sname(m,0)}${m.need>1?` · Leg ${m.legNo} ${dots(m,0)}`:''}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</p>`;
   else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${bt?`<b>${esc(m.players[m.turn])}</b><br>is throwing`:`<b>${esc(String(thrower(m)).split(' ')[0])}</b><br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;

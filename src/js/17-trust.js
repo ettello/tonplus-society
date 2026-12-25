@@ -5,7 +5,7 @@ async function flagsLoad(){if(!cloudOK())return;try{const f=await rpc('my_flags'
 setTimeout(flagsLoad,4000);
 
 // survey: once, after your 3rd finished match
-function surveyCard(){const pr=P.me&&!P.me.guest?prof(ME_EMAIL):null;if(!pr||(pr.games||0)<3||P.survey)return '';const v=S.sv??={ease:0,conf:'',add:''};
+function surveyCard(){const pr=P.me&&!P.me.guest?prof(ME_EMAIL):null;if(!pr||played()<3||P.survey)return '';const v=S.sv??={ease:0,conf:'',add:''};
   return `<section class="card survey"><div class="ch"><h2>Quick question</h2><button class="wchide" data-a="svno">Not now</button></div>
   <p class="sub">You've played 3 matches. Three quick answers help shape Ton+.</p>
   <p class="lbl">How easy is scoring?</p><div class="segf five">${[1,2,3,4,5].map(n=>`<button data-a="svease" data-v="${n}" aria-pressed="${v.ease===n}">${n}</button>`).join('')}</div><p class="note svk"><span>1 = hard</span><span>5 = easy</span></p>
@@ -50,7 +50,7 @@ function wipeMyStats(){const e=ME_EMAIL,nm=ME,old=P.profiles[e]||{},keepR={};['r
   const ccB=P.cc&&P.cc.battle;
   ['dlog','cc','tk','tkr','pzr','g9','tb','gate','atd','stk','taskDone','dtk','ach','ladStart','dst'].forEach(k=>{delete P[k]});if(ccB)P.cc={battle:ccB};
   P.myBot=null;P.botN=null;P.badges=null;P.show=null;P.trim=null;P.champs=null;
-  P.matches=(P.matches||[]).filter(x=>!mineMatch(x));
+  P.matches=(P.matches||[]).filter(x=>!mineMatch(x));P.mhFrom=Date.now();
   if(Array.isArray(P.log))P.log=P.log.filter(x=>{const j=JSON.stringify(x);return j.indexOf(e)<0&&!(nm&&j.indexOf('"'+nm+'"')>=0)});
   SB.dirty=true;saveP()}
 Object.assign(H,{
@@ -66,7 +66,7 @@ Object.assign(H,{
   async mggo(){const d=S.mg;d.err='';const oe=(d.email||'').trim().toLowerCase();if(!validEmail(oe))d.err="Enter the old account's email.";else if(oe===ME_EMAIL)d.err='That is the account you are signed in with.';else if(!/^\d{4}$/.test(d.pin||''))d.err="Enter the old account's 4-digit PIN.";if(d.err){render();return}
     if(!d.sure){d.sure=1;render();return}d.busy=1;render();
     try{const r=await rpc('merge_account',{p_device:devId(),p_old_email:oe,p_old_pin:d.pin});d.busy=0;d.sure=0;if(!r||!r.ok){d.err=(r&&r.error)||'Could not move it. Try again.';render();return}
-      const od=r.data||{};mergeProf(prof(ME_EMAIL),od.prof);if(od.dev&&od.dev.dlog)P.dlog=mergeDlog(P.dlog,od.dev.dlog);if(od.dev&&od.dev.atd)P.atd=P.atd?Math.min(P.atd,od.dev.atd):od.dev.atd;if(od.dev&&od.dev.tk&&P.tk)P.tk.top=Math.max(P.tk.top||0,od.dev.tk.top||0);else if(od.dev&&od.dev.tk)P.tk=od.dev.tk;
+      const od=r.data||{};soloOut(od.prof,((od.dev&&od.dev.dlog||{}).bobs||[]).length);mergeProf(prof(ME_EMAIL),od.prof);prof(ME_EMAIL).sv=1;if(od.dev&&od.dev.dlog)P.dlog=mergeDlog(P.dlog,od.dev.dlog);if(od.dev&&od.dev.atd)P.atd=P.atd?Math.min(P.atd,od.dev.atd):od.dev.atd;if(od.dev&&od.dev.tk&&P.tk)P.tk.top=Math.max(P.tk.top||0,od.dev.tk.top||0);else if(od.dev&&od.dev.tk)P.tk=od.dev.tk;
       mineMove(oe,ME_EMAIL);delete P.profiles[oe];delete P.accounts[oe];
       SB.dirty=true;saveP();S.mg=null;count('feature:account-merge');CEL={big:'Moved',sub:(r.name||'Old account')+"'s games are now yours"};render();try{await syncNow()}catch(x){}}
     catch(x){d.busy=0;d.sure=0;d.err=isOff(x)?"You're offline. Try again when connected.":x.message;render()}},

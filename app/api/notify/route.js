@@ -12,6 +12,6 @@ export async function POST(req) {
   if (!c || !c.length) return Response.json({ error: 'not allowed' }, { status: 403 });
   const subs = await sb(`push_subs?select=device,sub&profile_id=eq.${c[0].profile_id}&device=neq.${b.device}`);
   const body = String(b.body || 'A new match was added to your stats.').slice(0, 140);
-  const sent = await sendTo(subs || [], { title: 'Ton+ Society', body, tag: 'match', url: '/' });
+  const sent = await sendTo(subs || [], { title: 'Ton+ Society', body, tag: 'match', url: '/?go=stats' });
   return Response.json({ ok: true, sent });
 }

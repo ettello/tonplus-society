@@ -20,10 +20,15 @@ function compPlay(ctx){count('feature:'+ctx.type);
   if(ctx.tb){S.ccs={rounds:1,type:'mix',mode:'solo',opp:''};S.ccFrom='battles';H.ccgo();Object.assign(S.cc,{fixed:1,nums:seedNums(ctx.tb,1),comp:ctx,chal:ctx.them});render();return}
   if(ctx.drill==='bobs'){const m=newMatch({game:'bobs',mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false});m.comp=ctx;begin(m);return}
   S.ccs={rounds:10,type:'mix',mode:'solo',opp:''};S.ccFrom='battles';H.ccgo();Object.assign(S.cc,{fixed:10,nums:chMix(seedNums(ctx.seed,10),ctx),comp:ctx,chal:ctx.them||'this week\'s board'});render()}
-async function compDone(ctx,score){if(ctx.sent)return;ctx.sent=1;
-  try{if(ctx.type==='board'){const r=await rpc('board_submit',{p_device:devId(),p_drill:ctx.drill,p_score:score});S.compNote=r.improved?`New weekly best: ${score}${ctx.drill==='cc'?' darts':''}. ${r.tries_left} ${r.tries_left===1?'try':'tries'} left.`:`Scored ${score}. Your best stays ${r.best}. ${r.tries_left} ${r.tries_left===1?'try':'tries'} left.`;S['b_'+ctx.drill]=null;social('board',{drill:ctx.drill})}
-    else{const r=await rpc('duel_submit',{p_device:devId(),p_id:ctx.id,p_score:score});S.compNote=r.status==='done'?(r.won?`You won your duel with ${ctx.them}!`:`${ctx.them} won your duel.`):r.status==='tiebreak'?`Tied with ${ctx.them}. One checkout decides it: open the duel.`:`Score sent. Waiting for ${ctx.them}.`;if(r.status!=='open')social('duel_done',{id:ctx.id});S.duels=null}
-  }catch(e){S.compNote=isOff(e)?'Offline: your score could not be sent. Play again when connected.':e.message;ctx.sent=0}render()}
+async function compDone(ctx,score){if(ctx.sent)return;ctx.sent=1;ctx.note='Sending your score…';const bd=ctx.type==='board',fn=bd?'board_submit':'duel_submit',args=bd?{p_device:devId(),p_drill:ctx.drill,p_score:score}:{p_device:devId(),p_id:ctx.id,p_score:score};
+  try{const r=await rpc(fn,args);
+    if(bd){ctx.left=r.tries_left;ctx.note=`${r.improved?`New weekly best: ${score}${ctx.drill==='cc'?' darts':''}.`:`Your best this week is still ${r.best}.`} ${r.tries_left} ${r.tries_left===1?'try':'tries'} left.`;S['b_'+ctx.drill]=null;social('board',{drill:ctx.drill})}
+    else{let sc='';if(r.status==='done')try{S.duels=await rpc('duel_list',{p_device:devId()});const d=(S.duels||[]).find(x=>x.id===ctx.id);if(d&&d.my_score!=null&&d.their_score!=null&&!ctx.tb)sc=`, ${d.my_score} to ${d.their_score}`}catch(x){}
+      ctx.won=r.status==='done'?!!r.won:null;ctx.note=r.status==='done'?(r.won?`You beat ${ctx.them}${sc}!`:`${ctx.them} won this one${sc}.`):r.status==='tiebreak'?`Tied with ${ctx.them}. One checkout decides it.`:`Score sent. Waiting for ${ctx.them}.`;if(r.status!=='open')social('duel_done',{id:ctx.id});if(!sc)S.duels=null}
+  }catch(e){if(isOff(e)){outbox(fn,args);ctx.note="You're offline. Your score goes up when you're connected."}else{ctx.note=e.message;ctx.sent=0}}
+  S.compNote=ctx.note;render()}
+// on the screen you finish on: how the duel or the board try went, and where to next
+function compCard(ctx){const bd=ctx.type==='board',more=bd&&ctx.left>0;return `<section class="compc${ctx.won?' won':''}"><p class="lbl">${bd?"This week's board":'Duel with '+esc(ctx.them)}</p><b role="status">${esc(ctx.note||'Sending your score…')}</b><div class="row2">${more?`<button class="btn" data-a="boardplay" data-v="${ctx.drill}">Play again</button>`:''}<button class="btn${more?' alt':''}" data-a="tab" data-v="battles">${bd?'See the board':'See the duel'}</button></div></section>`}
 
 function duelRow(d){const mine=d.my_score!=null,st=d.status;let txt,act='';
   if(st==='expired')txt='Expired · no result';
@@ -41,12 +46,12 @@ function duelsCard(){if(!cloudOK())return `<section class="card"><h2>Duels</h2><
   ${S.compNote?`<p class="cnote" role="status">${esc(S.compNote)}</p>`:''}${S.dErr?`<p class="err">${esc(S.dErr)}</p>`:''}
   <div class="duels">${!S.duels?(S.dErr?'':'<p class="sub">Loading…</p>'):!L.length?'<p class="sub">No duels yet. Challenge a friend: you both play the same drill, best score wins.</p>':open.map(duelRow).join('')+(done.length?`<p class="lbl">Recent</p>${done.map(duelRow).join('')}`:'')}</div></section>`}
 
-function boardCard(){if(!cloudOK())return '';const dr=S.bdrill||'bobs';boardLoad(dr);const B=S['b_'+dr],my=P.me&&P.me.level,rows=(B&&B.rows||[]).filter(r=>!S.bmine||r.level===my);
-  const me=rows.find(r=>r.me),top=rows.slice(0,10),tries=me?3-me.tries:3;
+function boardCard(){if(!cloudOK())return '';const dr=S.bdrill||'bobs';boardLoad(dr);const B=S['b_'+dr],my=P.me&&P.me.level,all=B&&B.rows||[],rows=all.filter(r=>!S.bmine||r.level===my);
+  const me=all.find(r=>r.me),top=rows.slice(0,10),tries=me?3-me.tries:3;
   return `<section class="card wboard"><div class="ch"><h2>This week's board ${betaTag('board')}</h2><span class="sub">Resets Monday</span></div>
   ${seg('bdrill',dr,[['bobs',"Bob's 27"],['cc','Checkout']],'segf')}
   <p class="note">${dr==='bobs'?"Highest Bob's 27 score.":chOn({type:'board'})?'Same 8 finishes and 2 challenge doubles for everyone. Fewest darts.':'Same 10 finishes for everyone this week. Fewest darts.'} Best of 3 tries.</p>
-  <ol class="lb2">${!B?`<p class="sub">${S['Eb_'+dr]?"Can't load the board right now.":'Loading…'}</p>`:!top.length?'<p class="sub">No scores yet this week. Be the first.</p>':top.map(r=>`<li class="${r.me?'me':''}${r.pos<=3?' top':''}"><span class="pos">${r.pos}</span><b>${esc(r.name)}</b>${r.level?`<i class="lvb">${LVLAB[r.level]||''}</i>`:''}<span class="sc">${r.best}${dr==='cc'?' darts':''}</span></li>`).join('')}${me&&!top.includes(me)?`<li class="me"><span class="pos">${me.pos}</span><b>${esc(me.name)}</b><span class="sc">${me.best}</span></li>`:''}</ol>
+  <ol class="lb2">${!B?`<li class="none">${S['Eb_'+dr]?"Can't load the board right now.":'Loading…'}</li>`:!top.length?'<li class="none">No scores yet this week. Be the first.</li>':top.map(r=>`<li class="${r.me?'me':''}${r.pos<=3?' top':''}"><span class="pos">${r.pos}</span><b>${esc(r.name)}</b>${r.level?`<i class="lvb">${LVLAB[r.level]||''}</i>`:''}<span class="sc">${r.best}${dr==='cc'?' darts':''}</span></li>`).join('')}${me&&rows.includes(me)&&!top.includes(me)?`<li class="me"><span class="pos">${me.pos}</span><b>${esc(me.name)}</b><span class="sc">${me.best}</span></li>`:''}</ol>
   <label class="tg"><span>My level only</span><input type="checkbox" data-a="bmine" ${S.bmine?'checked':''}></label>
   <button class="btn" data-a="boardplay" ${tries>0?'':'disabled'}>${tries>0?`Play · ${tries} ${tries===1?'try':'tries'} left`:'No tries left this week'}</button>
   <label class="tg"><span>Hide me from the board<br><small class="sub">Your scores still count for you.</small></span><input type="checkbox" data-a="bhide" ${B&&B.hidden?'checked':''}></label></section>`}
@@ -69,6 +74,6 @@ Object.assign(H,{
   duelplay(id){const d=(S.duels||[]).find(x=>x.id===id);if(!d)return;S.compNote='';compPlay({type:'duel',at:Date.parse(d.created_at),id,drill:d.drill,seed:d.seed,them:d.them,tb:d.status==='tiebreak'?d.tb_seed:0})},
   bdrill(v){S.bdrill=v;render()},bmine(){S.bmine=!S.bmine;render()},
   async bhide(){const B=S['b_'+(S.bdrill||'bobs')];try{await rpc('board_hide',{p_device:devId(),p_hidden:!(B&&B.hidden)});S.b_bobs=S.b_cc=null}catch(e){}render()},
-  boardplay(){const dr=S.bdrill||'bobs';S.compNote='';compPlay({type:'board',drill:dr,seed:hashStr(weekKey()+'|cc')})}
+  boardplay(v){const dr=v||S.bdrill||'bobs';S.compNote='';compPlay({type:'board',drill:dr,seed:hashStr(weekKey()+'|cc')})}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-du]')&&S.dsh)S.dsh[t.dataset.du]=t.value});
