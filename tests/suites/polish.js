@@ -68,4 +68,5 @@ ok(/Captain · you lead 6–3/.test(fr('Pal'))&&/No rank yet/.test(fr('Zoe'))&&/
 T.H.stats();T.H.advstats();await wait(30);const lb=()=>q.qa('.lbx li').map(x=>x.textContent.replace(/\s+/g,' '));ok(/Club rank/.test(q.q('[data-a=lbk].on').textContent)&&/^1Pal.*Captain/.test(lb()[0]),'the leaderboard opens on club rank: '+lb().join(' | '));T.H.lbw('club');await wait(30);ok(!q.has('lbk','rk')&&/01 average/.test(q.q('[data-a=lbk].on').textContent),'the whole club is by average');
 T.H.tab('play');calls=[];T.S.dAt=now-5e3;T.H.tab('battles');await wait(40);ok(calls.includes('duel_list')&&!/3 days to play/.test(q.tx()),'no duels: no empty box');
 SRV.duel_list=[{id:'d1',them:'Pal',drill:'cc',status:'open',mine:false,my_score:null,their_score:null,created_at:new Date(now).toISOString(),expires_at:new Date(now+60*H).toISOString()}];T.S.dAt=now-5e3;T.H.tab('home');calls=[];T.H.tab('battles');await wait(60);ok(calls.includes('duel_list')&&/3 days to play/.test(q.tx())&&/Pal/.test(q.tx()),'opening Battles again asks again, so a new duel is there');
+process.exit(0); // the page still has timers running
 })().catch(e=>{console.log('CRASH '+e.stack);process.exit(1)});

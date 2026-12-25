@@ -59,3 +59,4 @@ q=boot({},{accounts:{'g@tonplus.local':{name:'Guest',me:true}}},{email:'g@tonplu
  c.c('undo');ok(P().join('|')==='20|−200 pts','undo moves it back');c.c('crent');if(m.turn!==1&&c.has('crset'))c.c('crset','off');ok(T.S.match.turn===1&&P().join('|')==='+2020 pts|0','their throw: now your side shows the gap, +20');
  hit(1,3);hit(1,2);ok(P().join('|')==='−1820 pts|38','and it flips when they pass you');
  m=mk(['Tester','Pal','Zoe']);m.cp=[40,56,24];T.render();ok(P().join('|')==='40|+1656 pts|−1624 pts','three players: everyone against the thrower')}
+process.exit(0); // the page still has timers running

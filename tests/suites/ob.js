@@ -18,4 +18,5 @@ c('tab','play');c('pgame','501');ok(t().includes('Anthony'),'Setup uses the new 
 c('tab','train');c('dopen','gate');c('dstart');if(T.S.rules)c('rulesx');c('crd',0,3);c('crd',0,3);c('crd',0,1);ok(T.S.match.st[0].marks===7,'Warm-up counts all 7 marks on 20 (got '+T.S.match.st[0].marks+')');
 ok(!doc.querySelector('.crr.dead'),'No dimmed rows in warm-up');c('crent');ok(T.S.match.drill.ti===1,'Moves on to 19');
 ok(!doc.querySelector('[data-a="crd"][data-v="0"]').disabled,'20 still tappable after closing');
-},100);
+process.exit(0)}, // the page still has timers running
+100);

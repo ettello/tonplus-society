@@ -21,7 +21,7 @@ S=[
   ('9-dart takeout','One number, three turns to finish it. You type each turn and it counts down for you.'),
   ('Plenty more drills','Bob’s 27, Checkout Challenge, the 121 ladder, treble scoring, Situational Cricket and others.'),
   ('A streak to protect','Finish today’s task and your day streak goes up.')],
- [('train','It tells you why it picked the session.','The Train page with Change open: 20 of 216 darts at doubles lately, so today is a doubles focus'),('takeout','99 on the board, 59 scored, 40 left.','9-dart takeout with 40 left and double 20 to finish')]),
+ [('train','It tells you why it picked the session.','The Train page with Change open: 21 of 217 darts at doubles lately, so today is a doubles focus'),('takeout','99 on the board, 59 scored, 40 left.','9-dart takeout with 40 left and double 20 to finish')]),
 ('friends','Play your friends','Across town or at the same board.','Add a friend by letting them scan your code, or text them a link.',
  [('Send a challenge','You both throw the same drill whenever you like. Scores stay hidden until you’re both done.'),
   ('King of the Hill','Three players, one board. Two of you team up to knock the King off.'),

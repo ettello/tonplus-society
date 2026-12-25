@@ -13,7 +13,7 @@ function mhCard(){const L=myMatches();return `<section class="card mhc"><h2>Matc
 const RKM=[null,38,52,67,82,95];
 function statOf(e){const p=prof(e),b={...pstat(e),rk:null};if(p.sample)return b;
   if(e===ME_EMAIL){const L=humLog(e),v=vsSum(L),i=clubIx();if(i&&P.me&&!P.me.guest)Object.assign(b,{rk:skillOf(e).a||RKM[i],rkn:CLUB[i]});return {...b,avg:v.avg,mpr:v.mpr,co:v.co,bestAvg:L.reduce((a,x)=>x.k==='x01'&&x.darts?Math.max(a,x.pts/x.darts*3):a,0)}}
-  const u=isFriend(e)&&((P.pubs||{})[e]||{}).stats;if(!u)return b;const sh=u.sh||{},i=rkIxOf(e);if(i)Object.assign(b,{rk:u.sk||RKM[i],rkn:CLUB[i]});
+  const u=isFriend(e)&&((P.pubs||{})[e]||{}).stats;if(!u)return b;const sh=u.sh||{},i=rkIxOf(e);if(i)Object.assign(b,{rk:+u.sk||RKM[i],rkn:CLUB[i]});
   return {...b,avg:u.avg??null,mpr:u.mpr??null,co:u.co??null,t180:u.t180||0,hiOut:u.hiOut||0,bestAvg:0,r01:sh.ranks===false?null:b.r01,rcr:sh.ranks===false?null:b.rcr}}
 function vsPeople(){const met=(P.recent||[]).concat(Object.keys(P.accounts)).filter(e=>e!==ME_EMAIL&&!isFriend(e)&&P.accounts[e]&&frPlays(e));return [...new Set([...frSorted().map(f=>f.e),...met])]}
 const skFmt=(k,v,d,n)=>v==null||(v===0&&['bestAvg','hiOut'].includes(k))?'–':k==='rk'?n:k==='r01'||k==='rcr'?Math.round(v).toLocaleString():(+v).toFixed(d)+(k==='co'?'%':'');

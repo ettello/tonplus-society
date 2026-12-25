@@ -76,9 +76,9 @@ function legTable(m){const R=legRows(m);if(!R.length)return '';
 const CHANGELOG=[
  {v:'1.18',d:'Dec 25',t:'Tidied up, corner to corner',big:[
    ['Matches, turn by turn','Open a match in Stats and both players sit side by side, like on the board, with the 100s, 140s and best finish on top.'],
-   ['A session tells you what you did','Finish a training session and see every drill, your score in each, and your streak.'],
-   ['Drill results you can read at a glance','This time, your best and what you usually do. The same page after every drill.']],
-  small:['Bust, leg won and other messages no longer cover the game\'s name','Friends: their club rank and who leads between you','Drill stats show what you play first. The rest is one short list','A duel somebody just sent shows up as soon as you open Battles','Friend profiles start with you against them']},
+   ['Club rank on the leaderboard','See who\'s really playing best among your friends. Averages and ratings are one tap away.'],
+   ['Drill results you can read at a glance','This time, your best and what you usually do. Finish a session and you get every drill on one card.']],
+  small:['King of the Hill: the result, your history and the shared picture show all three of you, with your own points and averages','King of the Hill: fixing a score twice no longer loses the King','Playing in threes: a loss only counts against whoever won','Stats: people next to bots, twelve numbers, and one line for each drill','Friends: their club rank and who leads between you','Bust, leg won and other messages no longer cover the game\'s name','Results: the winner is outlined in brass','A duel somebody just sent shows up as soon as you open Battles','Long sums on the scoring pad shrink to fit']},
  {v:'1.17',d:'Dec 25',t:'A bot to battle',big:[
    ['Nobody around? Battle the bot','Checkout Battles now have a bot that throws its own darts at the same finish, at your level. Just for fun, not rated.'],
    ['Tap who you\'re battling','The bot, a guest or a friend\'s face. No more typing names.']],

@@ -1746,7 +1746,7 @@ details.more>summary::after,details.adv>summary::after,.skd summary::after{conte
 .ccbp span{display:flex;align-items:center;justify-content:center;min-height:64px;border:1px solid var(--line);border-radius:14px;font:600 20px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.ccbp .in{color:var(--ink)}.ccbp .ok{color:var(--brass2);border-color:var(--brass)}.ccbp .no{color:#f0a39a}
 body.fit .hub.cc .ccbp span{min-height:72px;min-height:clamp(48px,8vh,72px)}
 .ccsb .big2 i{margin-left:8px;font:600 18px/1 'Barlow Condensed',system-ui,sans-serif;font-style:normal;color:#8fd6a8;vertical-align:middle}
-.sheet .btn[data-a=ccgo],.sheet .btn[data-a=dstart]{position:-webkit-sticky;position:-webkit-sticky;position:sticky;bottom:0;z-index:2;width:100%;box-shadow:0 0 0 6px #0b1913,0 26px 0 6px #0b1913,0 -10px 18px 6px rgba(11,25,19,.85)}.sheet .btn[data-a=ccgo]{margin-top:4px}.sheet .ptrow+.note,.sheet .duelt+input+.note{margin-top:0}.sheet .duelt+input{width:100%;box-sizing:border-box;margin-top:8px;min-height:48px}
+.sheet .btn[data-a=ccgo],.sheet .btn[data-a=dstart],.sheet .btn[data-a=bcsend]{position:-webkit-sticky;position:-webkit-sticky;position:sticky;bottom:0;z-index:2;width:100%;box-shadow:0 0 0 6px #0b1913,0 26px 0 6px #0b1913,0 -10px 18px 6px rgba(11,25,19,.85)}.sheet .btn[data-a=ccgo]{margin-top:4px}.sheet .ptrow+.note,.sheet .duelt+input+.note{margin-top:0}.sheet .duelt+input{width:100%;box-sizing:border-box;margin-top:8px;min-height:48px}
 /* the scoreboard: phone on its side */
 #side{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;box-sizing:border-box;padding:0 0px 0 0px;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:#050f0b;color:var(--ink);font-family:'Barlow Condensed',system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
 #side .sb{flex:1;min-height:0;display:flex}
@@ -3987,10 +3987,10 @@ var __async = (__this, __arguments, generator) => {
       t: "Tidied up, corner to corner",
       big: [
         ["Matches, turn by turn", "Open a match in Stats and both players sit side by side, like on the board, with the 100s, 140s and best finish on top."],
-        ["A session tells you what you did", "Finish a training session and see every drill, your score in each, and your streak."],
-        ["Drill results you can read at a glance", "This time, your best and what you usually do. The same page after every drill."]
+        ["Club rank on the leaderboard", "See who's really playing best among your friends. Averages and ratings are one tap away."],
+        ["Drill results you can read at a glance", "This time, your best and what you usually do. Finish a session and you get every drill on one card."]
       ],
-      small: ["Bust, leg won and other messages no longer cover the game's name", "Friends: their club rank and who leads between you", "Drill stats show what you play first. The rest is one short list", "A duel somebody just sent shows up as soon as you open Battles", "Friend profiles start with you against them"]
+      small: ["King of the Hill: the result, your history and the shared picture show all three of you, with your own points and averages", "King of the Hill: fixing a score twice no longer loses the King", "Playing in threes: a loss only counts against whoever won", "Stats: people next to bots, twelve numbers, and one line for each drill", "Friends: their club rank and who leads between you", "Bust, leg won and other messages no longer cover the game's name", "Results: the winner is outlined in brass", "A duel somebody just sent shows up as soon as you open Battles", "Long sums on the scoring pad shrink to fit"]
     },
     {
       v: "1.17",
@@ -13864,7 +13864,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     const u = isFriend(e) && ((P.pubs || {})[e] || {}).stats;
     if (!u) return b;
     const sh = u.sh || {}, i = rkIxOf(e);
-    if (i) Object.assign(b, { rk: u.sk || RKM[i], rkn: CLUB[i] });
+    if (i) Object.assign(b, { rk: +u.sk || RKM[i], rkn: CLUB[i] });
     return __spreadProps(__spreadValues({}, b), { avg: (_a2 = u.avg) != null ? _a2 : null, mpr: (_b2 = u.mpr) != null ? _b2 : null, co: (_c2 = u.co) != null ? _c2 : null, t180: u.t180 || 0, hiOut: u.hiOut || 0, bestAvg: 0, r01: sh.ranks === false ? null : b.r01, rcr: sh.ranks === false ? null : b.rcr });
   }
   function vsPeople() {
