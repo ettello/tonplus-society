@@ -20,7 +20,7 @@ export default function Admin() {
 
   if (!ok) return (<main style={{ maxWidth: 420, margin: '10vh auto', padding: 24, color: C.ink }}>
     <h1 style={{ fontFamily: 'Georgia,serif', color: C.brass }}>Ton+ admin</h1>
-    <form onSubmit={login}><input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="Admin password" style={{ width: '100%', padding: 12, borderRadius: 10, border: `1px solid ${C.line}`, background: C.card, color: C.ink, fontSize: 16 }} />
+    <form onSubmit={login}><input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="Admin password" style={{ width: '100%', boxSizing: 'border-box', padding: 12, borderRadius: 10, border: `1px solid ${C.line}`, background: C.card, color: C.ink, fontSize: 16 }} />
       <button style={{ ...btn(true), width: '100%', marginTop: 12, padding: 12 }} disabled={busy}>{busy ? 'Checking…' : 'Sign in'}</button></form>
     {err && <p style={{ color: C.bad }}>{err}</p>}</main>);
 
