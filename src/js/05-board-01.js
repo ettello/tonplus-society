@@ -31,9 +31,14 @@ function trendCard(){const ml=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&x
 const canPin=()=>['intermediate','expert'].includes(LVL());
 const routeLabel=(r,co)=>(P.myRoutes&&P.myRoutes[r])||co.map(d=>d.l).join(' ');
 const DORDER=['gate','treble','nine','dbl','atd','bobs','cc','take','ladder','pz','sit'];
-function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';const up=DMETA[k][2],u=DMETA[k][1],last=L[L.length-1].v,vals=L.map(x=>x.v),best=up?Math.max(...vals):Math.min(...vals),l5=vals.slice(-6,-1);
-  const avg5=l5.length?(l5.reduce((a,b)=>a+b,0)/l5.length):null,trend=avg5==null?'':(up?last>avg5:last<avg5)?'▲ better than your last 5':(last===avg5?'level with your last 5':'▼ below your last 5');
-  return `<div class="dcmp"><div><b>${last}</b><span>this time</span></div><div><b>${best}</b><span>your best${last===best&&L.length>1?' 🎉':''}</span></div><div><b>${avg5==null?'–':(+avg5.toFixed(1))}</b><span>last 5 avg</span></div></div><p class="sub" style="text-align:center">${esc(u)} · ${trend||'first time logged'}</p>`}
+// what a drill's number means: 24%, 42 darts, 167
+const DRU={treble:'%',cc:'%',take:'%',dbl:'%',atd:' darts',nine:' darts',gate:' turns'};
+function drVal(k,v){return k==='sit'?(v?'Won':'Lost'):v+(DRU[k]||'')}
+// a drill page whose last number is in is a results page: tabs back, normal layout
+function drDone(d){return !!d&&(d.over||d.done||d.k==='treble'&&d.v*3>=d.n||d.k==='atd'&&d.ti>=21||d.k==='ladder'&&d.i>=10)}
+function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';if(L.length<2)return '<p class="sub dcl">First time. That\'s the score to beat.</p>';
+  const up=DMETA[k][2],vals=L.map(x=>x.v),last=vals[vals.length-1],before=vals.slice(0,-1),top=up?Math.max(...before):Math.min(...before),nb=up?last>top:last<top,l5=vals.slice(-6,-1),avg=l5.reduce((a,b)=>a+b,0)/l5.length,A=+avg.toFixed(DRU[k]==='%'?0:1);
+  return `<div class="dcmp"><div${nb?' class="nb"':''}><b>${drVal(k,last)}</b><span>${nb?'New best':'This time'}</span></div><div><b>${drVal(k,top)}</b><span>${nb?'Old best':'Your best'}</span></div><div><b>${drVal(k,A)}</b><span>Usual</span></div></div>`}
 // Match result share card: a 1080×1350 image drawn on a canvas
 function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f3b28');bg.addColorStop(1,'#04110b');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -65,8 +70,13 @@ async function shareCard(m){const cv=drawCard(m),name='tonplus-result.png';count
 function legsOf(m){const L=[];let cur={acts:[]};m.acts.forEach(a=>{if(a.t==='st'||a.t==='kk')return;cur.acts.push(a);if(a.t==='o'){L.push(cur);cur={acts:[]}}});return L}
 function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{const per=m.players.map((_,p)=>{let pts=0,d=0,t100=0,t140=0,t180=0;lg.acts.forEach(a=>{if(a.p!==p)return;if(a.t==='s'){d+=3;if(typeof a.res==='number'){pts+=a.v;if(a.v===180)t180++;else if(a.v>=140)t140++;else if(a.v>=100)t100++}}else if(a.t==='o'){d+=a.k||3;pts+=a.v;if(a.v>=100)t100++}});return {pts,d,avg:d?pts/d*3:0,t100,t140,t180}});const o=lg.acts.find(a=>a.t==='o');return {n:i+1,w:o?o.p:null,out:o?o.v:null,per}})}
 function legTable(m){const R=legRows(m);if(!R.length)return '';
-  return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
+  return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small>${x.d} darts</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+`<small>${r.out} out</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.18',d:'Dec 25',t:'Tidied up, corner to corner',big:[
+   ['Matches, turn by turn','Open a match in Stats and both players sit side by side, like on the board, with the 100s, 140s and best finish on top.'],
+   ['A session tells you what you did','Finish a training session and see every drill, your score in each, and your streak.'],
+   ['Drill results you can read at a glance','This time, your best and what you usually do. The same page after every drill.']],
+  small:['Bust, leg won and other messages no longer cover the game\'s name','Friends: their club rank and who leads between you','Drill stats show what you play first. The rest is one short list','A duel somebody just sent shows up as soon as you open Battles','Friend profiles start with you against them']},
  {v:'1.17',d:'Dec 25',t:'A bot to battle',big:[
    ['Nobody around? Battle the bot','Checkout Battles now have a bot that throws its own darts at the same finish, at your level. Just for fun, not rated.'],
    ['Tap who you\'re battling','The bot, a guest or a friend\'s face. No more typing names.']],
@@ -201,14 +211,14 @@ function pdSubmit(){const m=S.match;if(!m||m.over||m.pending||m.legcard||botTurn
 function dcPad(m){
   const ev=calc(S.entry),rem=m.rem[m.turn],typing=S.entry!=='',op=m.opened[m.turn];
   const note=!typing?aimNote(m):isNaN(ev)?'':ev>180?'Max 180':'';
-  const shown=typing?`${esc(S.entry)}${/[×+−]/.test(S.entry)&&!isNaN(ev)?' = '+ev:''}`:'';
+  const shown=typing?`${esc(S.entry)}${/[×+−]/.test(S.entry)&&!isNaN(ev)&&ev<=180?' = '+ev:''}`:'';
   const [L,R]=quickSet(m);
   const qd=v=>`<button class="k q" data-a="quick" data-v="${v}" ${typing?'disabled':''}>${v}</button>`;const lc=L.map(qd),rc=R.map(qd);
   const d=v=>`<button class="k" data-a="key" data-v="${v}">${v}</button>`;
   const r4=typing?`<button class="k opk" data-a="op" data-v="×" aria-label="Times">×</button>${d(0)}<button class="k opk" data-a="op" data-v="+" aria-label="Plus">+</button>`:`<button class="k ton" data-a="quick" data-v="100">100</button><button class="k max" data-a="quick" data-v="180">180</button><button class="k ton" data-a="quick" data-v="140">140</button>`;
   const right=typing?`<button class="k go" data-a="key" data-v="ent">Enter</button>`:op&&rem<=170?`<button class="k miss" data-a="bustk">Bust</button>`:`<button class="k miss" data-a="quick" data-v="0">Miss</button>`;
   const back=typing?`<button class="k back" data-a="key" data-v="del" aria-label="Delete last digit">Back</button>`:`<button class="k back" data-a="undo" ${U.length?'':'disabled'}>Back</button>`;
-  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp${typing?' ty':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span>${typing?'':'<button class="pdsw" data-a="pdtog" aria-label="Per dart: tap each dart instead">Per dart</button>'}</div>${right}</div>
+  return `<div class="pad dcpad"><div class="dctop">${back}<div class="dcdisp${typing?' ty':''}${shown.length+note.length>9?' ln':''}" aria-live="polite"><b>${shown||'&nbsp;'}</b><span>${note}</span>${typing?'':'<button class="pdsw" data-a="pdtog" aria-label="Per dart: tap each dart instead">Per dart</button>'}</div>${right}</div>
   <div class="dck">${lc[0]}${d(1)}${d(2)}${d(3)}${rc[0]}${lc[1]}${d(4)}${d(5)}${d(6)}${rc[1]}${lc[2]}${d(7)}${d(8)}${d(9)}${rc[2]}${lc[3]}${r4}${rc[3]}</div></div>`;
 }
 function slots(m){return `<div class="slots" aria-label="Darts this turn">${[0,1,2].map(k=>`<span>${esc(m.td[k]?.l??'')}</span>`).join('')}</div>`}

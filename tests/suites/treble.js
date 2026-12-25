@@ -14,7 +14,7 @@ for(let i=3;i<18;i++){if(i===17)ok(q('.ccnum b').textContent==='T15'&&/Round 3 o
 ok(/11% trebles/.test(tx())&&/20 to 15 · 6 of 54 darts/.test(tx())&&qa('.tbs b').map(b=>b.textContent).join()==='3,0,0,0,0,3','result with a count for each number: '+qa('.tbs b').map(b=>b.textContent).join());ok(T.P.tb['all-54']===11,'best saved');
 tap('drgo','treble');tap('tbin',3);tap('drend');ok(/100% trebles/.test(tx())&&/3 of 3 darts/.test(tx())&&T.P.tb['all-3']==null&&qa('.tbs b')[1].textContent==='–','ending early shows a result but sets no best');
 T.S.drs.tr=1;T.H.drgo('treble');T.render();ok(D().n===18&&/1 round each/.test(tx()),'1 round each');T.S.drs.tr=3;T.H.drgo('treble');for(let i=0;i<6;i++)T.H.tbin(1);T.H.drend();ok(T.P.tb['all-18']==null,'3 rounds cut at 18 darts is not a 1 round best');
-T.H.drx();T.H.stats();T.H.stab&&T.H.stab('drills');T.render();ok(/18%\s*T20 best/.test(tx())&&/12%\s*T17 best/.test(tx())&&/11%\s*20 to 15 best/.test(tx())&&!/T16 best/.test(tx()),'stats show what you have played');
+T.H.drx();T.H.stats();T.H.stab&&T.H.stab('drills');T.render();ok(/Treble scoring\s*Best treble rate · \d+ sessions?\s*\d+%/.test(tx()),'the list has your best: '+tx().slice(0,200));T.H.dstat('treble');ok(/18%\s*T20 best/.test(tx())&&/12%\s*T17 best/.test(tx())&&/11%\s*20 to 15 best/.test(tx())&&!/T16 best/.test(tx()),'stats show what you have played');
 T.P.tplan=[{k:'treble',m:6}];T.S.tadj=false;T.H.tab('train');ok(/20 to 15, 3 rounds each/.test(tx())||T.plan()[0][2]==='20 to 15, 3 rounds each','session list says it too');
 T.S.dr={k:'treble',t:20,n:33,v:1,h:[1]};T.S.view='dr';T.render();ok(/Darts 3 of 33/.test(tx()),'a round saved before the update still opens');
 process.exit(0);

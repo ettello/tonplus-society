@@ -4,7 +4,7 @@
    browser's history, during the tap itself, so coming back never has to add any (Chrome skips the ones added without a tap).
    On Home with nothing open, Back leaves the app as usual. */
 let BKQ=null,BKB=0,BKT=0; // entries we are taking off ourselves, and how many should be left · a step back is running · when Back was pressed in a drill
-const bkDrill=()=>S.view==='dr'&&!!S.dr&&!(S.dr.over||S.dr.done)||S.view==='cc'&&!!S.cc&&!S.cc.over;
+const bkDrill=()=>S.view==='dr'&&!!S.dr&&!drDone(S.dr)||S.view==='cc'&&!!S.cc&&!S.cc.over;
 function bkDepth(){
   const q=s=>document.querySelector(s),v=S.view,m=S.match,b=q('#app .pgb'),A=b?b.dataset.a:'',gd=m&&!m.over&&m.pending&&!gStarted(m)&&!m.drill?3:1,bt=liveM()?1:2; // Battles sits under Play; with a match going, Play is that match, so Back goes Home
   const o=(q('body>.bpop')?1:0)+(q('.rankup')?1:0)+(S.tour!=null?1:0)+document.querySelectorAll('#app .scrim').length;

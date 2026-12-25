@@ -66,7 +66,7 @@ function legWon(m,p){if(m.koth){kothLeg(m,p);return}
     m.msg=`${m.players[p]} wins leg ${m.legNo}`;
   }
   rot(m,p);m.legNo++;m.starter=(m.starter+1)%m.players.length;startLeg(m);
-  if(!QUIET&&!m.bots.every(b=>b.every(Boolean))&&!P.autoAlt&&!m.alt)m.legcard={p,leg:m.legNo-1};
+  if(!QUIET&&!m.bots.every(b=>b.every(Boolean))&&!P.autoAlt&&!m.alt){m.legcard={p,leg:m.legNo-1};if(/ wins leg /.test(m.msg))m.msg=''} // the card says it
 }
 function botRating(m,l){return m.kind==='cricket'?Math.round(600+375*mprOf(l)):600+15*avgOf(l)}
 function farm(m,i,o){const me=m.emails[i][0],op=m.emails[o][0],since=Date.now()-864e5;const n=((prof(me).mlog)||[]).filter(x=>x.t>since&&x.opp&&x.opp.includes(op)).length;return n>=5?0.5:1}
@@ -121,7 +121,7 @@ function cameBack(m,p){let d=0,lo=0;(m.players.length===2&&m.wl||[]).forEach(w=>
 // what match history shows: the same on the phone that scored it and on everyone else's
 function histOf(m){const p=m.winner,nm=i=>m.members[i][0]+(lvlOf(m,i,0)?` (bot L${LV(lvlOf(m,i,0))})`:'');
   return {title:mTitle(m)+(m.series?` · Chicago game ${m.series.n+1}`:''),kind:m.kind,fmt:fmtMeta(m,true),players:m.players.map((n,i)=>team(m,i)?n:nm(i)),win:p==null?(m.note||'No winner'):m.players[p],won:m.won.slice(),setsWon:m.fmt==='sets'?m.setsWon.slice():null,
-    stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null}}
+    stats:m.players.map((n,i)=>summ(m,i,m.st[i])),acts:m.kind==='x01'?m.acts.map(a=>({t:a.t,p:a.p,v:a.v,k:a.k,who:a.who,res:a.res,after:a.after})):null,tlog:m.kind!=='x01'?(m.tlog||[]).map(x=>({who:m.players[x.p],leg:x.leg,l:x.l})):null}}
 function finish(m,p,note,logged){
   if(m.kind!=='x01'&&m.td.length&&!logged)(m.tlog??=[]).push({p:m.turn,leg:m.legNo,l:m.td.map(x=>x.l).join(' ')});
   m.over=true;m.winner=p;m.note=note||'';m.td=[];m.bt=null;m.newPB=[];if(m.comp&&m.kind==='bobs')compDone(m.comp,m.bs[0]);
@@ -189,7 +189,7 @@ function rebuild(m){
 }
 function rebuild_(m){
   const n=newMatch({...m.cfg,starter:m.cfg.starter??m.starter},m.sample);n.pending=null;
-  for(const a of m.acts){if(n.over)break;if(a.t==='kk')kothCrown(n,a.p);else if(a.t==='st'){n.starter=a.p;n.turn=a.p;n.legcard=null}else if(a.t==='s')x01Score(n,a.v,a.dd);else x01Out(n,a.v,a.k,a.dd)}
+  for(const a of m.acts){if(n.over)break;if(a.t==='kk'){n.acts.push({t:'kk',p:a.p});kothCrown(n,a.p)}else if(a.t==='st'){n.acts.push({t:'st',p:a.p});n.starter=a.p;n.turn=a.p;n.legcard=null}else if(a.t==='s')x01Score(n,a.v,a.dd);else x01Out(n,a.v,a.k,a.dd)}
   n.msg='';return n;
 }
 function legActs(m){let s=0;m.acts.forEach((a,i)=>{if(a.t==='o')s=i+1});return m.acts.map((a,i)=>({...a,i})).slice(s)}

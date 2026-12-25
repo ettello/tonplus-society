@@ -64,11 +64,11 @@ const H={
     if(S.match&&S.match.legcard)return;
     if(v==='del')S.entry=S.entry.slice(0,-1);
     else if(v==='ent'){if(S.entry==='')return;const n=calc(S.entry);if(isNaN(n)){flash('Finish the sum first');return}S.entry='';x01Enter(n);return}
-    else{const last=S.entry.split(/[×+−]/).pop();if(last.length<3)S.entry=(S.entry==='0'?'':S.entry)+v}
+    else{const last=S.entry.split(/[×+−]/).pop();if(last.length<3&&S.entry.length<12)S.entry=(S.entry==='0'?'':S.entry)+v}
     render();
   },
   op(v){let e=S.entry;if(v==='C')e='';else if(v==='='){const n=calc(e);if(!isNaN(n))e=String(n)}
-    else if(e!==''){if(/[×+−]$/.test(e))e=e.slice(0,-1);if(v==='×2'||v==='×3'){e+=v}else if(v.length>1){e+=v}else e+=v}
+    else if(e!==''&&e.length<11){if(/[×+−]$/.test(e))e=e.slice(0,-1);if(v==='×2'||v==='×3'){e+=v}else if(v.length>1){e+=v}else e+=v}
     S.entry=e;render()},
   legok(v){const m=S.match;if(!m||!m.legcard)return;const p=+v;if(p!==m.starter){m.starter=p;m.turn=p;if(m.kind==='x01')m.acts.push({t:'st',p})}m.legcard=null;S.entry='';render()},
   bustk(){const m=S.match;if(!m||m.over||botTurn(m))return;S.entry='';const r=m.rem[m.turn],v=r+1,mo=minOut(r);
@@ -226,7 +226,8 @@ const H={
   dbltk(v){P.dblTrack=v==='on';saveP();render()},
   cohint(v){S.coHint=v==='true';P.coHint=S.coHint;saveP();render()},
   review(v){S.review=v==='1';render();try{scrollTo(0,0)}catch(e){}},
-  tab(v){S.achNew=[];S.fp=null;S.hsh=null;S.fq=null;fqStop();if(v==='home'||v==='play'||v==='profile')frLoad();if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
+  sdonex(){S.sdone=null;render()},
+  tab(v){S.sdone=null;if(v==='battles')fresh();S.achNew=[];S.fp=null;S.hsh=null;S.fq=null;fqStop();if(v==='home'||v==='play'||v==='profile')frLoad();if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   tfocus(v){S.tfocus=v;render()},
   tadj(){S.tadj=!S.tadj;S.ted=null;render()},
   tmin(v){S.tmin=+v;render()},
@@ -234,11 +235,11 @@ const H={
   lsm(v){S.lsm=+v;render()},
   lsdone(){const d=S.dr;if(!d)return;d.over=true;count('drill:loose');if(S.sess)H.sessnext();else render()},
   lsadd(){const d=S.dr;if(!d)return;d.end+=60000;d.m++;if(S.sess)S.sess.end+=60000;render()},
-  trainstart(min){const p=plan(min);S.sess={keys:p.map(x=>x[3]),mins:p.map(x=>parseInt(x[1])||5),i:0};sessGo()},
+  trainstart(min){const p=plan(min);S.sess={keys:p.map(x=>x[3]),mins:p.map(x=>parseInt(x[1])||5),i:0,t0:Date.now()};S.sdone=null;sessGo()},
   sessback(){const s=S.sess;S.sessMenu=false;const k=s.keys[s.i];if(k==='cc'&&S.cc&&!S.cc.over){S.view='cc'}else if(['treble','atd','ladder','take','nine','dbl'].includes(k)&&S.dr&&S.dr.k===k){S.view='dr'}else if(S.match&&!S.match.over&&((S.match.drill&&S.match.drill.k===k)||(k==='bobs'&&S.match.kind==='bobs'))){S.view='game'}else{const left=s.end-(s.pausedAt||Date.now());sessGo();s.end=Date.now()+left}render()},
   sessmenu(){if(S.sess){S.sessMenu=true;render()}},sessclose(){S.sessMenu=false;render()},
   sessadd(v){const s=S.sess;s.end=Math.max(Date.now(),s.end)+(+v)*60000;s.up=false;S.sessMenu=false;render()},
-  sessnext(){if(S.dr&&S.dr.k==='take')tkSave(S.dr);const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;if(s.mins.reduce((a,b)=>a+b,0)>=10)P.taskDone=dayNo();saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';render();flashT('Session complete');return}sessGo()},
+  sessnext(){if(S.dr&&S.dr.k==='take')tkSave(S.dr);const s=S.sess;s.i++;if(s.i>=s.keys.length){S.sess=null;S.sessMenu=false;S.sdone={k:s.keys,m:s.mins.reduce((a,b)=>a+b,0),t:s.t0||0};if(S.sdone.m>=10)P.taskDone=dayNo();saveP();S.match=null;S.dr=null;S.cc=null;S.view='train';try{stTick()}catch(e){}render();try{scrollTo(0,0)}catch(e){}return}sessGo()},
   sessend(){S.sess=null;S.sessMenu=false;render()},
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
   quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false,...(played()?{}:{starter:0})}))}, // your very first game starts on your throw, no coin toss

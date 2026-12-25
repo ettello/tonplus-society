@@ -23,6 +23,7 @@ function fbReady(s){const U=fbUsed(s);if(!U.length){delete s.fbn;return ''}if(s.
 function fbFresh(o){if(!o)return undefined;const c=clone(o);Object.values(c).forEach(b=>{delete b.day});return c}
 // ---- friend's profile: their bot
 function fbCard(e){if(!botsOn())return '';const nm=fbName(frName(e)),X=fbInfo(e,'x'),C=fbInfo(e,'c');if(X.st==='none'&&C.st==='none')return `<section class="fps fbc"><p class="lbl">${esc(nm)}</p><p class="sub">Not available. They need to play on the latest version with their bot switched on.</p></section>`;
+  if(X.st!=='ok'&&C.st!=='ok')return `<section class="fps fbc"><p class="lbl">${esc(nm)}</p><p class="sub">Still learning how they throw: ${X.n||0} of ${FBN} legs of 501, ${C.n||0} of ${FBN} of Cricket.</p></section>`;
   const rec=X.w+X.l||0,row=(i,k,g)=>i.st==='ok'?`<div class="fbr"><span class="ftx"><b>${g}</b><small>${esc(fbTell(i.p,k))}</small></span><button class="btn sm" data-a="fbplay" data-v="${k}">Play</button></div>`:`<div class="fbr lock"><span class="ftx"><b>${g}</b><small>Still learning: ${i.n} of ${FBN} legs</small><i class="fbm"><i style="width:${100*i.n/FBN}%"></i></i></span></div>`;
   return `<section class="fps fbc"><p class="lbl">${esc(nm)}</p>${row(X,'x','501')}${row(C,'c','Cricket')}${rec?`<p class="sub">Record against friends: <b>${X.w}–${X.l}</b></p>`:''}</section>`}
 // ---- players page: ready bots as tiles

@@ -12,12 +12,12 @@ function vBattles(){const b=(P.cc||{}),r=b.rating||1000,bt=b.battle||{w:0,l:0};
     <li><b>Rating:</b> it starts at 1000 and moves with every battle. No handicaps. Battles against the bot are just for fun: it throws at your level and nothing is rated.</li>
     <li><b>Duels:</b> challenge a member to Bob's 27 or the Checkout Challenge. You both play the same drill (same finishes), and their score stays hidden until you've played. 3 days to play; a tie goes to one checkout, fewest darts wins.</li><li><b>Weekly board:</b> everyone's best of 3 tries. Resets Monday at midnight Eastern. Top 3 are named in Monday's recap.</li></ul></div>`:''}${S.bsheet?`<div class="scrim" data-a="bsheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>Checkout Battle</h2><button class="k q done" data-a="bsheetx">Close</button></div>${ccCard()}</div>`:''}`}
 function sessLead(k){const s=S.sess;if(!s||s.keys[s.i]!==k)return '';const nx=s.keys[s.i+1];return `<button class="btn" data-a="sessnext">${nx?'Next: '+DR[nx][0]:'Finish session'}</button>`}
-function drBtns(k,go='drgo',out='drx',lab='Back to Train'){const l=sessLead(k),b=(a,t,c)=>`<button class="btn${c?'':' alt'}" data-a="${a}" data-v="${k}">${t}</button>`;
-  return `<div class="drb">${l}${b(go,'Go again',!l)}${l||k==='cc'?'':b('drnext','Next drill')}${k==='cc'?'':b('drshare','Share')}${b(out,lab)}</div>`}
+function drBtns(k,go='drgo',out='drx',lab='Back to Train'){const l=sessLead(k),b=(a,t,c)=>`<button class="btn${c?'':' alt'}" data-a="${a}" data-v="${k}">${t}</button>`,nx=!l&&out!=='ccx'||k==='cc'&&S.ccFrom==='train'&&!l;
+  return `<div class="drb">${l}${b(go,'Go again',!l)}${nx||k!=='cc'?`<div class="row2">${nx?b('drnext','Next drill'):''}${b('drshare','Share')}</div>`:''}${b(out,lab)}</div>`}
 function vCC(){const c=S.cc,N=c.players,fin=c.over,R=c.rounds,up=ccbTurn(c),lw=c.battle&&!fin&&c.i?ccWin(c,c.i-1):-1;
   const sb=`<div class="ccsb">${N.map((n,i)=>{const t=ccStats(c,i);return `<div class="${!fin&&c.turn===i?'on':''}"><b>${esc(n)}</b>${c.battle?`<span class="big2">${t.won}${lw===i?`<i>+${c.cw&&c.cw[c.i-1]?c.cw[c.i-1].p:1}</i>`:''}</span><small>rounds won</small>`:''}<span>${t.hits}/${t.att} · ${t.pct}%</span><small>avg ${t.avg} darts per checkout</small></div>`}).join('')}</div>`;
-  if(fin){const t=N.map((_,i)=>ccStats(c,i));const w=c.battle?(t[0].won===t[1].won?'Tied battle':`${esc(N[t[0].won>t[1].won?0:1])} wins`):'Session complete';
-    return `<div class="hub"><h1 class="h">${w}</h1><p class="sub">Checkout Challenge · ${c.res[0].length} round${c.res[0].length===1?'':'s'} · ${{easy:'Easy',2:'2-dart',3:'3-dart',mix:'Mixed'}[c.type]} finishes${c.rd?` · ${{easy:'Easy',2:'2-dart',3:'3-dart',mix:'Mix'}[c.type]} battle rating ${c.rd[0]} → <b>${c.rd[1]}</b> (${c.rd[1]>=c.rd[0]?'+':''}${c.rd[1]-c.rd[0]})`:c.bot!=null?' · just for fun, not rated':''}</p>${c.comp?compCard(c.comp):''}${sb}
+  if(fin){const t=N.map((_,i)=>ccStats(c,i)),F={easy:'Easy',2:'Medium',3:'Hard',mix:'Mixed'}[c.type],w=c.battle?(t[0].won===t[1].won?'Tied battle':`${esc(N[t[0].won>t[1].won?0:1])} wins`):c.comp?(c.comp.type==='board'?'Your try is in':c.comp.won===true?'You won the duel':c.comp.won===false?`${esc(c.comp.them)} won the duel`:'Your turn is in'):`${t[0].hits} of ${t[0].att} finished`;
+    return `<div class="hub"><h1 class="h">${w}</h1><p class="sub">${c.battle?'Checkout Battle':'Checkout Challenge'} · ${F} finishes${c.rd?` · ${F} rating ${c.rd[0].toLocaleString()} → <b>${c.rd[1].toLocaleString()}</b> (${c.rd[1]>=c.rd[0]?'+':''}${c.rd[1]-c.rd[0]})`:c.bot!=null?' · just for fun, not rated':!c.battle&&t[0].hits?` · ${t[0].avg} darts a finish`:''}</p>${c.comp?compCard(c.comp):''}${c.battle?sb:c.comp?'':drillCmp('cc')}
     <section class="card"><h2>Rounds</h2><div class="ccl">${c.nums.slice(0,c.res[0].length).map((n,k)=>`<div><b>${chLab(n)}</b>${N.map((_,i)=>{const x=c.res[i][k],cw=c.cw&&c.cw[k];if(cw)return `<span class="${cw.p&&cw.w===i?'ok':''}">${cw.p&&cw.w===i?'+'+cw.p:'–'}</span>`;return `<span class="${x?'ok':'no'}">${x?x+' dart'+(x>1?'s':''):isCh(n)?'Not hit':'Miss'}</span>`}).join('')}</div>`).join('')}</div></section>
     ${c.comp?'':drBtns('cc','ccgo','ccx',S.ccFrom==='battles'?'Back to Battles':'Back to Train')}</div>`}
   const n=c.nums[c.i];if(isCh(n))return chView(c,n);const o=minOut(n).length;
@@ -74,8 +74,7 @@ function vDrill(){const d=S.dr;
    ${done?(ss?'':`<button class="btn" data-a="tab" data-v="train">Back to Train</button>`):`<button class="btn" data-a="lsdone">I'm warm${nx?': next drill':''}</button><button class="btn alt" data-a="lsadd" style="margin-top:8px">+1 minute</button>`}
    ${done&&ss?`<button class="btn" data-a="sessnext">${nx?'Next: '+DR[nx][0]:'Finish session'}</button>`:''}</div>`}
  if(d.k==='treble'){const N=d.n,done=d.v*3>=N,hits=d.h.reduce((a,b)=>a+b,0),thrown=Math.min(d.v*3,N),pct=thrown?Math.round(100*hits/thrown):0,left=N-thrown,last=Math.min(3,left);
-  if(done){const best=d.cut?null:P.tb?.[(d.t||'all')+'-'+N];return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">${tbName(d)} · ${hits} of ${N} darts${best!=null?` · best ${best}%`:''}</p>
-   <section class="card"><div class="tiles2"><div><b>${hits}</b><span>Trebles</span></div><div><b>${pct}%</b><span>Treble rate</span></div></div></section>${d.t?'':tbStrip(d,1)}
+  if(done){return `<div class="hub"><h1 class="h">${pct}% trebles</h1><p class="sub">Treble scoring · ${tbName(d)} · ${hits} of ${N} darts</p>${d.t?'':tbStrip(d,1)}
    ${drillCmp('treble')}${drBtns('treble')}</div>`}
   return `<div class="hub cc"><div class="ch"><h1 class="h">${d.t?'T'+d.t:'20 to 15'}</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
   ${dExtra('treble',thrown/N)}${d.t?`<section class="card ccnum"><span>Darts ${thrown} of ${N}</span><b>${hits}</b><em>trebles · ${pct}%</em></section>`:`<section class="card ccnum"><span>${d.r>1?`Round ${d.v%d.r+1} of ${d.r}`:'1 round each'}</span><b aria-live="polite">T${tbAt(d)}</b><em>${hits} treble${hits===1?'':'s'} · ${pct}%</em></section>${tbStrip(d)}`}${d.t&&d.h.length?`<div class="drecent" aria-label="Last visits">${d.h.slice(-5).map(x=>`<span class="${x?'hit':''}">${x} T</span>`).join('')}</div>`:''}
@@ -89,7 +88,7 @@ function vDrill(){const d=S.dr;
    <button class="btn" data-a="pznext">Next puzzle</button><button class="btn alt" data-a="drx" style="margin-top:8px">Done</button>`
   :`<div class="pzopts">${z.o.map(([k,l])=>`<button class="k" data-a="pzans" data-v="${k}">${esc(l)}</button>`).join('')}</div>`}</div>`}
  if(d.k==='dbl'){const t=d.list[d.li],lab=t===25?'Bull':'D'+t,hs=d.hits[t]||0,ds=d.darts[t]||0;
-  if(d.over){const tot=d.list.reduce((a,x)=>[a[0]+(d.hits[x]||0),a[1]+(d.darts[x]||0)],[0,0]);return `<div class="hub"><h1 class="h">Doubles: ${tot[1]?Math.round(100*tot[0]/tot[1]):0}%</h1><p class="sub">${tot[0]} of ${tot[1]} darts</p>
+  if(d.over){const tot=d.list.reduce((a,x)=>[a[0]+(d.hits[x]||0),a[1]+(d.darts[x]||0)],[0,0]);return `<div class="hub"><h1 class="h">${tot[1]?Math.round(100*tot[0]/tot[1]):0}% hit</h1><p class="sub">Doubles practice · ${tot[0]} of ${tot[1]} darts</p>
    <section class="card"><div class="ccl">${d.list.filter(x=>d.darts[x]).map(x=>`<div><b>${x===25?'Bull':'D'+x}</b><span>${d.hits[x]||0}/${d.darts[x]}</span><span class="ok">${Math.round(100*(d.hits[x]||0)/d.darts[x])}%</span></div>`).join('')}</div></section>
    ${drillCmp('dbl')}${drBtns('dbl')}</div>`}
   const tot=d.list.reduce((a,x)=>[a[0]+(d.hits[x]||0),a[1]+(d.darts[x]||0)],[0,0]),nx=d.list.length>1?d.list[(d.li+1)%d.list.length]:null;
@@ -101,7 +100,7 @@ function vDrill(){const d=S.dr;
   ${d.hist.length?'<button class="k q" data-a="dbundo">Undo</button>':''}</div>`}
  if(d.k==='take')return tkView(d);
  if(d.k==='ladder'){const N=d.dn,n=d.cur;
-  if(d.i>=10)return `<div class="hub"><h1 class="h">Ladder · best ${d.best||'none'}</h1><p class="sub">Started at ${d.start} · ${N} darts per number · ${d.outs} of 10 finished</p>
+  if(d.i>=10)return `<div class="hub"><h1 class="h">${d.best?'Best finish '+d.best:'No finish this time'}</h1><p class="sub">121 ladder · ${N} darts per number · ${d.outs} of 10 finished</p>
    <section class="card"><div class="ccl">${d.log.map(x=>`<div><b>${x.n}</b><span class="${x.k?'ok':'no'}">${x.k?'Out in '+x.k:'Missed'}</span><span>→ ${x.next}</span></div>`).join('')}</div></section>
    ${drillCmp('ladder')}${drBtns('ladder')}</div>`;
   const mo=minOut(n)?.length||4;
@@ -110,7 +109,7 @@ function vDrill(){const d=S.dr;
   <div class="ladpad">${[...Array(N)].map((_,k)=>`<button class="k go" data-a="ladin" data-v="${k+1}" ${k+1<mo?'disabled':''}>Out in ${k+1}</button>`).join('')}<button class="k" data-a="ladin" data-v="0">Missed</button></div>
   <p class="note" style="text-align:center">Out: +10 · Missed: −1</p>${d.log.length?'<button class="k q" data-a="ladundo">Undo</button>':''}</div>`}
  if(d.k==='atd'){const T=[...Array(20)].map((_,i)=>i+1).concat(25),lab=i=>T[i]===25?'Bull':'D'+T[i],done=d.ti>=T.length;
-  if(done)return `<div class="hub"><h1 class="h">Around the doubles · ${d.darts} darts</h1><p class="sub">D1 to Bull${P.atd!=null?` · best ${P.atd} darts`:''}</p>${drillCmp('atd')}${drBtns('atd')}</div>`;
+  if(done)return `<div class="hub"><h1 class="h">${d.darts} darts</h1><p class="sub">Around the doubles · D1 to Bull</p>${drillCmp('atd')}${drBtns('atd')}</div>`;
   const slots=[0,1,2].map(k=>{const x=d.v[k];return `<span class="${x?x.h?'ok':'no':''}">${x?`${x.l} ${x.h?'✓':'✕'}`:'Dart '+(k+1)}</span>`}).join('');
   return `<div class="hub cc"><div class="ch"><h1 class="h">Around the doubles</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
   ${dExtra('atd',d.ti/21)}<section class="card ccnum"><span>Now on</span><b>${lab(d.ti)}</b><em>${d.ti} of 21 done · ${d.darts} darts</em></section>
@@ -118,8 +117,8 @@ function vDrill(){const d=S.dr;
   <div class="ccbtn"><button class="k go" data-a="atdin" data-v="1">Hit ${lab(d.ti)}</button><button class="k" data-a="atdin" data-v="0">Miss</button></div>
   ${d.hist.length?'<button class="k q" data-a="atdundo">Undo</button>':''}</div>`}
  if(d.k==='nine'){const T=[20,19,18,17,16,15],N=d.n;
-  if(d.over)return `<div class="hub"><h1 class="h">Game of Nine complete</h1><p class="sub">${N} in a row per number · finished in ${d.darts} darts${P.g9?.[N]!=null?` · best ${P.g9[N]}`:''}</p>
-   <section class="card"><div class="tiles2">${T.map(t=>`<div><b>${d.used[t]}</b><span>darts on ${t}</span></div>`).join('')}<div><b>${d.bt}</b><span>bull turns</span></div></div></section>
+  if(d.over)return `<div class="hub"><h1 class="h">${d.darts} darts</h1><p class="sub">Game of Nine · ${N} in a row per number</p>
+   <p class="lbl">Darts on each number</p><div class="vtt tbs">${T.map(t=>`<div class="ok"><small>${t}</small><b>${d.used[t]}</b></div>`).join('')}<div class="ok"><small>Bull</small><b>${d.bt*3}</b></div></div>
    ${drillCmp('nine')}${drBtns('nine')}</div>`;
   const bull=d.ti>=T.length,cur=bull?'Bull':T[d.ti];
   return `<div class="hub cc"><div class="ch"><h1 class="h">Game of Nine</h1><button class="k q" data-a="drend" style="min-height:44px">End</button></div>
@@ -184,7 +183,7 @@ function drillTurn(m){const d=m.drill;
     m.td=[];return true}
 }
 function drillPanel(m){const d=m.drill;
-  if(d.k==='pz'&&d.fail){const f=d.fail;return `<section class="card pzno"><h2>Lost the lead race · ${f.score[0]}–${f.score[1]}</h2>${f.out.map(t=>`<p>${esc(t)}</p>`).join('')}<p class="sub"><b>Best play:</b> ${esc(f.best)}</p><p class="sub">Rating ${f.rd[0]} → ${f.rd[1]} (${f.rd[1]-f.rd[0]})</p><button class="btn" data-a="pznew">Next scenario</button></section>`}
+  if(d.k==='pz'&&d.fail){const f=d.fail;return `<section class="card pzno"><h2>Lost the lead race · ${f.score[0]}–${f.score[1]}</h2>${f.out.map(t=>`<p>${esc(t)}</p>`).join('')}<p class="sub"><b>Best play:</b> ${esc(f.best)}</p><p class="sub">Rating ${f.rd[0]} → ${f.rd[1]} (${f.rd[1]-f.rd[0]})</p><button class="btn" data-a="pznew">Next puzzle</button></section>`}
   if(d.k==='pz')return `<p class="sub" style="text-align:center">Puzzle ${(d.n||0)+1} · ${d.w||0} solved</p>`;
   if(d.k==='gate'&&d.done)return `<section class="card pzok"><h2>Three-mark game complete</h2><p>20 through Bull in ${d.turns} turns · ${d.resets||0} restart${d.resets===1?'':'s'}${P.gate!=null?` · best ${P.gate} turns`:''}</p><button class="btn" data-a="gatego">Go again</button></section>`;
   if(d.k==='gate')return `<div class="g9row">${CR.map((v,i)=>`<span class="${i<d.ti?'ok':i===d.ti?'on':''}">${v===25?'Bull':v}</span>`).join('')}</div>`;

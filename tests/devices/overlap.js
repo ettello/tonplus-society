@@ -1,0 +1,14 @@
+// Text sitting on top of other text, cut off, or off the side of the screen. Used by tapper.py on every new page it lands on.
+// a page behind a cover (turn your phone upright) doesn't count
+window.__overlap=root=>{if([...document.querySelectorAll('.game,.hub.cc')].some(e=>getComputedStyle(e,'::after').position==='fixed'))return [];
+  const out=[],W=innerWidth,A=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  const memo=new Map(),info=e=>{if(memo.has(e))return memo.get(e);const s=getComputedStyle(e),p=e.parentElement&&e!==document.body?info(e.parentElement):{show:true,clip:[-1e5,-1e5,1e5,1e5],layer:null,scr:false,dots:false};
+    let clip=p.clip,dots=p.dots;const show=p.show&&s.backfaceVisibility!=='hidden'&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>.05,fx=s.position==='fixed'||s.position==='sticky';if(s.position==='fixed'||s.position==='absolute'&&s.clip!=='auto'&&s.clip!=='rect(auto, auto, auto, auto)')clip=[-1e5,-1e5,1e5,1e5];
+    if(s.overflowX!=='visible'||s.overflowY!=='visible'){const r=e.getBoundingClientRect();clip=[Math.max(clip[0],r.left),Math.max(clip[1],r.top),Math.min(clip[2],r.right),Math.min(clip[3],r.bottom)]}
+    if(s.textOverflow==='ellipsis'||s.webkitLineClamp!=='none')dots=true;const v={show,clip,dots,layer:fx?e:p.layer,scr:p.scr||/auto|scroll/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+2,vh:p.vh||s.position==='absolute'&&(e.offsetWidth<=1||s.clip!=='auto'&&/rect\(0/.test(s.clip))};memo.set(e,v);return v};
+  while(n=w.nextNode()){const t=n.data.trim();if(!t)continue;const e=n.parentElement;if(!e||/^(SCRIPT|STYLE|OPTION|TEXTAREA|TITLE)$/.test(e.tagName)||e.closest('svg'))continue;let shut=0;for(let d=e.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))if(!d.open&&!(d.querySelector(':scope>summary')||d).contains(e))shut=1;if(shut)continue;const f=info(e);if(!f.show||f.vh)continue;const g=document.createRange();g.selectNodeContents(n);
+    for(const r of g.getClientRects()){if(r.width<2||r.height<4)continue;const c=f.clip,x0=Math.max(r.left,c[0]),y0=Math.max(r.top,c[1]),x1=Math.min(r.right,c[2]),y1=Math.min(r.bottom,c[3]);if(x1-x0<2||y1-y0<4)continue;
+      const h=r.height,q=Math.min(h*.2,5);A.push({t,e,l:f.layer,x0,x1,y0:y0+q,y1:y1-q});
+      if(!f.scr&&!f.dots&&(r.left<c[0]-2||r.right>c[2]+2))out.push('cut off: '+t.slice(0,40)+' ('+e.tagName.toLowerCase()+'.'+e.className+' in .'+(e.parentElement||{}).className+')');if(!f.scr&&(x1>W+2||x0<-2)&&y1>0)out.push('off the side: '+t.slice(0,40))}}
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];if(a.l!==b.l||a.e===b.e&&a.t===b.t)continue;const ox=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),oy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);if(ox>3&&oy>2)out.push(`on top of each other: "${a.t.slice(0,28)}" and "${b.t.slice(0,28)}"`)}
+  return [...new Set(out)]};

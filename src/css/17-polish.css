@@ -1,0 +1,35 @@
+/* ================= The polish round (v1.18) ================= */
+/* what just happened stands where the game's name was, instead of floating over it */
+body .game .top .msg{-webkit-box-flex:1;flex:1 1 auto;min-width:0;margin:0;padding:0!important;border:0;border-radius:0;background:none;color:var(--brass2);font:600 16px/1.1 'Barlow',system-ui,sans-serif;text-align:left;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body .game .top .msg.empty,body .game .top.hasmsg .meta{display:none}
+@media(max-width:560px){body .game .top.hasmsg h1,body .game .top.hasmsg .ibtn{display:none}}
+/* a match, turn by turn, side by side like the board it was played on */
+.t2{display:flex;align-items:baseline;min-height:34px;border-top:1px solid var(--line)}.t2>span{flex:1 1 0;min-width:0;display:flex;align-items:baseline;padding:6px 0}.t2>span:first-child{flex-direction:row-reverse}.t2>i{flex:none;width:40px;text-align:center;font:600 15px/1 'Barlow Condensed',system-ui,sans-serif;font-style:normal;color:var(--mute)}
+.t2 b{font:700 22px/1 'Barlow Condensed',system-ui,sans-serif}.t2 small{margin:0 10px;font-size:14px;color:var(--mute)}.t2 .out b,.t2 .out small{color:var(--brass2)}
+.t2h{border-top:0;min-height:0}.t2h>span{display:block;padding:0;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t2h>span:first-child{text-align:right}
+.t2w .t2 b{font:600 16px/1.3 'Barlow',system-ui,sans-serif}.t2w .t2>span:first-child{text-align:right}
+.sumt{margin-top:12px}.sumt th,.sumt td{text-align:center}.sumt td:first-child,.sumt th:first-child{text-align:left;color:var(--mute)}
+.legtab h2,.end .legtab h2{font:700 22px/1.2 'Cormorant Garamond',Georgia,serif!important}.legtab td small{display:block}
+/* drill results: one look for all of them */
+.hub>h1.h+p.sub{margin:-10px 0 0}
+.dcmp .nb{border-color:var(--brass);background:rgba(201,161,74,.12)}.dcmp span{font-size:14px;color:var(--mute)}.dcmp .nb span{color:var(--brass2)}.dcl{text-align:center;margin:14px 0 6px}
+.drb .row2{display:flex;margin:8px -4px 0}.drb .row2 .btn{flex:1 1 0;width:auto;margin:0 4px}.drb .row2 .btn+.btn{margin-top:0}.drb .row2+.btn{margin-top:8px}
+.pzno .btn{width:100%}
+/* after a training session: what you did */
+.sdone{border-color:var(--brass)!important}.sdl{list-style:none;margin:0;padding:0}.sdl li{display:flex;align-items:baseline;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}.sdl b{margin-left:12px;font:700 20px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.sdl b i{font:500 15px/1 'Barlow',system-ui,sans-serif;font-style:normal;color:var(--mute)}.sdone .note{margin:10px 0 0;font-size:15px;color:var(--ink)}
+/* drills you haven't tried: one short list */
+.dnot .lrow{padding-left:0;padding-right:0;border-bottom:0;border-top:1px solid var(--line)}
+.chal b{font:700 20px/1.1 'Barlow Condensed',system-ui,sans-serif}
+.lrow strong{flex:none;margin-left:auto;font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}
+/* your numbers: averages, bests, legs, big scores */
+@media(max-width:560px){.tiles2.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles2.t3 div{padding:9px 10px}.tiles2.t3 b{font-size:26px}}@media(min-width:561px){.tiles2.t3{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.rectab{width:100%;border-collapse:collapse}.rectab th,.rectab td{padding:8px 0;border-top:1px solid var(--line);text-align:right;font:700 24px/1.1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.rectab thead th,.rectab thead td{border-top:0;padding:0 0 6px;font:600 15px/1.2 'Barlow',system-ui,sans-serif;color:var(--mute)}.rectab tbody th{text-align:left;font:500 16px/1.2 'Barlow',system-ui,sans-serif;color:var(--ink)}.rectab td:last-child,.rectab th:last-child{width:32%}.rectab tbody td:last-child{color:var(--ink)}.vscard .note{margin:8px 0 0}
+/* a long sum on the scoring pad gets smaller instead of running under the edge */
+.dcdisp.ty.ln{padding:0 8px;justify-content:space-between}.dcdisp.ty.ln b{font-size:clamp(15px,4.8vw,30px)!important;margin:0 auto}.dcdisp.ty.ln span{position:static;flex:none}.dcdisp.ty.ln span:empty{display:none}
+/* Cricket on your own: three flat numbers */
+.sstat{background:var(--pan);border:1px solid var(--line);border-radius:12px}.sstat span{color:var(--mute)}
+body.fit .solohead{grid-template-columns:repeat(3,minmax(0,1fr))}body.fit .sstat{justify-content:center}.solo-prev{display:flex;align-items:center;justify-content:space-between}.solo-prev>span:first-child{min-width:0}.solo-prev .dots{flex:none;margin-left:10px}
+/* Chicago: the three games in one short line */
+.ser span{padding:7px 12px;font-size:14px;color:var(--mute);min-width:0}.ser span b{font-size:18px!important;color:var(--ink);white-space:nowrap}.ser span.cur{color:var(--brass2)}
+/* the smallest phones: a bot's name and level need the room more than its picture does */
+@media(max-width:350px){.spot.bot .pfc{display:none}.spot.bot .x{width:38px}}

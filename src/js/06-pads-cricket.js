@@ -37,10 +37,10 @@ function crBoard(m){
     const mid=`${b(2,'dt d','D')}${b(1,'num',v===25?'B':v)}${v===25?'<span></span>':b(3,'dt t','T')}`;
     if(wide)return `<div class="crr wide al${dead?' dead':''}">${mid}${m.players.map((_,i)=>mk(i)).join('')}</div>`;
     return `<div class="crr${dead?' dead':''}${wide?' wide':''}" ${cols}>${solo?mid+mk(0):left.map(mk).join('')+mid+right.map(mk).join('')}</div>`}).join('');
-  const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:fn(m,m.players[i])),lt=m.lastT[i]==null?'–':String(m.lastT[i]).split(' ').join(' · ');
+  const side=(i,r)=>{const bl=!team(m,i)&&lvlOf(m,i,0),nm=team(m,i)?sname(m,i):esc(bl?m.players[i]:fn(m,m.players[i])),lt=m.lastT[i]==null?'–':/^No /.test(m.lastT[i])?m.lastT[i]:String(m.lastT[i]).split(' ').join(' · ');
     return `<div class="side c${i}${r?' r':''}${on(m,i)?' on':''}"><span class="nm2">${nm} ${dots(m,i)}</span>${bl?`<span class="who2">L${LV(bl)} · ~${MPRL(bl)} MPR</span>`:`<span class="who2">${m.st[i].cd?mpr(m.st[i])+' MPR':(m.players[i]===ME?'You':'&nbsp;')}</span>`}${mem(m,i)}${crPts(m,i)}<span class="prev">Last turn: ${esc(lt)}</span></div>`};
   let head;
-  if(solo)head=`<div class="solohead"><div class="sname">${sname(m,0)}${m.need>1?` · Leg ${m.legNo} ${dots(m,0)}`:''}</div><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev">Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</p>`;
+  if(solo)head=`<div class="solohead"><div class="sstat"><b>${mpr(m.st[0])}</b><span>MPR</span></div><div class="sstat"><b>${m.mk[0].filter(x=>x>=3).length}/7</b><span>Closed</span></div><div class="sstat"><b>${m.st[0].cd}</b><span>Darts</span></div></div><p class="prev solo-prev"><span>Last turn: ${esc(m.lastT[0]??'–')} · dart ${Math.min(3,m.td.length+1)} of 3</span>${m.need>1?dots(m,0):''}</p>`;
   else if(n===2)head=`<div class="crh">${side(0)}<div class="mid">${m.need>1?`Leg ${m.legNo}<br>`:''}${bt?`<b>${esc(m.players[m.turn])}</b><br>is throwing`:`<b>${esc(String(thrower(m)).split(' ')[0])}</b><br>dart ${Math.min(3,m.td.length+1)} of 3`}</div>${side(1,true)}</div>`;
   else head=`<div class="crh4 al"><div class="crst">${m.need>1?`<small>Leg ${m.legNo}</small>`:''}<b>${esc(String(thrower(m)).split(' ')[0])}</b><span>${bt?'is throwing':`dart ${Math.min(3,m.td.length+1)} of 3`}</span></div>${m.players.map((_,i)=>side(i)).join('')}</div>`;
   return `${head}<div class="crrows"${wide?` style="--crn:${n}"`:''}>${rows}</div>
@@ -57,7 +57,7 @@ function coinPanel(m){
   if(c.st==='pick')return `<div class="pad coinpad"><h2>Who throws first?</h2><p class="sub">Shot closest to the bull, or decided another way? Tap who starts.</p><div class="grid two"><button class="k go" data-a="first" data-v="0">${A}</button><button class="k go" data-a="first" data-v="1">${B}</button></div><button class="k q" data-a="recoin">Use the coin toss</button></div>`;
   if(c.st==='call'){
     if(m.bots[0].every(Boolean))return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} is calling it…</p>${coin}</div>`;
-    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><p class="lbl cs-l">Already thrown for the bull? Tap who starts</p><div class="grid two cstart"><button class="k" data-a="first" data-v="0">${A} starts</button><button class="k" data-a="first" data-v="1">${B} starts</button></div>${hasBot(m)&&!m.bots[0].every(Boolean)?'<button class="k q" data-a="botalt">Skip: take turns, I start</button>':''}${chgLink(m)}</div>`;
+    return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} calls it.</p>${coin}<div class="grid two"><button class="k go" data-a="call" data-v="h">Heads</button><button class="k go" data-a="call" data-v="t">Tails</button></div><p class="lbl cs-l">Or tap who starts</p><div class="grid two cstart"><button class="k" data-a="first" data-v="0">${A} starts</button><button class="k" data-a="first" data-v="1">${B} starts</button></div>${hasBot(m)&&!m.bots[0].every(Boolean)?'<button class="k q" data-a="botalt">Skip: take turns, I start</button>':''}${chgLink(m)}</div>`;
   }
   if(c.st==='flip')return `<div class="pad coinpad"><h2>Coin toss</h2><p>${A} called ${word(c.call)}…</p>${coin}<p class="sub" role="status">Flipping</p></div>`;
   const w=c.call===c.res?0:1,W=esc(m.players[w]),L=esc(m.players[1-w]);
@@ -69,7 +69,7 @@ function serStrip(m){
   return `<div class="ser">${[0,1,2].map(k=>{const g=sr.games[k],lg=sr.log[k];
     const nm=g?GAMES[g].name:'Choice';
     const st=lg?(lg.w!=null?esc(m.players[lg.w])+' won':'Tied'):k===sr.n?'Now':k===2?'If tied 1–1':'Up next';
-    return `<span class="${k===sr.n&&!m.over?'cur':''}${lg&&lg.w!=null?' won':''}"><b>Game ${k+1}: ${nm}</b>${st}</span>`}).join('')}</div>`;
+    return `<span class="${k===sr.n&&!m.over?'cur':''}${lg&&lg.w!=null?' won':''}"><i class="vh">Game ${k+1}: </i><b>${nm}</b>${st}</span>`}).join('')}</div>`;
 }
 // First Cricket game: let the player choose how a turn ends (asked once, then it's in Settings → Matches)
 function crAskSheet(){return `<div class="scrim"></div><div class="sheet crask" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><h2>How should a turn end?</h2><p class="sub">You can change this any time in Settings.</p>

@@ -11,7 +11,7 @@ const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const
  k(60);M().rem[0]=40;k(40);if(T.S.ask)c('co',1);await wait(10);
  ok(M().over&&/Leg by leg/.test(t()),'end screen shows leg-by-leg table');ok(!!doc.querySelector('.endbar [data-a=rematch]')&&doc.querySelectorAll('[data-a=rematch]').length===1&&doc.body.classList.contains('ended'),'rematch waits in the bottom bar and the tabs are back');
  const p=T.P.profiles['t@x.com'];ok(p.legsWon===2&&p.bestLeg>0&&p.hiLegAvg>0,'pro stats saved: legs won '+p.legsWon+', best leg '+p.bestLeg+', hi leg avg '+p.hiLegAvg);
- T.H.stats();ok(/Your 01 average is/.test(t())&&/Darts per leg won/.test(t())&&/Highest leg avg/.test(t()),'stats: trend sentence + pro numbers');
+ T.H.stats();ok(/Your 01 average is/.test(t())&&/Darts a leg/.test(t())&&/Best leg/.test(t())&&/Legs won/.test(t()),'stats: trend sentence + pro numbers');
  c('tab','train');ok(doc.querySelectorAll('.train2 .ggrp').length===3&&doc.querySelectorAll('.train2 .ggrp .gcard').length===12,'train drills: 3 groups, 12 drill cards');
  T.H.tab('battles');ok(/Easy/.test(t())&&/Medium/.test(t())&&/Hard/.test(t()),'battle ratings show Easy/Medium/Hard');
  // drill result comparison: treble drill

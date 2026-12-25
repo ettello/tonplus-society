@@ -14,9 +14,10 @@ function vGame(){
   const crLive=m.kind==='cricket'&&!m.over&&!m.pending&&!S.choose;
   const dcLive=m.kind==='x01'&&!m.over&&!m.pending&&!S.choose;
   const pre=m.pending==='coin'||!!S.choose;
-  return `<div class="game${pre?' pre':''}"><div class="top"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span><button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
+  const say=m.msg||(m.drill?.k==='gate'&&!m.drill.done?`Round ${m.drill.ti+1}: hit 3 marks on ${nm(m.drill.ti)} this turn.`:m.drill?.k==='sit'&&!m.over&&m.drill.cur?`You started down ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Win it from here.`:m.drill?.k==='pz'&&!m.drill.fail&&m.drill.cur?`You trail ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Take the lead this turn.`:crLeadMsg(m)),sayx=`<div class="msg${say?'':' empty'}${m.drill?' drl':''}" role="status">${say?esc(say):'&nbsp;'}</div>`;
+  return `<div class="game${pre?' pre':''}"><div class="top${say&&!m.drill&&!pre?' hasmsg':''}"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span>${m.drill?'':sayx}<button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
-  ${(()=>{const t=m.msg||(m.drill?.k==='gate'&&!m.drill.done?`Round ${m.drill.ti+1}: hit 3 marks on ${nm(m.drill.ti)} this turn.`:m.drill?.k==='sit'&&!m.over&&m.drill.cur?`You started down ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Win it from here.`:m.drill?.k==='pz'&&!m.drill.fail&&m.drill.cur?`You trail ${m.drill.cur.cp[0]}–${m.drill.cur.cp[1]}. Take the lead this turn.`:crLeadMsg(m));return `<div class="msg${t?'':' empty'}${m.drill?' drl':''}" role="status">${t?esc(t):'&nbsp;'}</div>`})()}
+  ${m.drill?sayx:''}
   ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(fn(m,n))}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':m.players.length>2?' wide n'+m.players.length:''}">${crBoard(m)}</div>`:dcLive?`<div class="dcw">${dcBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many n"+m.players.length:""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${m.kind==='cricket'&&!m.over&&!m.pending&&!m.drill&&P.crAuto===undefined&&m.bots.some(b=>b.some(x=>!x))?crAskSheet():''}${S.rules?rulesSheet(m):''}${m.legcard&&!m.over?legCard(m):''}${m.coachMsg&&!m.over&&!m.pending&&!S.choose?`<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>`:''}`;
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
@@ -102,7 +103,7 @@ function plan(min){const own=!min&&tOwn();if(own)return own.map(x=>[DR[x.k][0],x
 const GATE=3,played=()=>{const p=prof(ME_EMAIL);return (p.games||0)+(p.solo||0)},settled=()=>!!P.me&&!P.me.guest&&(played()>=GATE||clubIx()>0);
 // hasn't thrown a dart here yet
 const firstDay=()=>!played()&&!P.last&&!Object.values(P.dlog||{}).some(x=>x.length);
-const lrow=(a,v,t,d,e='›')=>`<button class="lrow" data-a="${a}"${v?` data-v="${v}"`:''}><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em>${e}</em></button>`;
+const lrow=(a,v,t,d,e='›',num)=>`<button class="lrow" data-a="${a}"${v?` data-v="${v}"`:''}><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span>${num!=null?`<strong>${num}</strong>`:''}<em>${e}</em></button>`;
 function firstHome(){return `<button class="pagain hplay hfirst" data-a="quickbot"><span class="pa1">Start here</span><b>Play your first game</b><small>${isNew()?'A quick 301 against an easy bot':'501 against a bot around your level'}</small><i aria-hidden="true">▶</i></button>
   <section class="scard llist">${lrow('tab','play','Score a game with friends','Pick a game, add players, throw')}${lrow('tab','train','Just practice','Drills for doubles, scoring and Cricket')}${isNew()?lrow('gloss','','Darts terms explained','What a leg, a treble and a checkout are'):''}</section>`}
 // won your last two against bots? then the bot button offers a harder one
@@ -111,7 +112,7 @@ function botUp(){const L=(prof(ME_EMAIL).mlog||[]).filter(x=>x.k==='x01'&&(x.opp
 function homeLine(){if(!settled())return '';const k=clubIx(),s=skillOf(ME_EMAIL),r=Math.round(s.rust||0);
   return `<button class="hline" data-a="rankhelp" data-v="r">${k?`<b>${CLUB[k]}</b> `:''}<span>${s.a&&r>=1?`${r} point${r===1?'':'s'} lost to time away`:rkNote(s,k)}</span></button>`}
 // a line you can wave away
-const nrow=(a,v,t,d,x)=>`<div class="nrow">${lrow(a,v,t,d,'')}<button class="nx" data-a="${x}" aria-label="Hide: ${t}">✕</button></div>`;
+const nrow=(a,v,t,d,x)=>`<div class="nrow">${lrow(a,v,t,d,'')}<button class="nhide" data-a="${x}" aria-label="Hide: ${t}">✕</button></div>`;
 function a2hsRow(){return standalone()||P.a2hsDone||!played()?'':nrow('a2hs','','Add Ton+ to your home screen','Opens full screen and works offline','a2hsno')}
 function headsUp(){
   if(P.me&&P.me.guest)return lrow('objoinguest','','Join free','Keep your stats and get a rank');
@@ -148,9 +149,12 @@ const TART={
   sit:`<svg viewBox="0 0 120 70" aria-hidden="true" class="gln"><path d="M24 54L40 16"/><path d="M50 18L74 52M74 18L50 52"/><path d="M86 35h18M98 27l8 8-8 8"/></svg>`};
 const TGROUPS=[['Scoring','Warm up and hit the big numbers',['treble','nine','loose'],'score'],['Doubles & checkouts','Finish the job',['dbl','atd','bobs','cc','take','ladder'],'dbl'],['Cricket','Marks and strategy',['pz','gate','sit'],'cr']];
 function dBest(k){if(k==='take')return P.tk&&P.tk.top?'High '+P.tk.top:'';const L=P.dlog?.[k],M=DMETA[k];if(!M||!L||!L.length)return '';const up=M[2],b=(up?Math.max:Math.min)(...L.map(x=>x.v));if(k==='sit')return `${L.filter(x=>x.v).length} won`;const pc=k==='dbl'||k==='treble'||k==='cc'||k==='take';return `Best ${b}${pc?'%':k==='nine'||k==='atd'?' darts':k==='gate'?' turns':''}`}
+// what you just did, on top of Train until you leave the page
+function sessDone(){const d=S.sdone;if(!d)return '';const st=P.taskDone===dayNo()?stNow().n:0;
+  return `<section class="scard sdone"><div class="pch"><h2 role="status">Session complete</h2><button class="pfind" data-a="sdonex">Close</button></div><ul class="sdl">${d.k.map(k=>{const x=(P.dlog?.[k]||[]).filter(z=>z.t>=d.t).pop();return `<li><span>${esc(DR[k][0])}</span><b>${k==='loose'?'Done':x?esc(drVal(k,x.v)):'<i>No score</i>'}</b></li>`}).join('')}</ul><p class="note">${d.m} minutes${st?`, and today's task is done. ${st===1?'Day 1 of your streak.':st+' days in a row.'}`:'.'}</p></section>`}
 function vTrain(){
   const own=!!tOwn(),f=tFocus(),au=!own&&tAuto(),pl=plan(),t=own?tMins():S.tmin||20,open=!!S.tadj;
-  const hero=`<div class="againw"><button class="pagain thero" data-a="trainstart"><span class="pa1">Today's session · ${t} min</span><b>${own?'Your session':esc(FOCUS[f])+' focus'}</b><small>${pl.map(x=>esc(x[0])).join(' · ')}</small><i aria-hidden="true">▶</i></button><button class="againc" data-a="tadj" aria-expanded="${open}">${open?'Done':'Change'}</button></div>`;
+  const hero=`<div class="againw"><button class="pagain thero" data-a="trainstart"><span class="pa1">${S.sdone?'Go again':"Today's session"} · ${t} min</span><b>${own?'Your session':esc(FOCUS[f])+' focus'}</b><small>${pl.map(x=>esc(x[0])).join(' · ')}</small><i aria-hidden="true">▶</i></button><button class="againc" data-a="tadj" aria-expanded="${open}">${open?'Done':'Change'}</button></div>`;
   const adj=!open?'':`<section class="scard open">${au?`<p class="twhy">${esc(weakSpots().why)}</p>`:''}
     ${own?`<p class="twhy">Your own drills, ${t} minutes. Tap one to change it.</p>${tRows()}<button class="btn alt tpauto" data-a="tauto">Go back to Picked for you</button>`:`<p class="lbl">Focus</p>${seg('tfocus',au?'auto':f,[['auto','Picked for you'],...Object.entries(FOCUS)],'segf four tfo')}<p class="lbl">Time</p>${seg('tmin',t,[[10,'10 min'],[20,'20 min'],[30,'30 min']],'segf')}<p class="lbl">Drills <span class="sub">· tap one to change it</span></p>${tRows()}`}</section>`;
   const card=(k,th)=>{const b=dBest(k);return `<button class="gcard t-${th}" data-a="dopen" data-v="${k}"><span class="gart">${TART[k]||''}</span><span class="gtx"><b>${esc(DR[k][0])}</b><span>${esc(DR[k][1])}</span>${b?`<small>${esc(b)}</small>`:''}</span></button>`};
@@ -158,7 +162,7 @@ function vTrain(){
   return `<div class="hub play2 train2">
   <div class="shead"><h1 class="h">Train</h1></div>
   ${P.me?.level==='new'||(P.path&&P.path<PATH.length)?pathCard():''}
-  ${hero}${adj}${tryCard()}${groups}
+  ${sessDone()}${hero}${adj}${tryCard()}${groups}
   </div>${S.dsheet?drillSheet(S.dsheet):S.tadd?tAddSheet():''}`;
 }
 const RULES={loose:'Throw at any target to loosen your arm up. Nothing is scored. When the timer runs out you\'re warm.',sit:'You\'re dropped into a Cricket game already in progress, a few points behind a bot at your level. Play it out normally and win.',dbl:'Throw at one double, or cycle through the common ones for a few minutes each. Tap Hit or Miss for every dart.',gate:'Hit 3 marks on 20 in one turn to move to 19, then down to 15 and the bull. Fall short and you start again at 20.',treble:'Count your trebles each turn. You get your treble rate at the end.',cc:'A finish you\'d often be left on. One visit (3 darts) to take it out. Challenge rounds mix in: one double to hit, or 9 darts to take out a number. Count your own darts and enter the total when you\'re done.',take:'9 darts to finish each number on a double. Type each turn\'s score like a normal game and it counts down for you. If you bust, you go back to where that turn started.',ladder:'Finish the number to go up 10. Miss and it drops 1. Score is the highest number you finished.',pz:'A real Cricket board with a situation filled in. Throw your turn and take the points lead.',nine:'Stay in the 20 wedge for the set number of darts in a row, then 19 down to 15. A dart outside resets that number. Finish with a bull in 3 turns in a row.',atd:'D1 to D20, then the bull. Hit one and your next dart goes at the next double. Score is total darts.',bobs:'Start on 27. Three darts at each double, D1 to D20 then bull. Hits add the double\'s value; miss all three and you lose it.'};
@@ -173,28 +177,24 @@ function drillSheet(k){const t=S.drs??={tt:20,tn:33,g9:3},s=S.ccs??={rounds:5,ty
   return `<div class="scrim" data-a="dclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ds-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ds-t">${DR[k][0]}</h2><button class="k q done" data-a="dclose">Close</button></div>
   <p class="sub">${RULES[k]}</p>${o}<button class="btn" data-a="${S.dsave?'dclose':'dstart'}">${S.dsave?'Save':k==='treble'&&!t.tt?`Start · ${(t.tr||3)*18} darts`:'Start'}</button></div>`}
 function dlog(k,v,lab){count('drill:'+k);if(k!=='pz'||v)pathDone(k);(P.dlog??={})[k]??=[];P.dlog[k].push({t:Date.now(),v,lab});if(P.dlog[k].length>200)P.dlog[k].shift();saveP()}
-const DMETA={dbl:['Doubles practice','Hit %',1],sit:['Situational Cricket','Won (1) / lost (0)',1],treble:['Treble scoring','Treble %',1],cc:['Checkout Challenge','Checkout %',1],take:['9-dart takeout','Finish %',1],pz:['Cricket puzzles','Puzzle rating',1],gate:['Three-mark game','Turns',0],nine:['Game of Nine','Darts',0],atd:['Around the doubles','Darts',0],bobs:["Bob's 27",'Score',1],ladder:['121 ladder','Highest finished',1]};
+const DMETA={dbl:['Doubles practice','Hit %',1],sit:['Situational Cricket','Won',1],treble:['Treble scoring','Treble %',1],cc:['Checkout Challenge','Checkout %',1],take:['9-dart takeout','Finish %',1],pz:['Cricket puzzles','Puzzle rating',1],gate:['Three-mark game','Turns',0],nine:['Game of Nine','Darts',0],atd:['Around the doubles','Darts',0],bobs:["Bob's 27",'Score',1],ladder:['121 ladder','Highest finished',1]};
 function vDrillDetail(k){if(k==='take')return tkDetail();const [name,unit,up]=DMETA[k],L=(P.dlog?.[k]||[]).slice(-30),W=600,H=140;
   const lo=Math.min(...L.map(x=>x.v)),hi=Math.max(...L.map(x=>x.v)),pad=(hi-lo)||1,pts=L.map((x,i)=>`${(L.length>1?i/(L.length-1)*W:W/2).toFixed(1)},${(H-10-(x.v-lo)/pad*(H-20)).toFixed(1)}`).join(' ');
-  const last=L.slice(-10).reverse(),best=L.length?(up?Math.max:Math.min)(...(P.dlog[k]).map(x=>x.v)):null,avg=L.length?(L.reduce((a,x)=>a+x.v,0)/L.length).toFixed(1):'–';
+  const last=L.slice(-10).reverse();
   return `<div class="hub">${pgHead(name,'dstat','')}
-  <section class="card"><div class="tiles2"><div><b>${best??'–'}</b><span>Best ${unit.toLowerCase()}</span></div><div><b>${avg}</b><span>Average, last ${L.length||0}</span></div></div>
-  ${L.length>1?`<p class="lbl">${unit} over time <span class="sub">· ${up?'higher':'lower'} is better</span></p><svg class="chart" style="height:110px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${name} trend"><polyline points="${pts}" class="line"/></svg>`:'<p class="sub">Play it twice to see a trend.</p>'}</section>
-  <section class="card"><h2>Last 10 sessions</h2>${last.length?`<div class="mh">${last.map(x=>`<div class="chal"><span><b>${x.v}${['treble','cc','take','dbl'].includes(k)?'%':''}</b><small>${esc(x.lab||'')}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</i></div>`).join('')}</div>`:'<p class="sub">No sessions yet.</p>'}</section></div>`}
-function vDrillStats(){if(S.dstat)return vDrillDetail(S.dstat);const c=(t,rows,k)=>`<section class="card dcard" data-a="dstat" data-v="${k}" role="button" tabindex="0"><div class="ch"><h2>${t}</h2><span class="sub">${(P.dlog?.[k]||[]).length} session${(P.dlog?.[k]||[]).length===1?'':'s'} ›</span></div><div class="tiles2">${rows.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>`,x=v=>v==null?'–':v;
-  const pb=P.profiles[ME_EMAIL]?.bob27,tb=P.tb||{},g9=P.g9||{};
-  return `<div class="hub">${pgHead('Stats')}${stabSeg('drills')}
-  ${c('Treble scoring',tbTiles(tb),'treble')}
-  ${c('Checkout Challenge',[[P.cc?.solo?P.cc.solo.pct+'%':'–','Best checkout %'],[P.cc?.solo?P.cc.solo.avg:'–','Avg darts per checkout'],[P.cc?.ch?.n?`${P.cc.ch.hit}/${P.cc.ch.n}`:'–','Challenge rounds hit']],'cc')}
-  ${c('9-dart takeout',[],'take').replace('<div class="tiles2"></div>',`<div class="tiles2">${tkTiles(P.tk||{})}</div>`)}
-  ${c('Cricket puzzles',[[P.pzr||1000,'Puzzle rating']],'pz')}
-  ${c('Three-mark game',[[x(P.gate),'Fewest turns']],'gate')}
-  ${c('Game of Nine',[[x(g9[3]),'Best · 3 in a row'],[x(g9[6]),'Best · 6 in a row'],[x(g9[9]),'Best · 9 in a row']],'nine')}
-  ${c('Doubles practice',[[x((P.dlog?.dbl||[]).length?Math.max(...P.dlog.dbl.map(z=>z.v))+'%':null),'Best hit %']],'dbl')}
-  ${c('Situational Cricket',[[ (P.dlog?.sit||[]).filter(z=>z.v).length+'–'+(P.dlog?.sit||[]).filter(z=>!z.v).length,'Won–lost']],'sit')}
-  ${c('Around the doubles',[[x(P.atd),'Fewest darts']],'atd')}
-  ${c("Bob's 27",[[x(pb),'Best score']],'bobs')}
-  ${c('121 ladder',[['–','Highest finished']],'ladder')}</div>`}
+  <section class="card"><div class="tiles2">${L.length?dTiles(k).map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join(''):''}</div>
+  ${k==='sit'?'':L.length>1?`<p class="lbl">${unit} over time <span class="sub">· ${up?'higher':'lower'} is better</span></p><svg class="chart" style="height:110px" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${name} trend"><polyline points="${pts}" class="line"/></svg>`:'<p class="sub">Play it twice to see a trend.</p>'}</section>
+  <section class="card"><h2>${L.length>10?'Last 10 sessions':'Your sessions'}</h2>${last.length?`<div class="mh">${last.map(x=>`<div class="chal"><span><b>${esc(drVal(k,x.v))}</b><small>${esc(x.lab||'')}</small></span><i class="sub">${new Date(x.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</i></div>`).join('')}</div>`:'<p class="sub">No sessions yet.</p>'}</section></div>`}
+// the numbers worth keeping for each drill. The first one stands for the drill in the list, the rest show on its own page
+function dTiles(k){const L=(P.dlog?.[k]||[]).map(z=>z.v),hi=Math.max(...L),lo=Math.min(...L),w=L.filter(Boolean).length,avg=L.slice(-30),A=+(avg.reduce((a,b)=>a+b,0)/avg.length).toFixed(DRU[k]==='%'?0:1),av=[drVal(k,A),`Average, last ${avg.length}`],g9=P.g9||{},c=P.cc||{};
+  const T={treble:()=>{const t=tbTiles(P.tb||{}).filter(x=>x[0]!=='–');return [[hi+'%','Best treble rate'],av,...(t.length>1?t:[])]},cc:()=>[[(c.solo?c.solo.pct:hi)+'%','Best checkout rate'],av,[c.solo?.avg,'Darts per checkout'],[c.ch?.n?`${c.ch.hit}/${c.ch.n}`:null,'Challenge rounds hit']],
+    take:()=>[[hi+'%','Best round']],pz:()=>[[(P.pzr||1000).toLocaleString(),'Puzzle rating'],[hi.toLocaleString(),'Best']],gate:()=>[[lo,'Fewest turns'],av],nine:()=>[[g9[3],'Best, 3 in a row'],[g9[6],'Best, 6 in a row'],[g9[9],'Best, 9 in a row']],
+    dbl:()=>[[hi+'%','Best hit rate'],av],sit:()=>[[w+'–'+(L.length-w),'Won–lost'],[Math.round(100*w/L.length)+'%','Won']],atd:()=>[[Math.min(P.atd??lo,lo),'Fewest darts'],av],bobs:()=>[[Math.max(prof(ME_EMAIL).bob27??hi,hi),'Best score'],av],ladder:()=>[[hi,'Highest finish'],av]};
+  return T[k]().filter(x=>x[0]!=null)}
+function vDrillStats(){if(S.dstat)return vDrillDetail(S.dstat);const lg=k=>P.dlog?.[k]||[],K=Object.keys(DMETA),on=K.filter(k=>lg(k).length).sort((a,b)=>lg(b)[lg(b).length-1].t-lg(a)[lg(a).length-1].t),off=K.filter(k=>!lg(k).length);
+  const row=k=>{const n=lg(k).length,[v,l]=dTiles(k)[0];return lrow('dstat',k,DMETA[k][0],`${l} · ${n} session${n===1?'':'s'}`,'›',v)};
+  return `<div class="hub">${pgHead('Stats')}${stabSeg('drills')}${on.length?`<section class="scard dnot"><div class="pch"><h2>Your drills</h2></div>${on.map(row).join('')}</section>`:'<section class="card"><p class="sub">Finish a drill and your numbers show up here.</p></section>'}
+  ${off.length?`<section class="scard dnot"><div class="pch"><h2>${on.length?'Not tried yet':'Pick one to start'}</h2></div>${off.map(k=>lrow('trygo',k,esc(DR[k][0]),esc(DR[k][1]))).join('')}</section>`:''}</div>`}
 
 /* ---------- Weekly recap ---------- */
 function weekStart(off=0){const d=new Date(Date.now()-4*3600e3);const day=(d.getDay()+6)%7;d.setHours(4,0,0,0);d.setDate(d.getDate()-day-7*off);return d.getTime()}
@@ -221,7 +221,7 @@ function vRecap(){const W=wk(0),L=wk(1),f=(v,d=2)=>v==null?'–':(+v).toFixed(d)
   <section class="card pzok"><h2>One thing to work on</h2><p>${esc(work)}</p></section>
   </div>`}
 function pstat(e){const p=prof(e);return{avg:p.xDarts?p.xPts/p.xDarts*3:null,mpr:p.cDarts?p.cMarks/p.cDarts*3:null,co:p.dAt?100*p.dHit/p.dAt:null,r01:p.r01??null,rcr:p.rcr??null,t180:p.t180||0,hiOut:p.hiOut||0,bestAvg:p.bestAvg||0,t140:p.t140||0,games:p.games||0,sample:!!p.sample}}
-const SK=[['avg','01 average',2],['mpr','Cricket MPR',2],['co','Checkout %',0],['r01','01 rating',0],['rcr','Cricket rating',0],['t180','180s',0],['hiOut','Best checkout',0],['bestAvg','Best match avg',1]];
+const SK=[['rk','Club rank',0],['avg','01 average',2],['mpr','Cricket MPR',2],['co','Checkout %',0],['r01','01 rating',0],['rcr','Cricket rating',0],['t180','180s',0],['hiOut','Best checkout',0],['bestAvg','Best match avg',1]];
 // every page that isn't a tab starts the same way: a round ← and its name on one line. The phone's own Back uses the same button
 const pgHead=(t,a='tab',v='profile',r='')=>`<div class="shead pkh"><button class="back pgb" data-a="${a}" data-v="${v}" aria-label="Back">←</button><h1 class="h">${t}</h1>${r}</div>`;
 // the separate ratings behind the matches: here for anyone who wants them, nowhere else
@@ -229,8 +229,8 @@ function rateCard(){const p=prof(ME_EMAIL),r=(k,l,v,pl)=>`<button data-a="rankhe
   return `<section class="scard"><div class="pch"><h2>Match ratings</h2></div><div class="rts">${r('x','01',p.r01,p.r01pl)}${r('c','Cricket',p.rcr,p.rcrpl)}<button data-a="tab" data-v="battles"><b>${(P.cc?.rating||1000).toLocaleString()}</b><span>Battles</span></button></div></section>`}
 function vStats(){
   if(S.stab==='drills')return vDrillStats();if(S.stab==='ach')return vAch();
-  const me=pstat(ME_EMAIL),fmt=skFmt;
-  const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2">${[[fmt('avg',me.avg,2),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],(!dblTrack()&&!me.co?['Off','Checkout % <button class="tlink" data-a="cotrack">Turn on darts at double to track it</button>']:[fmt('co',me.co,0),'Checkout %']),[me.hiOut||'–','Best checkout'],[me.t180,'180s'],[me.bestAvg||'–','Best match avg'],[(()=>{const p=prof(ME_EMAIL);return p.legsWon?(p.legDarts/p.legsWon).toFixed(1):'–'})(),'Darts per leg won'],[prof(ME_EMAIL).bestLeg||'–','Best leg (darts)'],[prof(ME_EMAIL).hiLegAvg||'–','Highest leg avg'],[(prof(ME_EMAIL).t140||0),'140+ turns'],[(prof(ME_EMAIL).t100||0),'100+ turns']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
+  const me=pstat(ME_EMAIL),pr=prof(ME_EMAIL),fmt=skFmt;
+  const advStats=()=>`  <section class="card"><h2>Your numbers</h2><div class="tiles2 t3">${[[fmt('avg',me.avg,1),'01 average'],[fmt('mpr',me.mpr,2),'Cricket MPR'],(!dblTrack()&&!me.co?['Off','Checkout % <button class="tlink" data-a="cotrack" aria-label="Turn on darts at double to track it">Turn on</button>']:[fmt('co',me.co,0),'Checkout %']),[me.bestAvg||'–','Best match'],[pr.hiLegAvg||'–','Best leg'],[me.hiOut||'–','Best checkout'],[pr.legsWon||0,'Legs won'],[pr.legsWon?(pr.legDarts/pr.legsWon).toFixed(1):'–','Darts a leg'],[pr.bestLeg||'–','Fewest darts'],[me.t180,'180s'],[pr.t140||0,'140+'],[pr.t100||0,'100+']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${me.games?'':'<p class="sub">Play a match to start filling these in.</p>'}</section>
   ${vsPplCard()}
   ${lbCard2()}
 `;
@@ -250,15 +250,17 @@ function mdelCard(x){if(!x.mid||!P.mdel||!P.mdel[x.mid]||Date.now()-x.at>864e5)r
 function vMatch(){
   const x=(P.matches||[]).find(y=>y.id===S.mid);
   if(!x)return `<div class="hub">${pgHead('Match','view','stats')}<p class="sub">Match not found.</p></div>`;
-  let turns='';
-  if(x.acts){const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});
-    turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="legh">Leg ${li+1}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(a.res==='Bust'?'Bust':a.res==='No double'?'No double':a.v)}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`).join('');}
+  let turns='',sum='';const px=a=>{const i=x.players.indexOf(a.who);return i>=0?i:a.p},two=x.players.length===2,side=(rows,cell)=>{const L=[[],[]];rows.forEach(r=>L[px(r)].push(cell(r)));return `<div class="t2 t2h"><span>${esc(x.players[0])}</span><i></i><span>${esc(x.players[1])}</span></div>${L[L[0].length>=L[1].length?0:1].map((_,k)=>`<div class="t2">${L[0][k]||'<span></span>'}<i>${k+1}</i>${L[1][k]||'<span></span>'}</div>`).join('')}`};
+  if(x.acts){const legs=[[]];x.acts.forEach(a=>{if(a.t==='kk'||a.t==='st')return;legs[legs.length-1].push(a);if(a.t==='o')legs.push([])});const T0=legs.flat(),ok2=two&&T0.every(a=>x.players.includes(a.who)),sc=a=>a.t==='o'?a.v+' out':a.res==='Bust'||a.res==='No double'?a.res:a.v,lf=a=>a.t==='o'?`${a.k} dart${a.k>1?'s':''}`:a.after;
+    turns=legs.filter(l=>l.length).map((l,li)=>`<h3 class="legh">Leg ${li+1}</h3>`+(ok2?side(l,a=>`<span class="${a.t==='o'?'out':''}"><b>${esc(sc(a))}</b><small>${esc(lf(a)??'')}</small></span>`):`<div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Scored</th><th>Left</th></tr></thead><tbody>${l.map((a,k)=>`<tr class="${a.t==='o'?'out':''}"><td>${k+1}</td><td>${esc(a.who)}</td><td>${a.t==='o'?`${a.v} out (${a.k} dart${a.k>1?'s':''})`:esc(sc(a))}</td><td>${a.t==='o'?0:a.after}</td></tr>`).join('')}</tbody></table></div>`)).join('');
+    if(x.players.length>1&&T0.every(a=>px(a)>=0)){const T=x.players.map((_,p)=>{const t={a:0,b:0,c:0,h:0,o:0};T0.forEach(a=>{if(px(a)!==p||a.res==='Bust'||a.res==='No double')return;t.h=Math.max(t.h,a.v);if(a.t==='o')t.o=Math.max(t.o,a.v);a.v===180?t.c++:a.v>=140?t.b++:a.v>=100&&t.a++});return t});
+      sum=`<div class="scroll"><table class="tt sumt"><thead><tr><th></th>${x.players.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${[['100+','a'],['140+','b'],['180s','c'],['High turn','h'],['Best out','o']].map(([l,k])=>`<tr><td>${l}</td>${T.map(t=>`<td>${t[k]||(k==='o'?'–':0)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}}
   else if(x.tlog){const legs={};x.tlog.forEach(t=>{const L=legs[t.leg]??=[],z=L[L.length-1];if(z&&x.players.length>1&&z.who===t.who&&z.l===t.l)return;L.push(t)}); // before 1.15 the winning turn was written down twice
-
-    turns=Object.entries(legs).map(([lg,l])=>`<h3 class="legh">Leg ${lg}</h3><div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(t.l)}</td></tr>`).join('')}</tbody></table></div>`).join('');}
+    const dt=l=>/^No /.test(l)?l:String(l).split(' ').join(' · ');
+    turns=Object.entries(legs).map(([lg,l])=>`<h3 class="legh">Leg ${lg}</h3>`+(two&&l.every(t=>x.players.includes(t.who))?`<div class="t2w">${side(l,t=>`<span><b>${esc(dt(t.l))}</b></span>`)}</div>`:`<div class="scroll"><table class="tt"><thead><tr><th>#</th><th>Player</th><th>Darts</th></tr></thead><tbody>${l.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t.who)}</td><td>${esc(dt(t.l))}</td></tr>`).join('')}</tbody></table></div>`)).join('');}
   return `<div class="hub">${pgHead(esc(x.title),'view','stats',`<span class="sub">${esc(x.d)}</span>`)}
   <section class="card"><p style="margin:0"><b>${esc(x.win)}</b>${x.setsWon?` · sets ${x.setsWon.join('–')}`:''} · legs ${x.won.join('–')} · ${esc(x.fmt)}</p>
-  <div class="tiles2">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div></section>
+  <div class="tiles2">${x.players.map((n,i)=>`<div><b>${esc(x.stats[i].replace(/^\D+/,''))}</b><span>${esc(n)} · ${esc(x.stats[i].replace(/[\d.–]+.*$/,'').trim())}</span></div>`).join('')}</div>${sum}</section>
   <section class="card"><h2>Every turn</h2>${turns||'<p class="sub">No turns recorded.</p>'}</section>${mdelCard(x)}</div>`;
 }
 const CRESTS={
@@ -311,7 +313,7 @@ function vSettings(){const k=S.sp,g=SGROUPS.find(x=>x[0]===k);
 const SICON={scoring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',matches:'<svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M4 4l6 6M14 14l6 6M20 14v6h-6"/></svg>',caller:'<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',notif:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',display:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',pub:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',account:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/></svg>',testing:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>'};
 
 let WL=null;
-function isLive(){return (S.view==='game'&&!!S.match&&!S.match.over)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr)}
+function isLive(){return (S.view==='game'&&!!S.match&&!S.match.over)||(S.view==='cc'&&!!S.cc&&!S.cc.over)||(S.view==='dr'&&!!S.dr&&!drDone(S.dr))}
 async function wake(on){try{if(on&&!WL&&navigator.wakeLock&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){WL=null}}
 document.addEventListener('visibilitychange',()=>{const s=S&&S.sess;if(s&&!s.up&&document.visibilityState==='hidden'&&!s.pausedAt)s.pausedAt=Date.now();if(document.visibilityState==='visible'&&S)wake(isLive())});
 

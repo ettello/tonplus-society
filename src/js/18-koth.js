@@ -15,7 +15,9 @@ function kothSides(m,k){const K=m.koth,ch=[0,1,2].filter(i=>i!==k),P3=K.pp;
   m.bots=[[P3[k].bot],ch.map(i=>P3[i].bot)];m.emails=[[P3[k].email],ch.map(i=>P3[i].email)];
   m.ms=[[K.ms[k]],ch.map(i=>K.ms[i])];m.st=[newStat(),newStat()];m.mi=[0,0];m.won=[0,0];m.setsWon=[0,0];m.legSet=[0,0];m.lastT=[null,null];
 }
-function kothCrown(m,k){const K=m.koth;K.king=k;kothSides(m,k);m.pending=null;m.starter=0;startLeg(m);m.turn=0}
+// Undo and a reload work on a copy of the match, so hand everyone their own numbers back before the sides change
+function kothKeep(m){const K=m.koth,k=K.king??0;K.ms[k]=m.ms[0][0];[0,1,2].filter(i=>i!==k).forEach((p,j)=>{K.ms[p]=m.ms[1][j]})}
+function kothCrown(m,k){const K=m.koth;kothKeep(m);K.king=k;kothSides(m,k);m.pending=null;m.starter=0;startLeg(m);m.turn=0}
 function kothLeg(m,p){const K=m.koth,kn=K.pp[K.king].n;
   if(p===0){K.pts[K.king]++;
     if(K.pts[K.king]>=K.need){m.won=[K.pts[K.king],0];finish(m,0,kothNote(m));return}

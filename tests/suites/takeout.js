@@ -39,7 +39,7 @@ T.P.tks={n:20,t:'auto'};for(let r=0;r<4;r++){T.H.drgo('take');while(!D().over){i
 // in a training session
 T.S.dr=null;T.S.sess={keys:['take','atd'],mins:[7,5],i:0,end:Date.now()+1e9};const n0=T.P.tk.n;T.H.drgo('take');ok(D().tot===7,'length follows the session time');T.H.tkin(9);T.H.sessnext();ok(T.P.tk.n===n0+1&&D().k==='atd','moving on to the next drill keeps what you did');T.S.sess=null;
 // stats, home, plan
-T.S.dr=null;T.H.stats();T.S.stab='drills';T.render();ok(/9-dart takeout/.test(tx())&&/Your level/.test(tx()),'its own card in Stats, Drills');c('dstat','take');ok(/Your level over time/.test(tx())&&/Last 10 sessions/.test(tx())&&!/NaN|undefined/.test(tx()),'with its own trend');T.S.dstat='';
+T.S.dr=null;T.H.stats();T.S.stab='drills';T.render();ok(/9-dart takeout\s*Best round · \d+ sessions?\s*\d+%/.test(tx()),'its own row in Stats, Drills: '+tx().slice(0,200));c('dstat','take');ok(/Your level/.test(tx())&&/Your level over time/.test(tx())&&/Your sessions|Last 10 sessions/.test(tx())&&!/NaN|undefined/.test(tx()),'with its own trend');T.S.dstat='';
 T.S.tfocus='finishing';T.S.tmin=30;T.H.tab('train');ok(/9-dart takeout/.test(tx())&&/High 230|High 2\d\d/i.test(tx()),"in Today's training for Checkouts, and the card shows my highest");
 // smaller numbers mixed into Auto, custom range, and settings inside a training session
 {const d={t:'auto',lv:140,log:[]};let low=0,row=0,run=0,gap=0;for(let i=0;i<400;i++){const n=T.tkNum(d);if(d.low){low++;if(n<40||n>120)bad++;if(run)row++;run=1;gap=0}else{if(n<132||n>148)bad++;run=0;if(++gap>6)bad++}d.log.push({n,low:d.low})}ok(!bad&&!row&&low>70&&low<140,`Auto at level 140 mixes in smaller finishes (${low} of 400), never two in a row`)}
