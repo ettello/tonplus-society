@@ -14,7 +14,7 @@ Darts scorer and coach. Live at https://tonplus-society.vercel.app
 
 1. Edit files in `src/`, then `npm run app`.
 2. `npm test` (about five minutes). `node tests/run.js review lint` runs just some of it.
-3. `bash tests/devices/run.sh` opens every screen at 38 phone, tablet and laptop sizes.
+3. `bash tests/devices/run.sh` opens every screen at 38 phone, tablet and laptop sizes, and the scoreboard with the phone on its side. `python3 tests/devices/tapper.py` then taps thousands of random buttons looking for crashes.
 4. Bump `VERSION` in `public/sw.js`, and add what changed at the top of `CHANGELOG` in `src/js/05-board-01.js`.
 5. Push to `main`. Vercel runs all the tests again and only publishes if they pass.
 

@@ -9,16 +9,49 @@
   "orientation": "any",
   "background_color": "#050f0b",
   "theme_color": "#050f0b",
-  "categories": ["sports", "games"],
+  "categories": [
+    "sports",
+    "games"
+  ],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Play a match", "short_name": "Play", "url": "/?go=play", "icons": [{ "src": "/go-play.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Train", "url": "/?go=train", "icons": [{ "src": "/go-train.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Battles", "url": "/?go=battles", "icons": [{ "src": "/go-battles.png", "sizes": "96x96", "type": "image/png" }] },
-    { "name": "Friends", "url": "/?go=friends", "icons": [{ "src": "/go-friends.png", "sizes": "96x96", "type": "image/png" }] }
+    {
+      "name": "Play a match",
+      "short_name": "Play",
+      "url": "/?go=play",
+      "icons": [
+        { "src": "/go-play.png", "sizes": "96x96", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Train",
+      "url": "/?go=train",
+      "icons": [
+        { "src": "/go-train.png", "sizes": "96x96", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Battles",
+      "url": "/?go=battles",
+      "icons": [
+        { "src": "/go-battles.png", "sizes": "96x96", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Friends",
+      "url": "/?go=friends",
+      "icons": [
+        { "src": "/go-friends.png", "sizes": "96x96", "type": "image/png" }
+      ]
+    }
+  ],
+  "screenshots": [
+    { "src": "/guide/score.webp", "sizes": "640x1184", "type": "image/webp", "form_factor": "narrow", "label": "Score a game" },
+    { "src": "/guide/train.webp", "sizes": "640x1184", "type": "image/webp", "form_factor": "narrow", "label": "A training session picked for you" },
+    { "src": "/guide/medals.webp", "sizes": "640x1184", "type": "image/webp", "form_factor": "narrow", "label": "Medals and club ranks" }
   ]
 }

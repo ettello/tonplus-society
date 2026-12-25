@@ -6,6 +6,7 @@ S=[
 ('score','Score a game','Type the total. It does the rest.','Tap in what you scored with three darts. The app takes it off, keeps the averages and tells you when you’re on a finish.',
  [('Six games','501, 301, Cricket, Chicago, Killer and King of the Hill. Play one on one, in teams or on your own.'),
   ('It shows you the finish','Once you’re on a checkout, the route sits right under your score.'),
+  ('Read it from the oche','Turn your phone on its side and the scores fill the screen.'),
   ('Typed it wrong?','Tap any turn in the list and change it. Everything after it updates.'),
   ('Who throws first','Settle it with a coin toss in the app, or throw for the bull.')],
  [('score','81 left, so it shows treble 19, double 12.','A 501 game with 81 left and the route T19 D12'),('games','Pick a game, then tap who’s playing.','The Play page listing 501, 301, Cricket, Chicago, Killer and King of the Hill')]),
@@ -39,11 +40,12 @@ QA=[('What does it cost?','Nothing. It’s free to use.'),
 ('Does it work without signal?','Yes. Once you’ve opened it on your phone you can keep scoring offline, and it catches up when you’re back online.'),
 ('Can I use a tablet?','Yes. It runs in the browser, so an iPad by the board works as a scoreboard.'),
 ('What can other people see?','Your name, your ranks and medals, and your match results. Never your email or your PIN.')]
+SIDE='<figure class="wide"><div class="ph"><img src="/guide/side.webp" width="1280" height="591" alt="The same 501 game with the phone on its side: 81 for Jamie in huge numbers with T19 D12 under it, 160 for Mike" loading="lazy" decoding="async"></div><figcaption>The same game with the phone on its side.</figcaption></figure>'
 def sec(i,s):
     k,nav,h,p,f,im=s
     return f'''<section class="step {'cream' if i%2==0 else 'night'}" id="{k}"><div class="in">
 <div class="copy"><p class="num"><b>{i+1}</b>{nav}</p><h2>{h}</h2><p class="lead">{p}</p><dl>{''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a,b in f)}</dl></div>
-<div class="shots">{''.join(f'<figure><div class="ph"><img src="/guide/{a}.webp" width="640" height="1184" alt="{c}" loading="lazy" decoding="async"></div><figcaption>{b}</figcaption></figure>' for a,b,c in im)}</div>
+<div class="shots">{''.join(f'<figure><div class="ph"><img src="/guide/{a}.webp" width="640" height="1184" alt="{c}" loading="lazy" decoding="async"></div><figcaption>{b}</figcaption></figure>' for a,b,c in im)}{SIDE if k=='score' else ''}</div>
 </div></section>'''
 html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,8 +95,9 @@ header nav{{display:flex;gap:20px;font-weight:600;font-size:16px}}header nav a{{
 .num{{display:flex;align-items:center;gap:12px;font:700 24px/1 BC,sans-serif;color:var(--brass);margin-bottom:16px}}.num b{{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--brass);color:#1b1608}}.cream .num{{color:var(--red)}}.cream .num b{{background:var(--red);color:var(--cream)}}
 .step h2{{font-size:clamp(38px,4.5vw,60px)}}.lead{{font-size:19px;margin:16px 0 22px;max-width:34em}}dl{{margin:0}}dl div{{padding:14px 0;border-top:1px solid rgba(230,201,131,.22)}}.cream dl div{{border-color:rgba(22,36,29,.2)}}dt{{font:700 24px/1.15 BC,sans-serif}}dd{{margin:3px 0 0;max-width:36em}}.night dd{{color:#d3dacf}}
 .shots{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}.shots figure{{margin:0}}.shots figure:nth-child(2){{margin-top:52px}}.ph{{border-radius:32px;padding:8px;background:linear-gradient(145deg,#d9b86f,#6d5427 30%,#2a2112 60%,#caa65b);box-shadow:0 26px 50px -18px rgba(0,0,0,.55)}}.ph img{{width:100%;height:auto;border-radius:25px;background:#050706}}figcaption{{margin-top:14px;font-size:16px;line-height:1.4;font-weight:600}}
+@media(min-width:481px){{.shots .wide{{grid-column:1/-1}}}}
 @media(max-width:900px){{.step{{padding:58px 0}}.step .in{{display:flex;flex-direction:column;align-items:stretch;gap:0}}.copy{{display:contents}}.shots{{order:1;width:100%;max-width:560px;margin:10px auto 30px}}dl{{order:2}}}}
-@media(max-width:480px){{.shots{{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;width:auto;margin:6px -20px 12px;padding:4px 20px 22px;max-width:none}}.shots figure{{flex:0 0 74%;scroll-snap-align:center}}.shots figure:nth-child(2){{margin-top:0}}}}
+@media(max-width:480px){{.shots{{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;width:auto;margin:6px -20px 12px;padding:4px 20px 22px;max-width:none}}.shots figure{{flex:0 0 74%;scroll-snap-align:center}}.shots figure:nth-child(2){{margin-top:0}}.shots .wide{{flex-basis:88%;align-self:center}}}}
 </style>
 {''.join(sec(i,s) for i,s in enumerate(S))}
 <style>

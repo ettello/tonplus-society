@@ -120,7 +120,7 @@ const H={
   tsize(v){S.tsize=v;P.tsize=v;saveP();render()},
   bhow(){S.bhow=true;render()},bhowx(){S.bhow=false;render()},
   bsheet(){S.bsheet=true;render()},bsheetx(){S.bsheet=false;render()},
-  dopen(v){S.dsave=false;S.dsheet=v;render()},dclose(){S.dsheet=null;S.dsave=false;render()},
+  dopen(v){S.dsave=false;S.tadd=null;S.dsheet=v;render()},dclose(){S.dsheet=null;S.dsave=false;render()},
   dstart(){const k=S.dsheet;S.dsheet=null;S.dsave=false;if(k==='loose'){const m=S.sess?S.sess.mins[S.sess.i]:(S.lsm||4);S.dr={k:'loose',m,end:Date.now()+m*60000};S.view='dr';render();try{scrollTo(0,0)}catch(e){}return}if(k==='cc'){(S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''}).mode='solo';H.ccgo()}else if(k==='pz')H.pzgo();else if(k==='sit')begin(drillMatch('sit'));else if(k==='gate')H.gatego();else if(k==='bobs')H.drill('bobs');else H.drgo(k)},
   ladd(v){S.ladD=+v;render()},
   ladin(v){const d=S.dr,n=d.cur,k=+v;let next=k?Math.min(170,n+10):Math.max(2,n-1);while(!minOut(next)&&next>2)next+=k?-1:-1;d.log.push({n,k,next,prev:{cur:d.cur,outs:d.outs,best:d.best}});if(k){d.outs++;d.best=Math.max(d.best,n)}d.cur=next;d.i++;S.ccHint=false;

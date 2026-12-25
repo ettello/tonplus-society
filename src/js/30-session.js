@@ -17,8 +17,8 @@ Object.assign(H,{
   ted(v){S.ted=S.ted===+v?null:+v;render()},
   tmn(v){const [i,d]=v.split(':').map(Number),L=tEdit();if(!L[i])return;L[i].m=Math.max(2,Math.min(30,L[i].m+d));tSave(L)},
   tmove(v){const [i,d]=v.split(':').map(Number),L=tEdit(),j=i+d;if(!L[i]||!L[j])return;[L[i],L[j]]=[L[j],L[i]];S.ted=j;tSave(L)},
-  tdel(v){const L=tEdit();if(L.length<2)return;L.splice(+v,1);S.ted=null;tSave(L)},
-  tadd(){S.tadd={i:-1};render()},tswap(v){S.tadd={i:+v};render()},taddx(){S.tadd=null;render()},
+  tdel(v){S.tadd=null;const L=tEdit();if(L.length<2)return;L.splice(+v,1);S.ted=null;tSave(L)},
+  tadd(){S.dsheet=null;S.tadd={i:-1};render()},tswap(v){S.dsheet=null;S.tadd={i:+v};render()},taddx(){S.tadd=null;render()},
   tpick(k){const d=S.tadd,L=tEdit();S.tadd=null;if(!d||!DR[k]){render();return}if(d.i>=0){if(L[d.i])L[d.i]={k,m:L[d.i].m};S.ted=d.i}else if(L.length<TPMAX){L.push({k,m:DR[k][2]});S.ted=L.length-1}count('feature:session-edit');tSave(L)},
   tauto(){P.tplan=null;S.tfocus='auto';S.ted=null;saveP();render()}
 });

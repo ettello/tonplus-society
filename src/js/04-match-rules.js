@@ -375,7 +375,7 @@ function sname(m,i){return esc(team(m,i)?m.players[i]:fn(m,m.players[i]))+(!team
 function dots(m,i){
   if(m.fmt==='sets')return `<span class="setsc" aria-label="${m.setsWon[i]} sets, ${m.legSet[i]} legs">S${m.setsWon[i]} · L${m.legSet[i]}</span>`;
   if(m.need<=1)return'';
-  return `<span class="dots" aria-label="${m.won[i]} legs won">${[...Array(m.need)].map((_,k)=>`<i class="${k<m.won[i]?'w':''}"></i>`).join('')}</span>`;
+  return `<span class="dots" role="img" aria-label="${m.won[i]} legs won">${[...Array(m.need)].map((_,k)=>`<i class="${k<m.won[i]?'w':''}"></i>`).join('')}</span>`;
 }
 function mem(m,i){
   if(!team(m,i))return'';

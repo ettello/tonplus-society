@@ -15,18 +15,19 @@ function bkDepth(){
 function bkStep(){
   const q=s=>document.querySelector(s),v=S.view,m=S.match,sc=[...document.querySelectorAll('#app .scrim')].pop(),go=b=>{H[b.dataset.a](b.dataset.v,b);return true};
   if(q('body>.bpop')){H.bdinfox();return true}if(q('.rankup')){H.rankok();return true}if(S.tour!=null){tourEnd();return true}
-  if(sc)return sc.dataset.a?go(sc):false;
+  if(sc)return sc.dataset.a?go(sc):v==='game'?(H.leave(),true):false; // a question in the middle of a match waits there until you come back
   if(v==='game'&&m&&!m.over){if(m.pending&&!gStarted(m)&&!m.drill)H.chgp();else H.leave();return true}
   if(bkDrill()){if(Date.now()-BKT>3500){BKT=Date.now();CEL={big:'←',sub:'Back again to end it'};render();return false}BKT=0;(v==='dr'?H.drend:H.ccend)();return true}
   const b=q('#app .pgb')||q('#app [data-a=obback]');if(b&&!(v==='battles'&&liveM()))return go(b);
   if(v==='home'||v==='welcome')return false;
   if(v==='dr'||v==='cc')(v==='dr'?H.drx:H.ccx)();else H.tab('home');return true}
-function bkSync(){if(BKB||BKQ||!S)return;try{const n=(history.state&&history.state.d)||0,d=Math.min(6,bkDepth());
-  if(d>n)for(let i=n+1;i<=d;i++)history.pushState({d:i},'');else if(d<n){const q=BKQ={d};setTimeout(()=>{if(BKQ===q)BKQ=null},1500);history.go(d-n)}}catch(e){}}
-addEventListener('popstate',e=>{const t=(e.state&&e.state.d)||0;if(BKQ&&BKQ.d===t){BKQ=null;setTimeout(bkSync,0);return}if(!S)return;BKB=1;
-  try{for(let i=0;i<7;i++){const n=bkDepth();if(n<=t||!bkStep()||bkDepth()>=n)break}}catch(x){window.onerror&&window.onerror('back: '+x.message,'',0,0)}BKB=0});
+function bkSync(){if(BKB||BKQ&&Date.now()-BKQ.at<3000||!S)return;try{const n=(history.state&&history.state.d)||0,d=Math.min(6,bkDepth());
+  if(d>n)for(let i=n+1;i<=d;i++)history.pushState({d:i},'');else if(d<n){BKQ={d,at:Date.now()};history.go(d-n)}}catch(e){}}
+addEventListener('popstate',e=>{const t=(e.state&&e.state.d)||0;{const q=BKQ;BKQ=null;if(q&&q.d===t){bkSync();return}}if(!S)return;BKB=1;
+  try{for(let i=0;i<7;i++){const n=bkDepth();if(n<=t||!bkStep()||bkDepth()>=n)break}}catch(x){window.onerror&&window.onerror('back: '+x.message,'',0,0)}BKB=0;bkSync()});
 try{history.scrollRestoration='manual'}catch(e){}
-['click','keyup'].forEach(t=>addEventListener(t,()=>setTimeout(bkSync,0)));
+let BKW=0;function bkSoon(){if(!BKW){BKW=1;setTimeout(()=>{BKW=0;bkSync()},0)}}
+['click','keyup'].forEach(t=>addEventListener(t,bkSoon)); // render() asks too, for pages that open a moment after the tap
 
 /* A light buzz under your finger on the scoring keys, so you can keep your eyes on the board. Phones that can't do it just don't */
 const canBuzz=()=>typeof navigator.vibrate==='function'&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);

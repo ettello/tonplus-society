@@ -20,3 +20,5 @@ cp "$root/tests/devices/tour.html" "$b/_t_tour.html"
 for spec in "375 667" "390 844" "430 932" "820 1180" "1280 720"; do set -- $spec; echo "== tour $1x$2"
  rm -rf /tmp/cr_tt; timeout 60 google-chrome --user-data-dir=/tmp/cr_tt --headless=new --no-sandbox --disable-gpu --window-size=$(($1+20)),$(($2+20)) --virtual-time-budget=15000 --dump-dom "http://localhost:8099/_t_tour.html?$1&$2&" 2>/dev/null | python3 "$root/tests/devices/tour_check.py" | grep -v "| ok$" || true
 done
+# The sideways scoreboard: every game on every phone shape.
+python3 "$root/tests/devices/side.py" || true
