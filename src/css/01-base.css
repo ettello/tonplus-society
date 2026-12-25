@@ -98,7 +98,6 @@ body.fit .hub.cc h1.h{font-size:clamp(22px,3.4vh,34px);margin:0}
 }
 @media (max-height:720px){
   body.fit header{padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px}
-  body.fit header .avbtn,body.fit header .hgear{width:34px;height:34px}
   body.fit .game .cards .big{font-size:clamp(30px,7vh,60px)}
   body.fit .game .card{padding:5px 10px}
   body.fit .pad .disp b{font-size:clamp(26px,5vh,44px)}
@@ -121,7 +120,7 @@ body.fit .crw.solo .crr .num{font-size:clamp(20px,4.6vh,42px)}
 body.fit .crw.solo .crr .mk{font-size:clamp(22px,4.6vh,50px)}
 body.fit .crr>*{overflow:hidden}
 .k.q.op{background:#1f3a2c;color:var(--brass2);font-weight:700}
-.stimer{margin-left:auto;border:1px solid var(--brass);background:#16301f;color:var(--brass2);border-radius:999px;padding:6px 12px;font:600 15px Barlow,sans-serif;white-space:nowrap}.stimer.up{background:var(--brass);color:#1a1206}.stimer:not([hidden])+.hgear{margin-left:0}
+.stimer{margin-left:auto;border:1px solid var(--brass);background:#16301f;color:var(--brass2);border-radius:999px;padding:6px 12px;font:600 15px Barlow,sans-serif;white-space:nowrap}.stimer.up{background:var(--brass);color:#1a1206}
 .howto{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:var(--ink)}.howto b{color:var(--brass2)}
 @media (max-width:460px){header:has(.stimer:not([hidden])) .brand span{display:none}}
 body.fit .solohead{padding:0;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:6px}
@@ -160,10 +159,8 @@ body.fit .game.pre .coinpad .k.q{font-size:clamp(15px,2.2vh,19px);min-height:cla
 body.fit .game.pre .coinpad .k small{display:block;font:500 13px Barlow,sans-serif;opacity:.8;margin-top:4px}
 .k.q.bust{background:#3a1d1a;color:#ffb3aa}
 .legc h2{margin:6px 0 0;font-family:'Cormorant Garamond',serif;font-size:30px}.legc .btn{width:100%}
-body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welcome] .avbtn{display:none}
+body[data-view=welcome] .tabs{display:none}
 .ob{max-width:520px;margin:0 auto;display:grid;gap:14px;min-height:calc(100dvh - 120px);align-content:center}
-.obdots{display:flex;gap:6px;justify-content:center}.obdots i{width:8px;height:8px;border-radius:50%;background:#2a3d33}.obdots i.on{background:var(--brass2);width:22px;border-radius:4px}.obdots i.done{background:var(--brass)}
-.obc{text-align:center;display:grid;gap:12px;justify-items:center;padding:20px 0}.obc h1{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,8vw,44px);margin:0}.obc p{font-size:18px;line-height:1.5;color:var(--mute);margin:0}
 .obcrest svg{width:96px;height:104px}
 .obf{display:grid;gap:6px}.obf span{font-size:14px;color:var(--mute)}.obf input,.obf select{min-height:52px;font-size:18px;border-radius:12px;border:1px solid var(--line);background:#06120d;color:var(--ink);padding:0 14px}
 .obck{display:flex;gap:10px;align-items:center;font-size:16px}.obck input{width:22px;height:22px}
@@ -182,7 +179,6 @@ body[data-view=welcome] .tabs,body[data-view=welcome] .hgear,body[data-view=welc
 .coachtip{position:fixed;left:12px;right:12px;margin:0 auto;top:calc(70px + env(safe-area-inset-top,0px));z-index:25;width:auto;max-width:560px;text-align:left;background:#1d3a2b;border:1px solid var(--brass);border-radius:14px;padding:10px 14px;color:var(--ink);font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5)}.coachtip b{color:var(--brass2);margin-right:6px}.coachtip small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .fbl{border-color:var(--brass)!important}.fbt{width:100%;box-sizing:border-box;background:var(--bg2,#0f1a14);color:var(--ink);border:1px solid var(--line,#2c3b33);border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical}
 html:not(.oldsafari) .hub.home{display:flex;flex-direction:column;gap:14px;min-height:var(--avail,auto)}html:not(.oldsafari) .hub.home>*{flex:none}html:not(.oldsafari) .hub.home>.acts{flex:1 1 auto}html:not(.oldsafari) .hub.home>.today{flex:.35 1 auto}.oldsafari .rowlink .bw{display:block!important;text-align:left!important}.oldsafari .rowlink .bw>:last-child{float:right}.oldsafari .rowlink .bw:after{content:'';display:block;clear:both}
-.oldsafari .tabs .homec .hc{margin-top:0;width:46px;height:46px}.oldsafari .tabs .homec svg{width:24px;height:24px}
 
 .dcw{display:flex;flex-direction:column;gap:6px;width:100%;max-width:1100px;margin:0 auto}
 body.fit .dcw{flex:1;min-height:0}
@@ -267,10 +263,7 @@ body.fit .eask{flex:none;min-height:calc(4 * clamp(44px,7.2vh,92px) + 3 * 6px + 
 .pdsw{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:#0b1d15;border:1px solid var(--line);color:var(--mute);border-radius:8px;font-size:12px;padding:4px 8px}
 
 .obskip{display:flex;justify-content:center;gap:20px;margin-top:10px}.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:15px;padding:8px}
-.wsteps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.wsteps button{width:100%;display:flex;gap:12px;align-items:center;background:#0b1d15;border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-align:left;font-size:16px}
-.wsteps b{color:var(--brass2);font-size:20px;width:22px}.wsteps .done span{text-decoration:line-through;color:var(--mute)}
 .btn.claim{background:linear-gradient(180deg,#2e8a52,#1f6b3d);color:#fff}
-.avgs2 span small{display:block;font-size:12px;color:var(--mute)}
 .lvup{border-color:var(--brass)}
 .pdpad .dcdisp b{font-size:clamp(18px,3vh,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
@@ -314,7 +307,3 @@ header{position:relative}
 .tbtns{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px}
 .tbtns .btn{min-height:46px;padding:0 20px}
 .tskip{margin-right:auto;background:none;border:0;color:var(--mute);font-size:15px;min-height:44px;padding:0 4px;text-decoration:underline}
-.tourpick{display:flex;gap:12px;align-items:center;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);min-height:56px}
-.tourpick b{display:block;font-size:16px}.tourpick small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
-.tpbox{flex:none;width:24px;height:24px;border-radius:6px;border:2px solid var(--mute)}
-.tourpick.on{border-color:var(--brass)}.tourpick.on .tpbox{background:var(--brass);border-color:var(--brass);box-shadow:inset 0 0 0 4px var(--pan)}

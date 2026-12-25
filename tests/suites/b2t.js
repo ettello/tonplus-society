@@ -6,7 +6,7 @@ const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.queryS
 const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const k=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 (async()=>{
  ok(T.mode()==='off','caller is off by default');T.S.sound='big';ok(T.mode()==='fin','old Big moments setting becomes Finishes only');T.S.sound=null;
- c('tab','play');ok(!!doc.querySelector('[data-a=pgame]')&&doc.querySelectorAll('.ggrp').length===2&&!!doc.querySelector('.gcard[data-v=chicago]'),'Play starts with the games: 2 groups, Chicago in Match play');
+ c('tab','play');ok(!!doc.querySelector('[data-a=pgame]')&&doc.querySelectorAll('.ggrp').length===3&&!!doc.querySelector('.gcard[data-v=chicago]')&&!!doc.querySelector('.gcard[data-v=battles]'),'Play starts with the games, battles underneath');
  // recent players: add Rosa via PIN, then she appears as a recent chip with ✓
  (T.S.pstep===1||T.H.pstep(1));c('psopen','s:1');
  const i=doc.getElementById('ps_email');i.value='rosa@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');c('pssend');for(const x of '2580')c('pinkey',x);ok(!T.S.psheet&&(T.P.recent||[])[0]==='rosa@example.com','PIN-confirmed player saved to recents');

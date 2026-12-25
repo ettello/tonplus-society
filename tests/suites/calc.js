@@ -15,4 +15,4 @@ T.S.sess.end=Date.now()-1;T.S.sess.up=true;T.H.sessclose&&0;w.document.body;c('s
 c('sessadd',3);ok(T.S.sess.end>Date.now()+170000,'+3 min extends timer');
 c('sessmenu');c('sessnext');ok(T.S.sess.i===1,'Next drill advances session');
 c('sessmenu');c('sessnext');c('sessmenu');c('sessnext');ok(!T.S.sess,'Session finishes after last drill');
-c('tab','battles');ok(doc.body.textContent.includes('How battles work'),'Battles page explains rules');
+T.H.tab('battles');ok(doc.body.textContent.includes('How battles work'),'Battles page explains rules');

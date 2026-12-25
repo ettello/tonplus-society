@@ -34,7 +34,6 @@ const DORDER=['gate','treble','nine','dbl','atd','bobs','cc','take','ladder','pz
 function drillCmp(k){const L=(P.dlog&&P.dlog[k])||[];if(!L.length||!DMETA[k])return '';const up=DMETA[k][2],u=DMETA[k][1],last=L[L.length-1].v,vals=L.map(x=>x.v),best=up?Math.max(...vals):Math.min(...vals),l5=vals.slice(-6,-1);
   const avg5=l5.length?(l5.reduce((a,b)=>a+b,0)/l5.length):null,trend=avg5==null?'':(up?last>avg5:last<avg5)?'▲ better than your last 5':(last===avg5?'level with your last 5':'▼ below your last 5');
   return `<div class="dcmp"><div><b>${last}</b><span>this time</span></div><div><b>${best}</b><span>your best${last===best&&L.length>1?' 🎉':''}</span></div><div><b>${avg5==null?'–':(+avg5.toFixed(1))}</b><span>last 5 avg</span></div></div><p class="sub" style="text-align:center">${esc(u)} · ${trend||'first time logged'}</p>`}
-function lastGameLabel(){const s=S.setup||{};const g=s.series?'Chicago':(GAMES[s.game]||{}).name||'501';return `${g} · ${(s.players||[]).length||2} players`}
 // Match result share card: a 1080×1350 image drawn on a canvas
 function drawCard(m){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0f3b28');bg.addColorStop(1,'#04110b');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -68,6 +67,11 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small> · ${x.d} darts${x.t180?` · ${x.t180}×180`:''}${x.t140?` · ${x.t140}×140+`:''}${x.t100?` · ${x.t100}×100+`:''}</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+` <small>(${r.out})</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.14',d:'Dec 25',t:'A simpler Ton+',big:[
+   ['Four tabs','Play, Home, Train and You. Battles moved into Play. Stats, medals, friends and settings are all under You.'],
+   ['A shorter Home','Play, train, or take on your bot. Below that, your club rank and today\'s task.'],
+   ['One score','Your club rank comes first everywhere. The 01, Cricket and Battle ratings are in Stats when you want them.']],
+  small:['Setting up a game: pick the game, tap who\'s playing, Start. Everything else is under Match settings','Joining is one form and one question, and the tour is four steps','New players get medals, club rank, duels and the weekly board after 3 matches','Medals have their own page, one group open at a time','Bigger small print']},
  {v:'1.13.1',d:'Dec 24',t:'Safer saves and small fixes',big:[
    ['Your records stay yours','A match scored on someone else\'s phone can no longer replace your best leg or best Bob\'s 27 with a lower one, and deleting a match never wipes an older record.'],
    ['Matches always save','Signing out waits for your last match to go up. With no connection, it saves as soon as there is one.'],
@@ -156,11 +160,7 @@ function crLeadMsg(m){if(m.kind!=='cricket'||m.drill||m.over||m.pending||!(isNew
   if(lead<0)return `You're behind by ${-lead}. ${theirs.length?`Close ${theirs[0]} to stop them scoring`:'Close numbers'}${myOpen.length?`, or score on ${myOpen[0]}`:''}.`;
   if(lead>0)return `You lead by ${lead}. ${theirs.length?`Close ${theirs[0]} to protect it.`:'Keep closing numbers.'}`;
   return `Level on points. ${myOpen.length?`Score on ${myOpen[0]} to take the lead.`:'Close a number to get ahead.'}`}
-const plain=()=>isNew()&&Date.now()-(P.me?.joined||0)<7*864e5;
 const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
-function welcomeSteps(){const pr=prof(ME_EMAIL);return [['Play your first game',(pr.games||0)>0,'quickbot'],['Try the three-mark game',!!(P.dlog&&P.dlog.gate&&P.dlog.gate.length),'pathgo:gate'],['Add Ton+ to your home screen',standalone()||!!P.a2hsDone,'a2hs']]}
-const welcomeOn=()=>!!P.me&&!P.me.guest&&!P.wcHide&&welcomeSteps().some(s=>!s[1]);
-function welcomeCard(){if(!welcomeOn())return '';const st=welcomeSteps();if(st.every(x=>x[1]))return '';return `<section class="card wcard"><div class="ch"><h2>Welcome to the club</h2><button class="wchide" data-a="wchide">Hide</button></div><ol class="wsteps">${st.map(([l,d,a])=>{const[x,v]=a.split(':');return `<li class="${d?'done':''}"><button data-a="${x}" ${v?`data-v="${v}"`:''} ${d?'disabled':''}><b>${d?'✓':'○'}</b><span>${l}</span></button></li>`}).join('')}</ol>${S.a2hsHelp?'<p class="note"><b>iPhone/iPad:</b> tap Share (the square with an arrow) → Add to Home Screen. <b>Android:</b> tap ⋮ → Install app (or Add to Home screen). It then opens full screen and works offline.</p>':''}<button class="k q" data-a="gloss" style="min-height:40px;margin-top:8px;width:100%">Darts terms explained</button></section>`}
 const LVUP={new:['beginner',10,30],beginner:['intermediate',25,45]};
 function lvlUpCard(){const L=LVUP[LVL()];if(!L||!P.me||P.me.guest)return '';const pr=prof(ME_EMAIL),a=pr.xDarts?pr.xPts/pr.xDarts*3:0;if(!((pr.games||0)>=L[1]||((pr.games||0)>=3&&a>=L[2])))return '';if(P.lvlNo&&Date.now()-P.lvlNo<7*864e5)return '';
   const nm={beginner:'Beginner',intermediate:'Intermediate'}[L[0]];return `<section class="card lvup"><h2>You've got the hang of it</h2><p class="sub">Switch to <b>${nm}</b>? ${L[0]==='beginner'?'You keep simple checkout routes and Cricket tips; scoring goes back to typing totals (you can switch any time).':'Pro checkout routes and tougher bots. Change it any time in Settings.'}</p><div class="pzb"><button class="btn" data-a="lvlset" data-v="${L[0]}">Switch to ${nm}</button><button class="btn alt" data-a="lvlno">Not now</button></div></section>`}

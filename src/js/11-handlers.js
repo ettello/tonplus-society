@@ -113,6 +113,7 @@ const H={
   pzans(v){const d=S.dr,z=PZ[d.i%PZ.length],ok=v===z.a,me=P.pzr||1000,exp=1/(1+10**((z.r-me)/400)),nw=Math.round(me+32*((ok?1:0)-exp));d.ans=v;d.rd=[me,nw];d.st=ok?d.st+1:0;P.pzr=nw;saveP();render()},
   pznext(){const d=S.dr;let n;do n=Math.floor(Math.random()*PZ.length);while(n===d.i%PZ.length);d.i=n;d.ans=null;render();try{scrollTo(0,0)}catch(e){}},
   rules(){S.rules=true;render()},rulesx(){S.rules=false;render()},
+  stats(){S.stab='m';H.view('stats')},
   gear(){S.view='settings';S.sp='';render();try{scrollTo(0,0)}catch(e){}},
   sp(v){S.sp=v||'';S.del=null;render();try{scrollTo(0,0)}catch(e){}},
   qk(v){S.qk=v;render()},
@@ -157,8 +158,6 @@ const H={
   pdent(){pdSubmit()},
   pdmiss(){S.pdD=[{n:0,m:1,v:0},{n:0,m:1,v:0},{n:0,m:1,v:0}];pdSubmit()},
   pdtog(){P.pdMode=!(P.pdMode??isNew());S.pdD=[];S.entry='';saveP();render()},
-  tipsx(){P.newTips=false;saveP();render()},
-  obnext(){S.ob.step++;render();try{scrollTo(0,0)}catch(e){}},
   obsign(){const o=S.ob;o.country=o.country||'US';const e=(o.email||'').trim().toLowerCase(),n=(o.name||'').trim();o.err='';
     if(!validEmail(e))o.err='Enter a valid email.';else if(P.accounts[e])o.err='That email is already a member.';
     else if(!n)o.err='Add your name.';else if(Object.values(P.accounts).some(a=>(a.name||'').toLowerCase()===n.toLowerCase())){const taken=n;let k=2;while(Object.values(P.accounts).some(a=>(a.name||'').toLowerCase()===(taken+' '+k).toLowerCase()))k++;o.err=`"${taken}" is taken. Try "${taken} ${k}" or "${taken} ${String.fromCharCode(65+Math.floor(Math.random()*26))}."`}
@@ -186,13 +185,11 @@ const H={
   botaltset(v){P.botAlt=v==='on'?1:0;saveP();render()},
   autoalt(v){P.autoAlt=v==='on';saveP();render()},
   pdset(v){P.pdMode=v==='on';saveP();render()},
-  wchide(){P.wcHide=1;saveP();render()},
   a2hs(){P.a2hsDone=1;saveP();S.a2hsHelp=1;render()},
   lvlset(v){if(!P.me){(P.guestLv=v);saveP();render();return}P.me.level=v;if(v!=='new')P.pdMode=false;P.lvlNo=0;saveP();render()},
   lvlno(){P.lvlNo=Date.now();saveP();render()},
-  obskip(){S.ob.step=3;render()},
   obguest(){count('feature:guest-game');claimDevice('guest@tonplus.local');P.accounts['guest@tonplus.local']={name:'Guest',me:true};P.me={guest:true,email:'guest@tonplus.local',name:'Guest',level:'beginner',joined:Date.now()};ME='Guest';ME_EMAIL='guest@tonplus.local';saveP();S.ob=null;S.setup=freshSetup();S.view='setup';S.pstep=2;render();try{scrollTo(0,0)}catch(e){}},
-  objoinguest(){S.ob={step:3,email:'',name:'',pin:'',country:'US',mkt:false,gavg:60,fromGuest:1};S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
+  objoinguest(){S.ob=obNew({fromGuest:1});S.view='welcome';render();try{scrollTo(0,0)}catch(e){}},
   fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:'',word:''};render()},
   fpword(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e))o.err='Enter your email.';else if((o.word||'').trim().length<3)o.err='Enter your security word.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}
     o.busy=true;render();rpc('reset_pin_word',{p_device:devId(),p_email:e,p_word:o.word,p_new:o.pin}).then(j=>{o.busy=false;if(!j||!j.ok){o.err=(j&&j.error)||'Could not reset. Try again.';render();return}count('feature:pin-word');o.step='si';o.word='';o.note='New PIN saved. Signing you in…';H.obsignin()},x=>{o.busy=false;o.err=isOff(x)?"You're offline. Try again when you're connected.":x.message;render()})},
@@ -205,13 +202,8 @@ const H={
       P.accounts[e]={name:r.name,no:r.member_no,country:r.country,me:true};P.me={email:e,name:r.name,country:r.country,joined:Date.parse(r.since)||Date.now(),level:r.level||'intermediate'};
       ME=r.name;ME_EMAIL=e;P.evCur=0;applyBlob(e,r.data);if(!P.me.level)P.me.level='intermediate';if(r.crest)S.crest=r.crest;P.synced=1;saveP();S.ob=null;S.setup=freshSetup();S.view='home';render();try{scrollTo(0,0)}catch(err){}setTimeout(()=>{syncNow();flagsLoad()},300)},
     err=>{o.busy=false;o.pin='';o.err=isOff(err)?'No connection. Signing in needs the internet.':err.message;render()})},
-  obl(v){P.me.level=v;P.pdMode=v==='new';S.ob.gavg={new:40,beginner:50,intermediate:60,expert:80}[v];S.coHint=v!=='expert';P.coHint=S.coHint;if(v==='new')P.newTips=true;saveP();S.ob.step=5;render();try{scrollTo(0,0)}catch(e){}},
-  obavg(v){S.ob.gavg=+v;S.ob.gavgc='';render()},obself(v){S.ob.self=v==='?'?'?':+v;S.ob.selfc='';render()},
-  obmavg(v){S.ob.gmpr=+v;S.ob.gmprc='';render()},obmself(v){S.ob.mself=v==='?'?'?':+v;S.ob.mselfc='';render()},
-  ob01(){const o=S.ob;o.err='';const a=numIn(o.selfc,10,120),t=numIn(o.gavgc,10,120);if(a===false){o.err='Type an average between 10 and 120.';render();return}if(t===false){o.err='Type a target between 10 and 120.';render();return}
-    if(a!=null)o.self=a;if(t!=null)o.gavg=t;o.step=6;render();try{scrollTo(0,0)}catch(e){}},
-  obdone(){const o=S.ob;o.err='';const m=numIn(o.mselfc,0.2,6),g=numIn(o.gmprc,0.2,6);if(m===false||g===false){o.err='Type an MPR between 0.2 and 6.';render();return}if(m!=null)o.mself=m;if(g!=null)o.gmpr=g;
-    P.me.goal={avg:o.gavg,mpr:o.gmpr??2.5};if(o.self&&o.self!=='?')P.me.selfAvg=o.self;if(o.mself&&o.mself!=='?')P.me.selfMpr=o.mself;saveP();const tour=S.ob.tour!==false;S.ob=null;S.setup=freshSetup();S.view='home';if(tour){count('feature:tour-start');return tourGo(0)}render();try{scrollTo(0,0)}catch(e){}},
+  // the one question: everything else (averages, targets, bot level) starts from it and is learned from games
+  obl(v){const me=P.me;me.level=v;me.goal={avg:{new:40,beginner:50}[v]||60,mpr:{new:1.5,beginner:2}[v]||2.5};P.pdMode=v==='new';S.coHint=P.coHint=true;saveP();S.ob=null;S.setup=freshSetup();S.view='home';count('feature:tour-start');tourGo(0)},
   startover(){if(!S.rsure){S.rsure=true;render();return}try{localStorage.removeItem(LS)}catch(e){}location.reload()},
   ccgo(){S.bsheet=false;S.chE='';vtClr();const s=S.ccs??={rounds:5,type:'mix',mode:'solo',opp:''},bt=s.mode==='battle';S.ccFrom=S.view==='cc'?S.ccFrom:S.view==='battles'?'battles':'train';S.ccHint=false;S.cc={rounds:s.rounds,type:s.type,battle:bt,players:bt?[ME,(s.opp||'').trim()||'Player 2']:[ME],nums:[ccPick(s.type)],i:0,turn:0,res:bt?[[],[]]:[[]],hist:[]};S.view='cc';render();try{scrollTo(0,0)}catch(e){}},
   cchint(){S.ccHint=true;render()},
@@ -223,7 +215,7 @@ const H={
   ccx(){S.cc=null;S.view=S.ccFrom||'train';render()},
   dstat(v){S.dstat=v||null;render();try{scrollTo(0,0)}catch(e){}},
   vsf(v){S.vsF=v;render()},lbk(v){S.lbK=v;render()},
-  stab(v){S.dstat=null;S.achd=null;if(S.stab==='ach'&&v!=='ach')S.achNew=[];S.stab=v;if(v==='ach'&&P.ach&&P.ach.n){P.ach.n=0;saveP()}render()},
+  stab(v){S.dstat=null;S.achd=null;S.stab=v;render()},
   speed(v){S.speed=v;P.speed=v;saveP();render()},
   tapout(){const m=S.match;if(P.tapOut===false||!m||m.over||m.pending||m.legcard||botTurn(m)||S.entry!==''||m.kind!=='x01')return;const r=m.rem[m.turn];if(r>170||!minOut(r))return;x01Enter(r)},
   tapo(v){P.tapOut=v==='on';saveP();render()},
@@ -231,7 +223,7 @@ const H={
   dbltk(v){P.dblTrack=v==='on';saveP();render()},
   cohint(v){S.coHint=v==='true';P.coHint=S.coHint;saveP();render()},
   review(v){S.review=v==='1';render();try{scrollTo(0,0)}catch(e){}},
-  tab(v){S.fp=null;S.fq=null;fqStop();if(v==='home'||v==='play'||v==='stats')frLoad();if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
+  tab(v){S.achNew=[];S.fp=null;S.fq=null;fqStop();if(v==='home'||v==='play'||v==='profile')frLoad();if(v==='play'){const g=S.match&&!S.match.over&&!S.match.sample&&!S.match.drill&&S.match.kind!=='bobs';S.view=g?'game':'setup';if(!g)S.pstep=2}else S.view=v;S.sheet=false;S.edit=null;render();try{scrollTo(0,0)}catch(e){}},
   tfocus(v){S.tfocus=v;render()},
   tadj(){S.tadj=!S.tadj;S.ted=null;render()},
   tmin(v){S.tmin=+v;render()},

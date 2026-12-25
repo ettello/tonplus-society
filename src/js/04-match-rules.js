@@ -103,7 +103,6 @@ function lvPrior(k){const s=P.me||{},b=P.myBot&&P.myBot[k];if(b!=null)return k==
 function lvGames(k){return (prof(ME_EMAIL).mlog||[]).filter(x=>k==='c'?x.k==='cricket'&&x.cd:x.k==='x01'&&x.darts&&!x.di)}
 function lvForm(k,L){L=L||lvGames(k);const at=(P.me&&P.me.selfAt)||0,n=L.filter(x=>x.t>at).length;let N=(at?240:120)*Math.pow(.5,n/12),S=lvPrior(k)*N;
   for(let i=L.length-1,j=0;i>=0&&j<120;i--,j++){const x=L[i],d=k==='c'?x.cd:x.darts,w=Math.min(d,150)*Math.pow(.5,j/12);S+=(k==='c'?x.marks:x.pts)/d*3*w;N+=w}return S/N}
-function myBotKnown(k){return !!(P.me&&(P.me.selfAvg||k==='c'&&P.me.selfMpr))||lvGames(k).length>=3}
 function myBotLv(k,L){return lvFix(Math.max(0,Math.min(10,lvInv(k==='c'?LVM:LVT,lvForm(k,L))+((P.botN&&P.botN[k])||0))))}
 function myBotAdjust(m,p){if(QUIET||m.sample||m.drill||m.players.length!==2||team(m,0)||team(m,1)||!(m.kind==='x01'||m.kind==='cricket'))return;
   const bi=m.bots[0][0]?0:m.bots[1][0]?1:-1;if(bi<0||m.bots[1-bi][0])return;const hi=1-bi;if(((m.emails&&m.emails[hi][0])||'')!==ME_EMAIL)return;

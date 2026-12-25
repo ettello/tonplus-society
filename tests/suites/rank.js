@@ -27,7 +27,7 @@ ok(T.rkHold(59,3)===3&&T.rkHold(58,3)===2&&T.rkHold(59,2)===2&&T.rkHold(40,4)===
 ok(sk(G(4,80)).k===0&&sk(G(5,80)).k===4&&sk(G(9,20)).k===1,'no rank before five matches, then at least Member');
 // in the app
 let q=boot({mlog:G(20,58)});ok(q.T.P.ach.rk===2&&!q.doc.querySelector('.rankup'),'the first count is quiet');
-q.T.H.tab('stats');q.T.H.stab('ach');ok(/Regular/.test(q.tx())&&/playing like a 58 average/.test(q.tx())&&/2 points to Captain/.test(q.tx()),'the page says where you stand');
+q.T.H.tab('home');ok(/Regular/.test(q.tx())&&/Playing like a 58 average/.test(q.tx())&&/2 points to Captain/.test(q.tx()),'Home says where you stand');
 q.c('rankhelp','r');const sh=()=>q.doc.body.textContent;ok(/Recent games/.test(sh())&&/60 average/.test(sh()),'and why');q.c('rkhx');
 q.T.H.view('setup');q.T.S.pstep=1;q.T.S.setup.players=['Guest 1','Guest 2'];q.T.S.setup.pemail=['',''];q.T.render();ok(/You · Regular/.test(q.tx()),'your rank shows when picking players');
 // a real rated match: end screen, rank up, unlock
@@ -37,7 +37,7 @@ q.T.H.view('setup');q.T.S.pstep=1;q.T.S.setup.players=['Guest 1','Guest 2'];q.T.
  const el=q.doc.querySelector('.rankup');ok(X.P.ach.rk===3&&el&&/made you a\s*Captain/.test(el.textContent)&&/Check/.test(el.textContent)&&/Share my new card/.test(el.textContent),'a new rank gets the big moment and an unlock: '+X.skillOf('t@x.com').a.toFixed(1));X.H.rankok();X.render();ok(!q.doc.querySelector('.rankup'),'once');
  X.H.view('profile');ok(q.doc.querySelector('.pcard.pc-captain.tm2'),'the new style goes on the card');X.H.bdopen();ok(q.doc.querySelectorAll('.trb:disabled').length===2,'higher styles stay locked');X.H.trim(1);ok(X.trIx()===1&&X.pubBlob().tm===1&&X.pubBlob().rk===3,'pick one, friends see it');X.H.trim(4);ok(X.trIx()===1,'locked ones cannot be picked');X.H.bdclose()}
 // away for months: drops quietly, keeps the unlock, comes back without the fuss
-{const X=q.T;clock+=110*D;X.H.view('home');ok(X.P.ach.rk===2&&!q.doc.querySelector('.rankup')&&X.P.ach.mx===3,'months away: Captain fades to Regular, styles stay');X.H.stab('ach');X.H.tab('stats');ok(/Time away has cost you/.test(q.tx()),'and it says why')}
+{const X=q.T;clock+=110*D;X.H.view('home');ok(X.P.ach.rk===2&&!q.doc.querySelector('.rankup')&&X.P.ach.mx===3,'months away: Captain fades to Regular, styles stay');ok(/Time away has cost you/.test(q.tx()),'and it says why')}
 // placements still show
 {const p=boot({mlog:G(6,50)}),X=p.T,m=X.newMatch({game:'501',players:['Tester','Bea'],pbot:[null,null],pemail:['t@x.com','b@x.com'],legs:1,rated:true});m.pending=null;X.S.match=m;X.S.view='game';m.rem[0]=40;X.x01Out(m,40,1,1);X.render();ok(m.over&&/Your rating appears after 5 rated games/.test(p.tx()),'placement games reach the end screen too')}
 process.exit(0);

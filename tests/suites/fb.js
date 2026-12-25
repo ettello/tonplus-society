@@ -5,7 +5,7 @@ const w=d.window,doc=w.document,T=w.__T;const ok=(x,m)=>console.log((x?'PASS ':'
 ok(T.S.view==='welcome','Old data ignored, starts at welcome');
 T.P.me={email:'n@x.com',name:'Newbie',level:'new'};T.S.view='home';T.H.view?0:0;T.render();
 ok(doc.body.textContent.includes('Send feedback'),'Feedback link present');
-T.S.view='profile';T.render();doc.querySelector('[data-a=fbopen]').click();ok(T.S.view==='fb','Feedback page opens');
+T.H.gear();doc.querySelector('[data-a=fbopen]').click();ok(T.S.view==='fb','Feedback page opens');
 doc.querySelector('[data-a=fbr][data-v="4"]').click();doc.querySelector('[data-a=fba][data-v="Cricket"]').click();
 doc.getElementById('fbt').value='Tip covered the board';doc.querySelector('[data-a=fbsend]').click();
-setTimeout(()=>{ok(shared&&shared.includes('4/5')&&shared.includes('Cricket')&&shared.includes('Tip covered'),'Share text built:\n'+shared);doc.querySelector('[data-a=fbback]').click();ok(T.S.view==='profile','Back returns to where you came from');process.exit(0)},50);
+setTimeout(()=>{ok(shared&&shared.includes('4/5')&&shared.includes('Cricket')&&shared.includes('Tip covered'),'Share text built:\n'+shared);doc.querySelector('[data-a=fbback]').click();ok(T.S.view==='settings','Back returns to where you came from');process.exit(0)},50);

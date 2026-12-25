@@ -14,11 +14,6 @@
 .pcard .pcn{margin:6px 0 0;font:700 38px/1 'Cormorant Garamond',Georgia,serif;overflow-wrap:anywhere}
 .pcard .pcm{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--pcs);min-height:18px}
 .pcc{border:1px solid var(--pcl);border-radius:4px;padding:0 5px;font-weight:600;font-size:11px;letter-spacing:1px}
-.pcr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pcr div{border:1px solid var(--pcl);border-radius:12px;padding:8px 12px;display:grid}
-.pcr span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--pcs)}
-.pcr b{font:700 23px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--pca);margin-top:2px}
-.pcr i{font-style:normal;font-size:12px;color:var(--pcs)}
 .pcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
 .pcs b{display:block;font:700 27px/1 'Barlow Condensed',system-ui,sans-serif}
 .pcs span{display:block;font-size:11.5px;color:var(--pcs);margin-top:3px}
@@ -73,7 +68,7 @@ header{border-bottom:1px solid rgba(201,161,74,.18)}
 /* card headings: serif titles, small-caps labels, notes as plain text */
 .hub .card h2,.sheet h2,.s h2{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:700!important;font-size:25px;letter-spacing:0!important;line-height:1.15}
 .trend .tline{font-size:16px;font-weight:500;line-height:1.45;color:var(--ink)}
-.h,.acts .act b,.pcn,.pcr b,.pcb,.hub .card h2,.sheet h2{font-variant-numeric:lining-nums}
+.h,.acts .act b,.pcn,.pcb,.hub .card h2,.sheet h2{font-variant-numeric:lining-nums}
 .acts .act.alt b{font-size:34px}.acts .act span{line-height:1.4}
 /* challenge row */
 .chal{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 16px;background:linear-gradient(160deg,#13281f,#0a1711);border:1px solid rgba(201,161,74,.3);border-radius:16px;color:var(--ink);text-align:left;font:inherit}
@@ -133,11 +128,6 @@ body:not(.fit) #app{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))
 .fbadd{display:flex;align-items:center;justify-content:center;width:110px;height:110px;border-radius:10px;border:1.5px dashed rgba(201,161,74,.5);color:var(--brass2);font-size:14px;text-align:center;cursor:pointer;padding:8px;box-sizing:border-box}
 
 /* header: two clean line icons with labels, no circles */
-header .hic{width:auto!important;height:auto!important;min-width:52px;min-height:48px;border:0!important;background:none!important;border-radius:10px;padding:4px 6px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute)}
-header .hic svg{width:24px;height:24px;color:inherit}header .hic span{font:500 11px/1 'Barlow',system-ui,sans-serif;letter-spacing:.3px}
-header .hic.on,header .hic:hover{color:var(--brass2)}header .hgear{margin-left:auto}header .hgear+.avbtn{margin-left:2px}
-
-body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
 /* settings list */
 .slist{padding:6px 0!important}.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:10px 18px;background:none;border:0;border-bottom:1px solid rgba(201,161,74,.12);color:var(--ink);text-align:left;font:inherit}
 .srow:last-child{border-bottom:0}.srow b{display:block;font-size:17px}.srow small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.srow i{font-style:normal;color:var(--brass2);font-size:22px}
@@ -145,16 +135,11 @@ body.fit header .hic span{display:none}body.fit header .hic{min-height:40px}
 .spage .lbl:first-child{margin-top:0}
 
 /* rank boxes are buttons now */
-.pcr button{border:1px solid var(--pcl);border-radius:12px;padding:8px 12px;display:grid;text-align:left;background:rgba(0,0,0,.12);color:inherit;font:inherit;min-height:44px}
-.pcr button span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--pcs)}.pcr button em{font-style:normal;opacity:.7;letter-spacing:0}
-.pcr button b{font:700 23px/1.15 'Cormorant Garamond',Georgia,serif;color:var(--pca);margin-top:2px;font-variant-numeric:lining-nums}.pcr button i{font-style:normal;font-size:12px;color:var(--pcs)}
 .ladder{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.ladder li{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
 .ladder b{font-variant-numeric:lining-nums!important;font:700 20px/1 'Cormorant Garamond',Georgia,serif;min-width:96px}.ladder span{color:var(--mute);font-size:14px;flex:1}.ladder li.here{border-color:var(--brass);background:rgba(201,161,74,.1)}.ladder em{font-style:normal;color:var(--brass2);font-size:13px;font-weight:600}
 /* medal coins on cards and lists: see 15-achieve.css */
 .pcbd i,.bdrow i{position:relative;letter-spacing:.3px}
 .pcbd .rib{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:4px;background:rgba(0,0,0,.28);border:1px solid var(--pcl);color:var(--pcs);font-size:10.5px;white-space:nowrap}
-
-body[data-view=welcome] header .hic{display:none!important}
 .dcn .dclv{display:block;font:500 12px/1.2 'Barlow',system-ui,sans-serif;color:var(--mute);margin-top:2px;white-space:nowrap}
 
 .obnum{display:flex;align-items:center;gap:12px;margin:8px 0 2px}.obnum span{color:var(--mute);font-size:14px;flex:1}
@@ -311,10 +296,8 @@ body.touring #app{padding-bottom:70vh!important}
 .scard .pch h2{margin:0;font:700 20px 'Cormorant Garamond',serif}
 .scard .btn.sm{width:auto;min-height:0;padding:7px 16px;font-size:14px;border-radius:999px;margin:0}
 .scard.open .segf{margin-bottom:10px}
-.pchips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:none;border:0;padding:0;width:100%;text-align:left;color:inherit;cursor:pointer}
 .pchip{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:600 15px 'Barlow',sans-serif;color:var(--ink)}
 .pchip small{font-size:11px;color:var(--brass2);margin-left:2px}
-.pchips i{font-style:normal;color:var(--mute);font-size:12px}
 .ggrp{margin:0 0 14px}
 .ggh{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px}
 .ggh h2{margin:0;font:700 21px 'Cormorant Garamond',serif}
@@ -356,7 +339,6 @@ body.touring #app{padding-bottom:70vh!important}
 html.oldsafari .grow{display:-webkit-flex!important;display:flex!important}
 html.oldsafari .grow>.gcard{-webkit-flex:1 1 0;flex:1 1 0;margin-right:10px}
 html.oldsafari .grow>.gcard:last-child{margin-right:0}
-html.oldsafari .pchips>*{margin:0 6px 6px 0}
 .setup.play2{display:block!important;max-width:900px;margin-left:auto;margin-right:auto}
 .setup.play2>*{width:auto!important;max-width:none!important;grid-column:auto!important}
 .setup.play2>.scard,.setup.play2>.pagain{display:block}
@@ -480,18 +462,8 @@ html.oldsafari .game>.msg:not(.empty){-webkit-transform:translateX(-50%)}
 .home .hhead .h{font-size:clamp(28px,7vw,38px);line-height:1.05}
 .hacts{margin:0 0 14px}
 .hacts .pagain{width:100%;box-sizing:border-box;margin-bottom:6px}
-.hnew{display:block;margin:0 0 12px auto;background:none;border:0;padding:4px 2px;color:var(--brass2);font:600 14px 'Barlow',sans-serif;cursor:pointer}
 .hacts .hcards{margin-top:6px}
 .hacts .gcard .gtx small{color:var(--brass2)}
-.hero.scard.hnums{background:var(--pan)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:18px!important;padding:12px 14px!important}
-.hero.hnums::after,.hero.hnums::before{display:none!important}
-.hnums .htop{display:block}
-.hnums .ranks2{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
-.hnums .ranks2 .rank{background:rgba(201,162,74,.14);border:1px solid rgba(201,162,74,.45);color:var(--brass2);border-radius:999px;padding:5px 11px;font:600 12.5px 'Barlow',sans-serif}
-.hnums .avgs2{margin:0}
-.hnums .win30{margin:8px 0 0}
-.today.hday{margin:-6px 0 14px}
-.today.hday>*{border-radius:14px}
 .llist{padding:4px 0!important}
 .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;color:var(--ink);cursor:pointer;box-sizing:border-box}
 .lrow:last-child{border-bottom:0}
@@ -510,11 +482,6 @@ html.oldsafari .game>.msg:not(.empty){-webkit-transform:translateX(-50%)}
 .hub.bat2{display:block!important}
 .hub.bat2>*{grid-column:auto!important}
 /* What's new: tidy rows */
-
-
-
-
-.hnums .ranks2{display:flex!important;flex-wrap:wrap!important;grid-template-columns:none!important}.hnums .ranks2 .rank{width:auto!important;flex:none!important}
 /* ================= What's new: highlights first, details folded ================= */
 .wn2{display:block!important}
 .wn2>*{grid-column:auto!important}
@@ -547,12 +514,4 @@ details.wnrel[open]>summary{margin-bottom:8px}
 .wnrel .wnv{text-transform:none!important;letter-spacing:.04em!important;font-size:12px!important}
 /* Home: tighter */
 html:not(.oldsafari) .hub.home{min-height:0!important}
-html:not(.oldsafari) .hub.home>*{flex:none!important}
-.today.hday{align-items:stretch!important;grid-auto-rows:auto!important}
-.today.hday>*{min-height:0!important;height:auto!important;padding:10px 8px!important;justify-content:flex-start!important;gap:4px}
-.today.hday b.n{font-size:30px!important;margin-top:0!important;line-height:1.1}
-.today.hday span{font-size:12.5px!important}
-.hnums .avgs2 b{font-size:clamp(30px,8vw,40px)!important}
-.hnums .avgs2 button{padding:4px 0!important}
-
-.pcr button,.pcr div{padding:8px 9px;align-content:start;min-width:0}.pcr span,.pcr button span{letter-spacing:.8px;white-space:nowrap}.pcr b{white-space:nowrap}.pcr b,.pcr button b{font-size:21px}@media(max-width:350px){.pcbd .rib{padding:2px 3px;font-size:11px!important}.pcr{gap:6px}.pcr button,.pcr div{padding:8px 6px}.pcr span,.pcr button span{letter-spacing:0;font-size:10px}.pcr b,.pcr button b{font-size:16px}.achm small{font-size:11px!important}.stb button{font-size:13px!important}}
+html:not(.oldsafari) .hub.home>*{flex:none!important}@media(max-width:350px){.pcbd .rib{padding:2px 3px;font-size:11px!important}.achm small{font-size:11px!important}.stb button{font-size:13px!important}}

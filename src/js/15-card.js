@@ -14,14 +14,18 @@ function cardData(e,hum){const p=prof(e),a=P.accounts[e]||{},ml=(hum?humLog(e):p
     r01,rcr,rk01:p.r01==null?'–':r01.toLocaleString(),rkCr:p.rcr==null?'–':rcr.toLocaleString(),sub01:p.r01==null?`${(p.r01pl&&p.r01pl.g)||0} of 5 games`:'',subCr:p.rcr==null?`${(p.rcrpl&&p.rcrpl.g)||0} of 5 games`:'',ci,tm:me?trIx():0,fresh:!(p.games>0),tn,t:TIER[tn],
     avg:xd?(sum('pts',x=>x.k==='x01')/xd*3).toFixed(2):'–',mpr:cd?(sum('marks',x=>x.k==='cricket')/cd*3).toFixed(2):'–',co:da?Math.round(100*sum('dHit',x=>x.k==='x01')/da)+'%':'–',
     leg:p.bestLeg||'–',hi:p.hiOut||'–',t180:p.t180||0,badges:me?myMeds().map(x=>medCoin(x,acSt(acBy(x[0])).v)):[],founder:a.no&&a.no<=100}}
+// one score, big. The 01 and Cricket ratings live in Stats
+function rankLine(d,fd){if(fd)return `<div class="pcrk"><span>Club rank</span><b>${d.tn||'–'}</b><i>01 ${d.rk01} · Cricket ${d.rkCr}</i></div>`;
+  if(!settled())return `<p class="pcrk pcwait">${P.me&&!P.me.guest?`${GATE-(prof(ME_EMAIL).games||0)} more match${GATE-(prof(ME_EMAIL).games||0)===1?'':'es'} to unlock medals and your club rank`:''}</p>`;
+  const s=skillOf(ME_EMAIL),k=clubIx();return `<button class="pcrk" data-a="rankhelp" data-v="r" aria-label="Club rank: ${CLUB[k]}. How it works"><span>Club rank</span><b>${CLUB[k]}</b><i>${s.a?`Playing like a ${Math.round(s.a)} average · `:''}${rkNote(s,k)}</i></button>`}
 function playerCard(e,fd){const d=fd||cardData(e);
   return `<section class="pcard pc-${d.t.c}${d.tm?' tm'+d.tm:''}" aria-label="${esc(d.name)}'s player card">
   <div class="pct"><span class="pcb">Ton+ Society</span>${d.no?`<span class="pcno">No. ${d.no}</span>`:''}</div>
   <p class="pcn">${esc(d.name)}</p><p class="pcm">${d.cc?`<span class="pcc">${esc(d.cc)}</span>`:''}${d.since?`Member since ${d.since}`:''}</p>
-  <div class="pcr">${[['r','Club rank',d.tn||'–',''],['x','01 rating',d.rk01,d.sub01],['c','Cricket',d.rkCr,d.subCr]].map(([k,l,v,u])=>{const x=`<span>${l}</span><b>${v}</b>${u?`<i>${u}</i>`:''}`;return fd?`<div>${x}</div>`:`<button data-a="rankhelp" data-v="${k}" aria-label="${l}: ${v}. How it works">${x}</button>`}).join('')}</div>
+  ${rankLine(d,fd)}
   ${d.fresh?`<p class="pcempty">${d.empty||'Your averages, best leg and checkouts fill in after your first match.'}</p>`:`<div class="pcs">${[[d.avg,'01 average'],[d.mpr,'Cricket MPR'],[d.co,'Checkout %'],[d.leg,'Best leg (darts)'],[d.hi,'Best checkout'],[d.t180,'180s']].map(([v,l])=>`<div><b${v==='–'?' class="na"':''}>${v}</b><span>${l}</span></div>`).join('')}</div>
   <p class="pcf">${d.foot||'Last 30 days · best checkout and 180s are lifetime'}</p>`}
-  <div class="pcbot"><div class="pcbs">${d.badges.length?d.badges.map(b=>`<button class="pcbd" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}" aria-label="${esc(b.name)}, ${b.cap} medal: what is it?"><i class="${b.mt}${b.lab.length>4?' sm':''}">${esc(b.lab)}</i><span class="rib">${esc(b.cap)}</span></button>`).join(''):`<p class="pcnone">${fd?'No medals yet.':'Your medals show up here as you earn them.'}</p>`}</div>${d.founder?'<button class="pcseal" data-a="bdinfo" data-v="founder" aria-label="Founding Member: what is it?"><span>Founding</span><span>Member</span></button>':''}</div>
+  ${!fd&&!settled()&&!d.founder?'':`<div class="pcbot"><div class="pcbs">${!fd&&!settled()?'':d.badges.length?d.badges.map(b=>`<button class="pcbd" data-a="bdinfo" data-v="${b.k}" data-c="${esc(b.det)}" aria-label="${esc(b.name)}, ${b.cap} medal: what is it?"><i class="${b.mt}${b.lab.length>4?' sm':''}">${esc(b.lab)}</i><span class="rib">${esc(b.cap)}</span></button>`).join(''):`<p class="pcnone">${fd?'No medals yet.':'Your medals show up here as you earn them.'}</p>`}</div>${d.founder?'<button class="pcseal" data-a="bdinfo" data-v="founder" aria-label="Founding Member: what is it?"><span>Founding</span><span>Member</span></button>':''}</div>`}
   </section>`}
 // ---- story image (1080×1920) drawn on canvas so it can be shared as a picture
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}

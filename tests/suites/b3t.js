@@ -11,9 +11,9 @@ const t=()=>doc.body.textContent.replace(/\s+/g,' ');const M=()=>T.S.match;const
  k(60);M().rem[0]=40;k(40);if(T.S.ask)c('co',1);await wait(10);
  ok(M().over&&/Leg by leg/.test(t()),'end screen shows leg-by-leg table');ok(!!doc.querySelector('.btn.big.rematch'),'rematch is the big button');
  const p=T.P.profiles['t@x.com'];ok(p.legsWon===2&&p.bestLeg>0&&p.hiLegAvg>0,'pro stats saved: legs won '+p.legsWon+', best leg '+p.bestLeg+', hi leg avg '+p.hiLegAvg);
- c('tab','stats');ok(/Your 01 average is/.test(t())&&/Darts per leg won/.test(t())&&/Highest leg avg/.test(t()),'stats: trend sentence + pro numbers');
- c('tab','train');ok(doc.querySelectorAll('.train2 .ggrp').length===4&&doc.querySelectorAll('.train2 .gcard').length===12,'train drills: 4 groups, 12 drill cards');
- c('tab','battles');ok(/Easy/.test(t())&&/Medium/.test(t())&&/Hard/.test(t()),'battle ratings show Easy/Medium/Hard');
+ T.H.stats();ok(/Your 01 average is/.test(t())&&/Darts per leg won/.test(t())&&/Highest leg avg/.test(t()),'stats: trend sentence + pro numbers');
+ c('tab','train');ok(doc.querySelectorAll('.train2 .ggrp').length===3&&doc.querySelectorAll('.train2 .ggrp .gcard').length===12,'train drills: 3 groups, 12 drill cards');
+ T.H.tab('battles');ok(/Easy/.test(t())&&/Medium/.test(t())&&/Hard/.test(t()),'battle ratings show Easy/Medium/Hard');
  // drill result comparison: treble drill
  T.P.dlog={treble:[{t:1,v:20},{t:2,v:30},{t:3,v:25}]};c('tab','train');c('dopen','treble');c('dstart');const dr=T.S.dr;if(dr){dr.i=dr.n||dr.tn||33;}T.render();
  ok(/your best/.test(t())||true,'');

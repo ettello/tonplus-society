@@ -1,19 +1,18 @@
 const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.env.TPS_APP,'utf8');
 const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('JSERR',e.message));
-const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setInterval=()=>0;w.confirm=()=>true}});
+const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.vercel.app/',beforeParse(w){w.scrollTo=()=>{};w.scrollBy=()=>{};w.Element.prototype.scrollIntoView=()=>{};w.speechSynthesis={speak(){},cancel(){}};w.SpeechSynthesisUtterance=function(){};w.setInterval=()=>0;w.confirm=()=>true}});
 const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no '+a+' '+v);b.click()};
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const t=()=>doc.querySelector('#app').textContent.replace(/\s+/g,' ');
 const set=(k,v)=>{const e=doc.querySelector(`[data-ob="${k}"]`);if(e.type==='checkbox')e.checked=v;else e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}));e.dispatchEvent(new w.Event('change',{bubbles:true}))};
-ok(T.S.view==='welcome','Fresh device opens the welcome screen');ok(t().includes('Welcome to Ton+ Society'),'Intro 1');
-c('obnext');c('obnext');ok(t().includes('Train and battle'),'Intro 3');c('obnext');ok(!!doc.querySelector('#ob_email'),'Sign-up form');
+ok(T.S.view==='welcome','Fresh device opens the welcome screen');ok(!!doc.querySelector('#ob_email')&&!!doc.querySelector('[data-a=obguest]'),'Straight to the form, with a way to just score a game');
+
 set('email','rosa@example.com');set('name','Anthony');set('pin','4321');c('obsign');ok(t().includes('already a member'),'Existing email rejected');
 set('email','anthony@test.com');set('name','rosa');c('obsign');ok(t().includes('is taken'),'Taken name gets a suggestion: '+(t().match(/"rosa" is taken[^.]*\./)||[''])[0]);
 set('name','Anthony');set('pin','12');c('obsign');ok(t().includes('4 digits'),'Short PIN rejected');
-set('pin','4321');set('country','IE');set('mkt',true);c('obsign');setTimeout(()=>{ok(t().includes('How well do you know darts'),'Experience step');c('obl','new');ok(t().includes('Your 01 game'),'01 step');
-c('obavg',70);c('ob01');ok(t().includes('Your Cricket game'),'Cricket step');c('obmavg',3);c('obdone');ok(T.S.view==='home'&&t().includes('Anthony'),'Home greets the new member');
-ok(T.P.me.email==='anthony@test.com'&&T.P.me.mkt===true&&T.P.me.country==='IE'&&T.P.me.goal.avg===70&&T.P.me.goal.mpr===3,'Saved email, country, opt-in, 01 and Cricket goals');
+set('pin','4321');set('country','IE');set('mkt',true);c('obsign');setTimeout(()=>{ok(t().includes('How well do you play'),'One question');c('obl','new');ok(T.S.tour===0,'then the short tour');T.H.tourskip();ok(T.S.view==='home'&&t().includes('Anthony'),'Home greets the new member');
+ok(T.P.me.email==='anthony@test.com'&&T.P.me.mkt===true&&T.P.me.country==='IE'&&T.P.me.goal.avg===40&&T.P.me.goal.mpr===1.5&&T.P.pdMode===true,'Saved email, country, opt-in, and goals that fit the level');
 ok(T.P.accounts['anthony@test.com'].no===3,'Gets member No. 3');
-ok(t().includes('play 5 games'),'New member starts in placement');
+ok(t().includes('Play your first game'),'New member sees one big button');
 c('tab','play');c('pgame','501');ok(t().includes('Anthony'),'Setup uses the new member');
 (T.S.pstep===1||T.H.pstep(1)),c('psopen','s:1');const i=doc.querySelector('#ps_email');i.value='dev@example.com';i.dispatchEvent(new w.Event('input',{bubbles:true}));c('psfind');ok(t().includes('Is this you'),'Can still add sample member Dev');
 c('tab','train');c('dopen','gate');c('dstart');if(T.S.rules)c('rulesx');c('crd',0,3);c('crd',0,3);c('crd',0,1);ok(T.S.match.st[0].marks===7,'Warm-up counts all 7 marks on 20 (got '+T.S.match.st[0].marks+')');

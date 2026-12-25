@@ -8,9 +8,9 @@ c('tab','play');(T.S.pstep===1||T.H.pstep(1)),c('psopen','s:1');const i=doc.quer
 (T.S.pstep!==1||c('pstep',2));c('pgame','501');c('start');c('first',0);const sc=v=>{for(const ch of String(v))c('key',ch);c('key','ent')};
 sc(180);sc(100);sc(180);sc(100);sc(141);c('co',3);c('dd',1);pump();
 ok(T.S.match.over,'Match vs Dev finished');
-c('tab','home');c('view','recap');ok(t().includes('Weekly recap')&&t().includes('1–0'),'Recap shows 1–0 this week');ok(t().includes('180s'),'Recap highlights');
-c('tab','stats');c('advstats');ok(t().includes('You vs')&&t().includes('Head to head 1–0'),'Stats: you vs Dev with H2H 1–0');c('lbk','mpr');ok(t().includes('Leaderboard'),'Leaderboard switches stat');
-c('tab','battles');ok(!t().includes('Checkout Battle: you and'),'How-to hidden');c('bhow');ok(doc.body.textContent.includes('How battles work'),'(i) opens how-to');c('bhowx');ok(t().includes('Medium')&&t().includes('Mix'),'Ratings per mode');
+c('tab','profile');c('view','recap');ok(t().includes('Weekly recap')&&t().includes('1–0'),'Recap shows 1–0 this week');ok(t().includes('180s'),'Recap highlights');
+T.H.stats();c('advstats');ok(t().includes('You vs')&&t().includes('Head to head 1–0'),'Stats: you vs Dev with H2H 1–0');c('lbk','mpr');ok(t().includes('Leaderboard'),'Leaderboard switches stat');
+T.H.tab('battles');ok(!t().includes('Checkout Battle: you and'),'How-to hidden');c('bhow');ok(doc.body.textContent.includes('How battles work'),'(i) opens how-to');c('bhowx');ok(t().includes('Medium')&&t().includes('Mix'),'Ratings per mode');
 // doubles drill
 c('tab','train');c('dopen','dbl');c('dbm','one');c('dbt',16);c('dbn',5);c('dstart');ok(t().includes('D16')&&t().includes('Visit 1 of 5'),'Doubles drill on D16, 5 visits');c('dbin',2);ok(t().includes('2/3')&&t().includes('Visit 2 of 5'),'A visit counts 3 darts and moves on');c('dbin',1);c('dbundo');c('dbin',2);ok(t().includes('4/6'),'Undo puts the visit back');c('drend');ok(t().includes('67%'),'Result 67%');c('drx');
 // situational cricket
@@ -20,10 +20,10 @@ let n=0;while(!T.S.match.over&&n<3000){if(T.S.match.turn===0&&!T.S.match.over){t
 const pz={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[0,10]};const after={mk:[[3,0,0,0,0,0,0],[0,0,3,0,3,0,0]],cp:[20,10]};const g1=T.pzGrade(pz,after);
 const after2={mk:[[3,0,3,0,3,0,0],[0,0,3,0,3,0,0]],cp:[20,10]};const g2=T.pzGrade(pz,after2);ok(g2.stars>g1.stars,'Lead + covering 18,16 grades higher ('+g2.stars+'★) than lead alone ('+g1.stars+'★); best: '+g1.best);
 // session timer pauses outside the drill
-c('tab','train');c('trainstart');ok(T.sessActive(),'Session drill active');c('tab','battles');ok(!T.sessActive(),'Timer inactive while in Battles');
+c('tab','train');c('trainstart');ok(T.sessActive(),'Session drill active');T.H.tab('battles');ok(!T.sessActive(),'Timer inactive while in Battles');
 // reset my stats keeps the account but starts the stats over
 {const e=T.P.me.email;T.P.profiles[e].games=7;T.P.profiles[e].t180=2;T.P.profiles[e].r01=880;T.P.stk={n:5,d:1,fz:1,best:5};T.P.myBot={x:6};
- c('gear');c('sp','account');c('rstopen');ok(t().includes('Reset my stats'),'Reset sheet opens');
+ T.H.gear();c('sp','account');c('rstopen');ok(t().includes('Reset my stats'),'Reset sheet opens');
  const pin=doc.querySelector('[data-rst=pin]');pin.value='1234';pin.dispatchEvent(new w.Event('input',{bubbles:true}));c('rstgo');c('rstgo');
  setTimeout(()=>{const p=T.P.profiles[e];ok(p&&p.games===0&&p.t180===0&&!(T.P.stk&&T.P.stk.n)&&!T.P.myBot&&!!T.P.me,'Stats reset, still signed in');ok(p&&p.r01===880,'Rating kept through a reset')},50)}
 // forgot PIN uses the security word

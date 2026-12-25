@@ -11,7 +11,7 @@ const social=(event,x)=>fetch('/api/social',{method:'POST',headers:{'Content-Typ
 const left=t=>{const ms=Date.parse(t)-Date.now();if(ms<=0)return 'expired';const h=Math.floor(ms/3600e3);return h>=24?`${Math.floor(h/24)}d ${h%24}h left`:`${h}h left`};
 
 async function duelsLoad(force){if(!cloudOK())return;if(S.dLoading||(!force&&(S.duels||S.dErr)&&Date.now()-(S.dAt||0)<30e3))return;S.dLoading=1;S.dErr='';
-  try{S.duels=await rpc('duel_list',{p_device:devId()});S.dAt=Date.now()}catch(e){S.dErr=isOff(e)?'Offline. Duels need a connection.':e.message;S.dAt=Date.now()}S.dLoading=0;if(S.view==='battles')render()}
+  try{S.duels=(await rpc('duel_list',{p_device:devId()}))||[];S.dAt=Date.now()}catch(e){S.dErr=isOff(e)?'Offline. Duels need a connection.':e.message;S.dAt=Date.now()}S.dLoading=0;if(S.view==='battles'||S.view==='home')render()}
 async function boardLoad(drill,force){if(!cloudOK())return;const k='b_'+drill;if(S['L'+k]||!force&&Date.now()-Math.max((S[k]||{}).at||0,S['E'+k]||0)<30e3)return;S['L'+k]=1;
   try{const r=await rpc('board_get',{p_device:devId(),p_drill:drill,p_prev:false});S[k]={...r,at:Date.now()};if(P.champs==null||P.champWk!==weekKey()){const e=ME_EMAIL;rpc('board_wins',{p_device:devId()}).then(n=>{if(e!==ME_EMAIL)return;P.champs=n;P.champWk=weekKey();saveP()},()=>{})}}catch(e){S['E'+k]=Date.now()}S['L'+k]=0;if(S.view==='battles')render()}
 
@@ -33,6 +33,8 @@ function duelRow(d){const mine=d.my_score!=null,st=d.status;let txt,act='';
   else txt=`${d.their_played?'Settling…':'Waiting for '+esc(d.them)} · you scored ${d.my_score}`;
   return `<div class="duel${st==='done'?(d.won?' won':' lost'):''}"><span><b>${esc(d.them)}</b><small>${DNAME[d.drill]} · ${txt}</small></span>${act?`<button class="btn" data-a="duelplay" data-v="${d.id}">${act==='tb'?'Tiebreak':'Play'}</button>`:''}</div>`}
 
+// Home only says so when it's your turn
+function duelHome(){if(!cloudOK()||!P.me||P.me.guest)return '';if(Date.now()-(S.dAt||0)>3e5)duelsLoad();const L=(S.duels||[]).filter(d=>d.status==='open'&&d.my_score==null||d.status==='tiebreak'&&d.my_tb==null);return L.length?`<section class="scard llist">${lrow('tab','battles',L.length>1?`${L.length} duels are waiting for you`:`${esc(L[0].them)} is waiting for you`,L.length>1?'Your turn in each':`${DNAME[L[0].drill]} · ${left(L[0].expires_at)}`,'Play')}</section>`:''}
 function duelsCard(){if(!cloudOK())return `<section class="card"><h2>Duels</h2><p class="sub">Sign in to a club account to duel friends.</p></section>`;
   duelsLoad();const L=S.duels||[],open=L.filter(d=>d.status==='open'||d.status==='tiebreak'),done=L.filter(d=>d.status==='done'||d.status==='expired').slice(0,5);
   return `<section class="card"><div class="ch"><h2>Duels ${betaTag('duels')}</h2><span class="sub">3 days to play</span></div>

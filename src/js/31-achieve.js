@@ -67,7 +67,7 @@ function acTot(){let e=0,t=0;ACH.forEach(a=>{e+=acSt(a).i;t+=a.s.length});return
 let ACSIG='';
 function acTick(){if(!P.me||P.me.guest)return;const p=prof(ME_EMAIL),sig=[ME_EMAIL,p.games,p.xDarts,p.cDarts,p.r01,p.rcr,p.bob27,P.atd,P.pzr,P.champs,P.tk&&P.tk.n,P.stk&&P.stk.best,P.cc&&P.cc.battle&&P.cc.battle.w,Object.keys(P.dlog||{}).map(k=>P.dlog[k].length)].join('|');if(sig===ACSIG)return;ACSIG=sig;
   const first=!P.ach;leg5Seed(p);const A=P.ach??={g:{},n:0,v:2},nw=[];if(A.v!==2){acRecount(A);saveP()}ACH.forEach(a=>{const n=acNow(a).i,h=A.g[a.id]||[];if(n<=h.length)return;for(let i=h.length;i<n;i++)h.push(first?0:Date.now());A.g[a.id]=h;nw.push([a,n-1])});if(!nw.length)return;
-  if(first){A.n=0;saveP();return}A.n=(A.n||0)+nw.length;(S.achNew??=[]).push(...nw.map(x=>x[0].id));count('feature:medal');const m=S.match;if(m&&m.over&&S.view==='game')m.meds=(m.meds||[]).concat(nw.map(([a,i])=>[a.id,i]));saveP();if(!CEL)cel(nw.length>1?String(nw.length):nw[0][0].l,nw.length>1?'New medals':`${acMed(...nw[0])[0]} · ${nw[0][0].n}`)}
+  if(first){A.n=0;saveP();return}A.n=(A.n||0)+nw.length;(S.achNew??=[]).push(...nw.map(x=>x[0].id));count('feature:medal');const m=S.match;if(m&&m.over&&S.view==='game')m.meds=(m.meds||[]).concat(nw.map(([a,i])=>[a.id,i]));saveP();if(!CEL&&settled())cel(nw.length>1?String(nw.length):nw[0][0].l,nw.length>1?'New medals':`${acMed(...nw[0])[0]} · ${nw[0][0].n}`)}
 // a deleted match takes its medals with it (ranks keep theirs, a delete never touches the best rank)
 function acTrim(){if(!P.ach)return;ACH.forEach(a=>{const h=P.ach.g[a.id];if(!h||!a.v.length||a.id==='owl')return;const n=acNow(a).i;if(h.length>n)h.length=n});ACSIG='';saveP()}
 // ---- drawing
@@ -79,18 +79,18 @@ function acTile(a){const st=acSt(a),hid=a.g==='sec'&&!st.i,nw=(S.achNew||[]).inc
 function acNear(){const L=ACH.filter(a=>a.g!=='sec'&&!a.rk).map(a=>[a,acSt(a)]).filter(([,s])=>s.nx!=null&&s.fr>0).sort((x,y)=>y[1].fr-x[1].fr).slice(0,3);if(L.length<3)['games','ton','drill','str','marks'].forEach(k=>{if(L.length<3&&!L.some(x=>x[0].id===k)){const a=acBy(k),s=acSt(a);if(s.nx!=null)L.push([a,s])}});return L}
 function acLeft(a,st){if(a.f||a.lo)return `Next: ${acF(a,st.nx)}`;const n=Math.ceil(st.nx-st.v);return a.u?`${nmv(n)} more ${n===1?a.u.replace(/es$/,a.u==='matches'?'':'es').replace(/s$/,''):a.u}`:`Next: ${acF(a,st.nx)}`}
 function acRow([a,st]){const m=acMed(a,st.i);return `<button class="acr" data-a="achd" data-v="${a.id}">${acCoin(a,st)}<span class="ftx"><b>${esc(a.n)}</b><small>${esc(acLeft(a,st))} for ${m[0]}</small><i class="fbm"><i style="width:${Math.round(100*st.fr)}%"></i></i></span></button>`}
-function vAch(){const [e,t]=acTot(),f=S.achf||'all',near=acNear(),A=(P.ach&&P.ach.g)||{};
+function vAch(){const [e,t]=acTot(),near=acNear(),A=(P.ach&&P.ach.g)||{};
   const rec=ACH.flatMap(a=>(A[a.id]||[]).map((d,i)=>[a,i,d])).filter(x=>x[2]).sort((x,y)=>y[2]-x[2]||y[1]-x[1]).filter((x,k,L)=>L.findIndex(z=>z[0]===x[0])===k).slice(0,4),has=acTiers();
-  const groups=ACG.map(([g,n,sub])=>{const L=ACH.filter(a=>a.g===g),sh=L.filter(a=>{const s=acSt(a);return f==='all'||f==='got'?f==='all'||s.i>0:s.nx!=null}),E=L.reduce((q,a)=>q+acSt(a).i,0),T=L.reduce((q,a)=>q+a.s.length,0);return sh.length?`<section class="acg"><div class="ggh"><h2>${n}</h2><span>${sub}</span><em>${E}/${T}</em></div><div class="acgr">${sh.map(acTile).join('')}</div></section>`:''}).join('');
-  return `<div class="hub achv"><h1 class="h">Stats</h1>${stabSeg('ach')}
+  // one row per group; its medals open underneath
+  const op=S.achg??ACG[0][0],groups=ACG.map(([g,n,sub])=>{const L=ACH.filter(a=>a.g===g),E=L.reduce((q,a)=>q+acSt(a).i,0),T=L.reduce((q,a)=>q+a.s.length,0),on=op===g;return `<section class="acg${on?' on':''}"><button class="acgh" data-a="achg" data-v="${g}" aria-expanded="${on}"><span><b>${n}</b><small>${sub}</small></span><em>${E}/${T}</em><i aria-hidden="true">›</i></button>${on?`<div class="acgr">${L.map(acTile).join('')}</div>`:''}</section>`}).join('');
+  return `<div class="hub achv">${YOU}<h1 class="h">Medals</h1>
   ${P.ach&&P.ach.nt?`<section class="scard achnt"><b>New tiers, fresh count</b><p>Every achievement now runs from Member to Legend. We recounted everyone the same way, so some of your medals moved up and some moved down.</p><button class="btn sm" data-a="achnt">Got it</button></section>`:''}
-  ${clubBox(has,`${e} of ${t} medals`)}
-  ${near.length?`<section class="scard"><div class="pch"><h2>${near[0][1].fr?'Almost there':'Start here'}</h2></div>${near.map(acRow).join('')}</section>`:''}
+  <section class="card achh"><p class="achn"><b>${e}</b><span>of ${t} medals</span></p><div class="achm">${MED.map(([n],i)=>`<span>${has[i]}<small>${n}</small></span>`).join('')}</div></section>
+  ${near.length?`<section class="scard"><div class="pch"><h2>${near[0][1].fr?'Almost there':'Start here'}</h2></div>${near.slice(0,2).map(acRow).join('')}</section>`:''}
   ${rec.length?`<section class="scard"><div class="pch"><h2>Latest</h2></div><div class="achl">${rec.map(([a,i,d])=>`<button data-a="achd" data-v="${a.id}">${acCoin(a,{i:i+1,nx:null,fr:1})}<b>${esc(a.n)}</b><small>${new Date(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</small></button>`).join('')}</div></section>`:''}
-  ${seg('achf',f,[['all','All'],['todo','To do'],['got','Earned']],'segf')}
-  ${groups||'<p class="sub" style="text-align:center">No medals yet. Your first match will fix that.</p>'}
+  <section class="scard acgs">${groups}</section>
   </div>${S.achd?achSheet():''}`}
-function stabSeg(v){const n=P.ach&&P.ach.n;return seg('stab',v,[['m','Matches'],['drills','Drills'],['ach','Achievements']],'segf stb'+(n&&v!=='ach'?' dot':''))}
+function stabSeg(v){return seg('stab',v,[['m','Matches'],['drills','Drills']],'segf stb')}
 const ACGO={501:['Play 501',()=>H.pgame('501')],cricket:['Play Cricket',()=>H.pgame('cricket')],play:['Pick a game',()=>{}],train:['Go to Train',()=>H.tab('train')],battles:['Go to Battles',()=>H.tab('battles')],home:["See Today's task",()=>H.tab('home')]};
 function achSheet(){const a=acBy(S.achd);if(!a)return '';const st=acSt(a),hid=a.g==='sec'&&!st.i,D=(P.ach&&P.ach.g[a.id])||[],go=a.go&&st.nx!=null?(ACGO[a.go]||['Open the drill'])[0]:'';
   return `<div class="scrim" data-a="achx"></div><div class="sheet achs" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ac-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="ac-t">${hid?'Hidden':esc(a.n)}</h2><button class="k q done" data-a="achx">Close</button></div>
@@ -109,9 +109,8 @@ function fpMeds(st,ct){if(st.md)return st.md.slice(0,3).map(x=>medCoin([x[0],Mat
 function medSheet(){const cur=myMeds().map(x=>x[0]),L=ACH.map(a=>[a,acSt(a)]).filter(x=>x[1].i),T=([a,s])=>a.tr??s.i-1;L.sort((x,y)=>T(y)-T(x));
   return `<div class="scrim" data-a="bdclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="bd-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="bd-t">Customize your card</h2><button class="k q done" data-a="bdclose">Done</button></div>
   ${trimPick()}<p class="lbl">Medals to show off · pick 3</p>${L.length?`<div class="bdl">${L.map(([a,st])=>{const on=cur.includes(a.id),m=acMed(a,st.i-1);return `<button class="bdrow${on?' on':''}" data-a="bdpick" data-v="${a.id}" aria-pressed="${on}"><i class="${m[1]}${a.l.length>4?' sm':''}">${esc(a.l)}</i><span><b>${esc(a.n)}</b><small>${m[0]}</small></span></button>`}).join('')}</div>`:'<p class="cnote">No medals yet. Your first match will fix that.</p>'}</div>`}
-function achCard(){const [e,t]=acTot(),n=acNear()[0];return `<section class="scard achp"><div class="pch"><h2>Achievements</h2><button class="btn sm alt" data-a="achopen">See all</button></div><div class="achn"><b>${e}</b><span>of ${t} medals · ${clubOf()}</span></div><i class="fbm"><i style="width:${(100*e/t).toFixed(1)}%"></i></i>${n?`<p class="lbl">${n[1].fr?'Closest':'First up'}</p>${acRow(n)}`:''}</section>`}
 // end of a match
-function achEnd(m){return (m.meds||[]).length?`<section class="achm2"><p class="lbl">New medal${m.meds.length>1?'s':''}</p><div class="achl">${m.meds.slice(0,4).map(([id,i])=>{const a=acBy(id);return `<button data-a="achopen" data-v="${id}">${acCoin(a,{i:i+1,nx:null,fr:1})}<b>${esc(a.n)}</b><small>${acMed(a,i)[0]}</small></button>`}).join('')}</div>${m.meds.length>4?`<p class="note">and ${m.meds.length-4} more in Stats</p>`:''}</section>`:''}
+function achEnd(m){return settled()&&(m.meds||[]).length?`<section class="achm2"><p class="lbl">New medal${m.meds.length>1?'s':''}</p><div class="achl">${m.meds.slice(0,4).map(([id,i])=>{const a=acBy(id);return `<button data-a="achopen" data-v="${id}">${acCoin(a,{i:i+1,nx:null,fr:1})}<b>${esc(a.n)}</b><small>${acMed(a,i)[0]}</small></button>`}).join('')}</div>${m.meds.length>4?`<p class="note">and ${m.meds.length-4} more</p>`:''}</section>`:''}
 // picture colors: [face, line and letters], Legend is solid brass
 const ACC=k=>k==='mt4'?['#e6c983','#14100a']:['#0d2118','#e6c983'];
 function drawMedal(a,i){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#14543a');bg.addColorStop(1,'#04110b');g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle='#d8b45a';g.lineWidth=6;g.strokeRect(36,36,W-72,H-72);
@@ -121,8 +120,8 @@ function drawMedal(a,i){const W=1080,H=1350,cv=document.createElement('canvas');
   T(a.g==='sec'?a.d.split('. ')[0].replace(/\.$/,''):`${acF(a,a.s[i])}${a.lo?' or fewer':a.u&&!a.f?' '+a.u:''}`,W/2,1005,`500 40px ${sa}`,'#cfdccf');T(ME,W/2,1085,`600 44px ${sa}`,'#fff');g.fillStyle='#d8b45a';g.fillRect(140,1150,W-280,104);T('Join free · '+location.host,W/2,1217,`700 40px ${sa}`,'#1a1206');return cv}
 Object.assign(H,{
   achnt(){delete P.ach.nt;saveP();render()},
-  achf(v){S.achf=v;render()},achd(v){S.achd=v;render()},achx(){S.achd=null;render()},
-  achopen(v){S.fp=null;S.stab='ach';S.achd=v||null;H.view('stats');if(P.ach&&P.ach.n){P.ach.n=0;saveP();render()}},
+  achg(v){S.achg=(S.achg??ACG[0][0])===v?'':v;render()},achd(v){S.achd=v;render()},achx(){S.achd=null;render()},
+  achopen(v){S.fp=null;S.stab='ach';S.achd=v||null;S.achg=v?acBy(v).g:S.achg;H.view('stats');if(P.ach&&P.ach.n){P.ach.n=0;saveP();render()}},
   achgo(){const a=acBy(S.achd);S.achd=null;if(!a)return;count('feature:medal-go');if(DR[a.go]){H.tab('train');H.dopen(a.go);return}H.tab('play');(ACGO[a.go]||ACGO.play)[1]()},
   async achshare(){const a=acBy(S.achd);if(!a)return;const cv=drawMedal(a,acSt(a).i-1);count('feature:medal-share');try{const b=await new Promise(z=>cv.toBlob(z,'image/png')),f=new File([b],'tonplus-medal.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{S.achd=null;S.pcUrl=cv.toDataURL('image/png');S.pcT='Your medal';render()}catch(e){}}

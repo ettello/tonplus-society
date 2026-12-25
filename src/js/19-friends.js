@@ -68,10 +68,6 @@ function frHome(){return cloudOK()&&frIn().length?`<section class="card frhome">
 function frEndBtns(m){if(!cloudOK()||!canFriend()||m.sample)return '';const es=[...new Set((m.emails||[]).flat().filter(e=>e&&e!==ME_EMAIL&&!isFriend(e)&&!/@tonplus\.local$/.test(e)))];
   return es.map(e=>{const st=(S.frE||{})[e]||(frAsked(e)?'Request sent ✓':'');return `<button class="btn alt" data-a="frend" data-v="${esc(e)}" ${st&&st!=='Try again later'&&st!=='Offline, try later'?'disabled':''}>${st?`${esc(frName(e))}: ${st}`:`Add ${esc(frName(e))} as a friend`}</button>`}).join('')}
 function frRow(f){return `<button class="fpick" data-a="fpopen" data-v="${esc(f.e)}">${face(f.e,frName(f.e))}<span class="ftx"><b>${esc(frName(f.e))}</b><small>${esc(frRank(f.e))}</small></span><em aria-hidden="true">›</em></button>`}
-function friendsCard(){if(!canFriend()||!cloudOK())return '';const L=frSorted();
-  return `<section class="card" id="friends"><div class="ch"><h2>Friends</h2>${L.length?`<button class="btn sm alt" data-a="view" data-v="friends">All ${L.length}</button>`:''}</div>
-  ${frInRows()}${L.length?`<div class="flist">${L.slice(0,4).map(frRow).join('')}</div>`:frIn().length?'':'<p class="sub">Add the people you play with. You\'ll see each other\'s stats and can pick each other for games.</p>'}
-  <button class="btn${L.length?' alt':''}" data-a="view" data-v="friends">${L.length?'Add or find friends':'Add a friend'}</button></section>`}
 Object.assign(H,{
   // You're signed in here, so you never need a PIN. Already in another spot? The two spots swap.
   psme(){const ps=S.psheet;if(!ps||!ME_EMAIL)return;const s=S.setup,g=slotGet(s,ps.key),o=psSlots().find(([k,e])=>k!==ps.key&&e===ME_EMAIL);

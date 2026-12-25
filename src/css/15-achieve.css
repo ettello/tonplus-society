@@ -23,7 +23,7 @@
 .achb{text-align:center;margin:6px 0 14px}.achb p{margin:10px 0 0;line-height:1.4}.achy{color:var(--mute)}.achy b{color:var(--brass2);font:700 24px/1 'Barlow Condensed',system-ui,sans-serif;margin-left:4px}
 .achst{list-style:none;margin:0 0 14px;padding:0}.achst li{display:flex;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}.achst li:first-child{border-top:0}.achst .acd{width:26px;height:26px;margin-right:12px}.achst span{flex:1;min-width:0}.achst small{color:var(--mute);margin-left:8px;font-size:15px}.achst em{font-style:normal;color:var(--mute);font-size:14px}.achst .nx{border-radius:12px;background:#1a2f23;border-top-color:transparent}.achst .nx em{color:var(--brass2);font-weight:600}
 .achm2{margin:14px 0;padding:10px 12px;border:1px solid rgba(230,201,131,.5);border-radius:16px;background:rgba(0,0,0,.2)}.achm2 .achl{justify-content:center}
-.stb button{font-size:15px;padding-left:4px;padding-right:4px}.stb.dot button:last-child:after,.navdot:after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--brass2);vertical-align:middle}
+.stb button{font-size:15px;padding-left:4px;padding-right:4px}.navdot:after{content:'';display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--brass2);vertical-align:middle}
 button.navdot{position:relative}button.navdot:after{position:absolute;right:26%;top:8px;margin:0}
 /* club rank box, card styles */
 .clc{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.clr{margin:4px 0 0;color:var(--mute);font-size:14px}
@@ -38,3 +38,48 @@ button.navdot{position:relative}button.navdot:after{position:absolute;right:26%;
 .tm4::before{background:repeating-radial-gradient(circle at 100% 0,transparent 0,transparent 25px,var(--pcl) 25px,var(--pcl) 26px)}
 .trs{display:flex;margin:0 -4px 14px}.trb{flex:1;min-width:0;margin:0 4px;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:center}.trb i.pcard{display:block;height:58px;padding:0;border-radius:10px;box-shadow:none}.trb.on i.pcard{outline:2px solid var(--brass2);outline-offset:2px}.trb b{display:block;margin-top:8px;font-size:13px;font-weight:600;white-space:nowrap}.trb small{display:block;font-size:12px;color:var(--mute)}.trb:disabled{opacity:.5}
 .pcact .btn.alt{padding-left:10px;padding-right:10px}@media(max-width:350px){.pcact .btn.alt{padding-left:4px;padding-right:4px;font-size:15px}}
+/* ---------- the simpler app (v1.14) ---------- */
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{font-size:14px}.tabs [data-t]{position:relative}
+/* home */
+.hrank{padding:0!important;overflow:hidden}
+.hrk{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.hr1{display:block}.hr1 span{display:block;font-size:14px;color:var(--mute)}.hr1 b{display:block;font:700 34px/1.05 'Cormorant Garamond',Georgia,serif;color:var(--brass2);margin-top:2px}
+.hr2{display:block;font-size:16px;margin-top:4px}.hr2 b{font-weight:700;color:var(--brass2)}
+.hrk .fbm{margin:10px 0 7px}.hrk small{display:block;font-size:14px;color:var(--mute)}
+.hst{display:flex;align-items:stretch;border-top:1px solid var(--line)}.hrank .hst:first-child{border-top:0}
+.hst .hsd{flex:none;width:92px;background:none;border:0;border-right:1px solid var(--line);color:var(--ink);padding:10px 6px;text-align:center;cursor:pointer}
+.hst .hsd b{display:block;font:700 28px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.hst .hsd small{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.hst .lrow{flex:1;min-width:0}
+.hfirst{padding-top:22px;padding-bottom:22px}.hfirst b{font-size:30px}
+.home>.pagain{width:100%;box-sizing:border-box;margin:0}
+.home>.scard,.home>.card,.home>.hacts{margin:0}.hacts .hcards{margin-bottom:0}
+.lrow{min-height:60px}.lrow small{font-size:14px}.lrow em{max-width:45%;text-align:right}
+/* the card: one score, big */
+.pcrk{display:block;width:100%;text-align:left;background:rgba(0,0,0,.14);border:1px solid var(--pcl);border-radius:12px;padding:10px 14px;color:inherit;font:inherit;box-sizing:border-box;margin:0}
+.pcrk span{display:block;font-size:13px;color:var(--pcs)}.pcrk b{display:block;font:700 32px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--pca);font-variant-numeric:lining-nums}.pcrk i{display:block;font-style:normal;font-size:14px;color:var(--pcs);margin-top:2px}
+.pcwait{font-size:15px;color:var(--pcs);text-align:center}.pcwait:empty{display:none}
+/* stats */
+.rts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rts button{background:#0b1d15;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px 6px;text-align:center;cursor:pointer;min-height:64px}
+.rts b{display:block;font:700 26px/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2)}.rts span{display:block;font-size:14px;margin-top:4px}.rts small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+/* medal groups open one at a time */
+.acgs{padding:4px 14px!important}.acgs .acg{margin:0;border-top:1px solid var(--line)}.acgs .acg:first-child{border-top:0}
+.acgh{display:flex;align-items:center;width:100%;background:none;border:0;color:var(--ink);padding:12px 0;text-align:left;cursor:pointer;min-height:60px}
+.acgh span{flex:1;min-width:0}.acgh b{display:block;font:700 22px/1.1 'Cormorant Garamond',Georgia,serif}.acgh small{display:block;font-size:14px;color:var(--mute);margin-top:2px}.acgh em{font-style:normal;font-weight:600;color:var(--brass2);margin:0 12px}.acgh i{font-style:normal;color:var(--brass2);font-size:20px;transition:transform .15s}.acg.on .acgh i{transform:rotate(90deg)}
+.acgs .acgr{padding-bottom:14px}
+/* tucked-away detail */
+details.more>summary{cursor:pointer;font-weight:600;font-size:16px;min-height:28px;list-style-position:inside}details.more[open]>summary{margin-bottom:10px}
+.rmore{border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;background:var(--pan)}.rmore .rchg{border:0;background:none;padding:8px 0;margin:0}
+/* setup */
+.gset .lrow{padding:10px 0 2px;margin-top:10px;border-top:1px solid var(--line);border-bottom:0}.gset .lrow:first-child{margin-top:0;border-top:0;padding-top:2px}
+html:not(.oldsafari) .gcard.gwide{display:grid;grid-template-columns:112px minmax(0,1fr);width:100%;align-items:stretch;text-align:left}html:not(.oldsafari) .gcard.gwide .gart{height:auto;min-height:76px;border-bottom:0;border-right:1px solid rgba(201,161,74,.25)}html:not(.oldsafari) .gcard.gwide .gtx{align-self:center}
+/* joining */
+.obhd{text-align:center}.obhd .obcrest svg{width:58px;height:62px}.obhd .h{margin:4px 0 2px}.obhd .sub{margin:0 0 6px;font-size:16px}
+.obf input,.obf select{font-family:inherit}
+.achh .achn{display:flex;align-items:baseline;gap:8px;margin:0}
+/* nothing smaller than you can read across a table */
+.gcard .gtx span{font-size:14px}.gcard .gtx small{font-size:12px}.ggh span{font-size:14px}.pagain .pa1{font-size:12px}.pagain small{font-size:14px}.pcs span,.pcf{font-size:13px}.spot small,.ptile small{font-size:13px}.fbf{font-size:14px}
+@media(max-width:600px){.gcard .gtx span{font-size:13.5px}}
+.tabs .navdot::after{right:calc(50% - 20px)!important;left:auto!important}
+html.oldsafari .gcard.gwide{width:100%}
+/* a leftover third card fills its row */
+@media(max-width:600px){html:not(.oldsafari) .train2 .grow.n3:not(.many)>.gcard:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:112px minmax(0,1fr)}html:not(.oldsafari) .train2 .grow.n3:not(.many)>.gcard:last-child:nth-child(odd) .gart{height:auto;min-height:72px;border-bottom:0;border-right:1px solid rgba(201,161,74,.25)}html:not(.oldsafari) .train2 .grow.n3:not(.many)>.gcard:last-child:nth-child(odd) .gtx{align-self:center}}

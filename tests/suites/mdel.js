@@ -8,7 +8,7 @@ setTimeout(()=>{
  (T.S.pstep!==1||c('pstep',2));c('pgame','501');c('start');c('first',0);k(100);k(60);M().rem[0]=40;k(40);if(T.S.ask)c('co',1);if(T.S.ask)c('dd',1);
  setTimeout(()=>{const me=T.P.profiles['t@x.com'],ro=T.P.profiles['rosa@example.com'];ok(M().over&&me.games===1&&me.wins===1&&ro.games===1,'match counted for both');
   const rec=T.P.matches[0];ok(rec.mid&&T.P.mdel[rec.mid],'match kept for 24h deletion');
-  c('tab','stats');c('match',rec.id);c('mdel',rec.id);const pin=doc.querySelector('[data-mdpin]');pin.value='0000';c('mdelgo');ok(/Wrong PIN/.test(doc.body.textContent),'wrong PIN refused');
+  T.H.stats();c('match',rec.id);c('mdel',rec.id);const pin=doc.querySelector('[data-mdpin]');pin.value='0000';c('mdelgo');ok(/Wrong PIN/.test(doc.body.textContent),'wrong PIN refused');
   doc.querySelector('[data-mdpin]').value='2580';c('mdelgo');
   ok(!T.P.matches.length&&(me.games||0)===0&&(me.wins||0)===0&&(ro.games||0)===0&&!(me.mlog||[]).length,'deleting rolls back both players (games, wins, history)');
   process.exit(0)},50)},50);

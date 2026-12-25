@@ -31,6 +31,7 @@ function vGames(){const la=P.last;
     return `<button class="gcard g-${art}" data-a="pgame" data-v="${id}"><span class="gart">${GART[art](g.name)}</span><span class="gtx"><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span><small>${tag}</small></span></button>`};
   return `<div class="setup play2"><div class="shead"><h1 class="h">Play</h1><span class="sub">Pick a game</span></div>${again}
   ${GGROUPS.map(([t,sub,list])=>`<section class="ggrp"><div class="ggh"><h2>${t}</h2><span>${sub}</span></div><div class="grow n${list.length}">${list.map(x=>card(...x)).join('')}</div></section>`).join('')}
+  <section class="ggrp"><div class="ggh"><h2>Battles</h2><span>Same finish, best throw wins</span></div><button class="gcard gwide t-dbl" data-a="tab" data-v="battles"><span class="gart">${TART.cc}</span><span class="gtx"><b>Checkout Battle</b><span>${settled()?'Race someone here, duel a friend, or climb the weekly board':'Race a friend or a bot to the finish'}</span></span></button></section>
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}</div>`}
 
 function spotRow(k,n){const s=S.setup,g=slotGet(s,k),e=(g.em[g.i]||'').trim().toLowerCase(),lvl=g.bots[g.i],nm=g.arr[g.i],teams=k[0]==='t',open=spotOpen(k);
@@ -40,10 +41,10 @@ function spotRow(k,n){const s=S.setup,g=slotGet(s,k),e=(g.em[g.i]||'').trim().to
   else if(lvl)mid=`<div class="spot bot">${face('bot',btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>Bot L${LV(lvl)} · ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl===11?'disabled':''}>−</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl>=10?'disabled':''}>+</button></div>`;
   else if(open)mid=`<button class="spot open" data-a="psopen" data-v="${k}"><span class="pfc none">?</span><span class="ftx"><b>Open spot</b><small>Tap a face, or play as a guest</small></span></button>`;
   else mid=`<button class="spot${e?' ok':''}" data-a="psopen" data-v="${k}">${face(e||nm,nm)}<span class="ftx"><b>${esc(nm)}</b><small>${e===ME_EMAIL?(clubIx()?'You · '+clubOf():'You'):e?`✓ ${esc(frRank(e))}`:'Guest · no stats'}</small></span></button>`;
-  return `<div class="spotr"><span class="pn">${n}</span>${mid}${open?`<button class="pill" data-a="tbot" data-v="${k}">Bot</button>`:''}${x}</div>`}
+  return `<div class="spotr"><span class="pn">${n}</span>${mid}${x}</div>`}
 function pickTiles(){const inG=new Set(psSlots().map(x=>x[1]).filter(Boolean)),full=!spotKeys().some(spotOpen)&&(S.setup.mode==='teams'||S.setup.players.length>=maxP()),q=S.pq||'',dis=full?'disabled':'';
   const fr=frSorted().map(f=>f.e),rec=(P.recent||[]).filter(e=>P.accounts[e]&&e!==ME_EMAIL&&!isFriend(e)&&!/@tonplus\.local$/.test(e));
-  const all=[...fr,...rec].filter(e=>!inG.has(e)&&frMatch(e,q)),cap=S.pall||q?60:8,show=all.slice(0,cap);
+  const all=[...fr,...rec].filter(e=>!inG.has(e)&&frMatch(e,q)),cap=S.pall||q?60:all.length>5?4:5,show=all.slice(0,cap);
   const t=(a,v,ic,n,sm,c)=>`<button class="ptile${c?' '+c:''}" data-a="${a}" ${v!=null?`data-v="${esc(v)}"`:''} ${dis}>${ic}<b>${esc(n)}</b>${sm?`<small>${sm}</small>`:''}</button>`;
   return `${ME_EMAIL&&P.me&&!P.me.guest&&!inG.has(ME_EMAIL)&&!q?t('pface',ME_EMAIL,face(ME_EMAIL,ME),ME,clubIx()?'You · '+clubOf():'You','me'):''}${show.map(e=>t('pface',e,face(e,frName(e)),frName(e),(pinFresh(e)?'✓ ':'')+rkName(e))).join('')}${q&&!show.length?'<p class="sub">No one by that name.</p>':''}${all.length>cap?`<button class="ptile" data-a="pall"><span class="pfc none">+${all.length-cap}</span><b>More</b></button>`:''}
   ${q?'':fbTiles(inG,dis)}${q?'':t('pbot',null,`<span class="pfc none">${ICB}</span>`,'Bot','')+t('pguest',null,'<span class="pfc none">?</span>','Guest','')+t('pnew',null,'<span class="pfc none">@</span>','By email','')}`}
@@ -53,11 +54,10 @@ function vPick(){const s=S.setup,gid=gameId(),k=GAMES[gid].kind,teams=s.mode==='
   const spots=teams?s.teams.map((t,ti)=>`<div class="team"><input type="text" class="tname" id="tn${ti}" data-tn="${ti}" value="${esc(t.name)}" maxlength="20" aria-label="Team ${ti+1} name">${ks.filter(x=>x.startsWith(`t:${ti}:`)).map((x,j)=>spotRow(x,j+1)).join('')}</div>`).join(''):ks.map((x,i)=>spotRow(x,i+1)).join('');
   const f=s.fmt||'bo',len=koth?seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'):(s.series||isMatchKind(k))&&f==='bo'?'<p class="lbl">Legs: best of</p>'+seg('legs',s.legs,[[1,'1'],[3,'3'],[5,'5'],[7,'7']],'segf'):'';
   return `<div class="setup play2 pick"><div class="shead pkh"><button class="back" data-a="pstep" data-v="2" aria-label="Back to games">←</button><h1 class="h">${esc(gName(s))}</h1><span class="sub">Who's playing?</span></div>
-  ${koth?'':seg('mode',teams?'teams':'single',[['single','Singles'],['teams','Teams 2v2']],'segf')}
+  ${koth||!teams&&n<4?'':seg('mode',teams?'teams':'single',[['single','Singles'],['teams','Teams 2v2']],'segf')}
   <section class="spots${teams?' teams':''}">${spots}</section>
   <section class="scard ptc"><div class="pch"><h2>Tap to add</h2></div>${many?`<input type="search" class="fsearch" data-pq="1" value="${esc(S.pq||'')}" placeholder="Search players" aria-label="Search players" autocomplete="off">`:''}<div class="ptiles" id="ptiles">${pickTiles()}</div></section>
-  <section class="scard gset"><div class="pch"><h2>Settings</h2><button class="btn sm alt gear" data-a="sheet" aria-expanded="${!!S.sheet}">More settings</button></div>${len}${ratedTog(s)}<p class="note">${esc(optList(s).join(' · '))}</p></section>
-  ${teams||koth?'':'<button class="fpl haw" data-a="homeaway">Just keep score: Home vs Away, no players saved</button>'}
+  <section class="scard gset">${len}<button class="lrow gear" data-a="sheet" aria-expanded="${!!S.sheet}"><span><b>Match settings</b><small>${esc(optList(s).join(' · '))}</small></span><em>Change</em></button></section>
   ${S.err||need?`<p class="err" role="alert">${esc(S.err||need)}</p>`:''}</div>${S.psheet?psSheet():''}
   <div class="startbar"><div class="sum"><b>${esc(gName(s))}</b><span>${esc(allNames(s).join(' vs '))}</span></div><button class="btn" data-a="start" ${need?'disabled':''}>${!teams&&n===1?'Start solo':'Start'}</button></div>
   ${S.sheet?sheet():''}`}
