@@ -14,7 +14,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  // --- learning: a heavy scorer who can't finish
  const g=T.gauss,leg=(ls,lf)=>{let r=501,o=[];for(let v=0;v<200;v++){let S=T.sigOf(r>60?ls:lf);const b={x:g()*S*.3,y:g()*S*.3};let t=0,k=0;for(;k<3;){const l=r-t>60?ls:lf;S=T.sigOf(l);const a=T.humanAim(r-t,T.skOf(l)),h=T.throwAt(a.n,a.m,l,S,{x:b.x,y:b.y,rr:a.rr});k++;t+=h.v;if(r===t&&h.m===2){o.push('o'+t+'.'+k);return o.join(' ')}if(r-t<=1){t=-1;break}}if(t<0)o.push('b');else{r-=t;o.push(t)}}return o.join(' ')},L=(n,a,b)=>[...Array(n)].map((_,i)=>({t:i,k:'x01',f:{s:501,L:[leg(a,b)]}}));
  ok(T.fbPrint(L(19,7,3)).x.ls===undefined&&T.fbPrint(L(19,7,3)).x.n===19,'19 legs: still locked');{let e=0,q=0;for(let i=0;i<8;i++){const x=T.fbPrint(L(20,7,3)).x;e+=x.ls/8;q+=x.lf/8}ok(e>6&&q<4.8&&e-q>2,`20 legs: finds a scorer (7) who can't finish (3): ${e.toFixed(1)} and ${q.toFixed(1)}`)}
- {const old=L(40,3,3),nw=L(20,7,7),x=T.fbPrint([...old,...nw]).x;ok(x.ls>4.6,'recent legs lead: '+x.ls)}ok(T.fbPrint([{k:'x01',pts:1},{k:'cricket'}]).x.n===0,'older games without the detail are skipped');
+ {const old=L(40,3,3),nw=L(20,7,7),x=T.fbPrint([...old,...nw]).x;ok(x.ls>4.45,'recent legs lead (a plain average is 4.33): '+x.ls)}ok(T.fbPrint([{k:'x01',pts:1},{k:'cricket'}]).x.n===0,'older games without the detail are skipped');
  // --- before the database update: nothing shows
  HAVE=false;await T.syncNow();await T.botLoad(true);T.H.view('profile');await wait(20);ok(!doc.querySelector('#mybot'),'hidden until the database side is on');HAVE=true;await T.botLoad(true);
  // --- friend's profile

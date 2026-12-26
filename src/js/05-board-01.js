@@ -75,6 +75,11 @@ function legRows(m){if(m.kind!=='x01')return [];return legsOf(m).map((lg,i)=>{co
 function legTable(m){const R=legRows(m);if(!R.length)return '';
   return `<section class="card legtab"><h2>Leg by leg</h2><div class="scroll"><table class="tt"><thead><tr><th>Leg</th>${m.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th>Won by</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.n}</td>${r.per.map((x,p)=>`<td class="${r.w===p?'lw':''}">${x.avg.toFixed(1)}<small>${x.d} darts</small></td>`).join('')}<td>${r.w!=null?esc(m.players[r.w])+`<small>${r.out} out</small>`:''}</td></tr>`).join('')}</tbody></table></div></section>`}
 const CHANGELOG=[
+ {v:'1.19',d:'Dec 25',t:'Watch the bot throw',big:[
+   ['A board for the bot','You see what it\'s going for, where every dart lands and its score counting down. It works with the phone on its side too.'],
+   ['Setting up is quicker','Settings are on/off switches now. With three or four players, tap the numbers to pick who throws when.'],
+   ['An easier way in','New people get three choices: join, just score a game, or sign in. The first tips follow their first turn.']],
+  small:['Close the app while a bot is throwing and its turn goes on where it was','Good bots no longer leave themselves a number they can\'t finish','One Speed button while a bot throws','Bots have a robot for a face','New to darts: How to play shows what the rings of the board are worth','The players page fits on one screen on most phones','Chicago is for two sides']},
  {v:'1.18',d:'Dec 25',t:'Tidied up, corner to corner',big:[
    ['Matches, turn by turn','Open a match in Stats and both players sit side by side, like on the board, with the 100s, 140s and best finish on top.'],
    ['Club rank on the leaderboard','See who\'s really playing best among your friends. Averages and ratings are one tap away.'],

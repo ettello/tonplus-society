@@ -22,7 +22,7 @@ function botAim(m){const p=m.turn,lv=lvlOf(m,p,m.mi[p]);
 function botPanel(m){if(OLD)return botPanel0(m);
   const x=m.kind==='x01',b=m.bt,E=b&&b.end,k=m.td.length,a=E||k>2?null:botAim(m),sp={slow:'Slow',med:'Medium',fast:'Fast'}[S.speed||'med'],sy=styOf(m,m.turn,m.mi[m.turn]);
   const say=E?(E.o?'Checked out':m.rem[m.turn]-E.t<2?'Bust':`${E.t} scored`):a?`Going for <b>${bdL(a)}</b>`:'';
-  return `<div class="pad botpad${x?' dcpad':' tall'}"><div class="dctop"><button class="k back" data-a="undo" aria-label="Undo my last turn" ${U.length?'':'disabled'}>Back</button><div class="dcdisp bdt" role="status"><span>${say}${sy&&sy.n?`<small>${esc(sy.n)}</small>`:''}</span></div><button class="k q bdsp" data-a="spdn" aria-label="Bot speed: ${sp}">${sp}<small>Speed</small></button></div>
+  return `<div class="pad botpad${x?' dcpad':' tall'}"><div class="dctop"><button class="k back" data-a="undo" aria-label="Back, undo my last turn" ${U.length?'':'disabled'}>Back</button><div class="dcdisp bdt" role="status"><span>${say}${sy&&sy.n?`<small>${esc(sy.n)}</small>`:''}</span></div><button class="k q bdsp" data-a="spdn" aria-label="${sp} Speed for the bot. Tap to change">${sp} <small>Speed</small></button></div>
   <div class="${x?'dck ':''}botk"><div class="bbw">${bdSvg(m.td,a)}<div class="bbs">${x?`<b class="bbt">${b?b.t:0}</b>`:''}${[0,1,2].map(i=>`<span${m.td[i]?' class="in"':''}>${m.td[i]?esc(dLab(m.td[i].l)):'·'}</span>`).join('')}</div></div></div></div>`}
 H.spdn=()=>H.speed({slow:'med',med:'fast',fast:'slow'}[S.speed||'med']);
 // the board and what its rings are worth, for How to play

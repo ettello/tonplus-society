@@ -14,8 +14,8 @@ function lvAsk(){if(P.me&&!P.me.guest&&!P.me.level&&!liveM()){S.ob={...obNew(),s
 function boot(d){
   if(P.pubs&&P.tameV!==1){Object.keys(P.pubs).forEach(e=>{const u=P.pubs[e];if(u){u.cc=tame(u.cc);u.stats=tamePub(u.stats)}});if(P.bots)Object.keys(P.bots.by||{}).forEach(k=>{P.bots.by[k].p=tame(P.bots.by[k].p)});P.tameV=1;saveP()}
   seenInit();const sp=P.speed;
-  if(d&&d.S&&d.S.v===5){S=d.S;U=d.U||[];if(S.coin&&S.coin.st==='flip')S.coin.st='done';if(S.match)S.match.bt=null}
-  else{seed();const ls=loadS();if(ls)S.bootAge=Date.now()-ls.t;if(ls&&P.me&&ls.who===(P.me.email||'')){const keep=['game','setup','dr','cc'].includes(ls.S.view);SKEEP.forEach(k=>{if(k in ls.S&&(k!=='view'||keep))S[k]=ls.S[k]});U=ls.U||[];if(S.match)S.match.bt=null;if(S.coin&&S.coin.st==='flip')S.coin.st='done'}}
+  if(d&&d.S&&d.S.v===5){S=d.S;U=d.U||[];if(S.coin&&S.coin.st==='flip')S.coin.st='done'}
+  else{seed();const ls=loadS();if(ls)S.bootAge=Date.now()-ls.t;if(ls&&P.me&&ls.who===(P.me.email||'')){const keep=['game','setup','dr','cc'].includes(ls.S.view);SKEEP.forEach(k=>{if(k in ls.S&&(k!=='view'||keep))S[k]=ls.S[k]});U=ls.U||[];if(S.coin&&S.coin.st==='flip')S.coin.st='done'}}
   soloFix();lvAsk();
   // a result you've already seen isn't what the app should open on hours later
   if(!(d&&d.S)&&S.bootAge>18e5&&(S.view==='game'&&S.match&&S.match.over||S.view==='dr'&&S.dr&&(S.dr.over||S.dr.done)||S.view==='cc'&&S.cc&&S.cc.over)){S.view='home';S.match=null;S.dr=null;S.cc=null}

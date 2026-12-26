@@ -59,7 +59,7 @@ async function shareMyCard(){count('feature:share-player-card');const cv=drawSto
   try{const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My Ton+ Society card'});return}}catch(e){if(e&&e.name==='AbortError')return}
   S.pcUrl=cv.toDataURL('image/png');render()}
 function pcExtras(){return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Customize</button></div>`}
-function pcOverlays(){return (S.rkh?rankSheet():'')+(S.bdsheet?medSheet():'')+(S.pcUrl?`<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>`:'')}
+function pcOverlays(){return (S.rkh?rankSheet():'')+(S.bdsheet?medSheet():'')+(S.pcUrl?`<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-label="Your player card" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>`:'')}
 Object.assign(H,{
   sharepc(){shareMyCard()},
   bdopen(){S.bdsheet=1;render()},bdclose(){S.bdsheet=0;render()},

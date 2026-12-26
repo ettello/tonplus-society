@@ -333,7 +333,7 @@ setInterval(()=>{const d=S&&S.view==='dr'&&S.dr;if(d&&d.k==='loose'&&!d.over){co
 setInterval(()=>{const s=S&&S.sess;if(!s)return;const act=sessActive()&&document.visibilityState==='visible';
   if(!act){if(!s.pausedAt&&!s.up)s.pausedAt=Date.now();tickTimer();return}if(s.pausedAt){s.end+=Date.now()-s.pausedAt;s.pausedAt=null}if(!s.up&&Date.now()>=s.end){s.up=true;render();return}tickTimer()},1000);
 function sessSheet(){const s=S.sess,k=s.keys[s.i],nx=s.keys[s.i+1];
-  return `<div class="scrim" data-a="sessclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
+  return `<div class="scrim" data-a="sessclose"></div><div class="sheet" id="sheet" role="dialog" aria-label="${s.up?"Time's up":DR[k][0]}" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <div class="shead"><h2>${s.up?"Time's up":DR[k][0]}</h2>${s.up?'':'<button class="k q done" data-a="sessclose">Close</button>'}</div>
   <p class="sub">${s.up?`${DR[k][0]} · drill ${s.i+1} of ${s.keys.length}`:`${fmtT(s.end-Date.now())} left on this drill`}</p>
   <p class="lbl">Keep playing ${DR[k][0]}</p><div class="segf">${[1,2,3,4,5].map(n=>`<button data-a="sessadd" data-v="${n}">+${n} min</button>`).join('')}</div>

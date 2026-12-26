@@ -72,7 +72,7 @@ function serStrip(m){
     return `<span class="${k===sr.n&&!m.over?'cur':''}${lg&&lg.w!=null?' won':''}"><i class="vh">Game ${k+1}: </i><b>${nm}</b>${st}</span>`}).join('')}</div>`;
 }
 // First Cricket game: let the player choose how a turn ends (asked once, then it's in Settings → Matches)
-function crAskSheet(){return `<div class="scrim"></div><div class="sheet crask" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><h2>How should a turn end?</h2><p class="sub">You can change this any time in Settings.</p>
+function crAskSheet(){return `<div class="scrim"></div><div class="sheet crask" id="sheet" role="dialog" aria-label="How should a turn end?" aria-modal="true" tabindex="-1"><div class="grab"></div><h2>How should a turn end?</h2><p class="sub">You can change this any time in Settings.</p>
 <button class="btn" data-a="crset" data-v="off"><b>Tap Enter after each turn</b><small>A moment to catch a mis-tap before it counts</small></button>
 <button class="btn alt" data-a="crset" data-v="on" style="margin-top:8px"><b>Move on after the 3rd dart</b><small>Fastest. Undo still fixes mistakes</small></button></div>`}
 

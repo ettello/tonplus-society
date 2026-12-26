@@ -47,7 +47,7 @@ function nextTurn(m){if(m.walk!=null&&!QUIET){if(m.walk>=2||!(P.pdMode??isNew())
   m.turn=t;
 }
 function legCard(m){const lc=m.legcard,n=m.players.length,def=m.starter,score=n===2?`${m.won[0]}–${m.won[1]}`:m.players.map((x,i)=>esc(x)+' '+m.won[i]).join(' · ');
-  return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
+  return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-label="${esc(m.players[lc.p])} wins leg ${lc.leg}" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt==='sets'?`Set ${m.setNo} · `:''}Legs ${score}</p>${m.kind==='x01'?(()=>{const r=legRows(m)[lc.leg-1];if(!r)return '';return `<div class="legsum">${m.players.map((nm,i)=>{const x=r.per[i];return x.d?`<div${i===lc.p?' class="w"':''}><b>${esc(nm)}</b><span>${x.d} darts · ${x.avg.toFixed(1)} avg${i===lc.p&&r.out?` · ${r.out} out`:''}</span></div>`:''}).join('')}</div>`})():''}
   <p class="lbl">Who throws first in leg ${m.legNo}?</p>
   <div class="legpick">${m.players.map((x,i)=>`<button class="btn${i===def?'':' alt'}" data-a="legok" data-v="${i}">${esc(x)}${i===def?'<small>next in turn</small>':''}</button>`).join('')}</div>

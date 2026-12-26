@@ -1817,6 +1817,8 @@ a.btn{text-decoration:none;text-align:center}.sheet a.btn{display:block;margin-t
 @keyframes bdin{0%{r:30px;opacity:0}60%{r:9px;opacity:1}100%{r:11px}}.bdsv .last{animation:bdin .28s ease-out}
 @media (prefers-reduced-motion:reduce){.bdsv .last{animation:none}}
 .botk{min-height:0}.bbw{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:stretch;min-width:0;min-height:0;overflow:hidden}.bbw .bdsv{flex:1 1 0;min-width:0;width:100%;height:100%}
+/* beside the total the board takes the room there is, and never makes the page taller */
+.dck.botk{min-height:33vh}.dck.botk .bbw{position:relative}.dck.botk .bdsv{position:absolute;left:0;top:0;width:calc(100% - 92px);height:100%}.dck.botk .bbs{margin-left:auto}
 .bbs{flex:0 0 82px;display:flex;flex-direction:column;justify-content:center;margin-left:10px;text-align:center}.bbs .bbt{font:700 58px/1 'Barlow Condensed',system-ui,sans-serif;font:700 clamp(38px,6.4vh,58px)/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2);margin-bottom:8px}
 .bbs span{display:block;padding:5px 0;border-top:1px solid var(--line);font:600 20px/1.2 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.bbs span.in{color:var(--ink)}
 .dcdisp.bdt{justify-content:center!important;padding:0 8px!important}.dcdisp.bdt span{position:static!important;flex:1;text-align:center!important;font:500 15px/1.15 'Barlow',system-ui,sans-serif!important;color:var(--ink)!important;white-space:nowrap}.dcdisp.bdt b{display:inline!important;font:700 21px/1 'Barlow Condensed',system-ui,sans-serif!important;color:var(--brass2)!important}.dcdisp.bdt small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}
@@ -1845,7 +1847,7 @@ body:not(.kb)[data-view=welcome]{padding-bottom:0}body:not(.kb)[data-view=welcom
 @media (max-height:700px){.obart{width:259.2px;width:min(60vw,27vh)}.pendn~.obart{display:none}.obj{gap:9px}.obj .obf{gap:3px}.ob .obf input{min-height:46px!important}.obw{gap:8px}.obw .h{font-size:29px;margin:2px 0 0}.obw .sub{font-size:16px;margin:0 0 6px}}
 @media (max-height:580px){.obart{width:21vh}.obart b{font-size:40px}.obw .h{font-size:25px}}
 .ob .obf input{min-height:50px;padding:0 14px;font-size:17px;border-color:var(--line);border-radius:12px}.obck input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border:1px solid var(--line);border-radius:7px;background:#06120d}.obck input:checked{border-color:var(--brass);background:var(--brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314100a' stroke-width='4'%3E%3Cpath d='M5 13l5 5L19 7'/%3E%3C/svg%3E") center/16px no-repeat}
-.obmin{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.obmin select{max-width:190px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:#06120d;color:var(--ink);font:500 15px 'Barlow',system-ui,sans-serif}.obmin .obck{font-size:15px}
+.obmin{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.obmin select{-webkit-appearance:none;appearance:none;max-width:190px;height:44px;padding:0 32px 0 12px;border:1px solid var(--line);border-radius:12px;background:#06120d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a58d' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") right 11px center/13px no-repeat;color:var(--ink);font:500 15px 'Barlow',system-ui,sans-serif}.obmin .obck{font-size:15px}
 .obskip{flex-wrap:wrap;margin-top:0}.obj .legal{margin:0;text-align:center}
 /* how to play: the board and its rings */
 .bdk{display:flex;align-items:center;margin:0 0 6px}.bdk .bdsv{flex:none;width:44%;max-width:190px;height:auto}.bdk ul{flex:1;min-width:0;list-style:none;margin:0 0 0 14px;padding:0}.bdk li{display:flex;align-items:center;padding:7px 0}.bdk li i{flex:none;width:22px;height:22px;margin-right:10px;border-radius:50%;box-sizing:border-box}.bdk b{display:block;color:var(--ink)}.bdk li span{font-size:15px;line-height:1.25;color:var(--mute)}
@@ -1854,6 +1856,7 @@ body:not(.kb)[data-view=welcome]{padding-bottom:0}body:not(.kb)[data-view=welcom
 .dchist.wtip{display:flex;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:500 15px/1.35 'Barlow',system-ui,sans-serif;padding:8px 14px;-webkit-mask:none;mask:none;border-color:var(--brass)}.wtip b{color:var(--brass2)}.wtip small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}@media (max-height:700px){.dchist.wtip{font-size:14px;line-height:1.28;padding:4px 12px}.wtip small{display:none}}
 /* dart by dart: the darts small, the total big */
 .pdpad .dcdisp.ty{justify-content:center}.pdpad .dcdisp.ty b{display:flex;align-items:baseline;overflow:visible;font-size:34px;font-size:clamp(24px,3.6vh,34px)}.pdpad .dcdisp.ty b i{margin-right:10px;font:500 14px/1 'Barlow',system-ui,sans-serif;color:var(--ink)}
+.dcp:not(.on) .dcn .dclv{color:var(--ink)}
 </style>
 <nav class="tabs" aria-label="Main">
   <button data-a="tab" data-v="play" data-t="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Play</button>
@@ -2054,7 +2057,7 @@ var __async = (__this, __arguments, generator) => {
       y = r * Math.cos(a);
     }
     const s = sg || sigOf(lvl), X = x + (o ? o.x || 0 : 0) + gauss() * s, Y = y + (o ? o.y || 0 : 0) + gauss() * s * 1.22;
-    return __spreadProps(__spreadValues({}, boardSeg(X, Y)), { x: Math.round(X), y: Math.round(Y) });
+    return __spreadProps(__spreadValues({}, boardSeg(X, Y)), { x: Math.round(X * 10) / 10, y: Math.round(Y * 10) / 10 });
   }
   function humanAim(rem, A, left2, hot) {
     const score = { n: 20, m: A < 35 ? 1 : 3, rr: A < 35 ? 118 : 0 };
@@ -2128,14 +2131,14 @@ var __async = (__this, __arguments, generator) => {
       const v = (((_a2 = P.cc) == null ? void 0 : _a2.ratings) || {})[k];
       return v == null ? `<div class="ur"><b>\u2013</b><span>${l} \xB7 Unrated</span></div>` : `<div><b>${v}</b><span>${l}</span></div>`;
     }).join("")}</div></details>
-  </div>${S.dsh ? duelSheet() : ""}${S.bhow ? `<div class="scrim" data-a="bhowx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How battles work</h2><button class="k q done" data-a="bhowx">Close</button></div><ul class="howto">
+  </div>${S.dsh ? duelSheet() : ""}${S.bhow ? `<div class="scrim" data-a="bhowx"></div><div class="sheet" id="sheet" role="dialog" aria-label="How battles work" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How battles work</h2><button class="k q done" data-a="bhowx">Close</button></div><ul class="howto">
     <li><b>Checkout Battle:</b> you and an opponent get the same random finish each round, one visit (3 darts) each.</li>
     <li><b>Winning a round:</b> fewest darts to check out takes it. A miss loses to any checkout. Same darts, or both miss, and nobody scores.</li>
     <li><b>Challenge rounds:</b> now and then you both get one double instead. Take turns, 3 darts each. First to hit it wins the round, and whoever threw second gets a last chance to match.</li>
     <li><b>Double or nothing:</b> the winner can risk the point on a new double. Hit it first again for 2; lose it and the point is gone. You can skip any time.</li>
     <li><b>Winning the battle:</b> first to the rounds you pick (3, 5 or 10), or play endless and stop when you like.</li>
     <li><b>Rating:</b> it starts at 1000 and moves with every battle. No handicaps. Battles against the bot are just for fun: it throws at your level and nothing is rated.</li>
-    <li><b>Duels:</b> challenge a member to Bob's 27 or the Checkout Challenge. You both play the same drill (same finishes), and their score stays hidden until you've played. 3 days to play; a tie goes to one checkout, fewest darts wins.</li><li><b>Weekly board:</b> everyone's best of 3 tries. Resets Monday at midnight Eastern. Top 3 are named in Monday's recap.</li></ul></div>` : ""}${S.bsheet ? `<div class="scrim" data-a="bsheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>Checkout Battle</h2><button class="k q done" data-a="bsheetx">Close</button></div>${ccCard()}</div>` : ""}`;
+    <li><b>Duels:</b> challenge a member to Bob's 27 or the Checkout Challenge. You both play the same drill (same finishes), and their score stays hidden until you've played. 3 days to play; a tie goes to one checkout, fewest darts wins.</li><li><b>Weekly board:</b> everyone's best of 3 tries. Resets Monday at midnight Eastern. Top 3 are named in Monday's recap.</li></ul></div>` : ""}${S.bsheet ? `<div class="scrim" data-a="bsheetx"></div><div class="sheet" id="sheet" role="dialog" aria-label="Checkout Battle" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>Checkout Battle</h2><button class="k q done" data-a="bsheetx">Close</button></div>${ccCard()}</div>` : ""}`;
   }
   function sessLead(k) {
     const s = S.sess;
@@ -2893,9 +2896,9 @@ var __async = (__this, __arguments, generator) => {
     else if (k) call(k + (k === 1 ? " mark" : " marks"), "score");
   }
   function nextTurn(m) {
-    var _a2, _b2;
+    var _a2, _b2, _c2;
     if (m.walk != null && !QUIET) {
-      if (m.walk >= 2 || !pdOn(m)) {
+      if (m.walk >= 2 || !((_a2 = P.pdMode) != null ? _a2 : isNew())) {
         m.walk = null;
         m.coachMsg = null;
         P.seenWalk = 1;
@@ -2906,7 +2909,7 @@ var __async = (__this, __arguments, generator) => {
     crCel(m);
     if (m.td.length) m.lastT[m.turn] = m.td.map((x) => x.l).join(" ");
     if (m.drill && drillTurn(m)) return;
-    if (m.kind !== "x01") ((_a2 = m.tlog) != null ? _a2 : m.tlog = []).push({ p: m.turn, leg: m.legNo, l: String((_b2 = m.lastT[m.turn]) != null ? _b2 : "") });
+    if (m.kind !== "x01") ((_b2 = m.tlog) != null ? _b2 : m.tlog = []).push({ p: m.turn, leg: m.legNo, l: String((_c2 = m.lastT[m.turn]) != null ? _c2 : "") });
     rot(m, m.turn);
     m.td = [];
     m.bt = null;
@@ -2925,7 +2928,7 @@ var __async = (__this, __arguments, generator) => {
   }
   function legCard(m) {
     const lc = m.legcard, n = m.players.length, def = m.starter, score = n === 2 ? `${m.won[0]}\u2013${m.won[1]}` : m.players.map((x, i) => esc(x) + " " + m.won[i]).join(" \xB7 ");
-    return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
+    return `<div class="scrim"></div><div class="sheet legc" id="sheet" role="dialog" aria-label="${esc(m.players[lc.p])} wins leg ${lc.leg}" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <h2>${esc(m.players[lc.p])} wins leg ${lc.leg}</h2><p class="sub">${m.fmt === "sets" ? `Set ${m.setNo} \xB7 ` : ""}Legs ${score}</p>${m.kind === "x01" ? (() => {
       const r = legRows(m)[lc.leg - 1];
       if (!r) return "";
@@ -4048,6 +4051,17 @@ var __async = (__this, __arguments, generator) => {
   }
   const CHANGELOG = [
     {
+      v: "1.19",
+      d: "Dec 25",
+      t: "Watch the bot throw",
+      big: [
+        ["A board for the bot", "You see what it's going for, where every dart lands and its score counting down. It works with the phone on its side too."],
+        ["Setting up is quicker", "Settings are on/off switches now. With three or four players, tap the numbers to pick who throws when."],
+        ["An easier way in", "New people get three choices: join, just score a game, or sign in. The first tips follow their first turn."]
+      ],
+      small: ["Close the app while a bot is throwing and its turn goes on where it was", "Good bots no longer leave themselves a number they can't finish", "One Speed button while a bot throws", "Bots have a robot for a face", "New to darts: How to play shows what the rings of the board are worth", "The players page fits on one screen on most phones", "Chicago is for two sides"]
+    },
+    {
       v: "1.18",
       d: "Dec 25",
       t: "Tidied up, corner to corner",
@@ -4241,7 +4255,10 @@ var __async = (__this, __arguments, generator) => {
     return m && m.kind === "x01" && !botTurn(m) && ((_a2 = P.pdMode) != null ? _a2 : isNew());
   };
   const pdTot = () => (S.pdD || []).reduce((a, d) => a + d.v, 0);
-  const WALK = () => pdOn(S.match) ? ["Tap what each dart hit. Double or treble? Tap that first, then the number.", "Missed the board? Tap Miss. Wrong one? Back takes it away.", "After three darts, tap Enter. Then it's the next player's turn."] : ["Add up your 3 darts and type the total, like 45. The side buttons are common scores.", "Made a mistake? Back deletes a digit, or undoes the last turn.", "Tap Enter. Your score goes down and it's the next player's turn."];
+  const WALK = () => {
+    var _a2;
+    return ((_a2 = P.pdMode) != null ? _a2 : isNew()) ? ["Tap what each dart hit. Double or treble? Tap that first, then the number.", "Missed the board? Tap Miss. Wrong one? Back takes it away.", "After three darts, tap Enter. Then it's the next player's turn."] : ["Add up your 3 darts and type the total, like 45. The side buttons are common scores.", "Made a mistake? Back deletes a digit, or undoes the last turn.", "Tap Enter. Your score goes down and it's the next player's turn."];
+  };
   function crLeadMsg(m) {
     if (m.kind !== "cricket" || m.drill || m.over || m.pending || !(isNew() || isBeg()) || botTurn(m) || m.players.length < 2) return "";
     const p = m.turn, opp = m.players.map((_, i) => i).filter((i) => i !== p), om = Math.max(...opp.map((i) => m.cp[i])), lead = m.cp[p] - om;
@@ -4454,7 +4471,7 @@ var __async = (__this, __arguments, generator) => {
     }).join("")}</div>`;
   }
   function crAskSheet() {
-    return `<div class="scrim"></div><div class="sheet crask" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><h2>How should a turn end?</h2><p class="sub">You can change this any time in Settings.</p>
+    return `<div class="scrim"></div><div class="sheet crask" id="sheet" role="dialog" aria-label="How should a turn end?" aria-modal="true" tabindex="-1"><div class="grab"></div><h2>How should a turn end?</h2><p class="sub">You can change this any time in Settings.</p>
 <button class="btn" data-a="crset" data-v="off"><b>Tap Enter after each turn</b><small>A moment to catch a mis-tap before it counts</small></button>
 <button class="btn alt" data-a="crset" data-v="on" style="margin-top:8px"><b>Move on after the 3rd dart</b><small>Fastest. Undo still fixes mistakes</small></button></div>`;
   }
@@ -4528,7 +4545,7 @@ var __async = (__this, __arguments, generator) => {
       const R = m.players.map((n, i) => row(team(m, i) ? n : nm2(i, 0), i, m.st[i], false));
       return `<div class="res cmp"><table><thead><tr><th></th>${R.map((r, i) => `<th class="${m.winner === i ? "w" : ""}">${esc(r[0])}</th>`).join("")}</tr></thead><tbody>${cols.slice(1).map((c, ci) => `<tr><td>${c}</td>${R.map((r) => `<td>${esc(r[ci + 1])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     })()}
-  ${S.cardUrl ? `<div class="scrim" data-a="cardx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your result card</h2><button class="k q done" data-a="cardx">Done</button></div><img src="${S.cardUrl}" alt="Match result card" style="width:100%;border-radius:12px"><p class="note">Press and hold the image to save or share it.</p><a class="btn" href="${S.cardUrl}" download="tonplus-result.png">Download image</a></div>` : ""}
+  ${S.cardUrl ? `<div class="scrim" data-a="cardx"></div><div class="sheet" role="dialog" aria-label="Your result card" aria-modal="true"><div class="shead"><h2>Your result card</h2><button class="k q done" data-a="cardx">Done</button></div><img src="${S.cardUrl}" alt="Match result card" style="width:100%;border-radius:12px"><p class="note">Press and hold the image to save or share it.</p><a class="btn" href="${S.cardUrl}" download="tonplus-result.png">Download image</a></div>` : ""}
   ${!m.sample && !m.drill ? pushCard() : ""}
   ${legTable(m)}
   <div class="row"><button class="k q" data-a="review" data-v="1">See final board</button></div>
@@ -4653,7 +4670,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }
   function rulesSheet(m) {
     const k = m.drill ? m.drill.k === "pz" ? "pz" : "gate" : m.koth ? "koth" : m.kind, txt = m.drill ? RULES[k] : GRULES[k];
-    return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div>${!m.drill && m.kind === "x01" && (isNew() || isBeg()) ? bdKey() : ""}<p>${txt}</p>${m.kind === "cricket" ? '<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>' : ""}${m.kind === "x01" && m.walk == null ? `<p class="sub">${pdOn(m) ? "Tap each dart as it lands. For a double or treble, tap Double or Treble first." : "Add up your three darts, type the total and press Enter."} Tap a score in the history to fix it, or use Back to undo.</p>` : ""}<button class="btn" data-a="rulesx" style="margin-top:12px">${m.walk != null && !gStarted(m) ? "Let's play" : "Got it"}</button><button class="fpl" data-a="gloss">Darts terms explained</button></div>`;
+    return `<div class="scrim" data-a="rulesx"></div><div class="sheet" id="sheet" role="dialog" aria-label="How to play" aria-modal="true" tabindex="-1"><div class="grab"></div><div class="shead"><h2>How to play</h2><button class="k q done" data-a="rulesx">Close</button></div>${!m.drill && m.kind === "x01" && (isNew() || isBeg()) ? bdKey() : ""}<p>${txt}</p>${m.kind === "cricket" ? '<p class="sub">Tap a number for a single, D or T for a double or treble. Enter after fewer than 3 darts counts the rest as misses.</p>' : ""}${m.kind === "x01" && m.walk == null ? `<p class="sub">${pdOn(m) ? "Tap each dart as it lands. For a double or treble, tap Double or Treble first." : "Add up your three darts, type the total and press Enter."} Tap a score in the history to fix it, or use Back to undo.</p>` : ""}<button class="btn" data-a="rulesx" style="margin-top:12px">${m.walk != null && !gStarted(m) ? "Let's play" : "Got it"}</button><button class="fpl" data-a="gloss">Darts terms explained</button></div>`;
   }
   function mTitle(m) {
     if (m.drill) return m.drill.k === "pz" ? "Cricket puzzle" : m.drill.k === "sit" ? "Situational Cricket" : "Three-mark game";
@@ -5309,7 +5326,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
   }, 1e3);
   function sessSheet() {
     const s = S.sess, k = s.keys[s.i], nx = s.keys[s.i + 1];
-    return `<div class="scrim" data-a="sessclose"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"><div class="grab"></div>
+    return `<div class="scrim" data-a="sessclose"></div><div class="sheet" id="sheet" role="dialog" aria-label="${s.up ? "Time's up" : DR[k][0]}" aria-modal="true" tabindex="-1"><div class="grab"></div>
   <div class="shead"><h2>${s.up ? "Time's up" : DR[k][0]}</h2>${s.up ? "" : '<button class="k q done" data-a="sessclose">Close</button>'}</div>
   <p class="sub">${s.up ? `${DR[k][0]} \xB7 drill ${s.i + 1} of ${s.keys.length}` : `${fmtT(s.end - Date.now())} left on this drill`}</p>
   <p class="lbl">Keep playing ${DR[k][0]}</p><div class="segf">${[1, 2, 3, 4, 5].map((n) => `<button data-a="sessadd" data-v="${n}">+${n} min</button>`).join("")}</div>
@@ -9278,7 +9295,7 @@ ${navigator.userAgent.replace(/\s*\(KHTML.*$/, "")}`;
     return `<div class="pcact"><button class="btn" data-a="sharepc">Share my card</button><button class="btn alt" data-a="bdopen">Customize</button></div>`;
   }
   function pcOverlays() {
-    return (S.rkh ? rankSheet() : "") + (S.bdsheet ? medSheet() : "") + (S.pcUrl ? `<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>` : "");
+    return (S.rkh ? rankSheet() : "") + (S.bdsheet ? medSheet() : "") + (S.pcUrl ? `<div class="scrim" data-a="pcx"></div><div class="sheet" role="dialog" aria-label="Your player card" aria-modal="true"><div class="shead"><h2>Your player card</h2><button class="k q done" data-a="pcx">Done</button></div><img src="${S.pcUrl}" alt="Your player card" class="pcimg"><p class="note">Press and hold the picture to save or share it.</p></div>` : "");
   }
   Object.assign(H, {
     sharepc() {
@@ -14576,8 +14593,8 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       b = n === 2 ? s(0) + `<div class="sg">${CR.map((v, ti) => mk2(0)(ti) + num(v) + mk2(1)(ti)).join("")}</div>` + s(1) : `<div class="sg many" style="grid-template-columns:70px repeat(${n},minmax(0,1fr))"><i></i>${all.map(s).join("")}${CR.map((v, ti) => num(v) + all.map((i) => mk2(i)(ti)).join("")).join("")}</div>`;
     } else if (m.kind === "killer") b = all.map((i) => `<section class="${cl(i)}${m.lives[i] <= 0 ? " gone" : ""}">${nmx(i)}<b>${Math.max(0, m.lives[i])}</b><p>D${m.num[i]}${m.kil[i] ? " \xB7 Killer" : ""}</p></section>`).join("");
     else b = all.map((i) => {
-      const r = m.rem[i], co = S.coHint !== false && on(m, i) && r <= 170 && r > 1 && m.opened[i] ? simpleRoutes() ? simpleOut(r) : checkout(r) : null;
-      return `<section class="${cl(i)}">${nmx(i)}<b>${r}</b><p${co ? ' class="co"' : ""}>${co ? routeLabel(r, co) : avg(m.st[i]) + " avg"}</p></section>`;
+      const q = i === m.turn && botTurn(m) && m.td.length ? m.bt : null, bust = q && m.rem[i] - q.t < 2 && !(q.end && q.end.o), r = m.rem[i] - (q && !bust ? q.t : 0), co = S.coHint !== false && !q && on(m, i) && r <= 170 && r > 1 && m.opened[i] ? simpleRoutes() ? simpleOut(r) : checkout(r) : null;
+      return `<section class="${cl(i)}">${nmx(i)}<b>${r}</b><p${co || q ? ' class="co"' : ""}>${bust ? "Bust" : q ? m.td.map((d) => dLab(d.l)).join(" \xB7 ") : co ? routeLabel(r, co) : avg(m.st[i]) + " avg"}</p></section>`;
     }).join("");
     el.className = `s-${m.kind} n${n}`;
     el.innerHTML = `<div class="sb">${b}</div><footer><span>${mTitle(m)}${m.koth ? " \xB7 " + m.koth.pp.map((x, i) => esc(x.n) + " " + m.koth.pts[i]).join(" \xB7 ") : m.need > 1 ? ` \xB7 Legs ${m.won.join("\u2013")}` : ""}</span><span>Turn upright to score</span></footer>`;
@@ -14750,7 +14767,7 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
     if (OLD) return botPanel0(m);
     const x = m.kind === "x01", b = m.bt, E = b && b.end, k = m.td.length, a = E || k > 2 ? null : botAim(m), sp = { slow: "Slow", med: "Medium", fast: "Fast" }[S.speed || "med"], sy = styOf(m, m.turn, m.mi[m.turn]);
     const say = E ? E.o ? "Checked out" : m.rem[m.turn] - E.t < 2 ? "Bust" : `${E.t} scored` : a ? `Going for <b>${bdL(a)}</b>` : "";
-    return `<div class="pad botpad${x ? " dcpad" : " tall"}"><div class="dctop"><button class="k back" data-a="undo" aria-label="Undo my last turn" ${U.length ? "" : "disabled"}>Back</button><div class="dcdisp bdt" role="status"><span>${say}${sy && sy.n ? `<small>${esc(sy.n)}</small>` : ""}</span></div><button class="k q bdsp" data-a="spdn" aria-label="Bot speed: ${sp}">${sp}<small>Speed</small></button></div>
+    return `<div class="pad botpad${x ? " dcpad" : " tall"}"><div class="dctop"><button class="k back" data-a="undo" aria-label="Back, undo my last turn" ${U.length ? "" : "disabled"}>Back</button><div class="dcdisp bdt" role="status"><span>${say}${sy && sy.n ? `<small>${esc(sy.n)}</small>` : ""}</span></div><button class="k q bdsp" data-a="spdn" aria-label="${sp} Speed for the bot. Tap to change">${sp} <small>Speed</small></button></div>
   <div class="${x ? "dck " : ""}botk"><div class="bbw">${bdSvg(m.td, a)}<div class="bbs">${x ? `<b class="bbt">${b ? b.t : 0}</b>` : ""}${[0, 1, 2].map((i) => `<span${m.td[i] ? ' class="in"' : ""}>${m.td[i] ? esc(dLab(m.td[i].l)) : "\xB7"}</span>`).join("")}</div></div></div></div>`;
   }
   H.spdn = () => H.speed({ slow: "med", med: "fast", fast: "slow" }[S.speed || "med"]);
@@ -14833,7 +14850,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
       S = d.S;
       U = d.U || [];
       if (S.coin && S.coin.st === "flip") S.coin.st = "done";
-      if (S.match) S.match.bt = null;
     } else {
       seed();
       const ls = loadS();
@@ -14844,7 +14860,6 @@ Would add: ${v.add || "\u2013"}`, p_meta: { kind: "survey", ease: v.ease, email:
           if (k in ls.S && (k !== "view" || keep2)) S[k] = ls.S[k];
         });
         U = ls.U || [];
-        if (S.match) S.match.bt = null;
         if (S.coin && S.coin.st === "flip") S.coin.st = "done";
       }
     }
