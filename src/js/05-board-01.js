@@ -181,7 +181,7 @@ function aimNote(m){const r=m.rem[m.turn],who=`${whoText(m)}<em class="tt"> to t
   return who}
 const pdOn=m=>m&&m.kind==='x01'&&!botTurn(m)&&(P.pdMode??isNew());
 const pdTot=()=>(S.pdD||[]).reduce((a,d)=>a+d.v,0);
-const WALK=()=>pdOn(S.match)?["Tap what each dart hit. Double or treble? Tap that first, then the number.","Missed the board? Tap Miss. Wrong one? Back takes it away.","After three darts, tap Enter. Then it's the next player's turn."]:["Add up your 3 darts and type the total, like 45. The side buttons are common scores.","Made a mistake? Back deletes a digit, or undoes the last turn.","Tap Enter. Your score goes down and it's the next player's turn."];
+const WALK=()=>(P.pdMode??isNew())?["Tap what each dart hit. Double or treble? Tap that first, then the number.","Missed the board? Tap Miss. Wrong one? Back takes it away.","After three darts, tap Enter. Then it's the next player's turn."]:["Add up your 3 darts and type the total, like 45. The side buttons are common scores.","Made a mistake? Back deletes a digit, or undoes the last turn.","Tap Enter. Your score goes down and it's the next player's turn."];
 function crLeadMsg(m){if(m.kind!=='cricket'||m.drill||m.over||m.pending||!(isNew()||isBeg())||botTurn(m)||m.players.length<2)return '';
   const p=m.turn,opp=m.players.map((_,i)=>i).filter(i=>i!==p),om=Math.max(...opp.map(i=>m.cp[i])),lead=m.cp[p]-om;
   const myOpen=CR.filter((_,ti)=>m.mk[p][ti]>=3&&opp.some(i=>m.mk[i][ti]<3)).map(v=>v===25?'Bull':v),theirs=CR.filter((_,ti)=>m.mk[p][ti]<3&&opp.some(i=>m.mk[i][ti]>=3)).map(v=>v===25?'Bull':v);

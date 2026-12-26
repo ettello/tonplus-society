@@ -33,7 +33,7 @@ function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.
   if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('3B','Three bulls')}
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
   else if(k)call(k+(k===1?' mark':' marks'),'score')}
-function nextTurn(m){if(m.walk!=null&&!QUIET){if(m.walk>=2||!pdOn(m)){m.walk=null;m.coachMsg=null;P.seenWalk=1;saveP()}else m.coachMsg=m.turn===0?null:WALK()[m.walk]}else if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
+function nextTurn(m){if(m.walk!=null&&!QUIET){if(m.walk>=2||!(P.pdMode??isNew())){m.walk=null;m.coachMsg=null;P.seenWalk=1;saveP()}else m.coachMsg=m.turn===0?null:WALK()[m.walk]}else if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
   const n=m.players.length;crCel(m);
   if(m.td.length)m.lastT[m.turn]=m.td.map(x=>x.l).join(' ');
   if(m.drill&&drillTurn(m))return;

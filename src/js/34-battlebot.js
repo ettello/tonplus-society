@@ -26,5 +26,5 @@ function ccbRisk(c){return ccStats(c,0).won-ccStats(c,1).won>1}
 function ccbBoard(c){const n=c.nums[c.i],x=isCh(n),b=c.bt||{t:0,d:[],e:null},d=x?chb(c).d:'',l=n-b.t,a=b.e!=null?null:x?{n:d==='Bull'?25:+d.slice(1),m:2}:ccbAim(l,3-b.d.length,skOf(c.bot));
   return `<section class="card bbc"><div class="bbw">${bdSvg(b.d,a)}<div class="bbs"><small>${x?'3 darts at':'Left'}</small><b class="bbt">${x?d:b.e===0&&l<2?n:l}</b><small>${esc(c.players[1])}</small></div></div></section>`}
 function ccbPanel(c){const b=c.bt||{d:[],e:null},x=isCh(c.nums[c.i]);
-  return `<div class="ccbtn ccbp" role="status">${[0,1,2].map(k=>{const d=b.d[k];return `<span class="${d?d.h?'ok':'in':''}">${d?d.l:'Dart '+(k+1)}</span>`}).join('')}<span class="${b.e?'ok':b.e===0?'no':''}">${b.e==null?'…':b.e?(x?'Hit it':'Out in '+b.e):'Missed'}</span></div>`}
+  return `<div class="ccbtn ccbp" role="status">${[0,1,2].map(k=>{const d=b.d[k];return `<span class="${d?d.h?'ok':'in':''}">${d?dLab(d.l):'Dart '+(k+1)}</span>`}).join('')}<span class="${b.e?'ok':b.e===0?'no':''}">${b.e==null?'…':b.e?(x?'Hit it':'Out in '+b.e):'Missed'}</span></div>`}
 Object.assign(H,{ccopp(v){const s=S.ccs;s.who=v;s.opp=v==='bot'||v==='guest'?'':frName(v);render()}});

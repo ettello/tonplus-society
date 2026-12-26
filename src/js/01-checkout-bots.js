@@ -17,7 +17,7 @@ function boardSeg(x,y){
 function throwAt(n,m,lvl,sg,o){
   let x=0,y=0;
   if(n!==25){const a=SECT.indexOf(n)*18*Math.PI/180,r=(o&&o.rr)||(m===3?103:m===2?166:130);x=r*Math.sin(a);y=r*Math.cos(a)}
-  const s=sg||sigOf(lvl),X=x+(o?o.x||0:0)+gauss()*s,Y=y+(o?o.y||0:0)+gauss()*s*1.22;return {...boardSeg(X,Y),x:Math.round(X),y:Math.round(Y)};
+  const s=sg||sigOf(lvl),X=x+(o?o.x||0:0)+gauss()*s,Y=y+(o?o.y||0:0)+gauss()*s*1.22;return {...boardSeg(X,Y),x:Math.round(X*10)/10,y:Math.round(Y*10)/10};
 }
 // where a human of this standard aims in 01: weaker players aim at the fat 20 and set up a friendly double; good players follow pro routes
 function humanAim(rem,A,left,hot){const score={n:20,m:A<35?1:3,rr:A<35?118:0};const lb=l=>LBL.get(l);
