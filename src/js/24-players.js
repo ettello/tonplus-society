@@ -5,7 +5,7 @@ const openName=n=>/^Player \d$/.test(n);
 function spotKeys(){const s=S.setup;return s.mode==='teams'?s.teams.flatMap((t,ti)=>t.members.map((_,j)=>`t:${ti}:${j}`)):s.players.map((_,i)=>`s:${i}`)}
 function spotOpen(k){const g=slotGet(S.setup,k);return !g.bots[g.i]&&!(g.em[g.i]||'').trim()&&openName(g.arr[g.i])}
 function gameId(){const s=S.setup;return s.series?'501':s.game}
-function maxP(){return !S.setup.series&&S.setup.game==='koth'?3:4}
+function maxP(){return S.setup.series?2:S.setup.game==='koth'?3:4}
 function gName(s){return s.series?'Chicago':(GAMES[s.game]||GAMES['501']).name}
 // The next free spot; adds one if there's room. Returns [key, added]
 function nextSpot(){const s=S.setup,k=spotKeys().find(spotOpen);if(k)return [k,false];if(s.mode==='teams'||s.players.length>=maxP())return [null,false];
@@ -34,14 +34,15 @@ function vGames(){const la=P.last;
   <section class="ggrp"><div class="ggh"><h2>Battles</h2><span>Same finish, best throw wins</span></div><button class="gcard gwide t-dbl" data-a="tab" data-v="battles"><span class="gart">${TART.cc}</span><span class="gtx"><b>Checkout Battle</b><span>${settled()?'Race someone here, duel a friend, or climb the weekly board':'Race a friend or a bot to the finish'}</span></span></button></section>
   ${S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:''}</div>`}
 
+const orderOn=()=>{const s=S.setup;return s.mode!=='teams'&&s.players.length>2&&gameId()!=='koth'};
 function spotRow(k,n){const s=S.setup,g=slotGet(s,k),e=(g.em[g.i]||'').trim().toLowerCase(),lvl=g.bots[g.i],nm=g.arr[g.i],teams=k[0]==='t',open=spotOpen(k);
   const x=(teams&&open)||(!teams&&s.players.length<2)?'':`<button class="x" data-a="${teams?'pclr':'rmp'}" data-v="${teams?k:k.split(':')[1]}" aria-label="Remove ${esc(nm)}">✕</button>`;
   let mid;
   if(lvl&&(S.setup.fbn||{})[nm])mid=`<div class="spot bot">${face('bot',nm)}<span class="ftx"><b>${esc(nm)}</b><small>Plays like ${esc(S.setup.fbn[nm].n)}</small></span></div>`;
-  else if(lvl)mid=`<div class="spot bot">${face('bot',btOf(lvl))}<span class="ftx"><b>${btOf(lvl)}</b><small>L${LV(lvl)} · ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl===11?'disabled':''}>−</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl>=10?'disabled':''}>+</button></div>`;
+  else if(lvl)mid=`<div class="spot bot">${face('bot',btOf(lvl))}<span class="ftx"><b${btOf(lvl).length>11?' class="ln"':''}>${btOf(lvl)}</b><small>L${LV(lvl)} · ${Math.round(avgOf(lvl))} avg</small></span><button class="x" data-a="blv" data-v="${k}:-1" aria-label="Easier bot" ${lvl===11?'disabled':''}>−</button><button class="x" data-a="blv" data-v="${k}:1" aria-label="Harder bot" ${lvl>=10?'disabled':''}>+</button></div>`;
   else if(open)mid=`<button class="spot open" data-a="psopen" data-v="${k}"><span class="pfc none">?</span><span class="ftx"><b>Open spot</b><small>Tap a face, or play as a guest</small></span></button>`;
   else mid=`<button class="spot${e?' ok':''}" data-a="psopen" data-v="${k}">${face(e||nm,nm)}<span class="ftx"><b>${esc(nm)}</b><small>${e===ME_EMAIL?(clubIx()?'You · '+clubOf():'You'):e?`✓ ${esc(frRank(e))}`:'Guest · no stats'}</small></span></button>`;
-  return `<div class="spotr"><span class="pn">${n}</span>${mid}${x}</div>`}
+  return `<div class="spotr">${orderOn()?`<button class="pn pup" data-a="pup" data-v="${n-1}" aria-label="${esc(nm)} throws number ${n}. Tap to move ${n===1?'to the end':'up'}">${n}</button>`:`<span class="pn">${n}</span>`}${mid}${x}</div>`}
 function pickTiles(){const inG=new Set(psSlots().map(x=>x[1]).filter(Boolean)),full=!spotKeys().some(spotOpen)&&(S.setup.mode==='teams'||S.setup.players.length>=maxP()),q=S.pq||'',dis=full?'disabled':'';
   const fr=frSorted().map(f=>f.e),rec=(P.recent||[]).filter(e=>P.accounts[e]&&e!==ME_EMAIL&&!isFriend(e)&&!/@tonplus\.local$/.test(e));
   const all=[...fr,...rec].filter(e=>!inG.has(e)&&frMatch(e,q)),open=S.pall||q,show=all.slice(0,open?60:12);
@@ -54,9 +55,9 @@ const ICB='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="
 function vPick(){const s=S.setup,gid=gameId(),k=GAMES[gid].kind,teams=s.mode==='teams',koth=gid==='koth',n=teams?4:s.players.length,ks=spotKeys(),many=friendList().length+(P.recent||[]).length>8;
   const need=koth&&n!==3?'King of the Hill needs exactly 3 players.':(gid==='killer'||s.series)&&!teams&&n<2?`${gName(s)} needs at least 2 players.`:'';
   const spots=teams?s.teams.map((t,ti)=>`<div class="team"><input type="text" class="tname" id="tn${ti}" data-tn="${ti}" value="${esc(t.name)}" maxlength="20" aria-label="Team ${ti+1} name">${ks.filter(x=>x.startsWith(`t:${ti}:`)).map((x,j)=>spotRow(x,j+1)).join('')}</div>`).join(''):ks.map((x,i)=>spotRow(x,i+1)).join('');
-  const f=s.fmt||'bo',len=koth?seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'):(s.series||isMatchKind(k))&&f==='bo'?`<div class="lgr"><p class="lbl">Best of</p>${seg('legs',s.legs,[[1,'1'],[3,'3'],[5,'5'],[7,'7']],'segf')}</div>`:'';
+  const f=s.fmt||'bo',len=koth?seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'):(s.series||isMatchKind(k))&&f==='bo'?`<div class="lgr"><p class="lbl">${s.series?'Each game, best of':'Best of'}</p>${seg('legs',s.legs,[[1,'1'],[3,'3'],[5,'5'],[7,'7']],'segf')}</div>`:'';
   return `<div class="setup play2 pick"><div class="shead pkh"><button class="back pgb" data-a="pstep" data-v="2" aria-label="Back to games">←</button><h1 class="h">${esc(gName(s))}</h1>${koth?'<span class="sub">3 players</span>':seg('mode',teams?'teams':'single',[['single','Singles'],['teams','Teams']],'segf pkm')}</div>
-  <section class="spots${teams?' teams':''}">${spots}</section>
+  <section class="spots${teams?' teams':''}">${spots}${orderOn()?'<p class="note pupn">Throwing order. Tap a number to move someone up.</p>':''}</section>
   <section class="scard ptc"><div class="pch"><h2>Tap to add</h2>${many?`<button class="pfind" data-a="pall" aria-expanded="${!!S.pall}">${S.pall?'Close':ICS+'Find'}</button>`:''}</div>${many&&S.pall?`<input type="search" class="fsearch" data-pq="1" value="${esc(S.pq||'')}" placeholder="Search players" aria-label="Search players" autocomplete="off">`:''}<div id="ptiles">${pickTiles()}</div></section>
   <section class="scard gset">${len}${ratedRow(s)}<button class="lrow gear" data-a="sheet" aria-expanded="${!!S.sheet}"><span><b>Match settings</b><small>${esc(optList(s).join(' · '))}</small></span><em>Change</em></button></section>
   ${S.err||need?`<p class="err" role="alert">${esc(S.err||need)}</p>`:''}</div>${S.psheet?psSheet():''}
@@ -79,6 +80,7 @@ Object.assign(H,{
   pbot(){const [k]=nextSpot();if(k)H.tbot(k)},
   pguest(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'guest',name:'',added,direct:1};render()},
   pnew(){const [k,added]=nextSpot();if(!k)return;S.psheet={key:k,step:'email',email:'',only:1,added};render();const i=document.getElementById('ps_email');if(i)i.focus({preventScroll:true})},
+  pup(v){const s=S.setup,i=+v,n=s.players.length,j=i?i-1:n-1,mv=L=>{const x=L.splice(i,1)[0];L.splice(j,0,x)};while(s.pbot.length<n)s.pbot.push(null);while(s.pemail.length<n)s.pemail.push('');[s.players,s.pbot,s.pemail].forEach(mv);if(s.hcv&&s.hcv.length===n)mv(s.hcv);S.err='';render()},
   pall(){S.pall=S.pall?0:1;S.pq='';render()},
   pclr(k){const g=slotGet(S.setup,k);g.bots[g.i]=null;g.em[g.i]='';g.arr[g.i]='';g.arr[g.i]=freeName(S.setup,slotNo(g));render()},
   chglast(){S.psheet=null;S.setup=lastSetup();S.pstep=1;S.view='setup';S.sheet=false;frLoad();S.err='';render();try{scrollTo(0,0)}catch(e){}},

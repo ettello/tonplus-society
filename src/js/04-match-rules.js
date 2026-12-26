@@ -33,7 +33,7 @@ function crCel(m){if(m.kind!=='cricket')return;const k=m.tmk||0,L=m.td.map(x=>x.
   if(L.length===3&&L.every(l=>l==='SB'||l==='DB')){fe('cHt');cel('3B','Three bulls')}
   else if(k>=5)cel(k+' marks',k>=9?'Nine-mark round':'Big round');
   else if(k)call(k+(k===1?' mark':' marks'),'score')}
-function nextTurn(m){if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
+function nextTurn(m){if(m.walk!=null&&!QUIET){if(m.walk>=2||!pdOn(m)){m.walk=null;m.coachMsg=null;P.seenWalk=1;saveP()}else m.coachMsg=m.turn===0?null:WALK()[m.walk]}else if(m.coachMsg&&m.turn!==0)m.coachMsg=null;
   const n=m.players.length;crCel(m);
   if(m.td.length)m.lastT[m.turn]=m.td.map(x=>x.l).join(' ');
   if(m.drill&&drillTurn(m))return;
@@ -325,29 +325,28 @@ function botStep(){
   if(m.kind==='x01'){
     if(!m.bt){push();m.bt={t:0,o:m.opened[p]}}
     const b=m.bt,rem=m.rem[p]-b.t;
+    if(b.end){const E=b.end;m.td=[];m.bt=null;E.o?x01Out(m,E.t,E.k):x01Score(m,E.t);render();return} // the last dart has been on the board for a moment
     if(!m.td.length){const f0=fbOf(m,p,m.mi[p]);const s0=sigOf(f0?fbX(m,f0,m.rem[p]):lv);m.bpr=botPress(m,p,lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
-    const fb=fbOf(m,p,m.mi[p]),bl=fb?fbX(m,fb,rem):lv,aim=b.o?humanAim(rem,skOf(bl)):{n:20,m:2},sy=styOf(m,p,m.mi[p])||{a:1,d:1};
-    const h=throwAt(aim.n,aim.m,bl,sigOf(bl)*(aim.m===2?1+(sy.d-1)*Math.min(1,.5+.07*lvN(lv)):sy.a)*(m.bpr||1),{x:m.bw.x,y:m.bw.y,rr:aim.rr});m.td.push({l:h.l,m:h.m});
+    const fb=fbOf(m,p,m.mi[p]),bl=fb?fbX(m,fb,rem):lv,aim=botAim(m),sy=styOf(m,p,m.mi[p])||{a:1,d:1};
+    const h=throwAt(aim.n,aim.m,bl,sigOf(bl)*(aim.m===2?1+(sy.d-1)*Math.min(1,.5+.07*lvN(lv)):sy.a)*(m.bpr||1),{x:m.bw.x,y:m.bw.y,rr:aim.rr});m.td.push({l:h.l,m:h.m,x:h.x,y:h.y});
     if(!b.o){if(h.m===2){b.o=true;b.t+=h.v}}else b.t+=h.v;
     const nr=m.rem[p]-b.t,k=m.td.length;
-    if(b.o&&nr===0&&h.m===2){const t=b.t;m.td=[];m.bt=null;x01Out(m,t,k)}
-    else if((b.o&&nr<=1)||k>=3){const t=b.t;m.td=[];m.bt=null;x01Score(m,t)}
+    if(b.o&&nr===0&&h.m===2)b.end={t:b.t,k,o:1};else if((b.o&&nr<=1)||k>=3)b.end={t:b.t};
+  }else if(m.kind!=='bobs'&&m.td.length>=3){nextTurn(m)
   }else if(m.kind==='cricket'){
     if(!m.td.length){const s0=sigcOf(lv);m.bpr=botPress(m,p,lv);m.bw={x:gauss()*s0*.3,y:gauss()*s0*.3}}
     const fb=fbOf(m,p,m.mi[p]),fc=fb&&fb.p.c,pl=crPlan(m,p,lv,fc&&fc.ti,fc&&fc.fst),bl=fb?fbC(fb,pl.ti):lv,sy=styOf(m,p,m.mi[p])||{a:1,d:1},h=throwAt(CR[pl.ti],fb&&pl.ti<6?(skOf(bl)<35?1:3):pl.m,bl,sigcOf(bl)*(pl.ti<3?sy.a:sy.d)*(m.bpr||1),m.bw),hi=CR.indexOf(h.n),mult=hi>=0?h.m:0;
-    const r=applyDart(m,hi>=0?mm=>crHit(mm,hi,mult):null,hi>=0?crLabel(hi,mult):'Miss',mult);
-    if(r!=='end'&&!m.over&&m.td.length>=3)nextTurn(m);
+    applyDart(m,hi>=0?mm=>crHit(mm,hi,mult):null,hi>=0?crLabel(hi,mult):'Miss',mult);
   }else if(m.kind==='killer'){
-    const foes=m.players.map((_,i)=>i).filter(i=>i!==p&&m.lives[i]>0).sort((a,b)=>m.lives[a]-m.lives[b]);
-    const tgt=m.kil[p]?foes[0]:p,h=throwAt(m.num[tgt],2,lv);
+    const h=throwAt(botAim(m).n,2,lv);
     const q=h.m===2&&h.n!==25?m.num.findIndex((x,i)=>x===h.n&&m.lives[i]>0):-1;
-    const r=applyDart(m,mm=>kHit(mm,q),h.l,h.m);
-    if(r!=='end'&&!m.over&&(r==='next'||m.td.length>=3))nextTurn(m);
+    const r=applyDart(m,mm=>kHit(mm,q),h.l,h.m),d=m.td[m.td.length-1];if(d&&d.x==null){d.x=h.x;d.y=h.y}
+    if(r==='next'&&!m.over)nextTurn(m);
   }else if(m.kind==='bobs'){
     if(!m.bt){push();m.bt={h:0}}
+    if(m.td.length>=3){const k=m.bt.h;m.td=[];m.bt=null;bobsTurn(m,k);render();return}
     const n=bobTarget(m),h=throwAt(n,2,lv),hit=h.m===2&&h.n===n;
-    if(hit)m.bt.h++;m.td.push({l:hit?'Hit':h.l,m:hit?2:0});
-    if(m.td.length>=3){const k=m.bt.h;m.td=[];m.bt=null;bobsTurn(m,k)}
+    if(hit)m.bt.h++;m.td.push({l:hit?'Hit':h.l,m:hit?2:0,x:h.x,y:h.y});
   }
   render();
 }
@@ -361,8 +360,8 @@ function maybeBot(){
     return;
   }
   if(!botTurn(m))return;
-  const D={slow:[1400,1150],med:[950,700],fast:[450,320]}[S.speed||'med'];
-  botT=setTimeout(()=>{botT=null;botStep()},m.td.length?D[1]:D[0]);
+  const D={slow:[1400,1150,1300],med:[950,700,850],fast:[450,320,420]}[S.speed||'med'],n=m.td.length;
+  botT=setTimeout(()=>{botT=null;botStep()},n>2||m.bt&&m.bt.end?D[2]:n?D[1]:D[0]);
 }
 function stopBot(){if(botT){clearTimeout(botT);botT=null}}
 
@@ -395,7 +394,7 @@ function board(m){if(m.koth&&m.pending==='koth')return kothStand(m);
   if(m.kind==='cricket')return `<div class="scroll"><table class="cr"><thead><tr><th></th>${m.players.map((n,i)=>`<th class="${on(m,i)?'on':''}">${sname(m,i)} ${dots(m,i)}${mem(m,i)}<span class="pts">${m.cp[i]}</span>${prev(m,i)}</th>`).join('')}</tr></thead><tbody>${CR.map((v,ti)=>{
     const dead=m.players.length>1&&m.players.every((_,i)=>m.mk[i][ti]>=3);
     return `<tr class="${dead?'dead':''}"><td class="t">${v===25?'Bull':v}</td>${m.players.map((_,i)=>`<td class="mk${on(m,i)?' on':''}">${SYM[Math.min(3,m.mk[i][ti])]}</td>`).join('')}</tr>`}).join('')}</tbody></table></div><p class="sub">${m.players.map((n,i)=>`${esc(n)} MPR ${mpr(m.st[i])}`).join(' · ')}</p>`;
-  if(m.kind==='killer')return `<div class="cards">${m.players.map((n,i)=>`<div class="card${on(m,i)?' on':''}${m.lives[i]<=0?' out':''}"><div class="nm"><span>${sname(m,i)}</span>${m.kil[i]?'<span class="tag">Killer</span>':''}</div>${mem(m,i)}<div class="big">D${m.num[i]}</div><div class="sub">${m.lives[i]>0?`Lives <span class="dots">${[0,1,2].map(k=>`<i class="${k<m.lives[i]?'w':''}"></i>`).join('')}</span>`:'Out'}</div>${prev(m,i)}</div>`).join('')}</div>`;
+  if(m.kind==='killer')return `<div class="cards">${m.players.map((n,i)=>`<div class="card${on(m,i)?' on':''}${m.lives[i]<=0?' out':''}"><div class="nm${m.players[i].length>11?' ln':''}"><span>${sname(m,i)}</span></div>${mem(m,i)}<div class="big">D${m.num[i]}${m.kil[i]?'<span class="tag">Killer</span>':''}</div><div class="sub">${m.lives[i]>0?`Lives <span class="dots">${[0,1,2].map(k=>`<i class="${k<m.lives[i]?'w':''}"></i>`).join('')}</span>`:'Out'}</div>${prev(m,i)}</div>`).join('')}</div>`;
   return `<div class="cards">${m.players.map((n,i)=>{const pb=!team(m,i)&&!lvlOf(m,i,0)&&m.emails?P.profiles[m.emails[i][0]]?.bob27:null;
     return `<div class="card${on(m,i)?' on':''}${m.bs[i]<=0?' out':''}"><div class="nm"><span>${sname(m,i)}</span>${pb!=null?`<span class="sub">Best ${pb}</span>`:''}</div>${mem(m,i)}<div class="big">${m.bs[i]}</div><div class="sub">${m.bs[i]<=0?'Out':m.over?'Finished':`Round ${m.round} of 21`}</div>${prev(m,i)}</div>`}).join('')}</div>`;
 }

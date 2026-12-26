@@ -1,7 +1,7 @@
 /* ---------- Friends page: everyone, search, QR code, link, codes ---------- */
 // A coloured circle with initials, so people are easy to tell apart
 const FACEC=[['#227250','#0d3626'],['#1f4e6b','#0c2230'],['#6b2d2a','#2a100f'],['#7a5a1c','#33260a'],['#4b3a6b','#1e1630'],['#1f6b6b','#0c2c2e']];
-function face(id,n,cls){const c=FACEC[Math.abs(hashStr(String(id||n||'?')))%FACEC.length],w=String(n||'?').trim().split(/\s+/),t=((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:(w[0]||'')[1]||'')).toUpperCase();
+function face(id,n,cls){if(id==='bot')return `<span class="pfc none rbt${cls?' '+cls:''}" aria-hidden="true">${ICB}</span>`;const c=FACEC[Math.abs(hashStr(String(id||n||'?')))%FACEC.length],w=String(n||'?').trim().split(/\s+/),t=((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:(w[0]||'')[1]||'')).toUpperCase();
   return `<span class="pfc${cls?' '+cls:''}" style="background:${c[1]};background:linear-gradient(150deg,${c[0]},${c[1]})" aria-hidden="true">${esc(t)}</span>`}
 function frPlays(e){return (prof(ME_EMAIL).mlog||[]).filter(x=>(x.opp||[]).includes(e)).length}
 function frSorted(){const c={};friendList().forEach(f=>{c[f.e]=frPlays(f.e)});return friendList().slice().sort((a,b)=>c[b.e]-c[a.e]||frName(a.e).localeCompare(frName(b.e)))}
@@ -71,5 +71,5 @@ var FRP=0;
 function frPend(){const p=P.pendF;if(!p||FRP)return;if(Date.now()-p.at>7*864e5){delete P.pendF;saveP();return}
   if(cloudOK()&&S.view!=='welcome'&&S.tour==null){FRP=1;delete P.pendF;saveP();frUse(p.c).catch(x=>{if(/offline/i.test(x.message)){P.pendF=p;saveP()}else flashT(x.message)}).then(()=>{FRP=0});return}
   if(!p.n&&!p.pk&&S.view==='welcome'){p.pk=1;rpc('friend_peek',{p_code:p.c}).then(r=>{if(r&&r.name){p.n=r.name;saveP();if(S.view==='welcome')render()}},()=>{p.pk=0})}}
-function frPendNote(){const p=P.pendF;return p&&p.n?`<div class="cnote pendn"><b>${esc(p.n)} wants to be friends on Ton+</b><br>Join or sign in and you're connected. Already have Ton+ on your home screen? Open it and enter <b>${codeFmt(p.c)}</b> under You → Friends.</div>`:''}
+function frPendNote(){const p=P.pendF;return p&&p.n?`<div class="cnote pendn"><b>${esc(p.n)} wants to be friends on Ton+</b><br>Join or sign in and you're connected. Already have the app? Open it and enter <b>${codeFmt(p.c)}</b> under You → Friends.</div>`:''}
 setInterval(()=>{if(S&&P&&P.pendF)frPend()},1500);

@@ -17,10 +17,12 @@ function boardSeg(x,y){
 function throwAt(n,m,lvl,sg,o){
   let x=0,y=0;
   if(n!==25){const a=SECT.indexOf(n)*18*Math.PI/180,r=(o&&o.rr)||(m===3?103:m===2?166:130);x=r*Math.sin(a);y=r*Math.cos(a)}
-  const s=sg||sigOf(lvl);return boardSeg(x+(o?o.x||0:0)+gauss()*s,y+(o?o.y||0:0)+gauss()*s*1.22);
+  const s=sg||sigOf(lvl),X=x+(o?o.x||0:0)+gauss()*s,Y=y+(o?o.y||0:0)+gauss()*s*1.22;return {...boardSeg(X,Y),x:Math.round(X),y:Math.round(Y)};
 }
 // where a human of this standard aims in 01: weaker players aim at the fat 20 and set up a friendly double; good players follow pro routes
-function humanAim(rem,A){const score={n:20,m:A<35?1:3,rr:A<35?118:0};const lb=l=>LBL.get(l);
+function humanAim(rem,A,left,hot){const score={n:20,m:A<35?1:3,rr:A<35?118:0};const lb=l=>LBL.get(l);
+  // last dart, good player: don't leave a number that can't be finished, and take the bull if the other side is about to win
+  if(left===1&&A>=55){if(rem>170&&BOGEY.includes(rem-20))for(const n of [19,18,17])if(!BOGEY.includes(rem-n))return {n,m:3};if(rem===50&&hot)return {n:25,m:2}}
   if(rem>170)return score;const r=CO_ROUTES[rem];
   if(A>=55&&r)return lb(r.split(' ')[0]);
   if(A>=35){if(rem<=100&&r)return lb(r.split(' ')[0]);if(rem>100)return score}

@@ -153,7 +153,7 @@ const H={
   async fbsend(){fbKeep();const txt=fbText(),imgs=S.fb.imgs||[];try{await rpc('send_feedback',{p_body:txt,p_meta:{v:VERSION_TAG,email:ME_EMAIL||null,level:LVL(),imgs}});S.fbDone=`Thanks! Sent${imgs.length?` with ${imgs.length} screenshot${imgs.length>1?'s':''}`:''}. You can send another any time.`;S.fb={a:[],t:'',r:0,imgs:[]};render();return}catch(e){}try{if(navigator.share){await navigator.share({title:'Ton+ Society feedback',text:txt});S.fbDone='Thanks! Sent. You can send another any time.';S.fb={a:[],t:'',r:0}}else{await navigator.clipboard.writeText(txt);S.fbDone='Copied. Paste it into a text or email to send it.'}}catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(txt);S.fbDone='Copied. Paste it into a text or email to send it.'}catch(_){S.fbDone='Could not open sharing. Screenshot this page and send it instead.'}}render()},
   coachx(){const m=S.match;if(!m)return;if(m.walk!=null&&m.walk<WALK().length-1){m.walk++;m.coachMsg=WALK()[m.walk]}else{m.coachMsg=null;if(m.walk!=null){m.walk=null;P.seenWalk=1;saveP()}}render()},
   pdmod(v){S.pdMod=S.pdMod===+v?1:+v;render()},
-  pdn(v){const m=S.match;if(!m||m.over||botTurn(m))return;S.pdD=S.pdD||[];if(S.pdD.length>=3)return;const n=+v,mod=n===0?1:(S.pdMod||1);if(n===25&&mod===3)return;S.pdD.push({n,m:mod,v:n*mod});S.pdMod=1;render()},
+  pdn(v){const m=S.match;if(!m||m.over||botTurn(m))return;S.pdD=S.pdD||[];if(S.pdD.length>=3)return;const n=+v,mod=n===0?1:(S.pdMod||1);if(n===25&&mod===3)return;S.pdD.push({n,m:mod,v:n*mod});S.pdMod=1;const w=S.pdD.length>2?2:1;if(m.walk!=null&&m.coachMsg&&w>m.walk){m.walk=w;m.coachMsg=WALK()[w]}render()},
   pdback(){if(S.pdD&&S.pdD.length){S.pdD.pop();render()}else H.undo()},
   pdent(){pdSubmit()},
   pdmiss(){S.pdD=[{n:0,m:1,v:0},{n:0,m:1,v:0},{n:0,m:1,v:0}];pdSubmit()},
@@ -196,8 +196,9 @@ const H={
   fpgo(){S.ob={...S.ob,step:'fp',err:'',sent:false,code:'',pin:'',word:''};render()},
   fpword(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';if(!validEmail(e))o.err='Enter your email.';else if((o.word||'').trim().length<3)o.err='Enter your security word.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Choose a 4-digit PIN.';if(o.err){render();return}
     o.busy=true;render();rpc('reset_pin_word',{p_device:devId(),p_email:e,p_word:o.word,p_new:o.pin}).then(j=>{o.busy=false;if(!j||!j.ok){o.err=(j&&j.error)||'Could not reset. Try again.';render();return}count('feature:pin-word');o.step='si';o.word='';o.note='New PIN saved. Signing you in…';H.obsignin()},x=>{o.busy=false;o.err=isOff(x)?"You're offline. Try again when you're connected.":x.message;render()})},
-  obsi(){S.ob={...S.ob,step:'si',err:'',pin:''};render()},
-  objoin(){S.ob={...S.ob,step:3,err:'',pin:''};render()},
+  obhi(){S.ob={...S.ob,step:'hi',err:'',pin:'',note:''};render();try{scrollTo(0,0)}catch(e){}},
+  obsi(){S.ob={...S.ob,step:'si',err:'',pin:''};render();try{scrollTo(0,0)}catch(e){}},
+  objoin(){S.ob={...S.ob,step:3,err:'',pin:''};render();try{scrollTo(0,0)}catch(e){}},
   obsignin(){const o=S.ob,e=(o.email||'').trim().toLowerCase();o.err='';o.note='';
     if(!validEmail(e))o.err='Enter your email.';else if(!/^\d{4}$/.test(o.pin||''))o.err='Enter your 4-digit PIN.';
     if(o.err||o.busy){render();return}o.busy=true;render();
@@ -244,7 +245,7 @@ const H={
   drill(v){begin(newMatch({game:v,mode:'single',players:[ME],pemail:[ME_EMAIL],pbot:[null],legs:1,din:false}))},
   quickbot(v){let lv=myBotLv('x');if(v==='up')lv=lvStep(lv,1);count('feature:bot-'+(v==='up'?'challenge':'mine'));begin(newMatch({game:isNew()?'301':'501',rated:!isNew(),mode:'single',players:[ME,btOf(lv)],pemail:[ME_EMAIL,''],pbot:[null,lv],legs:1,din:false,...(played()?{}:{starter:0})}))}, // your very first game starts on your throw, no coin toss
   pstep(v){if(+v===3){const s=S.setup;const names=(s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players).map(n=>n.trim().toLowerCase());if(names.some(n=>!n)){S.err='Every player needs a name.';render();return}if(new Set(names).size<names.length){S.err='Each player needs a different name.';render();return}}S.err='';S.pstep=+v;render();try{scrollTo(0,0)}catch(e){}},
-  pgame(v){if(v==='chicago')S.setup.series=true;else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3)addSpot(s);while(s.players.length>3)dropSpot('s:'+(s.players.length-1))}}botFresh(S.setup);S.err='';S.pstep=1;S.pq='';S.pall=0;render();try{scrollTo(0,0)}catch(e){}},
+  pgame(v){if(v==='chicago'){S.setup.series=true;const s=S.setup;while(s.mode!=='teams'&&s.players.length>2)dropSpot('s:'+(s.players.length-1))}else{S.setup.series=false;S.setup.game=v;if(v==='koth'){const s=S.setup;s.mode='single';while(s.players.length<3)addSpot(s);while(s.players.length>3)dropSpot('s:'+(s.players.length-1))}}botFresh(S.setup);S.err='';S.pstep=1;S.pq='';S.pall=0;render();try{scrollTo(0,0)}catch(e){}},
   pause(){S.pause=true;render()},
   pausex(){S.pause=false;S.pnext=null;render()},
   leave(){S.pause=false;S.view='home';render();try{scrollTo(0,0)}catch(e){}},

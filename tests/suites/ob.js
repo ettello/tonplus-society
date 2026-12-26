@@ -4,7 +4,7 @@ const d=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVi
 const w=d.window,doc=w.document,T=w.__T;const c=(a,v,m)=>{const b=[...doc.querySelectorAll(`[data-a="${a}"]`)].find(b=>(v===undefined||b.dataset.v==String(v))&&(m===undefined||b.dataset.m==String(m)));if(!b)throw Error('no '+a+' '+v);b.click()};
 const ok=(x,m)=>console.log((x?'PASS ':'FAIL ')+m);const t=()=>doc.querySelector('#app').textContent.replace(/\s+/g,' ');
 const set=(k,v)=>{const e=doc.querySelector(`[data-ob="${k}"]`);if(e.type==='checkbox')e.checked=v;else e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}));e.dispatchEvent(new w.Event('change',{bubbles:true}))};
-ok(T.S.view==='welcome','Fresh device opens the welcome screen');ok(!!doc.querySelector('#ob_email')&&!!doc.querySelector('[data-a=obguest]'),'Straight to the form, with a way to just score a game');
+ok(T.S.view==='welcome','Fresh device opens the welcome screen');ok(['objoin','obguest','obsi'].every(a=>doc.querySelector('[data-a='+a+']'))&&!doc.querySelector('[data-ob]')&&t().includes('always somebody to play'),'Three ways in: join, just score a game, sign in');c('objoin');ok(!!doc.querySelector('#ob_email')&&doc.querySelectorAll('.ob input').length===5,'Join is one short form');c('obsi');c('fpgo');c('obsi');ok(!!doc.querySelector('.pgb[data-a=obhi]'),'Forgot PIN goes back to Sign in');c('obhi');c('objoin');
 
 set('email','rosa@example.com');set('name','Anthony');set('pin','4321');c('obsign');ok(t().includes('already a member'),'Existing email rejected');
 set('email','anthony@test.com');set('name','rosa');c('obsign');ok(t().includes('is taken'),'Taken name gets a suggestion: '+(t().match(/"rosa" is taken[^.]*\./)||[''])[0]);

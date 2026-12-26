@@ -1,0 +1,42 @@
+/* ================= Setting up a game, joining, and the bots (v1.19) ================= */
+/* the bot's board */
+.bdsv{display:block;overflow:visible}.bdsv path,.bdsv circle{stroke:#08110d;stroke-width:1.6}.bd0{fill:#101d17}.bd1{fill:#3c4a40}.bd2{fill:#7d2a2c}.bd3{fill:#1d6b49}
+.bdsv text{font:600 23px 'Barlow Condensed',system-ui,sans-serif;fill:#a9a58d;text-anchor:middle}
+.bdsv .bda{fill:rgba(240,212,138,.28);stroke:#f0d48a;stroke-width:3.5}.bdsv .bdd{fill:#f6e3ad;stroke:#0a120e;stroke-width:4}
+@keyframes bdin{0%{r:30px;opacity:0}60%{r:9px;opacity:1}100%{r:11px}}.bdsv .last{animation:bdin .28s ease-out}
+@media (prefers-reduced-motion:reduce){.bdsv .last{animation:none}}
+.botk{min-height:0}.bbw{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:stretch;min-width:0;min-height:0;overflow:hidden}.bbw .bdsv{flex:1 1 0;min-width:0;width:100%;height:100%}
+.bbs{flex:0 0 82px;display:flex;flex-direction:column;justify-content:center;margin-left:10px;text-align:center}.bbs .bbt{font:700 clamp(38px,6.4vh,58px)/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2);margin-bottom:8px}
+.bbs span{display:block;padding:5px 0;border-top:1px solid var(--line);font:600 20px/1.2 'Barlow Condensed',system-ui,sans-serif;color:var(--mute)}.bbs span.in{color:var(--ink)}
+.dcdisp.bdt{justify-content:center!important;padding:0 8px!important}.dcdisp.bdt span{position:static!important;flex:1;text-align:center!important;font:500 15px/1.15 'Barlow',system-ui,sans-serif!important;color:var(--ink)!important;white-space:nowrap}.dcdisp.bdt b{display:inline!important;font:700 21px/1 'Barlow Condensed',system-ui,sans-serif!important;color:var(--brass2)!important}.dcdisp.bdt small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}
+.bdsp{font-size:16px!important;line-height:1.05!important}.bdsp small{display:block;margin-top:2px;font:400 12px/1 'Barlow',system-ui,sans-serif;color:var(--mute)}
+body.fit .botpad.tall{display:flex;flex-direction:column}.botpad.tall .dctop{margin-bottom:8px}body.fit .botpad.tall .botk{flex:1 1 auto;display:flex}body.fit .botpad.tall .bbw{flex:1}body:not(.fit) .botpad.tall .bbw{height:380px}.tall .bbw{flex-direction:column;justify-content:center}.tall .bbw .bdsv{flex:0 1 min(100vw,560px);height:auto;min-height:0}.tall .bbs{flex:none;flex-direction:row;margin:10px 0 2px}.tall .bbs span{flex:1;border-top:0}
+/* long names get the narrow letters instead of dots */
+.dcp .dcn.ln{font-family:'Barlow Condensed',system-ui,sans-serif;letter-spacing:0}body.fit .dcp .dcn.ln{font-size:17px}
+.crh .side .nm2.ln,.crh4 .side .nm2.ln,.cards .nm.ln{font-family:'Barlow Condensed',system-ui,sans-serif}
+.gbd.many .cards .nm .lv{display:none}.cards .big .tag{display:inline-block;margin-left:8px;font:600 12px/1.3 'Barlow',system-ui,sans-serif;vertical-align:middle}
+/* battles: the bot's darts where the number was */
+.bbc{border-color:rgba(230,201,131,.55)}body.fit .hub.cc .bbc{flex:1 1 0;min-height:0;padding:10px;display:flex}.bbc .bbw{flex:1}body:not(.fit) .bbc .bbw{height:260px}.bbc .bbs{flex-basis:92px}.bbc .bbs small{font-size:13px;color:var(--mute)}.bbc .bbt{margin:4px 0 8px}
+/* setting up a game */
+.pfc.rbt{background:#0c1a14;border:1.5px solid rgba(230,201,131,.55);color:var(--brass2)}.pfc.rbt svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.spotr .pup{width:34px;height:44px;margin:0 2px 0 -8px;padding:0;border:0;background:none;color:var(--brass2);font:700 19px/1 'Barlow Condensed',system-ui,sans-serif;cursor:pointer}.pupn{margin:2px 0 0;text-align:center}
+.swl .lrow{padding:12px 0;border-bottom:1px solid var(--line)}.swl .lrow:last-child{border-bottom:0}.swl .hcrow{margin:4px 0 12px}.opt .segf+.segf{margin-top:8px}
+.gset .lgr .lbl{white-space:nowrap}
+.spot .ftx b.ln{font:600 18px/1.2 'Barlow Condensed',system-ui,sans-serif}
+/* the front door, and a join form that fits on the screen */
+body:not(.kb)[data-view=welcome]{padding-bottom:0}body:not(.kb)[data-view=welcome] #app{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.ob{min-height:calc(100dvh - 104px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}.ob:not(.obw){align-content:start}.ob .pkh{margin:0}
+.obw{text-align:center;gap:10px}.obw .h{margin:6px 0 0;font-size:34px;line-height:1.08}.obw .sub{margin:0 0 10px;font-size:17px}.obw .h,.obw .sub{text-wrap:balance}.obw .btn{margin:0}.obw .lnk{justify-self:center;margin-top:4px}
+.obart{position:relative;justify-self:center;width:min(74vw,38vh,300px);margin:0 auto}.obart .bdsv{display:block;width:100%;height:auto}.obart b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font:700 clamp(46px,9vh,76px)/1 'Barlow Condensed',system-ui,sans-serif;color:var(--brass2);text-shadow:0 0 14px #08110d,0 0 6px #08110d,0 2px 0 #08110d}
+@media (max-height:700px){.obart{width:min(60vw,27vh)}.pendn~.obart{display:none}.obj{gap:9px}.obj .obf{gap:3px}.ob .obf input{min-height:46px!important}.obw{gap:8px}.obw .h{font-size:29px;margin:2px 0 0}.obw .sub{font-size:16px;margin:0 0 6px}}
+@media (max-height:580px){.obart{width:21vh}.obart b{font-size:40px}.obw .h{font-size:25px}}
+.ob .obf input{min-height:50px;padding:0 14px;font-size:17px;border-color:var(--line);border-radius:12px}.obck input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border:1px solid var(--line);border-radius:7px;background:#06120d}.obck input:checked{border-color:var(--brass);background:var(--brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314100a' stroke-width='4'%3E%3Cpath d='M5 13l5 5L19 7'/%3E%3C/svg%3E") center/16px no-repeat}
+.obmin{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.obmin select{max-width:190px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:#06120d;color:var(--ink);font:500 15px 'Barlow',system-ui,sans-serif}.obmin .obck{font-size:15px}
+.obskip{flex-wrap:wrap;margin-top:0}.obj .legal{margin:0;text-align:center}
+/* how to play: the board and its rings */
+.bdk{display:flex;align-items:center;margin:0 0 6px}.bdk .bdsv{flex:none;width:44%;max-width:190px;height:auto}.bdk ul{flex:1;min-width:0;list-style:none;margin:0 0 0 14px;padding:0}.bdk li{display:flex;align-items:center;padding:7px 0}.bdk li i{flex:none;width:22px;height:22px;margin-right:10px;border-radius:50%;box-sizing:border-box}.bdk b{display:block;color:var(--ink)}.bdk li span{font-size:15px;line-height:1.25;color:var(--mute)}
+.bdk .kd{border:5px solid #7d2a2c;border-left-color:#1d6b49;border-right-color:#1d6b49}.bdk .kt{border:4px solid #7d2a2c;border-left-color:#1d6b49;border-right-color:#1d6b49;transform:scale(.7)}.bdk .kb{background:#7d2a2c;border:5px solid #1d6b49;transform:scale(.6)}
+/* first tips, in the box where your turns will go */
+.dchist.wtip{display:flex;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:500 15px/1.35 'Barlow',system-ui,sans-serif;padding:8px 14px;-webkit-mask:none;mask:none;border-color:var(--brass)}.wtip b{color:var(--brass2)}.wtip small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}@media (max-height:700px){.dchist.wtip{font-size:14px;line-height:1.28;padding:4px 12px}.wtip small{display:none}}
+/* dart by dart: the darts small, the total big */
+.pdpad .dcdisp.ty{justify-content:center}.pdpad .dcdisp.ty b{display:flex;align-items:baseline;overflow:visible;font-size:clamp(24px,3.6vh,34px)}.pdpad .dcdisp.ty b i{margin-right:10px;font:500 14px/1 'Barlow',system-ui,sans-serif;color:var(--ink)}

@@ -105,7 +105,7 @@ function localSignOut(why){const e=ME_EMAIL;
   delete P.friends;delete P.frIn;delete P.frOut;delete P.frOf;delete P.pubs;delete P.bots;delete P.hasWord;delete P.tester;delete P.champs;delete P.sd;
   S.frAt=0;S.boAt=0;S.dAt=0;['duels','b_bobs','b_cc','club','fr','fp','fq','compNote','dErr'].forEach(k=>{S[k]=null});
   P.me=null;P.synced=0;P.evCur=0;ME='';ME_EMAIL='';saveP0();try{localStorage.removeItem('tps.s')}catch(x){}
-  S.ob={...obNew(),step:why==='deleted'?3:'si',email:why==='elsewhere'?e:'',note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
+  S.ob={...obNew(),step:why==='deleted'?'hi':'si',email:why==='elsewhere'?e:'',note:why==='elsewhere'?'You signed in on another device, so this one was signed out. Sign in again to use it here.':why==='auto'?'Signed out after an hour without activity.':why==='deleted'?'Your account has been deleted. Thanks for playing.':''};
   S.view='welcome';S.match=null;render();try{scrollTo(0,0)}catch(x){}}
 /* ---------- match history that follows you ----------
    Every match is kept by the club. The ones scored on someone else's phone, or on your last phone, are added to the list here. */

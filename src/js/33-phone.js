@@ -8,9 +8,9 @@ const bkDrill=()=>S.view==='dr'&&!!S.dr&&!drDone(S.dr)||S.view==='cc'&&!!S.cc&&!
 function bkDepth(){
   const q=s=>document.querySelector(s),v=S.view,m=S.match,b=q('#app .pgb'),A=b?b.dataset.a:'',gd=m&&!m.over&&m.pending&&!gStarted(m)&&!m.drill?3:1,bt=liveM()?1:2; // Battles sits under Play; with a match going, Play is that match, so Back goes Home
   const o=(q('body>.bpop')?1:0)+(q('.rankup')?1:0)+(S.tour!=null?1:0)+document.querySelectorAll('#app .scrim').length;
-  if(b)return o+(A==='back'?(S.glossFrom==='settings'?(S.sp?4:3):S.glossFrom==='game'?gd+1:2):v==='battles'?bt:/^(sp|dstat|fbback)$/.test(A)||A==='view'&&b.dataset.v!=='profile'?3:2);
+  if(b)return o+(v==='welcome'?obDepth():A==='back'?(S.glossFrom==='settings'?(S.sp?4:3):S.glossFrom==='game'?gd+1:2):v==='battles'?bt:/^(sp|dstat|fbback)$/.test(A)||A==='view'&&b.dataset.v!=='profile'?3:2);
   if(v==='game')return o+gd;
-  return o+(v==='home'?0:v==='welcome'?(q('#app [data-a=obback]')?1:0):v==='cc'?(S.ccFrom==='battles'?bt+1:2):v==='dr'?2:1)}
+  return o+(v==='home'?0:v==='welcome'?0:v==='cc'?(S.ccFrom==='battles'?bt+1:2):v==='dr'?2:1)}
 // one step back, the way a tap would do it. false when there is nowhere to go, or a question on the screen needs an answer first
 function bkStep(){
   const q=s=>document.querySelector(s),v=S.view,m=S.match,sc=[...document.querySelectorAll('#app .scrim')].pop(),go=b=>{H[b.dataset.a](b.dataset.v,b);return true};
@@ -18,7 +18,7 @@ function bkStep(){
   if(sc)return sc.dataset.a?go(sc):v==='game'?(H.leave(),true):false; // a question in the middle of a match waits there until you come back
   if(v==='game'&&m&&!m.over){if(m.pending&&!gStarted(m)&&!m.drill)H.chgp();else H.leave();return true}
   if(bkDrill()){if(Date.now()-BKT>3500){BKT=Date.now();CEL={big:'←',sub:'Back again to end it'};render();return false}BKT=0;(v==='dr'?H.drend:H.ccend)();return true}
-  const b=q('#app .pgb')||q('#app [data-a=obback]');if(b&&!(v==='battles'&&liveM()))return go(b);
+  const b=q('#app .pgb');if(b&&!(v==='battles'&&liveM()))return go(b);
   if(v==='home'||v==='welcome')return false;
   if(v==='dr'||v==='cc')(v==='dr'?H.drx:H.ccx)();else H.tab('home');return true}
 function bkSync(){if(BKB||BKQ&&Date.now()-BKQ.at<3000||!S)return;try{const n=(history.state&&history.state.d)||0,d=Math.min(6,bkDepth());

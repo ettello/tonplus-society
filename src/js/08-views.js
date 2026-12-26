@@ -18,7 +18,7 @@ function vGame(){
   return `<div class="game${pre?' pre':''}"><div class="top${say&&!m.drill&&!pre?' hasmsg':''}"><h1>${mTitle(m)}</h1><span class="meta">${meta.join(' · ')}</span>${m.drill?'':sayx}<button class="ibtn" data-a="rules" aria-label="How to play">i</button>${!m.over?'<button class="pausebtn" data-a="pause" aria-label="Match menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Menu</button>':''}${m.sample?'<span class="sample">Sample 2v2 match with made-up players and a bot partner on Flights. Tap New game to start your own.</span>':''}</div>
   ${serStrip(m)}
   ${m.drill?sayx:''}
-  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(fn(m,n))}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':m.players.length>2?' wide n'+m.players.length:''}">${crBoard(m)}</div>`:dcLive?`<div class="dcw">${dcBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many n"+m.players.length:""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${m.kind==='cricket'&&!m.over&&!m.pending&&!m.drill&&P.crAuto===undefined&&m.bots.some(b=>b.some(x=>!x))?crAskSheet():''}${S.rules?rulesSheet(m):''}${m.legcard&&!m.over?legCard(m):''}${m.coachMsg&&!m.over&&!m.pending&&!S.choose?`<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>`:''}`;
+  ${pre?`<div class="vsline">${m.players.map(n=>`<b>${esc(fn(m,n))}</b>`).join('<i>vs</i>')}</div>`:''}${crLive?`${m.drill?drillPanel(m):''}<div class="crw${m.players.length===1?' solo':m.players.length>2?' wide n'+m.players.length:''}">${crBoard(m)}</div>`:dcLive?`<div class="dcw">${dcBoard(m)}</div>`:`<div class="gbd${m.players.length>2?" many n"+m.players.length:""}">${board(m)}</div><div class="grt">${right}</div>`}</div>${S.pause?pauseSheet(m):''}${m.kind==='cricket'&&!m.over&&!m.pending&&!m.drill&&P.crAuto===undefined&&m.bots.some(b=>b.some(x=>!x))?crAskSheet():''}${S.rules?rulesSheet(m):''}${m.legcard&&!m.over?legCard(m):''}${m.coachMsg&&!m.over&&!m.pending&&!S.choose&&!S.rules&&!(dcLive&&m.walk!=null&&!OLD)?`<button class="coachtip" data-a="coachx"><b>Tip</b> ${esc(m.coachMsg)}<small>Tap to close</small></button>`:''}`;
 }
 function seg(act,cur,opts,cls){return `<div class="${cls||'seg'}" role="group">${opts.map(([v,l])=>`<button data-a="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join('')}</div>`}
 function allNames(s){return s.mode==='teams'?s.teams.flatMap(t=>t.members):s.players}
@@ -32,34 +32,33 @@ function optList(s){
   if(s.series||k==='x01')a.push((s.din?'Double in':'Single in')+' · Double out');
   if(!s.series&&k==='killer')a.push('3 lives each');
   if(!s.series&&k==='bobs')a.push('Start on 27 · D1 to Bull');
-  const bots=s.mode==='teams'?s.teams.flatMap(t=>t.bots||[]).filter(Boolean).length:(s.pbot||[]).filter(Boolean).length;
-  if(bots)a.push(bots===1?'1 bot':bots+' bots');
-  return a;
+  return a.length?a:['Standard'];
 }
+const swRow=(a,on,t,d,v)=>`<button class="lrow rtd" data-a="${a}" data-v="${v??!on}" role="switch" aria-checked="${on}"><span><b>${t}</b><small>${d}</small></span><span class="rt-sw" aria-hidden="true"><i></i></span></button>`;
+const hasBots=s=>(s.mode==='teams'?s.teams.flatMap(t=>t.bots||[]):s.pbot||[]).some(Boolean);
 function sheet(){
-  const s=S.setup,gid=s.series?'501':s.game,k=GAMES[gid].kind;
+  const s=S.setup,gid=s.series?'501':s.game,k=GAMES[gid].kind,x01=s.series||k==='x01',koth=gid==='koth',f=s.fmt||'bo',sw=[];
   const opt=(t,body,note)=>`<div class="opt"><p class="lbl">${t}</p>${body}${note?`<p class="note">${note}</p>`:''}</div>`;
   let o='';
-  if(gid==='koth')o+=opt('Points to win',seg('kpts',s.kpts||2,[[2,'First to 2'],[3,'First to 3'],[5,'First to 5']],'segf'),'Only the King scores: a point for every leg they win.')+opt('Challengers start on',seg('kst',s.kst||501,[[301,'301'],[501,'501'],[701,'701']],'segf'),`The King starts 100 higher, on ${(s.kst||501)+100}.`)+opt('Rules','','Exactly 3 players. Everyone shoots for the bull: closest is King. The other two team up and share one score. Turns go King, Challenger 1, King, Challenger 2, and so on. King checks out first: King gets a point and keeps the hill. Challengers check out first: the two Challengers shoot for the bull and the closest becomes the new King. First to the points target wins.');
-  if(gid!=='koth'&&(s.series||isMatchKind(k))){const f=s.fmt||'bo';
-    o+=opt(s.series?'Match length per game':'Match length',seg('fmt',f,[['bo','Best of'],['ft','First to'],['sets','Sets']],'segf')
-      +(f==='bo'?seg('legs',s.legs,[[1,'1 leg'],[3,'Best of 3'],[5,'Best of 5'],[7,'Best of 7']],'segf four')
+  if(koth)o+=opt('Challengers start on',seg('kst',s.kst||501,[[301,'301'],[501,'501'],[701,'701']],'segf'),`The King starts 100 higher, on ${(s.kst||501)+100}. Closest to the bull is King; the other two share a score. Only the King scores points, and whoever knocks the King off shoots for the crown.`);
+  if(!koth&&(s.series||isMatchKind(k))){
+    o+=opt(s.series?'Length of each game':'Match length',seg('fmt',f,[['bo','Best of'],['ft','First to'],['sets','Sets']],'segf')
+      +(f==='bo'?seg('legs',s.legs,[[1,'1'],[3,'3'],[5,'5'],[7,'7']],'segf four1')
        :f==='ft'?seg('legs',s.legs,[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7']],'segf')
-       :`<p class="lbl" style="margin:8px 0 4px">First to</p>${seg('sets',s.sets||2,[[2,'2 sets'],[3,'3 sets'],[4,'4 sets']],'segf')}<p class="lbl" style="margin:8px 0 4px">Each set</p>${seg('legs',[3,5].includes(s.legs)?s.legs:3,[[3,'Best of 3 legs'],[5,'Best of 5 legs']],'segf')}`)
-      +((f==='sets'||s.legs>1)?`<p class="lbl" style="margin:8px 0 4px">${f==='sets'?'Deciding set':'Deciding leg'}</p>${seg('wb2',s.wb2?'on':'off',[['off','Normal'],['on','Win by two']],'segf')}<p class="note">${s.wb2?'Must win by 2 legs; sudden death after 2 extra legs.':''}</p>`:''),
+       :`<p class="lbl" style="margin:8px 0 4px">First to</p>${seg('sets',s.sets||2,[[2,'2 sets'],[3,'3 sets'],[4,'4 sets']],'segf')}<p class="lbl" style="margin:8px 0 4px">Each set</p>${seg('legs',[3,5].includes(s.legs)?s.legs:3,[[3,'Best of 3 legs'],[5,'Best of 5 legs']],'segf')}`),
       f==='ft'?`First to ${s.legs} leg${s.legs>1?'s':''} wins.`:'');}
-  if(s.series||k==='x01')o+=opt(s.series?'501 start':'Start',seg('din',!!s.din,[[false,'Single in'],[true,'Double in']],'segf'),'Every 01 game finishes on a double.');
-  if(!s.series&&k==='x01'&&gid!=='koth')o+=opt('Starting score',seg('cs',s.cstart>1?'c':'std',[['std',String(GAMES[gid].start)],['c','Custom']],'segf')+(s.cstart>1?`<input type="number" id="cstart" data-cs="1" inputmode="numeric" min="2" max="9999" value="${s.cstart}" aria-label="Custom starting score" style="margin-top:8px">`:''),s.cstart>1?'Custom starting scores are casual (unrated).':'');
-  if(!s.series&&isMatchKind(k)&&s.mode!=='teams'&&s.players.length===2){
-    const v=s.hcv||[0,0];
-    o+=opt('Handicap',seg('hc',!!s.hc,[[false,'Off'],[true,'On']],'segf')+(s.hc?`<div class="hcrow">${s.players.map((n,i)=>`<label><span>${esc(n)}</span><input type="number" id="hc${i}" data-hc="${i}" inputmode="numeric" min="0" max="400" value="${v[i]||0}"></label>`).join('')}</div>`:''),s.hc?`Suggested from ratings: ${k==='x01'?'points taken off the start':'points to start with'}. Adjust as you like. Handicap matches are unrated.`:'Gives the weaker player a head start, suggested from ratings.');
-  }
-  if(!s.series&&k==='killer')o+=opt('Rules','','Each side gets a random number from the app and 3 lives. Hit your own double to become a Killer, then hit other sides\' doubles to take their lives. Last side standing wins.');
-  if(s.series)o+=opt('Series','','Game 1 is 501 and game 2 is Cricket. If it\'s tied 1–1 you pick game 3. A coin toss or closest to the bull decides who throws first in game 1, the first throw alternates for game 2, and game 3 can alternate, use a coin toss or go to the bull.');
-  if(s.series||k==='x01')o+=opt('Checkout suggestions',seg('cohint',S.coHint!==false,[[true,'On'],[false,'Off']],'segf'),'Shows the best route under a player\'s score when they\'re on a finish. Routes are picked so a treble that lands in the single still leaves a finish.');
-  o+=opt('Bot speed',seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf'),'How quickly bots throw each dart.');
-  if(s.mode!=='teams'&&gid!=='koth')o+='<button class="btn alt" data-a="homeaway">Just keep score: Home vs Away</button><p class="note">No names, nothing saved.</p>';
-  return `<div class="scrim" data-a="sheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="sh-t">${s.series?'Chicago series':GAMES[gid].name} settings</h2><button class="k q done" data-a="sheetx">Done</button></div>${o}</div>`;
+  if(!s.series&&k==='x01'&&!koth)o+=opt('Starting score',seg('cs',s.cstart>1?'c':'std',[['std',String(GAMES[gid].start)],['c','Custom']],'segf')+(s.cstart>1?`<input type="number" id="cstart" data-cs="1" inputmode="numeric" min="2" max="9999" value="${s.cstart}" aria-label="Custom starting score" style="margin-top:8px">`:''),s.cstart>1?'Custom starting scores are casual (unrated).':'');
+  if(!koth&&(s.series||isMatchKind(k))&&(f==='sets'||s.legs>1))sw.push(swRow('wb2',!!s.wb2,'Win by two',f==='sets'?'The deciding set needs a two-leg lead. Sudden death after 2 extra legs':'The deciding leg needs a two-leg lead. Sudden death after 2 extra legs',s.wb2?'off':'on'));
+  if(x01)sw.push(swRow('din',!!s.din,'Double in','Hit a double to start scoring. Every 01 game ends on one'));
+  if(!s.series&&isMatchKind(k)&&s.mode!=='teams'&&s.players.length===2){const v=s.hcv||[0,0];
+    sw.push(swRow('hc',!!s.hc,'Handicap',s.hc?`${k==='x01'?'Points taken off the start':'Points to start with'}, worked out from your ratings. Not rated`:'A head start for the weaker player')+(s.hc?`<div class="hcrow">${s.players.map((n,i)=>`<label><span>${esc(n)}</span><input type="number" id="hc${i}" data-hc="${i}" inputmode="numeric" min="0" max="400" value="${v[i]||0}"></label>`).join('')}</div>`:''))}
+  if(x01)sw.push(swRow('cohint',S.coHint!==false,'Checkout suggestions',"The best route under your score when you're on a finish"));
+  if(sw.length)o+=`<div class="opt swl">${sw.join('')}</div>`;
+  if(!s.series&&k==='killer')o+=opt('Rules','','Everyone gets a random number and 3 lives. Hit your own double to become a Killer, then hit other people\'s doubles to take their lives. Last one standing wins.');
+  if(s.series)o+=opt('How it goes','','501 first, then Cricket. Tied 1–1? You pick the last game.');
+  if(hasBots(s))o+=opt('Bot speed',seg('speed',S.speed||'med',[['slow','Slow'],['med','Medium'],['fast','Fast']],'segf'),'');
+  if(s.mode!=='teams'&&!koth)o+='<button class="btn alt" data-a="homeaway">Just keep score: Home vs Away</button><p class="note">No names, nothing saved.</p>';
+  return `<div class="scrim" data-a="sheetx"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" tabindex="-1"><div class="grab"></div><div class="shead"><h2 id="sh-t">${s.series?'Chicago':GAMES[gid].name} settings</h2><button class="k q done" data-a="sheetx">Done</button></div>${o}</div>`;
 }
 function miniBadge(e){const ac=P.accounts[e]||{name:frName(e)},pr=P.profiles[e]||{};const r1=pr.r01!=null?pr.r01.toLocaleString():pr.r01pl?`Placement ${pr.r01pl.g}/5`:'Unrated',r2=pr.rcr!=null?pr.rcr.toLocaleString():pr.rcrpl?`Placement ${pr.rcrpl.g}/5`:'Unrated';
   return `<div class="mini"><span class="pcrest">${crestSvg(ac.crest||'shield')}</span><div><p class="mn">${esc(ac.name)}</p><p class="sub">No. ${String(ac.no||0).padStart(4,'0')}${(ac.no||999)<=100?' · Founding Member':''}</p></div><div class="mr"><span>01</span><b>${esc(r1)}</b><span>Cricket</span><b>${esc(r2)}</b></div></div>`}
@@ -346,32 +345,34 @@ const COUNTRIES=[['US','United States'],['CA','Canada'],['GB','United Kingdom'],
 const obNew=x=>({step:3,email:'',name:'',pin:'',word:'',country:obHere(),mkt:false,...x});
 // where the phone thinks it is, if that's on the list
 function obHere(){try{const c=(navigator.language||'').split('-')[1];if(COUNTRIES.some(x=>x[0]===c))return c}catch(e){}return 'US'}
-function vWelcome(){let o=S.ob??=obNew();if(o.step===4&&!P.me)o=S.ob=obNew({note:o.note});const st=o.step;
-  if(st==='si')return `<div class="ob"><h1 class="h">Sign in</h1>${o.note?`<p class="sub">${esc(o.note)}</p>`:''}
+const obDepth=()=>{const o=S.ob||{},g=o.fromGuest?1:0;return o.step==='fp'?2+g:o.step==='si'?1+g:o.step===3?1:0};
+const obHead=t=>{const o=S.ob;return `<div class="shead pkh"><button class="back pgb" data-a="${o.step==='fp'?'obsi':!o.fromGuest?'obhi':o.step==='si'?'objoin':'obback'}" aria-label="Back">←</button><h1 class="h">${t}</h1></div>`};
+function vWelcome(){let o=S.ob??=obNew({step:'hi'});if(o.step===4&&!P.me)o=S.ob=obNew({note:o.note});const st=o.step;
+  // the front door: what it is, and the three ways in. A phone that somebody signed out of offers Sign in first
+  if(st==='hi'){const dv=!!P.devOf,join=c=>`<button class="${c}" data-a="objoin">${c==='btn'?'Join free':'New here? Join free'}</button>`,sin=c=>`<button class="${c}" data-a="obsi">${c==='btn'?'Sign in':'Already a member? Sign in'}</button>`;return `<div class="ob obw"><div class="obart">${OLD?'<span class="obcrest">'+(document.querySelector('.brand svg')?.outerHTML||'')+'</span>':bdSvg([{x:-6,y:104},{x:4,y:101},{x:11,y:105}],null)+'<b>180</b>'}</div><h1 class="h">There’s always somebody to play</h1><p class="sub"${o.note?' role="status"':''}>${o.note?esc(o.note):'Keep score, train, and find out how good you are.'}</p>
+    ${dv?sin('btn'):join('btn')}<button class="btn alt" data-a="obguest">Just score a game</button>${dv?join('lnk'):sin('lnk')}</div>`}
+  if(st==='si')return `<div class="ob">${obHead('Sign in')}${o.note?`<p class="sub">${esc(o.note)}</p>`:''}
     <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email||'')}" placeholder="you@email.com"></label>
     <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin||'')}" placeholder="••••"></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
     <button class="btn" data-a="obsignin" ${o.busy?'disabled':''}>${o.busy?'Signing in…':'Sign in'}</button>
-    <button class="btn alt" data-a="objoin">New here? Join the Society</button>
-    <button class="lnk fpl" data-a="fpgo">Forgot your PIN?</button>
+    <div class="obskip"><button class="lnk fpl" data-a="fpgo">Forgot your PIN?</button><button class="lnk" data-a="objoin">New here? Join</button></div>
     <p class="note">Signing in here signs you out of any other device.</p></div>`;
-  if(st==='fp')return `<div class="ob"><h1 class="h">Forgot your PIN?</h1><p class="sub">Enter the security word you chose when you joined, then pick a new PIN.</p>
+  if(st==='fp')return `<div class="ob">${obHead('Forgot your PIN?')}<p class="sub">Enter the security word you chose when you joined, then pick a new PIN.</p>
     <label class="obf"><span>Email</span><input data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email||'')}" placeholder="you@email.com"></label>
     <label class="obf"><span>Security word</span><input data-ob="word" autocomplete="off" maxlength="40" value="${esc(o.word||'')}" placeholder="Your security word"></label>
     <label class="obf"><span>New 4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" value="${esc(o.pin||'')}" placeholder="••••"></label>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
     <button class="btn" data-a="fpword" ${o.busy?'disabled':''}>${o.busy?'Saving…':'Set new PIN and sign in'}</button>
-    <p class="note">No security word yet, or can't remember it? Ask the club admin to reset your PIN.</p>
-    <button class="btn alt" data-a="obsi">Back to sign in</button></div>`;
-  if(st===3)return `<div class="ob obj"><div class="obhd"><span class="obcrest">${document.querySelector('.brand svg')?.outerHTML||''}</span><h1 class="h">Join Ton+ Society</h1><p class="sub"${o.note?' role="status"':''}>${o.note?esc(o.note):'Keep score, train, and find out how good you are.'}</p></div>
+    <p class="note">No security word yet, or can't remember it? Ask the club admin to reset your PIN.</p></div>`;
+  if(st===3)return `<div class="ob obj">${obHead('Join')}${o.note?`<p class="sub" role="status">${esc(o.note)}</p>`:''}
     <label class="obf"><span>Email</span><input id="ob_email" data-ob="email" type="email" inputmode="email" autocomplete="email" value="${esc(o.email)}" placeholder="you@email.com"></label>
     <label class="obf"><span>Name</span><input data-ob="name" autocomplete="nickname" maxlength="20" value="${esc(o.name)}" placeholder="What people call you at the board"></label>
     <label class="obf"><span>4-digit PIN</span><input data-ob="pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="${esc(o.pin)}" placeholder="••••"></label>
     <label class="obf"><span>Security word</span><input data-ob="word" autocomplete="off" maxlength="40" value="${esc(o.word||'')}" placeholder="Resets your PIN if you forget it"></label>
-    <label class="obf"><span>Country</span><select data-ob="country">${COUNTRIES.map(([c,n])=>`<option value="${c}" ${o.country===c?'selected':''}>${n}</option>`).join('')}</select></label>
-    <label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me Ton+ news</span></label>
+    <div class="obmin"><label><span class="vh">Country</span><select data-ob="country">${COUNTRIES.map(([c,n])=>`<option value="${c}" ${o.country===c?'selected':''}>${n}</option>`).join('')}</select></label><label class="obck"><input type="checkbox" data-ob="mkt" ${o.mkt?'checked':''}> <span>Send me news</span></label></div>
     ${o.err?`<p class="err" role="alert">${esc(o.err)}</p>`:''}
-    <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Join free'}</button><button class="btn alt" data-a="obsi">Already a member? Sign in</button><div class="obskip"><button class="lnk" data-a="${o.fromGuest?'obback">Not now':'obguest">Just score a game'}</button></div><p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
+    <button class="btn" data-a="obsign" ${o.busy?'disabled':''}>${o.busy?'Creating…':'Join free'}</button><div class="obskip"><button class="lnk" data-a="obsi">Already a member? Sign in</button></div><p class="note legal">By joining you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
   return `<div class="ob"><h1 class="h">How well do you play?</h1><p class="sub">This sets up the app and your first bot. It learns the rest from your games.</p>
     ${[['new','New to darts','Tap each dart, with tips as you go'],['beginner','I play now and then','Simple checkout routes, friendly bots'],['intermediate','I play a lot','Full checkout routes, tougher bots']].map(([k,t,d])=>`<button class="drow lvl" data-a="obl" data-v="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
 }
